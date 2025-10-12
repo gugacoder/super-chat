@@ -140,7 +140,42 @@ When starting work, review these files to understand context:
 - **Dots/Maps**: `Descriptive-Title.md` (descriptive, unique names)
 - **Code**: Follow language-specific conventions (snake_case for Python, kebab-case for directories)
 
+## File Encoding Standards
+
+**CRITICAL**: All text files in this repository MUST use UTF-8 encoding.
+
+- **Default encoding**: UTF-8 (without BOM)
+- **Never use**: Latin-1, ISO-8859-1, Windows-1252, or any other legacy encodings
+- **Markdown files**: Always UTF-8 for proper Portuguese character rendering (ç, ã, é, etc.)
+
+### Detecting and Fixing Encoding Issues
+
+If you encounter garbled characters (like "��o" instead of "ção"):
+
+**Check encoding:**
+```bash
+# Using Python
+python3 -c "import sys; f=open('file.md','rb'); print(f.read()[:100])"
+```
+
+**Convert to UTF-8:**
+```bash
+# Using Python (recommended)
+python3 -c "
+with open('file.md', 'r', encoding='latin-1') as f:
+    content = f.read()
+with open('file.md', 'w', encoding='utf-8') as f:
+    f.write(content)
+"
+```
+
+**When creating new files:**
+- Ensure your editor is set to UTF-8
+- Verify no BOM (Byte Order Mark) is added
+- Test Portuguese characters: ação, São, José, técnico, próximo
+
 ---
 
 **Last updated**: 2025-10-12
 **Repository maintained by**: CODR Studio for Cia Cuidadores digital transformation project
+- Arquivos e scripts temporário, teste ou apoio da execução devem ser criados em .tmp/ para evitar macular a estrutura do projeto.
