@@ -42,7 +42,7 @@ This repository uses the **LYT (Link Your Thinking)** knowledge management syste
 
 ### Working with Code
 
-Code should be organized in `src/` by project/system:
+Code should be organized in `src/` by project/system (when implementation begins):
 ```
 src/
 ├── whatsapp-bot/          # WhatsApp automation workflows
@@ -51,12 +51,58 @@ src/
 └── scripts/               # Utility scripts
 ```
 
+### Common Commands
+
+**Repository Navigation:**
+```bash
+# View active work items
+ls effort/on/
+
+# Check API documentation
+ls effort/on/primecare-api/
+
+# Find recent meetings/decisions
+ls -lt calendar/
+
+# Search for specific terms across docs
+grep -r "termo" effort/ atlas/ --include="*.md"
+```
+
+**Git Workflow:**
+```bash
+# Check status (always review before committing)
+git status
+
+# View changes
+git diff
+
+# Commit format (when authorized - see user instructions)
+git add <files>
+git commit -m "type(scope): description"
+# Types: docs, feat, fix, refactor, chore
+```
+
+**File Encoding Check (Portuguese files):**
+```bash
+# Verify UTF-8 encoding
+file -i <arquivo.md>
+
+# Convert if needed (Latin-1 to UTF-8)
+python3 -c "
+with open('file.md', 'r', encoding='latin-1') as f:
+    content = f.read()
+with open('file.md', 'w', encoding='utf-8') as f:
+    f.write(content)
+"
+```
+
 ### LYT Best Practices
 
 - **Atomicity**: One main idea per dot/note
 - **Linking**: Use `[[note-name]]` to link between notes
 - **Context**: Each note should be self-contained and understandable alone
 - **WIP Limit**: Keep maximum 3-5 items in `effort/on/`
+- **Progressive elaboration**: Start in `+/`, move through `effort/`, mature to `atlas/`
 
 ## Important Business Context
 
@@ -88,15 +134,31 @@ src/
 - Integrated platform
 - Team training
 
-## Key Documents to Review
+## Quick Start Guide
 
-When starting work, review these files to understand context:
-- `README.md` - Project overview and corporate data
-- `atlas/maps/About.md` - Complete LYT methodology explanation
-- `effort/on/Oportunidades.md` - Detailed opportunities analysis with market benchmarks
-- `effort/on/Perfil do Cliente.md` - Client profile and requirements
-- `effort/on/Precificação.md` - Pricing structure for solutions
-- `calendar/2025-10-09-Prompt para o Manus.md` - Latest strategic discussions
+When starting work, consult these resources based on task type:
+
+### For API Integration Tasks
+1. `effort/on/primecare-api/README.md` - API overview and authentication
+2. Module-specific docs in `effort/on/primecare-api/` (candidatos.md, funcionarios.md, etc.)
+3. `atlas/dots/Acessos.md` - Credentials (sensitive)
+4. `.tmp/*.json` - Real data examples for structure reference
+
+### For Documentation Tasks
+1. `atlas/maps/About.md` - LYT methodology guide
+2. `effort/on/Entregaveis.md` - Current deliverables and progress
+3. Follow LYT folder structure strictly (see Repository Structure section)
+
+### For Implementation Planning
+1. `effort/on/Oportunidades.md` - Detailed opportunities with market benchmarks
+2. `effort/on/Perfil do Cliente.md` - Client requirements and context
+3. `effort/on/Precificação.md` - Solution pricing structure
+4. `calendar/2025-10-09-Prompt para o Manus.md` - Latest strategic discussions
+
+### For Business Context
+1. `README.md` - Company overview and challenges
+2. `calendar/2025-10-08-Conversa com Raquei.md` - Client meeting notes
+3. `effort/on/Perfil do Cliente.md` - Stakeholder information
 
 ## Technology Decisions
 
@@ -127,12 +189,60 @@ When starting work, review these files to understand context:
 4. **Don't overlook WhatsApp**: It's the primary channel, not email/SMS
 5. **Don't hardcode Portuguese strings**: Keep them configurable for future improvements
 
+## PrimeCare API Integration
+
+The main active work is documenting and integrating with the PrimeCare API (external system at ciaprimecare.com.br).
+
+### API Documentation Location
+- **Complete docs**: `effort/on/primecare-api/` - Organized by module with examples
+- **Quick reference**: `effort/on/primecare-api/endpoints.md` - All 18 endpoints mapped
+- **Deliverables tracker**: `effort/on/Entregaveis.md` - Implementation progress by phase
+
+### Authentication Requirements
+
+⚠️ **Critical**: PrimeCare API requires TWO authentication headers:
+
+```bash
+curl "https://ws.ciaprimecare.com.br/api/{endpoint}" \
+  -H "Authorization: Bearer {token}" \
+  -H "token: {token}" \
+  -H "Accept: application/json"
+```
+
+Both `Authorization: Bearer {token}` AND `token: {token}` are mandatory. This is a Laravel-specific implementation.
+
+### Mapped Modules (18 endpoints)
+- **Candidatos** (`candidatos.md`) - 4,487 currículos, 1,047 entrevistas, 74 admitidos
+- **Funcionários** (`funcionarios.md`) - 720 funcionários totais, 167 ativos
+- **Assistidos** (`assistidos.md`) - 186 assistidos, 260 contratantes (familiares)
+- **Comercial** (`comercial-financeiro.md`) - 1,276 propostas, 516 serviços, 202 contratos
+- **Financeiro** - Contas a pagar/receber
+- **Escalas e Ponto** (`escalas-ponto.md`) - Gestão operacional com recorrência iCal
+
+### `.tmp/` Directory
+
+**Purpose**: Contains captured API responses and temporary files for analysis.
+
+- **API Data**: JSON files with real production data (LGPD protected)
+- **Volumes**: Large files (5.7MB curriculos.json, 2.5MB contas_pagar.json)
+- **Usage**: API exploration, documentation validation, data structure analysis
+- **Git**: Already ignored in `.gitignore` - never commit this directory
+- **Clean up**: Can be regenerated from PrimeCare API when needed
+
+### API Development Notes
+
+- **Rate Limiting**: 60 requests per minute window
+- **Large Datasets**: Most endpoints return full arrays (no pagination except currículos)
+- **Caching**: Recommended TTL of 5-15 minutes for large datasets
+- **Security**: Production system - GET endpoints only documented (no POST/PUT/DELETE)
+
 ## Notes on Repository State
 
-- This is primarily a documentation and planning repository
-- Limited production code currently exists (some React components in `+/`)
-- The project is in active planning phase (see `effort/on/` for current work)
-- Many markdown files contain strategic analysis and business cases
+- **Current Phase**: Active API documentation and integration planning
+- **Main Work**: PrimeCare API mapping (effort/on/primecare-api/)
+- **Code Status**: Empty `src/` directory - implementation will follow documentation
+- **Deliverables**: Tracked in `effort/on/Entregaveis.md` with 3-phase roadmap
+- **Documentation**: Strategic analysis, business cases, and technical specifications
 
 ## File Naming Conventions
 
@@ -176,6 +286,5 @@ with open('file.md', 'w', encoding='utf-8') as f:
 
 ---
 
-**Last updated**: 2025-10-12
+**Last updated**: 2025-10-12 (Enhanced with PrimeCare API documentation and Quick Start Guide)
 **Repository maintained by**: CODR Studio for Cia Cuidadores digital transformation project
-- Arquivos e scripts temporário, teste ou apoio da execução devem ser criados em .tmp/ para evitar macular a estrutura do projeto.

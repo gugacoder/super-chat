@@ -45,7 +45,8 @@ Accept: application/json
 
 | Método | Endpoint | Params | Registros | Resposta |
 |--------|----------|--------|-----------|----------|
-| `GET` | `/funcionario/acessar/ativos` | - | 167 | Paginado completo (todos de uma vez) |
+| `GET` | `/funcionario/acessar/todos` | - | 720 | Paginado (15/página) |
+| `GET` | `/funcionario/acessar/ativos` | - | 167 | Paginado (15/página) |
 
 **Campos principais:**
 - `nome`, `email`, `cpf`, `data_nascimento`
@@ -61,44 +62,84 @@ Accept: application/json
 
 ## 👴 Assistidos / Clientes
 
-[📄 Documentação completa](./assistidos.md) *(em breve)*
+[📄 Documentação completa](./assistidos.md)
 
-| Método | Endpoint | Params | Resposta |
-|--------|----------|--------|----------|
-| `GET` | `/assistidos` | - | *A mapear* |
-| `GET` | `/assistidos/{id}` | `id` | *A mapear* |
+| Método | Endpoint | Params | Registros | Resposta |
+|--------|----------|--------|-----------|----------|
+| `GET` | `/assistido/listar/todos` | - | 186 | Array direto |
+| `GET` | `/assistido/listar/ativos` | - | 81 | Array direto |
+| `GET` | `/contratante/listar/todos` | - | 260 | Array direto |
 
----
+**Campos principais (Assistidos):**
+- `nome`, `cpf`, `data_nascimento`, `sexo`
+- `diagnostico` (objeto aninhado com condições médicas)
+- `contratante_id`, `latitude`, `longitude`
+- `como_chegar`, `ativo`
 
-## 📊 Ponto Digital
-
-[📄 Documentação completa](./ponto.md) *(em breve)*
-
-| Método | Endpoint | Params | Resposta |
-|--------|----------|--------|----------|
-| `GET` | `/ponto/registros` | `data_inicio`, `data_fim` | *A mapear* |
-| `GET` | `/ponto/relatorio-mensal` | `mes`, `ano` | *A mapear* |
-
----
-
-## 📝 Relatórios Diários
-
-[📄 Documentação completa](./relatorios.md) *(em breve)*
-
-| Método | Endpoint | Params | Resposta |
-|--------|----------|--------|----------|
-| `GET` | `/relatorios` | `assistido_id`, `data` | *A mapear* |
+**Dados médicos críticos (diagnostico):**
+- `nome` (diagnósticos), `usa_frauda`, `deambula`
+- `diabetico`, `insulina`, `glicemia_capilar`
+- `rotina` (texto completo da rotina de cuidados)
 
 ---
 
-## 📅 Escalas e Contratos
+## 💼 Comercial e Contratos
 
-[📄 Documentação completa](./escalas.md) *(em breve)*
+[📄 Documentação completa](./comercial-financeiro.md)
+
+| Método | Endpoint | Params | Registros | Resposta |
+|--------|----------|--------|-----------|----------|
+| `GET` | `/proposta/acessar/todos` | - | 1.276 | Array direto |
+| `GET` | `/servico/acessar/todos` | - | 516 | Paginado |
+| `GET` | `/contrato` | - | 202 | Paginado |
+| `GET` | `/unidade` | - | 15 | Array direto |
+
+**Campos principais:**
+- Propostas: `nome`, `whatsapp`, `aprovado`, `valor`
+- Serviços: `nome`, `tempo`, `diurno`, `noturno`, `valor`
+- Contratos: `contratante`, `assistido`, `valor`, `tipo`
+- Unidades: `nome`, `cnpj_empresa`, `filiais[]`
+
+---
+
+## 💰 Financeiro
+
+[📄 Documentação completa](./comercial-financeiro.md)
+
+| Método | Endpoint | Params | Registros | Resposta |
+|--------|----------|--------|-----------|----------|
+| `GET` | `/financeiro/contas-receber` | - | 140 | Paginado |
+| `GET` | `/financeiro/contas-pagar` | - | 570 | Paginado |
+
+**Campos principais:**
+- `data_vencimento`, `data_pagamento`, `valor`
+- `status` ("Pendente", "Paga", "Vencida")
+- `multa_atraso`, `juros_mes`, `valor_liquido`
+- `conta_gerencial` (objeto com categoria)
+
+---
+
+## 📅 Escalas e Ponto Digital
+
+[📄 Documentação completa](./escalas-ponto.md)
 
 | Método | Endpoint | Params | Resposta |
 |--------|----------|--------|----------|
-| `GET` | `/escalas` | `data_inicio`, `data_fim` | *A mapear* |
-| `GET` | `/contratos` | - | *A mapear* |
+| `GET` | `/escala/show-guardiao/{funcionario_id}` | `funcionario_id` | Escala do dia + assistido |
+| `GET` | `/ponto/show` | `funcionario_id`, `startDate`, `endDate` | Array de registros de ponto |
+
+**Campos principais (Escala):**
+- `todayScale` - Escala de hoje
+- `startDate`, `endDate` - Horário do plantão
+- `assistido` - Dados completos do assistido
+- `recurrence` - Regra de recorrência (iCal)
+- `buttonsToShow` - Botões de ponto disponíveis
+
+**Campos principais (Ponto):**
+- `data_hora` - Timestamp do registro
+- `tipo` - "entrada" ou "saida"
+- `tipo_intervalo` - "plantao", "almoco", "cafe_manha", etc.
+- `latitude`, `longitude` - Geolocalização (opcional)
 
 ---
 

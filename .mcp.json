@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "mssql": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "mcp-tools/mssql/index.js"
+      ],
+      "env": {}
+    },
+    "n8n": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "mcp-tools/n8n/server.js"
+      ],
+      "env": {}
+    },
+    "postman": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "mcp-tools/postman/server.js"
+      ],
+      "env": {}
+    }
+  }
+}

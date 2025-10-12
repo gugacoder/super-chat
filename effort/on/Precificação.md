@@ -73,7 +73,7 @@
 
 **Total Recorrente Anual:** R$ 1.440 - R$ 2.400
 
-#### Sistema de Lembretes Inteligentes (Ponto)
+#### Assistente de Ponto Inteligente
 
 **Setup Inicial: R$ 600 - R$ 900**
 - Desenvolvimento do monitor: R$ 300 - R$ 500
@@ -92,7 +92,7 @@
 |------|-------|--------|-------|
 | WhatsApp Recrutamento | R$ 1.200-1.800 | R$ 280-420 | R$ 3.360-5.040 |
 | Humanização Relatórios | R$ 800-1.200 | R$ 120-200 | R$ 1.440-2.400 |
-| Lembretes Ponto | R$ 600-900 | R$ 80-150 | R$ 960-1.800 |
+| Assistente de Ponto Inteligente | R$ 600-900 | R$ 80-150 | R$ 960-1.800 |
 | **TOTAL FASE 1** | **R$ 2.600-3.900** | **R$ 480-770** | **R$ 5.760-9.240** |
 
 ### 2.2 FASE 2 - OTIMIZAÇÃO
@@ -244,7 +244,7 @@
    - Templates básicos
    - Envio automatizado
 
-3. **Lembretes de Ponto** (R$ 400 setup + R$ 80/mês)
+3. **Assistente de Ponto Inteligente** (R$ 400 setup + R$ 80/mês)
    - Monitoramento básico
    - Mensagens automáticas
    - Relatório simples

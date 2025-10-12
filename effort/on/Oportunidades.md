@@ -62,7 +62,7 @@
 |--------------|---------|---------|---------------|------------|
 | Automação WhatsApp Recrutamento | Alto | Baixo | Quick Win | 1 |
 | Humanização de Relatórios | Alto | Baixo | Quick Win | 2 |
-| Lembretes Ponto | Médio | Baixo | Quick Win | 3 |
+| Assistente de Ponto Inteligente | Médio | Baixo | Quick Win | 3 |
 | Dashboard Analítico PrimeCare | Alto | Médio | Estratégico | 4 |
 | Sistema de Matching Inteligente | Muito Alto | Médio | Estratégico | 5 |
 | Automação Follow-up Comercial | Médio | Baixo | Quick Win | 6 |
@@ -198,7 +198,7 @@
 - Templates personalizados
 - Sistema de envio automatizado
 
-### 3.3 Sistema de Lembretes Inteligentes (Ponto)
+### 3.3 Assistente de Ponto Inteligente
 
 #### Problema Endereçado
 - Gestão manual do ponto digital
@@ -606,7 +606,7 @@
 Mês 1-2: FASE 1 - QUICK WINS
 ├── Automação WhatsApp Recrutamento (3 semanas)
 ├── Humanização de Relatórios (2 semanas)
-└── Lembretes Ponto (2 semanas)
+└── Assistente de Ponto Inteligente (2 semanas)
 
 Mês 3-6: FASE 2 - OTIMIZAÇÃO
 ├── Dashboard Analítico (6 semanas)

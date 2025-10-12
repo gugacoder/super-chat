@@ -1,0 +1,112 @@
+{
+  "timestamp": "2025-10-12T20:11:38.653146",
+  "base_url": "https://ciaprimecare.com.br",
+  "menu_structure": [
+    {
+      "text": "Aniversariantes",
+      "href": null,
+      "classes": "item-menu pai ng-star-inserted",
+      "selector": ".menu-lateral .item-menu",
+      "index": 0,
+      "hasSubmenu": false
+    },
+    {
+      "text": "Assistência",
+      "href": null,
+      "classes": "mat-mdc-menu-trigger item-menu pai ng-star-inserted",
+      "selector": ".menu-lateral .item-menu",
+      "index": 1,
+      "hasSubmenu": true
+    },
+    {
+      "text": "Comercial",
+      "href": null,
+      "classes": "mat-mdc-menu-trigger item-menu pai ng-star-inserted",
+      "selector": ".menu-lateral .item-menu",
+      "index": 2,
+      "hasSubmenu": true
+    },
+    {
+      "text": "Controle de Ponto",
+      "href": null,
+      "classes": "mat-mdc-menu-trigger item-menu pai ng-star-inserted",
+      "selector": ".menu-lateral .item-menu",
+      "index": 3,
+      "hasSubmenu": true
+    },
+    {
+      "text": "Curso de Formação",
+      "href": null,
+      "classes": "mat-mdc-menu-trigger item-menu pai ng-star-inserted",
+      "selector": ".menu-lateral .item-menu",
+      "index": 4,
+      "hasSubmenu": true
+    },
+    {
+      "text": "Financeiro",
+      "href": null,
+      "classes": "mat-mdc-menu-trigger item-menu pai ng-star-inserted",
+      "selector": ".menu-lateral .item-menu",
+      "index": 5,
+      "hasSubmenu": true
+    },
+    {
+      "text": "Funcionários",
+      "href": null,
+      "classes": "mat-mdc-menu-trigger item-menu pai ng-star-inserted",
+      "selector": ".menu-lateral .item-menu",
+      "index": 6,
+      "hasSubmenu": true
+    },
+    {
+      "text": "Guardião",
+      "href": null,
+      "classes": "mat-mdc-menu-trigger item-menu pai ng-star-inserted",
+      "selector": ".menu-lateral .item-menu",
+      "index": 7,
+      "hasSubmenu": true
+    },
+    {
+      "text": "Recursos Humanos",
+      "href": null,
+      "classes": "mat-mdc-menu-trigger item-menu pai ng-star-inserted",
+      "selector": ".menu-lateral .item-menu",
+      "index": 8,
+      "hasSubmenu": true
+    },
+    {
+      "text": "Sistema",
+      "href": null,
+      "classes": "mat-mdc-menu-trigger item-menu pai ng-star-inserted",
+      "selector": ".menu-lateral .item-menu",
+      "index": 9,
+      "hasSubmenu": true
+    },
+    {
+      "text": "Treinamentos",
+      "href": null,
+      "classes": "mat-mdc-menu-trigger item-menu pai ng-star-inserted",
+      "selector": ".menu-lateral .item-menu",
+      "index": 10,
+      "hasSubmenu": true
+    },
+    {
+      "text": "Cia sabe tudo",
+      "href": null,
+      "classes": "item-menu pai ng-star-inserted",
+      "selector": ".menu-lateral .item-menu",
+      "index": 11,
+      "hasSubmenu": false
+    },
+    {
+      "text": "Assistente Cici",
+      "href": null,
+      "classes": "item-menu pai ng-star-inserted",
+      "selector": ".menu-lateral .item-menu",
+      "index": 12,
+      "hasSubmenu": false
+    }
+  ],
+  "routes": [],
+  "menu_selector": "JavaScript DOM extraction"
+}

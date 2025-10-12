@@ -106,52 +106,45 @@ curl "https://ws.ciaprimecare.com.br/api/{endpoint}" \
 ### 👔 Funcionários / Guardiões
 > Cuidadores ativos da empresa
 
-- [**📄 Documentação Completa**](./funcionarios.md) *(em construção)*
-- 167 funcionários ativos
-- Dados completos de perfil
-- Escalas e disponibilidade
-- Contratos e pagamentos
+- [**📄 Documentação Completa**](./funcionarios.md)
+- **720 funcionários totais** (167 ativos)
+- **682 guardiões** (cuidadores)
+- Dados completos de perfil, escalas e pagamentos
+- Dependentes (contatos de emergência)
 
 ---
 
 ### 👴 Assistidos / Clientes
-> Idosos sob cuidado
+> Idosos sob cuidado e seus familiares
 
-- [**📄 Documentação Completa**](./assistidos.md) *(em breve)*
-- Perfil do assistido
-- Histórico de cuidados
-- Relatórios diários
-- Contratos de serviço
-
----
-
-### 📊 Ponto Digital
-> Registro de jornada dos guardiões
-
-- [**📄 Documentação Completa**](./ponto.md) *(em breve)*
-- Registros diários
-- Relatórios mensais para financeiro
-- Controle de premiação
+- [**📄 Documentação Completa**](./assistidos.md)
+- **186 assistidos totais** (81 ativos)
+- **260 contratantes** (familiares responsáveis)
+- Perfil completo com diagnósticos médicos
+- Rotinas de cuidado, preferências e histórico de vida
 
 ---
 
-### 📝 Relatórios Diários
-> Evolução dos assistidos
+### 💼 Comercial, Contratos e Financeiro
+> Gestão comercial e financeira completa
 
-- [**📄 Documentação Completa**](./relatorios.md) *(em breve)*
-- Relatórios 2x/dia
-- Dados para humanização com IA
-- Histórico de atividades
+- [**📄 Documentação Completa**](./comercial-financeiro.md)
+- **1.276 propostas** (leads e orçamentos)
+- **516 serviços** cadastrados (pacotes de atendimento)
+- **202 contratos** (recorrentes e temporários)
+- **140 contas a receber** | **570 contas a pagar**
+- **15 unidades** (matriz + franquias)
 
 ---
 
-### 📅 Escalas e Contratos
-> Gestão operacional
+### 📅 Escalas e Ponto Digital
+> Gestão operacional do dia-a-dia
 
-- [**📄 Documentação Completa**](./escalas.md) *(em breve)*
-- Escalas de trabalho
-- Matching guardião ↔ assistido
-- Contratos ativos
+- [**📄 Documentação Completa**](./escalas-ponto.md)
+- **Escalas:** `/escala/show-guardiao/{id}` - Retorna escala do dia do guardião
+- **Ponto:** `/ponto/show` - Registros de entrada/saída com intervalos
+- Suporte a recorrência (iCal RFC 5545)
+- Geolocalização opcional para validação de presença
 
 ---
 
@@ -229,15 +222,30 @@ _(em construção)_
 
 ## Roadmap de Documentação
 
-- [x] Autenticação JWT
-- [x] Candidatos / Recrutamento
-- [x] Funcionários / Aniversariantes
-- [ ] Funcionários / Escalas
-- [ ] Assistidos / Clientes
-- [ ] Ponto Digital
-- [ ] Relatórios Diários
-- [ ] Contratos
-- [ ] Whats Business API
+**✅ Módulos Completamente Documentados:**
+- [x] Autenticação JWT (duplo header) - `POST /auth/login`
+- [x] Candidatos / Recrutamento - 3 endpoints, 4.487 currículos
+- [x] Funcionários / Guardiões - 2 endpoints, 720 funcionários
+- [x] Assistidos / Clientes - 3 endpoints, 186 assistidos + 260 contratantes
+- [x] Comercial - 2 endpoints, 1.276 propostas + 516 serviços
+- [x] Contratos - 1 endpoint, 202 contratos
+- [x] Financeiro - 2 endpoints, contas a pagar/receber
+- [x] Unidades - 2 endpoints, 15 unidades + franquias
+- [x] Escalas e Ponto Digital - 2 endpoints, gestão operacional
+
+**📊 Total Mapeado:**
+- **18 endpoints únicos** (17 GET + 1 POST)
+- **6 arquivos de documentação** (75 KB total)
+- **5 casos de uso práticos** por módulo
+- **Dados reais do sistema** (LGPD compliant)
+
+**🔮 Próximos Passos (Fora do Escopo Atual):**
+- [ ] Endpoints de **escrita** (POST/PUT/DELETE para criar/atualizar registros)
+- [ ] Relatórios Diários (endpoint não identificado - pode ser gerado client-side)
+- [ ] WhatsApp Business API integration
+- [ ] Postman Collection completa
+- [ ] Webhooks e notificações
+- [ ] Endpoints de administração (Sistema, Treinamentos, etc.)
 
 ---
 
