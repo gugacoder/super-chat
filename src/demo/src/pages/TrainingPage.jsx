@@ -1,4 +1,5 @@
 import React from 'react'
+import Header from '../components/Header'
 
 function TrainingPage() {
   const modules = [
@@ -123,21 +124,14 @@ function TrainingPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-medium text-primary">Projeto Cia Cuidadores</h1>
-              <p className="text-sm text-gray-600 mt-1">por CODR Studio</p>
-            </div>
-            <img
-              src="https://ciacuidadores.com.br/wp-content/themes/naitech_ciacuidadores/img/logo.svg"
-              alt="Cia Cuidadores"
-              className="h-12"
-            />
-          </div>
-        </div>
-      </header>
+      <Header
+        title="Projeto Cia Cuidadores"
+        subtitle="por CODR Studio"
+        breadcrumbItems={[
+          { label: 'Home', path: '/' },
+          { label: 'Treinamento Equipe IA', path: '/training' }
+        ]}
+      />
 
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-primary to-purple-800 text-white py-20">
@@ -291,17 +285,6 @@ function TrainingPage() {
           </div>
         </div>
       </section>
-
-      {/* Back Button */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <button
-          onClick={() => window.history.back()}
-          className="flex items-center gap-2 text-primary hover:text-purple-800 font-medium transition-colors"
-        >
-          <span className="material-icons">arrow_back</span>
-          Voltar para Home
-        </button>
-      </div>
 
       {/* Footer */}
       <footer className="bg-gray-800 text-white py-8">

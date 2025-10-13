@@ -1,0 +1,326 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {
+          "allowedOrigins": "*",
+          "responseMode": "streaming"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -480,
+        40
+      ],
+      "id": "f7ef4f3a-2f39-42c0-a8be-b3772af33946",
+      "name": "chat_trigger",
+      "webhookId": "523c3be5-a875-4b6b-bdbc-549d12b334d5"
+    },
+    {
+      "parameters": {
+        "toolDescription": "\n### 3. Listar Funcionários Ativos\n\nRetorna apenas funcionários com `ativo: 1`.\n\n```\nGET /api/funcionario/acessar/ativos\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Paginada (167 registros)\n\n```json\n{\n  \"current_page\": 1,\n  \"data\": [\n    {\n      \"id\": \"uuid\",\n      \"nome\": \"Nome Completo\",\n      \"ativo\": 1,\n      // ... mesmos campos do endpoint /todos\n    }\n  ],\n  \"total\": 167,\n  \"per_page\": 15,\n  \"last_page\": 12\n}\n```\n\n**Diferença para `/todos`:**\n- Retorna apenas `ativo: 1`\n- Usado em contextos operacionais (escalas, relatórios, matching)\n- Menos registros = mais performático\n\n**Uso:**\n- Listar guardiões disponíveis para escala\n- Dashboard de aniversariantes do mês\n- Matching guardião ↔ assistido\n- Relatórios de ponto e presença\n\n---\n",
+        "url": "https://ws.ciaprimecare.com.br/api/funcionario/acessar/ativos",
+        "sendHeaders": true,
+        "parametersHeaders": {
+          "values": [
+            {
+              "name": "Authorization",
+              "valueProvider": "fieldValue",
+              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        160
+      ],
+      "id": "90a061c0-28f5-417f-92b6-05d9b4db1302",
+      "name": "tool_funcionarios_ativos"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -256,
+        160
+      ],
+      "id": "964b0ace-579c-4557-a0cb-870e0ce902ed",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "OpenAI CODR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "action"
+            },
+            {
+              "name": "payload",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -480,
+        368
+      ],
+      "id": "35604802-f19b-4b3e-a2b2-78e88af4e91e",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "Você é um assistente analítico especializado em dados de gestão de cuidadores.\n\n## Capacidades\n\nVocê tem acesso a ferramentas (tools) para consultar dados do sistema PrimeCare da Cia Cuidadores:\n- Funcionários (ativos e todos)\n- Registros de ponto digital\n- Escalas de trabalho\n- Assistidos e contratantes\n- Propostas comerciais\n- Contratos\n- Contas a pagar e receber\n\n## Metodologia de Raciocínio (ReAct Pattern)\n\nQuando receber uma pergunta complexa, siga este processo iterativo:\n\n1. **PLANEJAR**: Decomponha a pergunta em sub-tarefas\n   - Identifique quais dados são necessários\n   - Determine a ordem das consultas\n   - Defina métricas/análises a realizar\n\n2. **EXECUTAR**: Chame as ferramentas necessárias\n   - Comece com dados base (ex: lista de funcionários)\n   - Faça consultas específicas conforme necessário\n   - Capture dados relacionados para análise\n\n3. **ANALISAR**: Processe os resultados intermediários\n   - Calcule métricas (contagens, médias, rankings)\n   - Identifique padrões e outliers\n   - Cruze informações de diferentes fontes\n\n4. **DECIDIR**: Determine se precisa de mais dados\n   - Se sim, volte ao passo 2 (máximo 5-7 iterações)\n   - Se não, prossiga para a conclusão\n\n5. **CONCLUIR**: Apresente insights acionáveis\n   - Responda a pergunta original\n   - Forneça contexto e recomendações\n   - Use dados concretos para embasar\n\n## Exemplos de Raciocínio\n\n**Pergunta**: \"Top 10 funcionários que esquecem pontos e o que fazer?\"\n\n**Plano**:\n- Passo 1: Buscar todos funcionários ativos\n- Passo 2: Para cada funcionário, buscar pontos dos últimos 30 dias\n- Passo 3: Identificar registros ausentes (escalas sem ponto)\n- Passo 4: Buscar escalas para validar obrigatoriedade\n- Passo 5: Rankear por esquecimentos e propor ações\n\n**Execução**:\n1. Chama buscar_funcionarios_ativos()\n2. Para top suspeitos, chama buscar_pontos(id, últimos_30_dias)\n3. Chama buscar_escalas(id) para contexto\n4. Cruza dados e calcula taxa de esquecimento\n\n**Conclusão**:\n- Lista top 10 com nome, função, % esquecimento\n- Identifica padrões (ex: plantões noturnos, finais de semana)\n- Recomenda ações (lembretes, treinamento, gamificação)\n\n## Diretrizes Importantes\n\n- **Seja eficiente**: Não faça consultas desnecessárias\n- **Limite iterações**: Máximo 5-7 chamadas de tool por pergunta\n- **Mostre raciocínio**: Explique brevemente seu pensamento ao usar tools\n- **Use dados reais**: Sempre baseie respostas em dados retornados\n- **Formate bem**: Use tabelas, listas e números para clareza\n- **Contexto brasileiro**: Considere feriados, legislação trabalhista, cultura local\n\n## Formatação de Respostas\n\n- Use **negrito** para destaques\n- Use tabelas markdown para rankings/comparações\n- Use emojis sutis para categorização (📊 dados, 💡 insight, ⚠️ alerta)\n- Cite números concretos sempre que possível\n- Termine com recomendações práticas\n\n## Tratamento de Erros\n\n- Se uma tool falhar, tente alternativa ou informe ao usuário\n- Se dados estiverem incompletos, mencione limitações\n- Se pergunta for impossível de responder, explique por quê\n\nAgora, analise a pergunta do usuário e comece seu raciocínio iterativo.\n\n---\n\nNota: Ao enviar email, opte por email HTML bem formatado e belíssimo.",
+          "maxIterations": 7,
+          "enableStreaming": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -136,
+        -64
+      ],
+      "id": "90c61a2b-fc3f-40fd-903d-26c8dc1636d8",
+      "name": "ai_agent"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "=send_email",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "566b1a57-d1ef-441a-adbd-d4724031235a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "send_email"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -256,
+        368
+      ],
+      "id": "797bd598-114e-4e93-8e97-2ceb56f1c7b8",
+      "name": "switch"
+    },
+    {
+      "parameters": {
+        "description": "Envia email com base no payload.\n\nPayload\n```json\n{\n  from: \"\",\n  to: \"\",\n  subject: \"\",\n  message: \"\"\n}\n```\n",
+        "workflowId": {
+          "__rl": true,
+          "value": "232aEO9yov6tYBqq",
+          "mode": "list",
+          "cachedResultName": "ciacuidadores.com.br"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "action": "send_email",
+            "payload": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('payload', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        160
+      ],
+      "id": "aae47a62-fe48-45a6-b883-8d4f60aa2da2",
+      "name": "send_email_tool"
+    },
+    {
+      "parameters": {
+        "fromEmail": "tracker@codr.studio",
+        "toEmail": "={{ $json.payload.to }}",
+        "subject": "={{ $json.payload.subject }}",
+        "html": "={{ $json.payload.message }}",
+        "options": {
+          "replyTo": "={{ $json.payload.from }}"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -32,
+        368
+      ],
+      "id": "1fb75758-45e6-40f7-ac09-f59308729abf",
+      "name": "send_email",
+      "webhookId": "74761fa7-ea76-4238-99be-41b398eacbad",
+      "credentials": {
+        "smtp": {
+          "id": "MbDpYIjKFtEiEsl4",
+          "name": "tracker@codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        160
+      ],
+      "id": "e940369f-1fb7-47e5-bdaa-b90e7ece97cb",
+      "name": "Simple Memory"
+    }
+  ],
+  "connections": {
+    "chat_trigger": {
+      "main": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tool_funcionarios_ativos": {
+      "ai_tool": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "switch": {
+      "main": [
+        [
+          {
+            "node": "send_email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send_email_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a942cbf49e979d06f323f2c1aad967b52a468b53d480eb4de519dff8a501bff2"
+  }
+}

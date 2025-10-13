@@ -47,6 +47,7 @@ Accept: application/json
 |--------|----------|--------|-----------|----------|
 | `GET` | `/funcionario/acessar/todos` | - | 720 | Paginado (15/página) |
 | `GET` | `/funcionario/acessar/ativos` | - | 167 | Paginado (15/página) |
+| `GET` | `/funcionario/{id}` | `{id}` (UUID) | 1 | Objeto único |
 
 **Campos principais:**
 - `nome`, `email`, `cpf`, `data_nascimento`
@@ -175,6 +176,12 @@ curl "https://ws.ciaprimecare.com.br/api/funcionario/acessar/ativos" \
   -H "Authorization: Bearer $TOKEN" \
   -H "token: $TOKEN" \
   -H "Accept: application/json" | jq .
+
+# 4. Consultar funcionário específico por ID
+curl "https://ws.ciaprimecare.com.br/api/funcionario/89cef7b1-3e92-4a99-89ca-691d789832f0" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "token: $TOKEN" \
+  -H "Accept: application/json" | jq .
 ```
 
 ---
@@ -202,5 +209,5 @@ curl "https://ws.ciaprimecare.com.br/api/funcionario/acessar/ativos" \
 
 ---
 
-**Última atualização:** 2025-10-12
+**Última atualização:** 2025-10-13
 **Ver README.md para documentação completa**

@@ -1,3 +1,16 @@
+---
+up: [Estudo Preliminar, Projeto de IA para Cia Cuidadores]
+related:
+  - Oportunidades Cia Cuidadores
+  - Análise de Capacidade Financeira: Cia Cuidadores
+  - Relatório de Inteligência Estratégica: Cia Cuidadores
+tags: [cliente, perfil, análise, contexto, stakeholders, capacidade-investimento]
+name: "Perfil do Cliente: Cia Cuidadores"
+description: "Perfil detalhado da Cia Cuidadores incluindo dados corporativos, estrutura operacional, capacidade de investimento (confiança 75%), infraestrutura tecnológica PrimeCare, stakeholders e análise de urgência para transformação digital"
+created_at: "2025-10-09"
+modified_at: "2025-10-13"
+---
+
 # Perfil do Cliente: Cia Cuidadores
 
 ## 1. DADOS CORPORATIVOS
@@ -154,7 +167,7 @@
 ## 9. VOLUME DE OPERAÇÃO
 
 ### Métricas Diárias/Mensais
-- **Candidatos:** 35 inscrições por dia (~1.050/mês)
+- **Candidatos:** 35 inscrições por dia
 - **Relatórios:** 300 relatórios diários (~9.000/mês)
 - **Funcionários:** 150 ativos gerando ponto diário
 - **Famílias:** 1.000+ recebendo serviços
@@ -233,7 +246,3 @@
 - Demonstrações de valor rápidas (quick wins)
 - Suporte contínuo nos primeiros meses
 - Fases incrementais com ROI claro
-
----
-
-**Este perfil consolida toda a inteligência coletada sobre a Cia Cuidadores, servindo como base para desenvolvimento de soluções personalizadas e estratégia comercial.**

@@ -3,7 +3,7 @@
 > **Módulo de Gestão de Recursos Humanos** - Colaboradores, guardiões/cuidadores e equipe administrativa
 
 **Prioridade:** Alta (necessário para escalas, aniversários, matching com assistidos)
-**Última atualização:** 2025-10-12
+**Última atualização:** 2025-10-13
 
 ---
 
@@ -160,7 +160,91 @@ GET /api/funcionario/acessar/todos
 
 ---
 
-### 2. Listar Funcionários Ativos
+### 2. Buscar Funcionário por ID
+
+Retorna os dados completos de um funcionário específico pelo seu UUID.
+
+```
+GET /api/funcionario/{id}
+```
+
+**Autenticação:** Bearer Token (duplo header)
+
+**Parâmetros:**
+- `{id}` (path, required): UUID do funcionário
+
+**Resposta:** Objeto único (não paginado)
+
+```json
+{
+  "id": "89cef7b1-3e92-4a99-89ca-691d789832f0",
+  "nome": "Açucena Oliveira do Nascimento",
+  "email": "2sem@email.com",
+  "cpf": "132.607.206-42",
+  "foto_funcionario": "1ef2e68a-6820-66e4-aa16-024283dc25ae.png",
+  "rg": "MG19452835",
+  "data_nascimento": "1994-08-07",
+  "idade": 0,
+  "funcao_id": "410350a1-19e1-438e-b58a-2a9585cc4-90",
+  "sexo": "F",
+  "num_celular": "(32) 99140-7473",
+  "estado_civil": 2,
+  "cep": "36045228",
+  "logradouro": "Rua Santa Paulina",
+  "num_residencia": 74,
+  "cidade": "Juiz de Fora",
+  "bairro": "Centenário",
+  "estado": "MG",
+  "complemento": "Casa 02",
+  "formacao": 11,
+  "outros_cursos": null,
+  "competencia_tecnica": null,
+  "salario": 1487.13,
+  "forma_pagamento": 3,
+  "numero_conta": "null",
+  "agencia": null,
+  "dia_pagamento": null,
+  "tipo_chave_pix": 2,
+  "chave_pix": "(32) 99942-7930",
+  "data_admissao": "2021-09-16",
+  "indicacao": "Amigo",
+  "tenant_id": 1,
+  "created_at": "2021-07-29T03:00:00.000000Z",
+  "updated_at": "2025-09-18T16:24:40.000000Z",
+  "ativo": 1,
+  "escala": "12x36 diurno",
+  "contrato": "https://ws.ciaprimecare.com.br/storage/contratos/funcionarios/uuid.pdf",
+  "premio": null,
+  "contrato_assinado": 1,
+  "checarLocalizacao": 0,
+  "tem_curso_cia": null,
+  "matricula": 294,
+  "dependentes": [
+    // ... array de dependentes
+  ],
+  "funcao": {
+    // ... objeto funcao
+  }
+}
+```
+
+**Uso:**
+- Consultar detalhes específicos de um funcionário
+- Exibir perfil completo do guardião
+- Validar dados antes de escalar
+- Integração com sistemas externos (ID como chave estrangeira)
+
+**Exemplo de Request:**
+```bash
+curl "https://ws.ciaprimecare.com.br/api/funcionario/89cef7b1-3e92-4a99-89ca-691d789832f0" \
+  -H "Authorization: Bearer {token}" \
+  -H "token: {token}" \
+  -H "Accept: application/json"
+```
+
+---
+
+### 3. Listar Funcionários Ativos
 
 Retorna apenas funcionários com `ativo: 1`.
 

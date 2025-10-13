@@ -1,5 +1,6 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
+import Header from '../components/Header'
 
 const deliverables = [
   {
@@ -75,21 +76,13 @@ function HomePage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-medium text-primary">Projeto Cia Cuidadores</h1>
-              <p className="text-sm text-gray-600 mt-1">por CODR Studio</p>
-            </div>
-            <img
-              src="https://ciacuidadores.com.br/wp-content/themes/naitech_ciacuidadores/img/logo.svg"
-              alt="Cia Cuidadores"
-              className="h-12"
-            />
-          </div>
-        </div>
-      </header>
+      <Header
+        title="Projeto Cia Cuidadores"
+        subtitle="por CODR Studio"
+        breadcrumbItems={[
+          { label: 'Home', path: '/' }
+        ]}
+      />
 
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-primary to-purple-800 text-white py-20">

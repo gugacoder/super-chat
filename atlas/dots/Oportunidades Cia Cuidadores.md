@@ -1,3 +1,16 @@
+---
+up: [[Estudo Preliminar]]
+related:
+  - Perfil do Cliente Cia Cuidadores
+  - Análise Estratégica Cia Cuidadores - Oportunidades de IA e Automação
+  - Pesquisa de Mercado Soluções de IA para Recrutamento na Área de Cuidados
+tags: [oportunidades, soluções, ia, automação, roadmap, análise, quick-wins, priorização]
+name: "Oportunidades: Cia Cuidadores"
+description: "Mapeamento completo de oportunidades de IA e automação identificadas para Cia Cuidadores, incluindo análise de impacto, frameworks de priorização (RICE, Build/Buy/Partner), roadmap em 3 fases e benchmarks de mercado internacional"
+created_at: "2025-10-09"
+modified_at: "2025-10-13"
+---
+
 # Oportunidades: Cia Cuidadores
 
 ## 1. MAPEAMENTO E CLASSIFICAÇÃO DE DORES
@@ -9,19 +22,19 @@
 **Evidência:** 35 candidatos/dia se inscrevem, mas muitos faltam por falta de interação no WhatsApp
 **Criticidade:** Alta
 
-### 1.2 Vendas e Conversão
+### 1.2 Atração e Conversão
 
-**Dor Identificada:** Processo de lead comercial totalmente manual
+**Dor Identificada:** Processo de lead de captação totalmente manual
 **Impacto:** Falta de follow-up sistemático com prospects
-**Evidência:** Raquel não tem tempo para acompanhamento de leads comerciais
+**Evidência:** Raquel não tem tempo para acompanhamento de leads de captação
 **Criticidade:** Média
 
 ### 1.3 Operações e Entrega de Serviços
 
 **Dor Identificada:** Relatórios diários repetitivos com erros de português
 **Impacto:** Comunicação de baixa qualidade com famílias clientes
-**Evidência:** Cuidadores enviam relatórios padronizados 2x/dia com problemas de redação
-**Volume:** 300 relatórios/dia = 9.000/mês
+**Evidência:** Cuidadores enviam relatórios padronizados diariamente com problemas de redação
+**Volume:** Alto volume de relatórios diários
 **Criticidade:** Alta
 
 ### 1.4 Gestão de Pessoas e Qualidade
@@ -32,12 +45,12 @@
 - Entrevistas de 10min se estendem para 20min
 - Reentrevistas frequentes de candidatos não acionados
 - Processo manual de triagem via WhatsApp
-- 35 candidatos/dia = 1.050/mês para processar manualmente
+- 35 candidatos/dia para processar manualmente
 **Criticidade:** CRÍTICA
 
 **Dor Secundária:** Controle de ponto e produtividade
 **Impacto:** Funcionários que não preenchem não recebem prêmios
-**Evidência:** Gestão manual do ponto digital com baixa adesão (~70%)
+**Evidência:** Gestão manual do ponto digital com baixa adesão
 **Criticidade:** Média
 
 ### 1.5 Finanças e Compliance
@@ -58,26 +71,26 @@
 
 ### 2.1 Matriz Impacto vs Esforço
 
-| Oportunidade | Impacto | Esforço | Classificação | Prioridade |
-|--------------|---------|---------|---------------|------------|
-| Automação WhatsApp Recrutamento | Alto | Baixo | Quick Win | 1 |
-| Humanização de Relatórios | Alto | Baixo | Quick Win | 2 |
-| Assistente de Ponto Inteligente | Médio | Baixo | Quick Win | 3 |
-| Dashboard Analítico PrimeCare | Alto | Médio | Estratégico | 4 |
-| Sistema de Matching Inteligente | Muito Alto | Médio | Estratégico | 5 |
-| Automação Follow-up Comercial | Médio | Baixo | Quick Win | 6 |
+| Oportunidade                    | Impacto    | Esforço | Classificação | Prioridade |
+| ------------------------------- | ---------- | ------- | ------------- | ---------- |
+| Automação WhatsApp Recrutamento | Alto       | Baixo   | Quick Win     | 1          |
+| Humanização de Relatórios       | Alto       | Baixo   | Quick Win     | 2          |
+| Lembretes Ponto                 | Médio      | Baixo   | Quick Win     | 3          |
+| Dashboard Analítico PrimeCare   | Alto       | Médio   | Estratégico   | 4          |
+| Sistema de Matching Inteligente | Muito Alto | Médio   | Estratégico   | 5          |
+| Automação Follow-up Comercial   | Médio      | Baixo   | Quick Win     | 6          |
 
 ### 2.2 Modelo RICE (Reach, Impact, Confidence, Effort)
 
 #### Automação WhatsApp Recrutamento
-- **Reach:** 35 candidatos/dia = 1.050/mês
+- **Reach:** 35 candidatos/dia
 - **Impact:** Redução 50% no tempo de triagem
 - **Confidence:** 85% (tecnologia madura)
 - **Effort:** 3 semanas
 - **Score RICE:** 297
 
 #### Humanização de Relatórios
-- **Reach:** 300 relatórios/dia = 9.000/mês
+- **Reach:** Alto volume de relatórios diários
 - **Impact:** Melhoria 70% na qualidade
 - **Confidence:** 90% (IA de texto consolidada)
 - **Effort:** 2 semanas
@@ -91,7 +104,7 @@
 - **Score RICE:** 200
 
 #### Sistema de Matching Inteligente
-- **Reach:** 1.050 candidatos/mês + 1.000 famílias
+- **Reach:** Grande base de currículos + 1.000 famílias
 - **Impact:** Redução 50% no tempo de acionamento
 - **Confidence:** 75% (algoritmo proprietário)
 - **Effort:** 8 semanas
@@ -160,8 +173,8 @@
 
 #### Problema Endereçado
 - Relatórios repetitivos com erros de português
-- Frequência de 2x ao dia
-- 300 relatórios/dia = 9.000/mês
+- Enviados diariamente
+- Alto volume de relatórios diários
 - Impacto na qualidade percebida pelas famílias
 
 #### Abordagem Técnica
@@ -198,11 +211,11 @@
 - Templates personalizados
 - Sistema de envio automatizado
 
-### 3.3 Assistente de Ponto Inteligente
+### 3.3 Sistema de Lembretes Inteligentes (Ponto)
 
 #### Problema Endereçado
 - Gestão manual do ponto digital
-- Baixa adesão (~70%) ao preenchimento
+- Baixa adesão ao preenchimento
 - Impacto na distribuição de prêmios
 - Funcionários desmotivados
 
@@ -234,8 +247,8 @@
    - Alertas de casos críticos
 
 #### Resultados Esperados
-- **Adesão ao Ponto:** De 70% para 95%
-- **Funcionários Premiados:** Aumento de 35%
+- **Adesão ao Ponto:** Melhorar significativamente para 95%
+- **Funcionários Premiados:** Aumento significativo
 - **Tempo de Gestão:** Redução de 80% no tempo de controle manual
 - **Satisfação:** Melhoria na percepção de justiça na premiação
 
@@ -355,19 +368,19 @@
 - Base histórica PrimeCare
 - Qdrant (busca vetorial)
 
-### 4.3 Automação Follow-up Comercial
+### 4.3 Automação Follow-up de Candidato
 
 #### Problema Endereçado
-- Processo de lead comercial totalmente manual
+- Processo de lead de candidato totalmente manual
 - Falta de follow-up sistemático
 - Raquel sem tempo para acompanhamento
-- Perda de oportunidades comerciais
+- Perda de oportunidades e retrabalho
 
 #### Abordagem Técnica
 - **Captura automatizada** de leads
 - **Sequências de follow-up** personalizadas
 - **Qualificação automática** via chatbot
-- **CRM simples** integrado
+- **Dashboard simples** integrado
 
 #### Componentes Necessários
 1. **Captura de leads**
@@ -376,11 +389,12 @@
    - Chatbot para primeira interação
 
 2. **Sistema de follow-up**
-   - Sequências automáticas por WhatsApp/email
+   - Sequências automáticas por WhatsApp/email para nutrição do lead
    - Personalização baseada em perfil
    - Agendamento de visitas/ligações
+   - Confirmação e Lembretes
 
-3. **CRM simplificado**
+1. **Dashboard simplificado**
    - Pipeline visual de leads
    - Histórico de interações
    - Tarefas e lembretes para equipe
@@ -424,8 +438,8 @@
 
 #### Componentes
 - Frontend React/Next.js
-- Backend Python/FastAPI
-- Banco de dados PostgreSQL
+- Backend Python/FastAPI/n8n
+- Banco de dados PostgreSQL/SQLServerExpress
 - Integração completa com PrimeCare
 - App mobile para cuidadores
 
@@ -437,7 +451,7 @@
 - Identificação de novas oportunidades
 
 #### Componentes
-- Treinamento presencial (2 dias)
+- Treinamento presencial
 - Documentação completa
 - Vídeos tutoriais
 - Suporte contínuo
@@ -581,7 +595,7 @@
 - **Taxa de Conversão Candidatos:** De 60% para 85%
 - **Tempo Médio de Triagem:** De 20min para 8min
 - **Qualidade dos Relatórios:** Score NPS de 8+ (famílias)
-- **Adesão ao Ponto:** De 70% para 95%
+- **Adesão ao Ponto:** Melhorar significativamente para 95%
 - **Tempo Liberado Raquel:** 10h/semana
 
 ### 9.2 KPIs Fase 2 (Otimização)
@@ -606,7 +620,7 @@
 Mês 1-2: FASE 1 - QUICK WINS
 ├── Automação WhatsApp Recrutamento (3 semanas)
 ├── Humanização de Relatórios (2 semanas)
-└── Assistente de Ponto Inteligente (2 semanas)
+└── Lembretes Ponto (2 semanas)
 
 Mês 3-6: FASE 2 - OTIMIZAÇÃO
 ├── Dashboard Analítico (6 semanas)

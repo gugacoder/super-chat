@@ -21,8 +21,8 @@
 
 ## Links Relacionados
 
-- [[Perfil do Cliente]] - Informações sobre a empresa
-- [[Oportunidades]] - Integrações planejadas com PrimeCare
+- [[Perfil do Cliente Cia Cuidadores]] - Informações sobre a empresa
+- [[Oportunidades Cia Cuidadores]] - Integrações planejadas com PrimeCare
 
 ---
 

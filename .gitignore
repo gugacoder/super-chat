@@ -79,3 +79,36 @@ Desktop.ini
 *.pid.lock
 *.tgz
 .vscode-test
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+.pyre/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data and temporary files (project-specific)
+.tmp/
+*.json.backup
+*.json.bak
+
+# Credentials and sensitive data
+atlas/dots/Acessos.md.backup
+credentials.json
+secrets.json

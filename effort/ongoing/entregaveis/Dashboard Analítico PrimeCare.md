@@ -78,9 +78,9 @@ Sistema roda automaticamente em segundo plano extraindo dados do PrimeCare:
 
 ┌─────────────┬─────────────┬─────────────┬─────────────┐
 │ Candidatos  │ Entrevistas │ Taxa de     │ Tempo Médio │
-│ Este Mês    │ Agendadas   │ Conversão   │ Contratação │
+│ Últimos 30d │ Agendadas   │ Conversão   │ Contratação │
 │             │             │             │             │
-│   1.050     │     245     │    23,3%    │   18 dias   │
+│     987     │     245     │    24,8%    │   18 dias   │
 │  (+5% mês)  │  (-12% mês) │  (-8% mês)  │  (+3 dias)  │
 └─────────────┴─────────────┴─────────────┴─────────────┘
 ```

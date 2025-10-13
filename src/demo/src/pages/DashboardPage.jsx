@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
+import Header from '../components/Header'
 import primecareApi from '../services/primecareApi'
 
 const conversionData = [
@@ -73,36 +74,29 @@ function DashboardPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-medium text-primary">Dashboard Analítico PrimeCare</h1>
-              <p className="text-sm text-gray-600 mt-1">
-                {loading ? (
-                  <span className="flex items-center gap-2">
-                    <span className="animate-spin material-icons text-sm">refresh</span>
-                    Carregando dados da API...
-                  </span>
-                ) : error ? (
-                  <span className="text-red-600">❌ {error}</span>
-                ) : (
-                  <span className="text-green-600">✅ Dados em tempo real da API PrimeCare</span>
-                )}
-              </p>
-            </div>
-            <img
-              src="https://ciacuidadores.com.br/wp-content/themes/naitech_ciacuidadores/img/logo.svg"
-              alt="Cia Cuidadores"
-              className="h-12"
-            />
-          </div>
-        </div>
-      </header>
+      <Header
+        title="Dashboard Analítico PrimeCare"
+        subtitle={
+          loading ? (
+            <span className="flex items-center gap-2">
+              <span className="animate-spin material-icons text-sm">refresh</span>
+              Carregando dados da API...
+            </span>
+          ) : error ? (
+            <span className="text-red-600">❌ {error}</span>
+          ) : (
+            <span className="text-green-600">✅ Dados em tempo real da API PrimeCare</span>
+          )
+        }
+        breadcrumbItems={[
+          { label: 'Home', path: '/' },
+          { label: 'Dashboard Analítico', path: '/analytics-dashboard' }
+        ]}
+      />
 
       {/* Tabs Navigation */}
       <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4">
+        <div className="max-w-6xl mx-auto px-4">
           <nav className="flex gap-2 -mb-px">
             {tabs.map((tab) => (
               <button
@@ -123,7 +117,7 @@ function DashboardPage() {
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-6xl mx-auto px-4 py-8">
         {loading ? (
           <LoadingState />
         ) : error ? (
@@ -139,20 +133,9 @@ function DashboardPage() {
         ) : null}
       </div>
 
-      {/* Back Button */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <button
-          onClick={() => window.history.back()}
-          className="flex items-center gap-2 text-primary hover:text-purple-800 font-medium transition-colors"
-        >
-          <span className="material-icons">arrow_back</span>
-          Voltar para Home
-        </button>
-      </div>
-
       {/* Footer */}
       <footer className="bg-gray-800 text-white py-8 mt-16">
-        <div className="max-w-7xl mx-auto px-4 text-center">
+        <div className="max-w-6xl mx-auto px-4 text-center">
           <p className="text-sm">
             © 2025 Cia Cuidadores | Desenvolvido por <span className="text-accent font-medium">CODR Studio</span>
           </p>
