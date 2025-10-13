@@ -1,6 +1,9 @@
 ---
 up: []
-related: []
+related:
+  - Plano de Implementação
+  - Dores e Soluções
+  - Arquitetura de Soluções
 tags: [projeto, ia, automação, visão-geral, índice]
 name: "Projeto de IA para Cia Cuidadores"
 description: "Visão macro do projeto de transformação digital com IA para a Cia Cuidadores"
@@ -18,13 +21,16 @@ modified_at: "2025-10-13"
 
 ## Estrutura do Projeto
 
-Este projeto está organizado em duas perspectivas complementares:
+Este projeto está organizado em três perspectivas complementares:
+
+### [[Dores e Soluções]]
+O que resolve: problemas do negócio mapeados para 8 soluções específicas.
+
+### [[Plano de Implementação]]
+Em que ordem: sequência lógica de implementação por fases com dependências técnicas.
 
 ### [[Arquitetura de Soluções]]
 Como funciona tecnicamente: plataforma, agentes IA e processos orquestrados.
-
-### [[Dores e Soluções]]
-O que resolve: problemas do negócio mapeados para 7 soluções específicas.
 
 ## Status Atual
 
@@ -38,17 +44,17 @@ O que resolve: problemas do negócio mapeados para 7 soluções específicas.
 
 ## Roadmap
 
-### Fase 1 (Meses 1-2): Quick Wins
+### Fase 1: Quick Wins
 - Recrutamento WhatsApp
 - Humanização de relatórios
 - Dashboard básico
 
-### Fase 2 (Meses 3-6): Otimização
+### Fase 2: Otimização
 - Analytics + Chat IA
 - Matching inteligente
 - Assistente de expectativas
 
-### Fase 3 (Meses 7-12): Expansão
+### Fase 3: Expansão
 - Automação comercial
 - Plataforma integrada
 - Treinamento equipe
@@ -56,6 +62,7 @@ O que resolve: problemas do negócio mapeados para 7 soluções específicas.
 ---
 
 **Documentação completa:**
-- Arquitetura técnica → [[Arquitetura de Soluções]]
+- Sequência de implementação → [[Plano de Implementação]]
 - Casos de uso → [[Dores e Soluções]]
+- Arquitetura técnica → [[Arquitetura de Soluções]]
 - API reference → `primecare-api/`

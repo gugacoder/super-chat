@@ -1,6 +1,7 @@
 ---
 up: [Projeto de IA para Cia Cuidadores]
 related:
+  - Plano de Implementação
   - Recrutamento Automatizado
   - Memória de Entrevista
   - Dashboard Analítico
@@ -15,7 +16,9 @@ created_at: "2025-10-13"
 modified_at: "2025-10-13"
 ---
 
-# Dores Identificadas
+# Dores e Soluções
+
+> **Sequência de implementação:** Consulte o [[Plano de Implementação]] para ver a ordem lógica por fases.
 
 ## Índice de Soluções
 
