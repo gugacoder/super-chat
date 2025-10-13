@@ -96,6 +96,26 @@ with open('file.md', 'w', encoding='utf-8') as f:
 "
 ```
 
+**MCP Tools Development:**
+```bash
+# Setup n8n MCP server
+cd mcp-tools/n8n
+npm install
+cp .env.example .env  # Configure N8N_BASE_URL and N8N_API_KEY
+
+# Setup Postman MCP server
+cd mcp-tools/postman
+npm install
+cp .env.example .env  # Configure POSTMAN_API_KEY
+
+# Test MCP servers (requires configured .env)
+node mcp-tools/n8n/server.js
+node mcp-tools/postman/server.js
+
+# View MCP configuration
+cat .mcp.json
+```
+
 ### LYT Best Practices
 
 - **Atomicity**: One main idea per dot/note
@@ -153,7 +173,21 @@ When starting work, consult these resources based on task type:
 1. `effort/on/Oportunidades.md` - Detailed opportunities with market benchmarks
 2. `effort/on/Perfil do Cliente.md` - Client requirements and context
 3. `effort/on/Precificação.md` - Solution pricing structure
-4. `calendar/2025-10-09-Prompt para o Manus.md` - Latest strategic discussions
+4. `effort/on/Entregaveis.md` - Implementation progress dashboard
+5. `effort/on/entregaveis/` - Individual solution specifications:
+   - `Automação WhatsApp Recrutamento.md` - Bot specs and flows
+   - `Humanização de Relatórios.md` - AI rewriter configuration
+   - `Assistente de Ponto Inteligente.md` - Attendance tracking automation
+   - `Dashboard Analítico PrimeCare.md` - BI dashboard requirements
+   - `Sistema de Matching Inteligente.md` - AI matching algorithm
+   - `Automação Follow-up Comercial.md` - Commercial automation
+6. `calendar/2025-10-09-Prompt para o Manus.md` - Latest strategic discussions
+
+**Deliverables Structure:**
+- Each solution has 3 phases: Setup (infrastructure), MVP (core features), Production (optimization)
+- Tracks dependencies on PrimeCare API endpoints
+- Links to relevant technical documentation
+- Includes cost estimates and ROI projections
 
 ### For Business Context
 1. `README.md` - Company overview and challenges
@@ -174,6 +208,59 @@ When starting work, consult these resources based on task type:
 - PrimeCare API/webhooks (primary system)
 - WhatsApp Business API
 - Social media APIs (Instagram, Facebook)
+
+## MCP Tools Integration
+
+This repository includes custom MCP (Model Context Protocol) servers for external API integrations, enabling AI-assisted automation development.
+
+### Available MCP Servers
+
+**n8n MCP Server** (`mcp-tools/n8n/`)
+- Complete n8n API integration with workflow management
+- Schema exploration and field projection capabilities
+- Smart caching with 15-minute TTL for performance
+- File upload/download for workflow data exchange
+- Base64 encoding for small files (<10MB)
+- Multipart/form-data for large file uploads
+- See `mcp-tools/n8n/README.md` for complete documentation
+
+**Postman MCP Server** (`mcp-tools/postman/`)
+- Manage workspaces, collections, and environments programmatically
+- Create and run monitors for continuous API testing
+- Mock server creation for frontend development without backend
+- Full CRUD operations on all Postman resources
+- See `mcp-tools/postman/README.md` for complete documentation
+
+**MSSQL MCP Server** (`mcp-tools/mssql/`)
+- Direct database integration (configuration required)
+- Referenced in `.mcp.json` but setup needed
+
+### Using MCP Tools
+
+MCP servers are configured in `.mcp.json` and run as Node.js processes:
+
+```bash
+# List available MCP servers
+cat .mcp.json
+
+# Each server runs via stdio protocol
+node mcp-tools/n8n/server.js      # n8n operations
+node mcp-tools/postman/server.js  # Postman operations
+```
+
+**Configuration**: Each tool requires a `.env` file in its directory:
+- Copy `.env.example` to `.env` in the tool's folder
+- Add your API keys and credentials
+- Never commit `.env` files (already in `.gitignore`)
+
+**Example n8n setup:**
+```bash
+cd mcp-tools/n8n
+cp .env.example .env
+# Edit .env with: N8N_BASE_URL and N8N_API_KEY
+npm install
+node server.js
+```
 
 ## Security and Sensitive Data
 
@@ -236,13 +323,50 @@ Both `Authorization: Bearer {token}` AND `token: {token}` are mandatory. This is
 - **Caching**: Recommended TTL of 5-15 minutes for large datasets
 - **Security**: Production system - GET endpoints only documented (no POST/PUT/DELETE)
 
-## Notes on Repository State
+## Implementation Status
 
-- **Current Phase**: Active API documentation and integration planning
-- **Main Work**: PrimeCare API mapping (effort/on/primecare-api/)
-- **Code Status**: Empty `src/` directory - implementation will follow documentation
-- **Deliverables**: Tracked in `effort/on/Entregaveis.md` with 3-phase roadmap
-- **Documentation**: Strategic analysis, business cases, and technical specifications
+### Current Phase: Documentation and Planning (Phase 0)
+
+**Completed:**
+- ✅ All 18 PrimeCare API endpoints fully documented
+- ✅ 6 module-specific documentation files (75 KB total)
+- ✅ Business cases and pricing models defined
+- ✅ MCP tools configured for n8n and Postman integration
+- ✅ Three-phase roadmap established
+
+**Code Status:**
+- `src/` directory is **intentionally empty** - no production code yet
+- All development is currently in planning and documentation phase
+- Ready to begin Phase 1 implementations
+
+### Next Phase: Phase 1 Implementation (Quick Wins)
+
+When beginning implementation, create code in `src/` following this structure:
+
+```
+src/
+├── whatsapp-bot/          # START HERE - WhatsApp recruitment automation
+│   ├── n8n-workflows/     # n8n workflow JSON exports
+│   ├── templates/         # Message templates
+│   └── README.md
+├── report-humanizer/      # Daily report AI rewriter
+│   ├── prompts/           # GPT-4 prompt templates
+│   ├── api/               # Integration with PrimeCare
+│   └── README.md
+├── attendance-assistant/  # Intelligent attendance reminders
+│   └── README.md
+└── scripts/               # Utility scripts for setup/deployment
+```
+
+**Implementation Order (Phase 1):**
+1. **Week 1-3**: WhatsApp recruitment bot (`src/whatsapp-bot/`)
+2. **Week 4-5**: Report humanizer (`src/report-humanizer/`)
+3. **Week 6-7**: Attendance assistant (`src/attendance-assistant/`)
+
+**Deliverables Tracking:**
+- Detailed progress in `effort/on/Entregaveis.md`
+- Each solution has spec in `effort/on/entregaveis/{solution-name}.md`
+- See `effort/on/primecare-api/` for complete API reference
 
 ## File Naming Conventions
 
@@ -286,5 +410,5 @@ with open('file.md', 'w', encoding='utf-8') as f:
 
 ---
 
-**Last updated**: 2025-10-12 (Enhanced with PrimeCare API documentation and Quick Start Guide)
+**Last updated**: 2025-10-12 (Enhanced with MCP tools, implementation roadmap, and deliverables structure)
 **Repository maintained by**: CODR Studio for Cia Cuidadores digital transformation project
