@@ -19,6 +19,6 @@ modified_at: "2025-10-13"
 - [[Oportunidades Cia Cuidadores]]
 - [[Perfil do Cliente Cia Cuidadores]]
 - [[Pesquisa de Mercado Soluções de IA para Recrutamento na Área de Cuidados]]
-- [[Relatório de Inteligência Estratégica: Cia Cuidadores]]
-- [[Análise de Capacidade Financeira: Cia Cuidadores]]
+- [[Relatório de Inteligência Estratégica - Cia Cuidadores]]
+- [[Análise de Capacidade Financeira - Cia Cuidadores]]
 - [[Análise Estratégica Cia Cuidadores - Oportunidades de IA e Automação]]
