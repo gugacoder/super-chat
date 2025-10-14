@@ -118,7 +118,7 @@ Este repositório está organizado para facilitar a navegação e o desenvolvime
 - **`src/`** - Códigos-fonte dos sistemas desenvolvidos
 - **`x/`** - Anexos, imagens e documentos extras
 
-Para entender melhor a metodologia de organização utilizada neste projeto, consulte [`atlas/maps/About.md`](atlas/maps/About.md).
+Para entender melhor a metodologia de organização utilizada neste projeto, consulte [`atlas/maps/About.md`](atlas/About.md).
 
 ## ROI Esperado
 

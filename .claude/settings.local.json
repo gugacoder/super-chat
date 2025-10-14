@@ -6,5 +6,10 @@
     ],
     "deny": [],
     "ask": []
-  }
+  },
+  "disabledMcpjsonServers": [
+    "mssql",
+    "n8n",
+    "postman"
+  ]
 }

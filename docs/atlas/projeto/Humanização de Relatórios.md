@@ -39,10 +39,10 @@ Valida qualidade (acurácia, tom, completude)
         ↓
         [1ª TENTATIVA] Retry automático com feedback (até 2x)
         ↓
-        [2ª TENTATIVA] Notifica Raquel via WhatsApp + dashboard
+        [2ª TENTATIVA] Notifica responsável via WhatsApp + dashboard
             "⚠️ Relatório de [Assistido] precisa de atenção"
         ↓
-        ├─ Raquel revisa em 30 min → Envia versão revisada
+        ├─ Responsável revisa em 30 min → Envia versão revisada
         └─ Não revisado em 30 min → Envia original + disclaimer
             (família não pode ficar sem relatório)
 ```
@@ -238,13 +238,13 @@ Agente 2 reprova relatório
     └─ ❌ Ainda reprovado: Vai para Fase 2
 
 [FASE 2 - Intervenção Humana]
-Sistema notifica Raquel IMEDIATAMENTE via WhatsApp:
+Sistema notifica responsável IMEDIATAMENTE via WhatsApp:
     "⚠️ Relatório de [Nome do Assistido] precisa de atenção urgente"
     [Link para dashboard de revisão]
     ↓
     Timer: 30 minutos
     ↓
-    ├─ Raquel revisa e aprova/edita: Envia versão revisada
+    ├─ Responsável revisa e aprova/edita: Envia versão revisada
     └─ Timeout (30 min): Vai para Fase 3
 
 [FASE 3 - Fallback]
@@ -352,7 +352,7 @@ Cada família escolhe seu canal preferido:
 
 ❌ **Operação:**
 - 300 relatórios/dia impossíveis de revisar
-- Raquel gasta 5h/semana respondendo dúvidas
+- Responsável gasta 5h/semana respondendo dúvidas
 - 15% das famílias reclamam da comunicação
 - Tempo mal investido: 750h/mês em redação manual
 
@@ -374,7 +374,7 @@ Cada família escolhe seu canal preferido:
 
 ✅ **Operação:**
 - 94%+ aprovados automaticamente
-- Raquel revisa apenas 1-2% dos casos
+- Responsável revisa apenas 1-2% dos casos
 - Tempo liberado: 375h/mês
 - Reclamações reduzidas em 70%
 
@@ -429,7 +429,7 @@ PRÓXIMOS ENVIOS
 └─ 20h00 - 23 relatórios (plantão 24h)
 ```
 
-### Alertas Inteligentes
+### **Alertas Inteligentes**
 
 O sistema identifica automaticamente:
 - **Mudanças de padrão** (ex: assistido que sempre come bem recusa 2 refeições)
@@ -438,7 +438,7 @@ O sistema identifica automaticamente:
 - **Quedas ou acidentes**
 - **Alterações comportamentais**
 
-**Notificação imediata para Raquel:**
+**Notificação imediata para o responsável:**
 ```
 ⚠️ ALERTA MÉDIO - Dona Maria Silva
 
@@ -449,63 +449,3 @@ Contexto: Nos últimos 7 dias, alimentação estava normal
 Ação sugerida: Contatar família e monitorar temperatura
 Cuidador: João Silva
 ```
-
----
-
-## Resultados Esperados
-
-| Métrica | Antes | Depois | Melhoria |
-|---------|-------|--------|----------|
-| Tempo por relatório | 5-8 min | 2-3 min | **-50%** |
-| Erros de português | ~70% | <1% | **-95%** |
-| Reclamações | 15%/mês | 4%/mês | **-70%** |
-| Tempo liberado | - | 375h/mês | - |
-| NPS famílias | 5-6 | 8+ | **+40%** |
-| Taxa de aprovação IA | - | 94% | - |
-| Tempo de processamento | - | 8 seg | - |
-| Ligações de esclarecimento | 100% | 20% | **-80%** |
-
----
-
-## Custos e ROI
-
-**Investimento:**
-- Setup: R$ 1.200 (uma vez)
-- Operacional: R$ 280/mês (API OpenAI GPT-4)
-
-**Retorno:**
-- Economia de tempo: 375h/mês × R$ 15/h = R$ 5.625/mês
-- Retenção de clientes: 2-3 clientes/ano = R$ 24k-36k/ano
-- Redução de retrabalho: 4h/semana Raquel = R$ 960/mês
-
-**Payback:** 1-2 meses
-
----
-
-## Implementação
-
-### Fase 1 - Setup (2 semanas)
-- Configurar orquestrador (n8n)
-- Criar prompts GPT-4 (Agente 1 e 2)
-- Integração com PrimeCare
-- Setup WhatsApp Business API
-- Criar templates de PDF
-
-### Fase 2 - MVP (3 semanas)
-- Sistema de dois agentes funcionando
-- Estratégia híbrida de validação
-- Envio automático (WhatsApp + Email)
-- Dashboard básico de monitoramento
-- **Piloto com 15-20 assistidos**
-
-### Fase 3 - Produção (2 semanas)
-- Escalar para 186 assistidos
-- Sistema de feedback das famílias
-- Alertas inteligentes completos
-- Relatórios semanais automatizados
-- Treinamento da equipe
-
----
-
-**Última atualização:** 2025-10-13
-**Status:** Em planejamento

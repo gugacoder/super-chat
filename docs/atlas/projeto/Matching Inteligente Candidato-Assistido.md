@@ -12,11 +12,11 @@ modified_at: "2025-10-13"
 
 ## Visão Geral
 
-Sistema de recomendação que analisa automaticamente a base de 4.487 candidatos e sugere os 5 melhores matches para cada novo assistido. Em vez de Raquel procurar manualmente por horas, ela preenche um formulário simples, o sistema processa em background (2-5 minutos), e retorna candidatos ranqueados com explicação do porquê cada um é uma boa escolha.
+Sistema de recomendação que analisa automaticamente a base de 4.487 candidatos e sugere os 5 melhores matches para cada novo assistido. Em vez do responsável procurar manualmente por horas, ele preenche um formulário simples, o sistema processa em background (2-5 minutos), e retorna candidatos ranqueados com explicação do porquê cada um é uma boa escolha.
 
 **Conceito:** Transformar "procurar agulha no palheiro" em "receber os melhores candidatos já filtrados e explicados".
 
-**Modelo:** Assíncrono - Raquel solicita, sistema processa em background, notifica quando pronto.
+**Modelo:** Assíncrono - Responsável solicita, sistema processa em background, notifica quando pronto.
 
 ---
 
@@ -30,14 +30,14 @@ Detalhamento de [[Dores e Soluções]].
 
 Situação atual:
 - Base com 4.487 currículos + anos de histórico operacional
-- Seleção feita manualmente por Raquel baseada em intuição e memória
+- Seleção feita manualmente baseada em intuição e memória
 - Tempo: 2-4 horas procurando candidato adequado
 - Sem sistema inteligente de matching ou recomendação
 - Dados históricos sem uso analítico ou preditivo
 - Nenhuma automação na alocação ou decisão de recursos
 
 Impacto:
-- Raquel sobrecarregada procurando candidatos
+- Responsável sobrecarregado procurando candidatos
 - Decisões baseadas em memória (limitada)
 - Potencial desperdiçado da base de dados
 - Dificuldade em cumprir meta de 48h
@@ -49,7 +49,7 @@ Impacto:
 
 **Sistema de recomendação inteligente que sugere candidatos ideais para cada assistido.**
 
-Raquel preenche perfil do assistido (5 minutos), sistema analisa toda a base em background (2-5 minutos), retorna top 5 candidatos ranqueados com justificativa.
+Responsável preenche perfil do assistido (5 minutos), sistema analisa toda a base em background (2-5 minutos), retorna top 5 candidatos ranqueados com justificativa.
 
 ---
 
@@ -57,7 +57,7 @@ Raquel preenche perfil do assistido (5 minutos), sistema analisa toda a base em 
 
 ### Fase 1: Solicitação (5 minutos)
 
-**Raquel preenche formulário:**
+**Responsável preenche formulário:**
 
 ```
 ┌─────────────────────────────────────────┐
@@ -119,13 +119,13 @@ Raquel preenche perfil do assistido (5 minutos), sistema analisa toda a base em 
 └─────────────────────────────────────────┘
 ```
 
-Raquel pode fechar a tela e fazer outras coisas.
+Responsável pode fechar a tela e fazer outras coisas.
 
 ---
 
 ### Fase 2: Processamento (2-5 minutos - Background)
 
-Sistema trabalha em background enquanto Raquel faz outras atividades:
+Sistema trabalha em background enquanto o responsável faz outras atividades:
 
 **O que está acontecendo:**
 1. 🔍 Filtrando 4.487 candidatos por critérios eliminatórios:
@@ -159,7 +159,7 @@ Sistema trabalha em background enquanto Raquel faz outras atividades:
 
 ### Fase 3: Notificação (Quando pronto)
 
-**Raquel recebe notificação em dois canais:**
+**Responsável recebe notificação em dois canais:**
 
 **📱 WhatsApp (imediato):**
 ```
@@ -190,7 +190,7 @@ Top 5 candidatos com score 87%+ disponíveis.
 
 ---
 
-### Fase 4: Resultados (Quando Raquel acessar)
+### Fase 4: Resultados (Quando o responsável acessar)
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -421,7 +421,7 @@ Score Total =
 
 ### 🔔 Notificações
 
-**Para Raquel:**
+**Para o responsável:**
 
 **🔴 Crítica (tempo real):**
 ```
@@ -454,7 +454,7 @@ Taxa de aceitação: 80%
 
 ### 💬 Insights + Chat
 
-**Perguntas que Raquel pode fazer:**
+**Perguntas que o responsável pode fazer:**
 
 ```
 👤 "Por que Maria Santos teve score 94%?"
@@ -565,9 +565,9 @@ Taxa de aceitação: 80%
 
 ```
 09h00 - Cliente liga (urgente, mãe com Alzheimer)
-09h05 - Raquel preenche formulário e solicita match
+09h05 - Responsável preenche formulário e solicita match
 09h08 - Sistema notifica: "Match pronto!"
-09h10 - Raquel vê que Maria Santos tem 94% + disponível hoje
+09h10 - Responsável vê que Maria Santos tem 94% + disponível hoje
 09h12 - Aciona Maria via WhatsApp (integra com Recrutamento)
 09h45 - Maria aceita
 10h30 - Maria já está no local do assistido
@@ -583,12 +583,12 @@ Taxa de aceitação: 80%
 **Cenário:** 3 clientes ligaram durante a manhã
 
 ```
-14h00 - Raquel tem 3 demandas acumuladas
+14h00 - Responsável tem 3 demandas acumuladas
 14h10 - Solicita 3 matches de uma vez (batch)
 14h15 - Match 1 pronto (Dona Maria - Alzheimer)
 14h17 - Match 2 pronto (Sr. José - Parkinson)
 14h18 - Match 3 pronto (Sra. Ana - Diabetes)
-14h30 - Raquel revisou os 3 e acionou candidatos
+14h30 - Responsável revisou os 3 e acionou candidatos
 15h00 - 2 candidatos já aceitaram, 1 em negociação
 ```
 
@@ -599,13 +599,13 @@ Taxa de aceitação: 80%
 
 ### Caso 3: Match preventivo (planejamento estratégico)
 
-**Cenário:** Raquel antecipa demanda da semana seguinte
+**Cenário:** Responsável antecipa demanda da semana seguinte
 
 ```
-Sex 16h00 - Raquel sabe que segunda tem 2 clientes novos
+Sex 16h00 - Responsável sabe que segunda tem 2 clientes novos
 Sex 16h10 - Solicita 2 matches antecipados
 Sex 16h17 - Ambos concluídos, candidatos salvos
-Seg 09h00 - Cliente 1 liga, Raquel JÁ TEM top 5 pronto
+Seg 09h00 - Cliente 1 liga, responsável JÁ TEM top 5 pronto
 Seg 09h05 - Aciona imediatamente
 Seg 10h30 - Candidato aceita e vai começar hoje
 ```
@@ -684,10 +684,10 @@ Seg 10h30 - Candidato aceita e vai começar hoje
 
 ## Benefícios do Modelo Assíncrono
 
-### Para Raquel:
-✅ **Não fica presa esperando** - Pode fazer outras coisas enquanto processa
+### Para o responsável:
+✅ **Não fica preso esperando** - Pode fazer outras coisas enquanto processa
 ✅ **Solicita múltiplos matches de uma vez** - Sistema processa em paralelo
-✅ **Notificada quando pronto** - Não precisa ficar checando
+✅ **Notificado quando pronto** - Não precisa ficar checando
 ✅ **Análise mais profunda** - Sistema tem tempo para análise completa
 ✅ **Menos ansiedade** - Não vê tela de "carregando..." por 5 minutos
 
@@ -707,7 +707,7 @@ Seg 10h30 - Candidato aceita e vai começar hoje
 | Taxa aceitação 1º candidato | ??? | 60% | 75% |
 | Taxa permanência (6+ meses) | ??? | 70% | 80% |
 | NPS famílias (qualidade match) | ??? | 8.0 | 8.5 |
-| Uso sistema por Raquel | 0% | 80% | 95% |
+| Uso do sistema | 0% | 80% | 95% |
 | Cumprimento meta 48h | ??? | 90% | 95% |
 
 ---
@@ -807,7 +807,7 @@ Seg 10h30 - Candidato aceita e vai começar hoje
 ### Retorno:
 
 **Economia de tempo:**
-- Raquel economiza 2-3h por match
+- Responsável economiza 2-3h por match
 - 5 matches/semana × 2.5h = 12.5h/semana economizadas
 - 50h/mês × R$ 80/h = **R$ 4.000/mês**
 
@@ -831,7 +831,7 @@ Seg 10h30 - Candidato aceita e vai começar hoje
 
 ---
 
-## Validações Necessárias com Raquel
+## Validações Necessárias
 
 Antes de desenvolver, validar:
 
@@ -853,7 +853,7 @@ Antes de desenvolver, validar:
 ### 4. Integração:
 - [ ] Após escolher candidato, o que acontece?
 - [ ] Integra com Recrutamento Automatizado (WhatsApp)?
-- [ ] Ou Raquel liga/aciona manualmente?
+- [ ] Ou responsável liga/aciona manualmente?
 
 ### 5. Notificações:
 - [ ] Prefere notificação WhatsApp, dashboard ou ambos?
@@ -867,7 +867,7 @@ Antes de desenvolver, validar:
 ### ❌ Situação Atual (Manual)
 
 ```
-Raquel procurando candidato:
+Busca manual de candidato:
 ├─ Abre 4.487 currículos no PrimeCare
 ├─ Tenta lembrar quem tem experiência com condição X
 ├─ Filtra mentalmente por região
@@ -882,7 +882,7 @@ Taxa de acerto: Desconhecida
 ### ✅ Com Sistema de Matching
 
 ```
-Raquel usando matching inteligente:
+Usando matching inteligente:
 ├─ Preenche formulário (5 minutos)
 ├─ Sistema analisa 4.487 candidatos (3 minutos em background)
 ├─ Recebe notificação com top 5 ranqueados
@@ -898,7 +898,7 @@ Taxa de acerto: Mensurável e otimizável (meta 75% 1º candidato)
 ### Benefícios Qualitativos:
 
 **Confiança:**
-- Raquel sabe POR QUÊ cada candidato é recomendado
+- Responsável sabe POR QUÊ cada candidato é recomendado
 - Decisões justificáveis (não só "achei que seria bom")
 
 **Justiça:**
@@ -912,7 +912,7 @@ Taxa de acerto: Mensurável e otimizável (meta 75% 1º candidato)
 - Otimização contínua
 
 **Escalabilidade:**
-- Raquel pode gerenciar mais matches simultaneamente
+- Responsável pode gerenciar mais matches simultaneamente
 - Equipe pode crescer usando o mesmo sistema
 - Conhecimento não fica centralizado em uma pessoa
 
@@ -920,7 +920,7 @@ Taxa de acerto: Mensurável e otimizável (meta 75% 1º candidato)
 
 ## Próximos Passos
 
-1. **Validar especificação** com Raquel (reunião 45min)
+1. **Validar especificação** com stakeholder (reunião 45min)
 2. **Mapear dados disponíveis** vs necessários (checklist)
 3. **Prototipar interface** (mockup Figma - 2 dias)
 4. **Decidir abordagem técnica** (agente IA vs algoritmo tradicional)

@@ -101,7 +101,7 @@ Sistema de alertas proativos enviados via WhatsApp ou interface da plataforma qu
 
 **Exemplo:**
 ```
-📱 WhatsApp para Raquel:
+📱 WhatsApp para o responsável:
 
 ⚠️ ALERTA MÉDIO - Relatório
 
@@ -136,7 +136,7 @@ Interface conversacional com IA que permite fazer perguntas sobre dados do Prime
 
 **Pergunta simples:**
 ```
-👤 Raquel: "Quantos candidatos se inscreveram esta semana?"
+👤 Responsável: "Quantos candidatos se inscreveram esta semana?"
 
 🤖 IA: "Foram 142 candidatos de segunda a hoje (sexta).
       Isso representa um aumento de 23% em relação à
@@ -145,7 +145,7 @@ Interface conversacional com IA que permite fazer perguntas sobre dados do Prime
 
 **Pergunta complexa:**
 ```
-👤 Raquel: "Qual guardião tem melhor taxa de satisfação
+👤 Responsável: "Qual guardião tem melhor taxa de satisfação
           das famílias nos últimos 3 meses?"
 
 🤖 IA: "Analisando os relatórios dos últimos 3 meses:
@@ -166,7 +166,7 @@ Interface conversacional com IA que permite fazer perguntas sobre dados do Prime
 ```
 🤖 IA (notificação matinal):
 
-"Bom dia, Raquel! Alguns insights de hoje:
+"Bom dia! Alguns insights de hoje:
 
 📈 Recrutamento está 30% acima da média mensal
 ⚠️ Taxa de no-show subiu de 25% para 32% esta semana
@@ -329,7 +329,7 @@ Cada solução documenta em seu próprio arquivo como utiliza os 4 módulos da p
 
 ## Personas e Casos de Uso
 
-### Raquel (Administradora)
+### Responsável pela Administração
 
 **Manhã (08h):**
 1. Abre **Dashboard** → Vê resumo do dia
