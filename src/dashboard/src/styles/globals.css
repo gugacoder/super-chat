@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-900;
+  }
+
+  * {
+    @apply box-border;
+  }
+}
+
+@layer components {
+  /* Customização para blocos de código ASCII */
+  .prose pre {
+    @apply overflow-x-auto;
+    font-family: 'Courier New', Courier, monospace;
+  }
+
+  .prose code {
+    @apply text-sm;
+  }
+
+  /* Customização para tabelas */
+  .prose table {
+    @apply w-full;
+  }
+}
