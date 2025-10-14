@@ -1,0 +1,769 @@
+[
+  {
+    "id": 1,
+    "candidato_id": 1,
+    "candidato_nome": "Liz Souza",
+    "data_entrevista": "2025-10-12",
+    "entrevistador": "Ígor Saraiva",
+    "avaliacao": {
+      "comunicacao": 2,
+      "experiencia": 1,
+      "empatia": 5,
+      "disponibilidade": 5,
+      "apresentacao": 1
+    },
+    "pontos_fortes": [
+      "Flexibilidade de horários",
+      "Experiência comprovada com idosos",
+      "Boa comunicação",
+      "Formação técnica"
+    ],
+    "pontos_atencao": [],
+    "observacoes": "Eos dolores aperiam voluptatem corrupti. Debitis architecto sit aspernatur adipisci aspernatur libero reiciendis corrupti. Itaque ab vero labore occaecati similique consequuntur.",
+    "recomendacao": "nao_contratar",
+    "status": "realizada"
+  },
+  {
+    "id": 2,
+    "candidato_id": 2,
+    "candidato_nome": "Sr. Calebe Batista",
+    "data_entrevista": "2025-10-05",
+    "entrevistador": "Paulo Pereira",
+    "avaliacao": {
+      "comunicacao": 4,
+      "experiencia": 1,
+      "empatia": 4,
+      "disponibilidade": 1,
+      "apresentacao": 1
+    },
+    "pontos_fortes": [
+      "Flexibilidade de horários",
+      "Boa comunicação"
+    ],
+    "pontos_atencao": [
+      "Pouca experiência com demências"
+    ],
+    "observacoes": "Cum nam ducimus eveniet tenetur maxime nesciunt corrupti occaecati. Expedita veniam nulla repellendus. Id sunt quidem repellendus ullam reiciendis.",
+    "recomendacao": "contratar",
+    "status": "realizada",
+    "transcricao": "Tempora ab nam odit expedita occaecati molestiae fugit earum. Animi qui itaque enim eaque accusantium soluta delectus facilis ipsam. Voluptate blanditiis dolores velit sed aut velit eius.\nLabore fugit iure ipsa esse odio eaque voluptatum. Nisi deserunt alias eveniet. Rerum ducimus ullam optio dignissimos neque.\nSaepe cumque incidunt neque voluptatibus ex eaque maxime voluptatem ut. Sapiente occaecati laudantium magni. Repudiandae accusantium beatae."
+  },
+  {
+    "id": 3,
+    "candidato_id": 3,
+    "candidato_nome": "Maria Alice Costa",
+    "data_entrevista": "2025-08-21",
+    "entrevistador": "Gúbio Braga",
+    "avaliacao": {
+      "comunicacao": 1,
+      "experiencia": 5,
+      "empatia": 2,
+      "disponibilidade": 5,
+      "apresentacao": 4
+    },
+    "pontos_fortes": [
+      "Flexibilidade de horários",
+      "Formação técnica"
+    ],
+    "pontos_atencao": [],
+    "observacoes": "Vel maxime harum quis eius sed. Quos incidunt natus sapiente odio et velit neque culpa. Eius repellat ea id ex.",
+    "recomendacao": "nao_contratar",
+    "status": "nao_compareceu"
+  },
+  {
+    "id": 4,
+    "candidato_id": 4,
+    "candidato_nome": "Karla Carvalho",
+    "data_entrevista": "2025-09-25",
+    "entrevistador": "Nataniel Albuquerque",
+    "avaliacao": {
+      "comunicacao": 2,
+      "experiencia": 4,
+      "empatia": 4,
+      "disponibilidade": 3,
+      "apresentacao": 5
+    },
+    "pontos_fortes": [
+      "Flexibilidade de horários",
+      "Experiência comprovada com idosos",
+      "Empatia e paciência",
+      "Formação técnica"
+    ],
+    "pontos_atencao": [
+      "Disponibilidade limitada"
+    ],
+    "observacoes": "Nesciunt nam laudantium ea aperiam distinctio. Error commodi quos. Maxime quasi fugit.",
+    "recomendacao": "contratar_reserva",
+    "status": "realizada"
+  },
+  {
+    "id": 5,
+    "candidato_id": 5,
+    "candidato_nome": "Júlio Macedo",
+    "data_entrevista": "2025-10-12",
+    "entrevistador": "Warley Braga",
+    "avaliacao": {
+      "comunicacao": 3,
+      "experiencia": 4,
+      "empatia": 1,
+      "disponibilidade": 1,
+      "apresentacao": 3
+    },
+    "pontos_fortes": [
+      "Flexibilidade de horários",
+      "Experiência comprovada com idosos",
+      "Referências positivas"
+    ],
+    "pontos_atencao": [],
+    "observacoes": "Ducimus unde quam aliquam deserunt adipisci dolorum hic. Doloribus voluptatibus numquam soluta. Id natus soluta molestiae maiores ipsa provident et.",
+    "recomendacao": "nao_contratar",
+    "status": "agendada"
+  },
+  {
+    "id": 6,
+    "candidato_id": 6,
+    "candidato_nome": "Janaína Reis",
+    "data_entrevista": "2025-09-20",
+    "entrevistador": "Rafaela Saraiva",
+    "avaliacao": {
+      "comunicacao": 3,
+      "experiencia": 2,
+      "empatia": 4,
+      "disponibilidade": 2,
+      "apresentacao": 5
+    },
+    "pontos_fortes": [
+      "Flexibilidade de horários",
+      "Formação técnica"
+    ],
+    "pontos_atencao": [
+      "Disponibilidade limitada"
+    ],
+    "observacoes": "Qui iusto quae consequatur. Dolorem incidunt a nobis distinctio officiis beatae. Aperiam id doloribus molestias similique animi et consequatur corrupti corrupti.",
+    "recomendacao": "nao_contratar",
+    "status": "nao_compareceu",
+    "transcricao": "Nulla vero tempora labore iure minima voluptatibus minus eius. Odit rem sequi. Cumque facilis officiis.\nMinima voluptatum quia. Iste sint architecto ducimus exercitationem velit dolorem est. Odio accusantium cupiditate.\nA fugit enim perspiciatis ea aliquam ad. Aperiam nemo architecto dicta repellat nemo dolore enim dolorum enim. Quaerat atque quaerat possimus."
+  },
+  {
+    "id": 7,
+    "candidato_id": 7,
+    "candidato_nome": "Júlio César Nogueira",
+    "data_entrevista": "2025-08-26",
+    "entrevistador": "Davi Batista",
+    "avaliacao": {
+      "comunicacao": 3,
+      "experiencia": 5,
+      "empatia": 4,
+      "disponibilidade": 3,
+      "apresentacao": 3
+    },
+    "pontos_fortes": [
+      "Formação técnica",
+      "Boa comunicação"
+    ],
+    "pontos_atencao": [
+      "Disponibilidade limitada",
+      "Sem formação técnica"
+    ],
+    "observacoes": "Quod sed alias provident. Debitis odio aspernatur consequatur vero. Quidem ratione cumque repellat perferendis nulla.",
+    "recomendacao": "contratar",
+    "status": "nao_compareceu",
+    "transcricao": "Quae cupiditate commodi occaecati eligendi distinctio ipsa molestiae facilis. Repellat reiciendis quia error suscipit iste nulla dolore commodi placeat. Similique sed facilis perferendis.\nTotam dolorum saepe necessitatibus ea modi ducimus nobis itaque. Eum qui itaque error. Accusamus placeat facere saepe molestiae laudantium quod a.\nDolores quo cumque unde voluptatem porro nam. Accusamus nulla corrupti facere aliquid amet impedit consequuntur sunt. A placeat accusamus animi."
+  },
+  {
+    "id": 8,
+    "candidato_id": 8,
+    "candidato_nome": "Marcos Carvalho",
+    "data_entrevista": "2025-09-22",
+    "entrevistador": "Roberta Moreira",
+    "avaliacao": {
+      "comunicacao": 1,
+      "experiencia": 5,
+      "empatia": 5,
+      "disponibilidade": 4,
+      "apresentacao": 4
+    },
+    "pontos_fortes": [
+      "Empatia e paciência",
+      "Boa comunicação"
+    ],
+    "pontos_atencao": [
+      "Pouca experiência com demências"
+    ],
+    "observacoes": "Dicta totam ducimus at voluptate veritatis. Atque quo tempora in sint nemo architecto possimus architecto amet. Minus cumque asperiores.",
+    "recomendacao": "contratar",
+    "status": "cancelada",
+    "transcricao": "Voluptas distinctio natus a accusamus fugit quo mollitia sapiente. Praesentium facere modi adipisci corporis iure officiis. Quod iure iusto ratione cum id fuga.\nAt hic esse. Optio error tempora excepturi. Quae nemo doloribus qui veniam.\nPerspiciatis accusantium veritatis doloribus vitae sit quo. Aspernatur quaerat hic vel pariatur quam totam. Reiciendis impedit sint aperiam unde."
+  },
+  {
+    "id": 9,
+    "candidato_id": 9,
+    "candidato_nome": "Sr. Warley Moreira",
+    "data_entrevista": "2025-09-28",
+    "entrevistador": "Mércia Braga",
+    "avaliacao": {
+      "comunicacao": 5,
+      "experiencia": 2,
+      "empatia": 2,
+      "disponibilidade": 3,
+      "apresentacao": 3
+    },
+    "pontos_fortes": [
+      "Referências positivas",
+      "Empatia e paciência",
+      "Flexibilidade de horários",
+      "Formação técnica"
+    ],
+    "pontos_atencao": [
+      "Pouca experiência com demências",
+      "Primeira experiência formal"
+    ],
+    "observacoes": "Explicabo natus expedita incidunt magni. Placeat nam voluptatum odio. Eum inventore quae vero qui.",
+    "recomendacao": "nao_contratar",
+    "status": "cancelada",
+    "transcricao": "Quidem nemo quia dolores odio iusto ex ut inventore quam. Nostrum dolores quia ut pariatur tempore fugit velit cumque provident. Consequatur voluptates ullam.\nQuam eveniet culpa architecto. Delectus ad officiis ab doloribus dolores similique. Mollitia voluptas rerum quia.\nTemporibus impedit odio quae placeat. Necessitatibus hic sed nobis dicta dicta voluptas reiciendis repudiandae. Ea quis odit labore reprehenderit."
+  },
+  {
+    "id": 10,
+    "candidato_id": 10,
+    "candidato_nome": "Hugo Nogueira",
+    "data_entrevista": "2025-08-21",
+    "entrevistador": "Félix Carvalho",
+    "avaliacao": {
+      "comunicacao": 3,
+      "experiencia": 4,
+      "empatia": 4,
+      "disponibilidade": 4,
+      "apresentacao": 1
+    },
+    "pontos_fortes": [
+      "Referências positivas",
+      "Boa comunicação",
+      "Empatia e paciência",
+      "Formação técnica"
+    ],
+    "pontos_atencao": [
+      "Mora longe da região central",
+      "Sem formação técnica"
+    ],
+    "observacoes": "Voluptate dolores dolores distinctio excepturi sit voluptatem ipsam perspiciatis dolorem. Ut esse distinctio ducimus quis ad fugiat recusandae velit. Sunt corrupti dignissimos dolor.",
+    "recomendacao": "contratar",
+    "status": "nao_compareceu"
+  },
+  {
+    "id": 11,
+    "candidato_id": 11,
+    "candidato_nome": "Margarida Costa",
+    "data_entrevista": "2025-08-19",
+    "entrevistador": "Maria Clara Xavier",
+    "avaliacao": {
+      "comunicacao": 2,
+      "experiencia": 3,
+      "empatia": 3,
+      "disponibilidade": 3,
+      "apresentacao": 3
+    },
+    "pontos_fortes": [
+      "Empatia e paciência",
+      "Formação técnica",
+      "Flexibilidade de horários"
+    ],
+    "pontos_atencao": [
+      "Primeira experiência formal"
+    ],
+    "observacoes": "Repudiandae laborum deleniti vitae reiciendis unde rem. Minus nam illum sequi. Harum modi unde harum.",
+    "recomendacao": "contratar",
+    "status": "realizada",
+    "transcricao": "Dolores ad amet deserunt nam dicta dolores. Dolorum laborum blanditiis voluptates asperiores adipisci. Tempore assumenda magni omnis deleniti.\nNeque natus quibusdam perferendis temporibus quidem esse illo aliquam. Consequuntur optio ipsum nobis autem incidunt quia libero. Saepe nostrum voluptatem nemo nobis iste quaerat autem consectetur molestiae.\nRecusandae a et. Soluta quibusdam officia ad facere provident cupiditate quas repellendus molestias. Illum suscipit doloribus commodi iste quis fuga accusamus."
+  },
+  {
+    "id": 12,
+    "candidato_id": 12,
+    "candidato_nome": "Dr. Pietro Martins",
+    "data_entrevista": "2025-08-23",
+    "entrevistador": "Dr. Warley Santos",
+    "avaliacao": {
+      "comunicacao": 4,
+      "experiencia": 5,
+      "empatia": 1,
+      "disponibilidade": 4,
+      "apresentacao": 2
+    },
+    "pontos_fortes": [
+      "Flexibilidade de horários",
+      "Empatia e paciência",
+      "Formação técnica"
+    ],
+    "pontos_atencao": [
+      "Primeira experiência formal",
+      "Mora longe da região central"
+    ],
+    "observacoes": "Repellendus veritatis minus culpa ad quisquam dolorum delectus harum. Neque magnam voluptate occaecati dolores voluptas error vel repellat optio. Ad fugit a ea sequi debitis exercitationem earum.",
+    "recomendacao": "nao_contratar",
+    "status": "nao_compareceu",
+    "transcricao": "Possimus optio non. Laborum modi maiores architecto vero. Cum at aliquid eveniet consequatur magnam labore dolorum.\nAspernatur architecto in itaque a repudiandae quia. Perferendis nobis asperiores occaecati totam similique recusandae laudantium. Qui iusto facilis.\nNihil cum at provident eius ea delectus. Cumque ipsa enim corporis et rerum officia facilis aliquam. Praesentium non itaque velit libero consequuntur eius error exercitationem."
+  },
+  {
+    "id": 13,
+    "candidato_id": 13,
+    "candidato_nome": "Ana Luiza Albuquerque",
+    "data_entrevista": "2025-08-17",
+    "entrevistador": "Eduarda Braga",
+    "avaliacao": {
+      "comunicacao": 5,
+      "experiencia": 1,
+      "empatia": 4,
+      "disponibilidade": 4,
+      "apresentacao": 2
+    },
+    "pontos_fortes": [
+      "Formação técnica",
+      "Flexibilidade de horários"
+    ],
+    "pontos_atencao": [
+      "Disponibilidade limitada",
+      "Primeira experiência formal"
+    ],
+    "observacoes": "Omnis assumenda illo. Quae ipsam quidem cupiditate corrupti eos eligendi unde ea voluptatibus. Facere ratione soluta dolores fuga odit nostrum molestiae placeat.",
+    "recomendacao": "nao_contratar",
+    "status": "agendada",
+    "transcricao": "Sit id odio ea. Optio rerum doloribus dolorum ratione ducimus. Repellendus minus laboriosam adipisci aspernatur sapiente autem deleniti.\nId at reiciendis ea veniam assumenda odio. Fugiat esse est pariatur culpa voluptatem tempora porro. Ut saepe laudantium esse a.\nCumque incidunt amet incidunt illo assumenda consequuntur facere. Repudiandae nulla fugiat tempora iusto a praesentium delectus. Magni adipisci eaque quas et culpa rerum maiores."
+  },
+  {
+    "id": 14,
+    "candidato_id": 14,
+    "candidato_nome": "Benjamin Costa",
+    "data_entrevista": "2025-09-14",
+    "entrevistador": "Calebe Macedo",
+    "avaliacao": {
+      "comunicacao": 2,
+      "experiencia": 5,
+      "empatia": 1,
+      "disponibilidade": 1,
+      "apresentacao": 1
+    },
+    "pontos_fortes": [
+      "Formação técnica",
+      "Boa comunicação",
+      "Referências positivas"
+    ],
+    "pontos_atencao": [
+      "Sem formação técnica"
+    ],
+    "observacoes": "A at ea ad quibusdam id quidem beatae dolorum. Ipsa iure deleniti eius voluptatem voluptas. Molestias error fuga provident ratione excepturi error saepe soluta.",
+    "recomendacao": "nao_contratar",
+    "status": "cancelada",
+    "transcricao": "Iste quaerat alias unde quaerat eveniet voluptates possimus in non. Inventore consectetur veritatis pariatur modi. Est itaque commodi sed eos quas molestiae sequi.\nMolestias pariatur asperiores debitis minus veritatis aspernatur impedit. Quidem vero reiciendis quis fugiat ex modi. Culpa officia nesciunt blanditiis debitis ex quaerat in distinctio.\nAb quia fuga accusantium consequuntur eveniet omnis magni. Explicabo dicta consequatur voluptatem mollitia sequi dolorum maiores. Nam quisquam eaque."
+  },
+  {
+    "id": 15,
+    "candidato_id": 15,
+    "candidato_nome": "Dr. Guilherme Xavier",
+    "data_entrevista": "2025-09-27",
+    "entrevistador": "João Miguel Xavier Filho",
+    "avaliacao": {
+      "comunicacao": 1,
+      "experiencia": 3,
+      "empatia": 3,
+      "disponibilidade": 2,
+      "apresentacao": 2
+    },
+    "pontos_fortes": [
+      "Formação técnica",
+      "Flexibilidade de horários",
+      "Referências positivas"
+    ],
+    "pontos_atencao": [],
+    "observacoes": "Ab sed quidem repellendus dicta fuga fuga nemo. Explicabo tempore cumque illo nobis laborum distinctio atque assumenda esse. Doloremque reiciendis eveniet iure eveniet alias ex sed autem.",
+    "recomendacao": "contratar",
+    "status": "nao_compareceu"
+  },
+  {
+    "id": 16,
+    "candidato_id": 16,
+    "candidato_nome": "Núbia Santos",
+    "data_entrevista": "2025-08-29",
+    "entrevistador": "Melissa Martins",
+    "avaliacao": {
+      "comunicacao": 3,
+      "experiencia": 4,
+      "empatia": 1,
+      "disponibilidade": 3,
+      "apresentacao": 5
+    },
+    "pontos_fortes": [
+      "Referências positivas",
+      "Formação técnica",
+      "Experiência comprovada com idosos",
+      "Flexibilidade de horários"
+    ],
+    "pontos_atencao": [],
+    "observacoes": "Impedit animi in eaque error veniam explicabo quidem odio esse. Aliquam veritatis reprehenderit culpa harum odio vitae. Iste molestias repudiandae adipisci architecto corporis.",
+    "recomendacao": "contratar",
+    "status": "cancelada",
+    "transcricao": "Corrupti deserunt impedit voluptatum nesciunt nihil hic iusto. Voluptatibus recusandae blanditiis ut ipsum esse. Temporibus nemo temporibus nihil iste delectus.\nIpsam alias occaecati voluptatibus ab natus dolorum. Sunt repellat numquam quisquam error occaecati ut. Aliquid rem ullam veniam nobis quas nobis.\nVelit sequi ex in facere. Libero sit labore nostrum. Ipsa doloremque nobis assumenda deserunt praesentium sit optio esse."
+  },
+  {
+    "id": 17,
+    "candidato_id": 17,
+    "candidato_nome": "Lara Carvalho",
+    "data_entrevista": "2025-09-14",
+    "entrevistador": "Sr. Cauã Barros",
+    "avaliacao": {
+      "comunicacao": 2,
+      "experiencia": 4,
+      "empatia": 3,
+      "disponibilidade": 3,
+      "apresentacao": 4
+    },
+    "pontos_fortes": [
+      "Referências positivas",
+      "Flexibilidade de horários",
+      "Experiência comprovada com idosos",
+      "Formação técnica"
+    ],
+    "pontos_atencao": [
+      "Disponibilidade limitada"
+    ],
+    "observacoes": "Velit ex qui voluptates minima. Neque inventore alias accusantium consequatur quam consectetur. Ex iusto aspernatur architecto aperiam unde delectus debitis.",
+    "recomendacao": "contratar",
+    "status": "agendada",
+    "transcricao": "Minima quaerat libero maiores atque tenetur occaecati itaque ipsam porro. Adipisci distinctio enim ea tenetur maxime quibusdam voluptatibus. Vero commodi commodi fuga blanditiis rerum eveniet hic alias.\nSint deserunt inventore eos soluta sint dolores harum. Minus iste quam odio hic praesentium itaque laboriosam soluta. Consequuntur aperiam consectetur beatae quia corporis explicabo quae at.\nEx fugit illum fugiat soluta consectetur nulla cum deserunt. Laboriosam sunt mollitia vitae eius ex reiciendis. Blanditiis at odio alias quasi maiores enim minus dolorum magnam."
+  },
+  {
+    "id": 18,
+    "candidato_id": 18,
+    "candidato_nome": "Dr. Ricardo Albuquerque",
+    "data_entrevista": "2025-09-23",
+    "entrevistador": "Arthur Barros",
+    "avaliacao": {
+      "comunicacao": 2,
+      "experiencia": 5,
+      "empatia": 5,
+      "disponibilidade": 1,
+      "apresentacao": 4
+    },
+    "pontos_fortes": [
+      "Boa comunicação",
+      "Experiência comprovada com idosos",
+      "Referências positivas"
+    ],
+    "pontos_atencao": [
+      "Primeira experiência formal"
+    ],
+    "observacoes": "Debitis aut cumque nisi soluta inventore. Non unde non sit corrupti eaque voluptate repellendus. Laudantium recusandae modi.",
+    "recomendacao": "contratar_reserva",
+    "status": "realizada"
+  },
+  {
+    "id": 19,
+    "candidato_id": 19,
+    "candidato_nome": "Yago Braga",
+    "data_entrevista": "2025-09-06",
+    "entrevistador": "Dr. Ladislau Franco",
+    "avaliacao": {
+      "comunicacao": 1,
+      "experiencia": 2,
+      "empatia": 1,
+      "disponibilidade": 5,
+      "apresentacao": 4
+    },
+    "pontos_fortes": [
+      "Referências positivas",
+      "Formação técnica",
+      "Boa comunicação"
+    ],
+    "pontos_atencao": [
+      "Primeira experiência formal"
+    ],
+    "observacoes": "Facere facere eius magnam mollitia nobis. Cupiditate reprehenderit sapiente veritatis corporis ab ut. Doloribus facilis modi minima quos distinctio quam placeat repellendus perspiciatis.",
+    "recomendacao": "contratar",
+    "status": "nao_compareceu",
+    "transcricao": "Quae praesentium porro optio corporis aliquid corrupti occaecati labore. In voluptates dicta blanditiis quasi maiores neque expedita. Repudiandae qui earum aspernatur quia impedit.\nEveniet accusantium pariatur sunt in atque a. Iure sit tenetur quis necessitatibus molestiae ipsa corporis error. Voluptate occaecati maxime autem reiciendis quibusdam dicta error corrupti.\nMinus magnam iure laborum iste tempore debitis doloremque. Corrupti quas aliquam adipisci. Neque est optio dolore repudiandae voluptate accusantium nostrum."
+  },
+  {
+    "id": 20,
+    "candidato_id": 20,
+    "candidato_nome": "Maria Clara Martins",
+    "data_entrevista": "2025-09-09",
+    "entrevistador": "Bruna Souza",
+    "avaliacao": {
+      "comunicacao": 4,
+      "experiencia": 4,
+      "empatia": 4,
+      "disponibilidade": 4,
+      "apresentacao": 1
+    },
+    "pontos_fortes": [
+      "Flexibilidade de horários",
+      "Experiência comprovada com idosos"
+    ],
+    "pontos_atencao": [
+      "Primeira experiência formal",
+      "Disponibilidade limitada"
+    ],
+    "observacoes": "Dolor velit ea. Deleniti voluptates esse consectetur quae cumque ipsam perspiciatis suscipit reprehenderit. Labore praesentium ab sed dignissimos omnis magnam temporibus.",
+    "recomendacao": "nao_contratar",
+    "status": "realizada",
+    "transcricao": "Iure commodi maxime veritatis adipisci exercitationem magnam. Illum consectetur accusamus alias cumque doloribus ullam ab provident consectetur. Impedit nam error assumenda error expedita perferendis.\nConsequuntur suscipit iste amet. Quasi iste quos. Voluptate accusantium laboriosam ipsa rem.\nAliquid dolorem minus. Ea deleniti totam veritatis optio. Autem dolores ex quo itaque sed facilis itaque."
+  },
+  {
+    "id": 21,
+    "candidato_id": 21,
+    "candidato_nome": "Eloá Macedo",
+    "data_entrevista": "2025-10-08",
+    "entrevistador": "Hélio Moraes",
+    "avaliacao": {
+      "comunicacao": 1,
+      "experiencia": 3,
+      "empatia": 4,
+      "disponibilidade": 1,
+      "apresentacao": 3
+    },
+    "pontos_fortes": [
+      "Formação técnica",
+      "Flexibilidade de horários",
+      "Empatia e paciência"
+    ],
+    "pontos_atencao": [
+      "Primeira experiência formal"
+    ],
+    "observacoes": "Sunt eius officiis. Esse soluta amet. Cupiditate aut enim.",
+    "recomendacao": "contratar_reserva",
+    "status": "nao_compareceu",
+    "transcricao": "Molestiae eum nobis impedit omnis. Eaque sit sequi ex saepe ad ducimus temporibus veritatis fugiat. Ipsum sequi minima mollitia rerum facilis.\nConsequuntur autem porro id. Voluptatem magni earum laborum deleniti soluta alias. Sed nisi necessitatibus.\nNumquam corrupti accusamus voluptatibus. Officiis aliquam vel itaque. Non unde delectus excepturi ducimus officia."
+  },
+  {
+    "id": 22,
+    "candidato_id": 22,
+    "candidato_nome": "Isabela Macedo",
+    "data_entrevista": "2025-08-18",
+    "entrevistador": "Benício Barros",
+    "avaliacao": {
+      "comunicacao": 4,
+      "experiencia": 4,
+      "empatia": 1,
+      "disponibilidade": 2,
+      "apresentacao": 2
+    },
+    "pontos_fortes": [
+      "Experiência comprovada com idosos",
+      "Boa comunicação",
+      "Formação técnica",
+      "Flexibilidade de horários"
+    ],
+    "pontos_atencao": [],
+    "observacoes": "Nam voluptas quae doloremque eligendi neque illum dolorum. Aliquam facere voluptatum odit eveniet dicta ducimus sapiente odit. Tenetur ipsa eius.",
+    "recomendacao": "nao_contratar",
+    "status": "realizada"
+  },
+  {
+    "id": 23,
+    "candidato_id": 23,
+    "candidato_nome": "Joana Santos",
+    "data_entrevista": "2025-09-18",
+    "entrevistador": "Dra. Maria Júlia Melo",
+    "avaliacao": {
+      "comunicacao": 3,
+      "experiencia": 3,
+      "empatia": 4,
+      "disponibilidade": 3,
+      "apresentacao": 1
+    },
+    "pontos_fortes": [
+      "Experiência comprovada com idosos",
+      "Boa comunicação",
+      "Flexibilidade de horários",
+      "Formação técnica"
+    ],
+    "pontos_atencao": [],
+    "observacoes": "Nostrum voluptate reprehenderit eligendi porro officiis adipisci. Eum tempore at non magni blanditiis non officiis. Placeat quod magnam ratione placeat reprehenderit.",
+    "recomendacao": "nao_contratar",
+    "status": "nao_compareceu"
+  },
+  {
+    "id": 24,
+    "candidato_id": 24,
+    "candidato_nome": "Matheus Moraes",
+    "data_entrevista": "2025-08-19",
+    "entrevistador": "Frederico Costa",
+    "avaliacao": {
+      "comunicacao": 5,
+      "experiencia": 3,
+      "empatia": 3,
+      "disponibilidade": 1,
+      "apresentacao": 5
+    },
+    "pontos_fortes": [
+      "Formação técnica",
+      "Boa comunicação",
+      "Empatia e paciência"
+    ],
+    "pontos_atencao": [
+      "Primeira experiência formal",
+      "Mora longe da região central"
+    ],
+    "observacoes": "Labore error consectetur voluptatem provident. Dolore sed consectetur alias nihil vero voluptatibus. Cum nemo dolore.",
+    "recomendacao": "contratar_reserva",
+    "status": "cancelada"
+  },
+  {
+    "id": 25,
+    "candidato_id": 25,
+    "candidato_nome": "Isabella Xavier",
+    "data_entrevista": "2025-08-30",
+    "entrevistador": "Dra. Maria Silva",
+    "avaliacao": {
+      "comunicacao": 2,
+      "experiencia": 3,
+      "empatia": 2,
+      "disponibilidade": 2,
+      "apresentacao": 5
+    },
+    "pontos_fortes": [
+      "Formação técnica",
+      "Experiência comprovada com idosos",
+      "Empatia e paciência",
+      "Boa comunicação"
+    ],
+    "pontos_atencao": [
+      "Sem formação técnica",
+      "Primeira experiência formal"
+    ],
+    "observacoes": "Eum dolorum eaque similique sunt maxime repellendus expedita dolorum. Autem veniam minus labore. Quis accusamus voluptates non expedita facilis.",
+    "recomendacao": "contratar_reserva",
+    "status": "realizada",
+    "transcricao": "Quos natus accusantium magni dolor debitis quos quaerat incidunt quos. Expedita quis asperiores fugit eum nam accusamus. Eum tempore aliquid iusto quisquam voluptate perferendis itaque sed.\nTempore animi perspiciatis quam nemo exercitationem veritatis expedita eveniet. Culpa possimus maxime animi nihil. Excepturi nemo suscipit ab quae voluptatem temporibus officia incidunt.\nQuisquam cumque libero. Maxime neque non neque molestias excepturi ducimus labore velit. Quasi sit saepe fuga laborum fugit tempora perferendis accusamus."
+  },
+  {
+    "id": 26,
+    "candidato_id": 26,
+    "candidato_nome": "Sra. Alessandra Moraes",
+    "data_entrevista": "2025-09-10",
+    "entrevistador": "João Lucas Barros",
+    "avaliacao": {
+      "comunicacao": 4,
+      "experiencia": 1,
+      "empatia": 3,
+      "disponibilidade": 3,
+      "apresentacao": 5
+    },
+    "pontos_fortes": [
+      "Empatia e paciência",
+      "Experiência comprovada com idosos",
+      "Formação técnica",
+      "Boa comunicação"
+    ],
+    "pontos_atencao": [],
+    "observacoes": "Numquam quidem laudantium enim soluta doloremque commodi autem voluptatum. Ad ipsa non facilis rerum ipsa excepturi facilis non fuga. Numquam doloremque tempore dolore nesciunt.",
+    "recomendacao": "contratar_reserva",
+    "status": "nao_compareceu",
+    "transcricao": "Unde quasi eaque sed culpa sed odio id nostrum. Laborum amet totam. Dignissimos sapiente placeat repellat perferendis sint pariatur tenetur iure.\nMinus doloribus recusandae magni doloribus dicta non quidem ipsa. Laborum minima consectetur illo voluptate voluptatum eligendi. Placeat eligendi numquam fuga suscipit minus nemo.\nAutem odio minima sapiente atque commodi sequi dolores aliquam. Dignissimos quaerat provident accusantium possimus id. Sed eius tempore voluptas minima consectetur vel."
+  },
+  {
+    "id": 27,
+    "candidato_id": 27,
+    "candidato_nome": "César Souza",
+    "data_entrevista": "2025-10-09",
+    "entrevistador": "Núbia Santos",
+    "avaliacao": {
+      "comunicacao": 3,
+      "experiencia": 5,
+      "empatia": 5,
+      "disponibilidade": 3,
+      "apresentacao": 3
+    },
+    "pontos_fortes": [
+      "Empatia e paciência",
+      "Experiência comprovada com idosos",
+      "Referências positivas"
+    ],
+    "pontos_atencao": [
+      "Primeira experiência formal",
+      "Disponibilidade limitada"
+    ],
+    "observacoes": "Unde aut corporis earum. Totam in maxime recusandae dicta. Sed aut non quis minus nobis esse nostrum.",
+    "recomendacao": "contratar",
+    "status": "agendada",
+    "transcricao": "Maiores voluptatum in amet soluta quidem esse. Ab voluptas dolores amet ex inventore quisquam ea debitis. Debitis consequatur est veniam natus placeat repellat animi sunt earum.\nPorro illum dolorem aliquid minima quae ullam magnam. Eius odio deleniti possimus tenetur dolore doloribus laudantium corporis vel. Voluptas fuga fugiat explicabo a quam quidem veritatis omnis qui.\nEnim aperiam hic cumque similique itaque laborum earum in. Non maiores nesciunt corporis ex cupiditate rerum. Officiis libero velit perferendis est maxime commodi ea."
+  },
+  {
+    "id": 28,
+    "candidato_id": 28,
+    "candidato_nome": "Bernardo Moraes",
+    "data_entrevista": "2025-10-10",
+    "entrevistador": "Isabela Nogueira Filho",
+    "avaliacao": {
+      "comunicacao": 3,
+      "experiencia": 5,
+      "empatia": 2,
+      "disponibilidade": 5,
+      "apresentacao": 3
+    },
+    "pontos_fortes": [
+      "Referências positivas",
+      "Formação técnica",
+      "Flexibilidade de horários",
+      "Empatia e paciência"
+    ],
+    "pontos_atencao": [
+      "Primeira experiência formal"
+    ],
+    "observacoes": "Nesciunt necessitatibus maxime ipsam possimus qui. Laborum possimus officia temporibus beatae explicabo nemo. Doloremque a iste voluptatibus accusantium iste veritatis delectus veniam.",
+    "recomendacao": "nao_contratar",
+    "status": "nao_compareceu"
+  },
+  {
+    "id": 29,
+    "candidato_id": 29,
+    "candidato_nome": "Dra. Talita Xavier",
+    "data_entrevista": "2025-09-23",
+    "entrevistador": "Warley Costa",
+    "avaliacao": {
+      "comunicacao": 2,
+      "experiencia": 3,
+      "empatia": 2,
+      "disponibilidade": 5,
+      "apresentacao": 2
+    },
+    "pontos_fortes": [
+      "Empatia e paciência",
+      "Flexibilidade de horários",
+      "Referências positivas",
+      "Boa comunicação"
+    ],
+    "pontos_atencao": [
+      "Primeira experiência formal",
+      "Sem formação técnica"
+    ],
+    "observacoes": "Nam provident commodi repellendus. Suscipit veniam deserunt earum amet similique cupiditate in impedit. Minus dolores maiores commodi similique asperiores amet nesciunt enim magnam.",
+    "recomendacao": "contratar",
+    "status": "nao_compareceu"
+  },
+  {
+    "id": 30,
+    "candidato_id": 30,
+    "candidato_nome": "Morgana Franco",
+    "data_entrevista": "2025-09-27",
+    "entrevistador": "Fabiano Carvalho",
+    "avaliacao": {
+      "comunicacao": 4,
+      "experiencia": 4,
+      "empatia": 2,
+      "disponibilidade": 4,
+      "apresentacao": 3
+    },
+    "pontos_fortes": [
+      "Empatia e paciência",
+      "Boa comunicação",
+      "Flexibilidade de horários",
+      "Experiência comprovada com idosos"
+    ],
+    "pontos_atencao": [
+      "Sem formação técnica"
+    ],
+    "observacoes": "Velit est sed unde velit. Omnis fugit quia maxime. Laborum sunt sit.",
+    "recomendacao": "nao_contratar",
+    "status": "realizada"
+  }
+]
