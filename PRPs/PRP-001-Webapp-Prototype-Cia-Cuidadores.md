@@ -9,7 +9,7 @@
 ## Declaração do Problema
 
 **Objetivo em uma linha:**
-Desenvolver webapp PoC demonstrativo com hierarquia "Dores e Soluções", navegação completa e 4 demos interativos usando dados mockados do PrimeCare API.
+Desenvolver webapp PoC **100% demonstrativo** com hierarquia "Dores e Soluções", navegação completa e 4 demos interativos usando **dados mockados sintéticos** (sem integração com APIs reais).
 
 **Escopo:**
 - Webapp Next.js com App Router (TypeScript)
@@ -20,23 +20,25 @@ Desenvolver webapp PoC demonstrativo com hierarquia "Dores e Soluções", navega
   - Dashboard Analítico (10 cards + gráficos interativos)
   - Matching Inteligente (wizard 4 fases com score breakdown)
   - Recrutamento Automatizado (simulação WhatsApp flow)
-- Dados mockados dos arquivos `.tmp/*.json`
+- **Dados 100% mockados/sintéticos** (baseados na estrutura dos arquivos `.tmp/*.json`)
 - Design responsivo com Tailwind CSS
 - Conteúdo em português brasileiro
 
 **Restrições:**
-- PoC (não produção final)
-- Dados sensíveis devem ser redatados (PII mascarado)
+- **PoC demonstrativo** - não produção final, SEM integração com APIs reais
+- Dados sensíveis devem ser redatados (PII mascarado nos mocks)
 - Next.js App Router obrigatório
-- Deve rodar com `DATA_MODE=mock` sem dependências externas
+- Deve rodar `npm install && npm run dev` sem configuração adicional
 - Não criar arquivos temporários/backup fora da estrutura oficial
 - Suportar apenas Chrome/Firefox/Safari modernos
+- **Não implementar camada de integração com PrimeCare API** (apenas demos mockados)
 
 **Premissas:**
-- Dados do PrimeCare já mapeados e disponíveis em `.tmp/`
-- Documentação completa em `atlas/dots/` e `atlas/maps/`
-- Stakeholder (Raquel) disponível para validação
+- Estrutura de dados documentada em `.tmp/` serve como **referência** para criar mocks sintéticos
+- Documentação completa em `atlas/dots/` e `atlas/maps/` fornece conteúdo para páginas
+- Stakeholder (Raquel) disponível para validação visual do demo
 - Ambiente de desenvolvimento Node.js 18+ disponível
+- **Não há requisitos de integração com sistemas externos** (demo standalone)
 
 **Critérios de sucesso:**
 1. Todas as rotas renderizando com conteúdo estruturado
@@ -50,11 +52,10 @@ Desenvolver webapp PoC demonstrativo com hierarquia "Dores e Soluções", navega
 
 **Entregáveis:**
 - Webapp funcional em `src/dashboard/`
-- `README.md` com instruções de setup
-- Dados mockados estruturados em `src/dashboard/data/mocks/`
+- `README.md` com instruções de setup (apenas `npm install && npm run dev`)
+- Dados mockados sintéticos em `src/dashboard/data/mocks/`
 - Componentes reutilizáveis documentados
-- `.env.example` com variáveis necessárias
-- Script de inicialização/seed de dados
+- Demo 100% funcional offline (sem dependências externas)
 
 ---
 
@@ -69,10 +70,10 @@ Desenvolver webapp PoC demonstrativo com hierarquia "Dores e Soluções", navega
 | `atlas/dots/Matching Inteligente Candidato-Assistido.md` | Especificação | **Alta** | Spec detalhada do Demo 3 (critérios, scoring) |
 | `atlas/dots/Recrutamento Automatizado.md` | Especificação | Média | Spec do Demo 4 (flow WhatsApp) |
 | `atlas/dots/Dashboard Analítico.md` | Especificação | **Alta** | Spec do Demo 2 (10 cards) |
-| `.tmp/curriculos.json` | Dados | **Alta** | 4.487 currículos reais (5.7MB) - usar para mocks |
-| `.tmp/entrevistas.json` | Dados | **Alta** | 1.047 entrevistas (1.5MB) |
-| `.tmp/funcionarios_todos.json` | Dados | **Alta** | 720 funcionários (1MB) |
-| `.tmp/assistidos_todos.json` | Dados | Média | 186 assistidos (834KB) |
+| `.tmp/curriculos.json` | Referência | Média | 4.487 currículos reais (5.7MB) - usar estrutura para criar mocks sintéticos |
+| `.tmp/entrevistas.json` | Referência | Média | 1.047 entrevistas (1.5MB) - referência de schema |
+| `.tmp/funcionarios_todos.json` | Referência | Média | 720 funcionários (1MB) - referência de schema |
+| `.tmp/assistidos_todos.json` | Referência | Baixa | 186 assistidos (834KB) - referência opcional |
 | `CLAUDE.md` | Convenções | **Alta** | LYT structure, git workflow, encoding UTF-8 |
 | `.gitignore` | Config | Média | Confirmar que `.env`, `node_modules/`, `.next/` estão ignorados |
 | `src/` (vazio) | Estrutura | **Alta** | Começando do zero - implementar estrutura Next.js |
@@ -113,10 +114,9 @@ Desenvolver webapp PoC demonstrativo com hierarquia "Dores e Soluções", navega
 **Ações:**
 1. Executar `npx create-next-app@latest src/dashboard --typescript --tailwind --app --src-dir --import-alias "@/*"`
 2. Configurar `tsconfig.json` com `strict: true`, paths para `@/*`
-3. Instalar dependências: `recharts`, `clsx`, `tailwind-merge`
+3. Instalar dependências: `recharts`, `clsx`, `tailwind-merge`, `@faker-js/faker` (para gerar mocks)
 4. Configurar `next.config.ts` com `typedRoutes: true`
-5. Setup `.env.example` com `DATA_MODE=mock`, `NEXT_PUBLIC_APP_NAME=Cia Cuidadores PoC`
-6. Criar `.gitignore` entry para `.env.local`
+5. Verificar `.gitignore` inclui `.next/`, `node_modules/`
 
 ---
 
@@ -198,45 +198,59 @@ src/dashboard/
 
 ---
 
-### Passo 3: Camada de Dados e Mocking
-**Propósito:** Criar abstração de acesso a dados com suporte a mock/live mode
-**Entradas:** Arquivos `.tmp/*.json`, schemas do PrimeCare
-**Saída:** Módulo `data-access.ts` com DTOs tipados, dados mockados redatados
-**Verificação:** `getData('curriculos')` retorna dados mockados válidos
+### Passo 3: Camada de Dados e Mocking (100% Sintético)
+**Propósito:** Criar dados mockados sintéticos com estrutura realista para demos
+**Entradas:** Schemas extraídos de `.tmp/*.json` (apenas estrutura)
+**Saída:** Módulo `mock-data.ts` com geradores de dados sintéticos, arquivos JSON estáticos
+**Verificação:** `getMockData('curriculos')` retorna array com ~50 registros sintéticos válidos
 
 **Ações:**
-1. Definir tipos TypeScript em `data/schemas/primecare.types.ts`:
+1. Definir tipos TypeScript em `data/schemas/types.ts`:
    - `Curriculo`, `Entrevista`, `Funcionario`, `Assistido`, `Relatorio`
-2. Criar script de redação de dados sensíveis (mascarar CPF, telefone, email):
+   - Baseados na estrutura observada em `.tmp/*.json` (não copiar dados reais)
+
+2. Criar gerador de dados sintéticos com Faker.js:
    ```typescript
-   // lib/redact-pii.ts
-   export function redactPII(data: any[]): any[] {
-     return data.map(item => ({
-       ...item,
-       cpf: maskCPF(item.cpf),
-       telefone: maskPhone(item.telefone),
-       email: maskEmail(item.email),
-       // Manter estrutura, mascarar valores
+   // lib/mock-data.ts
+   import { faker } from '@faker-js/faker/locale/pt_BR'
+
+   faker.seed(1337) // Seed determinístico
+
+   export function generateCurriculos(count = 50): Curriculo[] {
+     return Array.from({ length: count }, (_, i) => ({
+       id: i + 1,
+       nome: faker.person.fullName(),
+       cpf: faker.string.numeric('###.###.###-##'),
+       telefone: faker.phone.number('(##) #####-####'),
+       email: faker.internet.email(),
+       regiao: faker.helpers.arrayElement(['Centro', 'Norte', 'Sul', 'Leste']),
+       experiencias: generateExperiencias(),
+       // ... outros campos
      }))
    }
    ```
-3. Processar arquivos `.tmp/*.json` e gerar versões redatadas em `data/mocks/`:
-   - Tomar amostra (max 100 registros por arquivo para performance)
-   - Aplicar `redactPII()`
-   - Salvar como `*.mock.json`
-4. Implementar `lib/data-access.ts`:
+
+3. Gerar arquivos JSON estáticos em `data/mocks/`:
+   ```bash
+   # Script one-time: npm run generate-mocks
+   # Cria: curriculos.json, entrevistas.json, funcionarios.json, relatorios.json
+   # ~50 registros cada (suficiente para demos)
+   ```
+
+4. Implementar `lib/data-access.ts` (versão simplificada):
    ```typescript
-   export async function getData<T>(
-     endpoint: 'curriculos' | 'entrevistas' | 'funcionarios' | 'assistidos',
-     options?: { limit?: number; offset?: number }
-   ): Promise<T[]> {
-     const mode = process.env.DATA_MODE || 'mock'
-     if (mode === 'mock') {
-       return import(`@/data/mocks/${endpoint}.mock.json`).then(m => m.default)
-     } else {
-       // Live mode (implementar futuramente)
-       throw new Error('Live mode not implemented')
+   import curriculosMock from '@/data/mocks/curriculos.json'
+   import entrevistasMock from '@/data/mocks/entrevistas.json'
+
+   export function getMockData<T>(
+     resource: 'curriculos' | 'entrevistas' | 'funcionarios' | 'assistidos'
+   ): T[] {
+     const mocks = {
+       curriculos: curriculosMock,
+       entrevistas: entrevistasMock,
+       // ... outros
      }
+     return mocks[resource] as T[]
    }
    ```
 
@@ -499,15 +513,15 @@ export function AnalyticsDashboard() {
 
 // Hook para processar dados mockados
 function useDashboardData(period: string) {
-  const curriculos = getData('curriculos')
-  const entrevistas = getData('entrevistas')
-  const funcionarios = getData('funcionarios')
+  const curriculos = getMockData('curriculos')
+  const entrevistas = getMockData('entrevistas')
+  const funcionarios = getMockData('funcionarios')
 
   return useMemo(() => ({
     funnel: calculateFunnel(curriculos, entrevistas, funcionarios),
     kpis: calculateKPIs(curriculos, entrevistas, period),
-    // ... outros cálculos
-  }), [curriculos, entrevistas, funcionarios, period])
+    // ... outros cálculos (filtrar por period nos mocks)
+  }), [period])
 }
 ```
 
@@ -860,9 +874,9 @@ npm run dev
    - **Demo 4:** Simulador WhatsApp com controles de avanço
 
 4. **Dados:**
-   - Modo mock por padrão (variável `DATA_MODE=mock`)
-   - PII redatado (CPF, telefone, email mascarados)
-   - Amostra de ~100 registros por dataset
+   - **100% mockados/sintéticos** (gerados com Faker.js)
+   - PII sintético (não há dados reais)
+   - Amostra de ~50 registros por dataset (suficiente para demos)
 
 5. **Source Doc Links:**
    - Badge "Fonte: atlas/dots/[arquivo].md" em cada página
@@ -919,8 +933,9 @@ npm run dev
    - Dark mode: adicionar `class` strategy em `tailwind.config.ts`
 
 5. **Mock Data:**
-   - Não commitar arquivos `.tmp/` - copiar para `data/mocks/` com redação
-   - Seed determinístico para dados sintéticos (usar `faker.seed(1337)`)
+   - Dados 100% sintéticos gerados com `@faker-js/faker`
+   - Seed determinístico (`faker.seed(1337)`) para resultados reproduzíveis
+   - Não copiar dados reais de `.tmp/` - apenas usar como referência de estrutura
 
 6. **Performance:**
    - Lazy load demos pesados com `next/dynamic`
@@ -983,17 +998,20 @@ export function MyComponent({ title, onSubmit }: Props) {
 }
 ```
 
-**Data Fetching (Server Component):**
+**Data Fetching (Client Component com mocks estáticos):**
 ```tsx
-import { getData } from '@/lib/data-access'
+'use client'
 
-export default async function DashboardPage() {
-  const curriculos = await getData('curriculos', { limit: 100 })
+import { getMockData } from '@/lib/data-access'
+import type { Curriculo } from '@/data/schemas/types'
+
+export default function DashboardPage() {
+  const curriculos = getMockData<Curriculo>('curriculos')
 
   return (
     <div>
       <h1>Dashboard</h1>
-      <CandidateList data={curriculos} />
+      <CandidateList data={curriculos.slice(0, 10)} />
     </div>
   )
 }
@@ -1045,25 +1063,23 @@ export default async function DashboardPage() {
 
 ### Critérios de Aceitação:
 
-- [x] Todas as rotas definidas no site map estão implementadas e funcionais
-- [x] 4 demos operacionais com mock data, sem erros no console
-- [x] Cross-links Dores ↔ Soluções funcionam bidirecionalmente
-- [x] Arquitetura, Implementação, ROI renderizam com diagramas/tabelas
-- [x] Projeto roda `npm run dev` sem configuração adicional (além de `npm install`)
-- [x] `DATA_MODE=mock` é o padrão em `.env.example`
-- [x] PII está mascarado em todos os arquivos `data/mocks/*.json`
-- [x] TypeScript strict mode sem erros
-- [x] Build de produção sem erros críticos
-- [x] Mobile responsive testado em 3 breakpoints
-- [x] README.md completo com instruções de setup
+- [ ] Todas as rotas definidas no site map estão implementadas e funcionais
+- [ ] 4 demos operacionais com dados 100% sintéticos, sem erros no console
+- [ ] Cross-links Dores ↔ Soluções funcionam bidirecionalmente
+- [ ] Arquitetura, Implementação, ROI renderizam com diagramas/tabelas
+- [ ] Projeto roda `npm install && npm run dev` sem configuração adicional
+- [ ] Todos os dados são sintéticos (gerados com Faker.js, seed determinístico)
+- [ ] TypeScript strict mode sem erros
+- [ ] Build de produção sem erros críticos
+- [ ] Mobile responsive testado em 3 breakpoints
+- [ ] README.md completo com instruções de setup (3 comandos)
 
 ### Comandos Reproduzíveis:
 
 ```bash
-# 1. Setup inicial
+# 1. Setup inicial (apenas 2 comandos!)
 cd src/dashboard
 npm install
-cp .env.example .env.local
 
 # 2. Desenvolvimento
 npm run dev
@@ -1101,10 +1117,10 @@ du -sh .next/static/chunks/*.js | sort -h
 ### Riscos Identificados:
 
 **R1: Volume de dados mockados causa lentidão**
-- **Probabilidade:** Média
-- **Impacto:** Alto
-- **Mitigação:** Limitar amostra a 100 registros por dataset
-- **Contingência:** Implementar paginação virtual, lazy loading
+- **Probabilidade:** Baixa
+- **Impacto:** Médio
+- **Mitigação:** Limitar a ~50 registros por dataset (suficiente para demos)
+- **Contingência:** Reduzir para 20 registros, usar paginação virtual
 
 **R2: Recharts bundle muito grande (>200KB)**
 - **Probabilidade:** Alta
@@ -1112,11 +1128,11 @@ du -sh .next/static/chunks/*.js | sort -h
 - **Mitigação:** Code splitting com `next/dynamic`, carregar sob demanda
 - **Contingência:** Substituir por biblioteca mais leve (Chart.js) ou SVG customizado
 
-**R3: Dados sensíveis acidentalmente commitados**
+**R3: Dados sintéticos não realistas**
 - **Probabilidade:** Baixa
-- **Impacto:** Crítico
-- **Mitigação:** Script de redação obrigatório, `.gitignore` configurado, code review
-- **Contingência:** `git filter-branch` para remover histórico, rotate credentials
+- **Impacto:** Médio
+- **Mitigação:** Usar `faker.seed()` determinístico, validar schemas contra `.tmp/` (estrutura)
+- **Contingência:** Ajustar geradores Faker.js para dados mais realistas (nomes, regiões, etc.)
 
 **R4: Complexidade dos demos excede prazo**
 - **Probabilidade:** Média
@@ -1146,9 +1162,9 @@ du -sh .next/static/chunks/*.js | sort -h
 
 **Se performance for inaceitável (<50 Lighthouse):**
 1. Remover Recharts, usar tabelas simples
-2. Reduzir dados mockados para 20 registros
-3. Lazy load todos os demos
-4. Implementar ISR (Incremental Static Regeneration)
+2. Reduzir dados mockados para 10 registros por dataset
+3. Lazy load todos os demos com `next/dynamic`
+4. Implementar static export (`next export`) para máxima performance
 
 **Se prazo estourar:**
 1. **Prioridade 1:** Home, Dores, Soluções, Demo Dashboard
@@ -1201,10 +1217,10 @@ du -sh .next/static/chunks/*.js | sort -h
 
 - [ ] **Passo 3:** Implementar camada de dados
 - [ ] **Passo 3.1:** Definir tipos TypeScript em `data/schemas/primecare.types.ts`
-- [ ] **Passo 3.2:** Criar script `lib/redact-pii.ts`
-- [ ] **Passo 3.3:** Processar `.tmp/*.json` → `data/mocks/*.mock.json` (redatados)
-- [ ] **Passo 3.4:** Implementar `lib/data-access.ts` com suporte mock/live
-- [ ] **Passo 3.5:** Testar `getData('curriculos')` retorna dados válidos
+- [ ] **Passo 3.2:** Criar geradores com Faker.js em `lib/mock-data.ts`
+- [ ] **Passo 3.3:** Gerar JSON estáticos em `data/mocks/` (~50 registros cada)
+- [ ] **Passo 3.4:** Implementar `lib/data-access.ts` (apenas retorna mocks estáticos)
+- [ ] **Passo 3.5:** Testar `getMockData('curriculos')` retorna 50 registros válidos
 
 - [ ] **Passo 4:** Implementar layout global
 - [ ] **Passo 4.1:** Criar `components/layout/Header.tsx`
