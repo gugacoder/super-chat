@@ -2,7 +2,6 @@ import { Hero } from '@/components/Hero'
 import { Section } from '@/components/Section'
 import { ProblemSolutionBlock } from '@/components/ProblemSolutionBlock'
 import { ProcessStep } from '@/components/ProcessStep'
-import { StatsCard } from '@/components/StatsCard'
 import {
   MessageSquare,
   CheckCircle,
@@ -10,6 +9,7 @@ import {
   Calendar,
   Bell,
   UserCheck,
+  Send,
   RotateCcw,
   Settings
 } from 'lucide-react'
@@ -21,186 +21,619 @@ export function RecrutamentoAutomatizado() {
       <Hero
         subtitle="FASE 1 - QUICK WIN"
         title="Recrutamento Automatizado"
-        description="Bot no WhatsApp com IA que automatiza toda a jornada do candidato, reduzindo no-show de 40% para 12-15%"
+        description="Sistema automatiza toda a jornada do candidato desde o cadastro até o resultado da entrevista. Usa WhatsApp para comunicação e inteligência artificial para triagem e agendamento."
         gradient
       />
 
       {/* Problem/Solution */}
       <Section background="white">
         <ProblemSolutionBlock
-          problem="35 candidatos se cadastram por dia. Nenhum recebe resposta imediata. A equipe gasta 8-10 horas por semana fazendo triagem manual e enviando mensagens. A taxa de falta (no-show) em entrevistas é alta. A meta crítica de ter um cuidador alocado em 48 horas frequentemente não é cumprida."
-          solution="Bot no WhatsApp integrado com IA que automatiza toda a jornada do candidato. Resposta em menos de 5 minutos, triagem inteligente com score de confiança, agendamento automático e 4 lembretes para reduzir faltas."
+          problem="35 candidatos se cadastram por dia no sistema. Nenhum recebe resposta imediata. A equipe precisa revisar manualmente cada currículo e enviar mensagens individuais. A taxa de falta em entrevistas agendadas é alta. A meta de ter um cuidador alocado em 48 horas frequentemente não é cumprida."
+          solution="Sistema automatiza toda a jornada do candidato desde o cadastro até o resultado da entrevista. Usa WhatsApp para comunicação e inteligência artificial para triagem e agendamento."
         />
       </Section>
 
-      {/* Como Funciona */}
+      {/* Visão Geral do Fluxo */}
       <Section
-        title="Como Funciona"
-        subtitle="JORNADA DO CANDIDATO"
+        title="Visão Geral do Fluxo"
+        subtitle="COMO A SOLUÇÃO FUNCIONA"
         background="gradient"
       >
+        <div className="max-w-5xl mx-auto">
+          <div className="relative">
+            {/* Linha conectora vertical */}
+            <div className="absolute left-1/2 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-400 via-purple-400 to-green-400 transform -translate-x-1/2 hidden md:block"></div>
+
+            <div className="space-y-6">
+              {/* Passo 1 */}
+              <div className="relative flex items-center">
+                <div className="flex-1 text-right pr-8 hidden md:block"></div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  1
+                </div>
+                <div className="flex-1 pl-8 md:pl-8">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-blue-200 hover:shadow-xl transition-shadow">
+                    <p className="text-gray-800 font-medium">Candidato preenche formulário</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Passo 2 */}
+              <div className="relative flex items-center">
+                <div className="flex-1 text-right pr-8 hidden md:block">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-blue-200 hover:shadow-xl transition-shadow inline-block">
+                    <p className="text-gray-800 font-medium">Sistema envia confirmação (menos de 5 minutos)</p>
+                  </div>
+                </div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  2
+                </div>
+                <div className="flex-1 pl-8 md:pl-8 md:hidden">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-blue-200">
+                    <p className="text-gray-800 font-medium">Sistema envia confirmação (menos de 5 minutos)</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Passo 3 */}
+              <div className="relative flex items-center">
+                <div className="flex-1 text-right pr-8 hidden md:block"></div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  3
+                </div>
+                <div className="flex-1 pl-8 md:pl-8">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-purple-200 hover:shadow-xl transition-shadow">
+                    <p className="text-gray-800 font-medium">IA valida os dados e solicita correções se necessário</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Passo 4 */}
+              <div className="relative flex items-center">
+                <div className="flex-1 text-right pr-8 hidden md:block">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-purple-200 hover:shadow-xl transition-shadow inline-block">
+                    <p className="text-gray-800 font-medium">IA analisa currículo e calcula score de confiança</p>
+                  </div>
+                </div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  4
+                </div>
+                <div className="flex-1 pl-8 md:pl-8 md:hidden">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-purple-200">
+                    <p className="text-gray-800 font-medium">IA analisa currículo e calcula score de confiança</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Decisão - Score */}
+              <div className="relative flex items-center justify-center">
+                <div className="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-2xl p-8 shadow-2xl border-4 border-yellow-300 max-w-2xl">
+                  <p className="text-center text-yellow-900 font-bold text-lg mb-4">⚡ DECISÃO AUTOMÁTICA</p>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="bg-green-100 rounded-lg p-4 border-2 border-green-400">
+                      <p className="font-bold text-green-800">Score ≥ 80%</p>
+                      <p className="text-sm text-green-700">Convoca automaticamente</p>
+                    </div>
+                    <div className="bg-orange-100 rounded-lg p-4 border-2 border-orange-400">
+                      <p className="font-bold text-orange-800">Score &lt; 80%</p>
+                      <p className="text-sm text-orange-700">Equipe revisa manualmente</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Passo 5 */}
+              <div className="relative flex items-center">
+                <div className="flex-1 text-right pr-8 hidden md:block"></div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-indigo-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  5
+                </div>
+                <div className="flex-1 pl-8 md:pl-8">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-indigo-200 hover:shadow-xl transition-shadow">
+                    <p className="text-gray-800 font-medium">IA negocia horário de entrevista com candidato</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Passo 6 */}
+              <div className="relative flex items-center">
+                <div className="flex-1 text-right pr-8 hidden md:block">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-indigo-200 hover:shadow-xl transition-shadow inline-block">
+                    <p className="text-gray-800 font-medium">Candidato escolhe entre 3 opções disponíveis</p>
+                  </div>
+                </div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-indigo-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  6
+                </div>
+                <div className="flex-1 pl-8 md:pl-8 md:hidden">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-indigo-200">
+                    <p className="text-gray-800 font-medium">Candidato escolhe entre 3 opções disponíveis</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Passo 7 */}
+              <div className="relative flex items-center">
+                <div className="flex-1 text-right pr-8 hidden md:block"></div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  7
+                </div>
+                <div className="flex-1 pl-8 md:pl-8">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-green-200 hover:shadow-xl transition-shadow">
+                    <p className="text-gray-800 font-medium">Sistema envia confirmação com instruções detalhadas</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Passo 8 */}
+              <div className="relative flex items-center">
+                <div className="flex-1 text-right pr-8 hidden md:block">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-green-200 hover:shadow-xl transition-shadow inline-block">
+                    <p className="text-gray-800 font-medium">Envia 4 lembretes automáticos antes da entrevista</p>
+                  </div>
+                </div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  8
+                </div>
+                <div className="flex-1 pl-8 md:pl-8 md:hidden">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-green-200">
+                    <p className="text-gray-800 font-medium">Envia 4 lembretes automáticos antes da entrevista</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Passo 9 */}
+              <div className="relative flex items-center">
+                <div className="flex-1 text-right pr-8 hidden md:block"></div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-teal-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  9
+                </div>
+                <div className="flex-1 pl-8 md:pl-8">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-teal-200 hover:shadow-xl transition-shadow">
+                    <p className="text-gray-800 font-medium">Equipe conduz entrevista e registra resultado</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Passo 10 */}
+              <div className="relative flex items-center">
+                <div className="flex-1 text-right pr-8 hidden md:block">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-teal-200 hover:shadow-xl transition-shadow inline-block">
+                    <p className="text-gray-800 font-medium">Sistema notifica candidato do resultado</p>
+                  </div>
+                </div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-teal-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  10
+                </div>
+                <div className="flex-1 pl-8 md:pl-8 md:hidden">
+                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-teal-200">
+                    <p className="text-gray-800 font-medium">Sistema notifica candidato do resultado</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* Etapas Detalhadas */}
+      <Section
+        title="Etapas Detalhadas"
+        subtitle="JORNADA COMPLETA DO CANDIDATO"
+        background="white"
+      >
         <div className="max-w-4xl mx-auto">
+          {/* Etapa 1 */}
           <ProcessStep
             number={1}
             icon={MessageSquare}
             title="Cadastro e Confirmação Imediata"
-            description="Candidato preenche formulário → Sistema envia mensagem no WhatsApp em menos de 5 minutos confirmando recebimento"
+            description="O candidato preenche o formulário de cadastro com cerca de 30 campos. Assim que o cadastro é concluído, o sistema detecta o novo currículo e envia uma mensagem automática no WhatsApp em menos de 5 minutos."
           >
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm">
-              <p className="text-gray-700 italic">
-                "Olá, Maria! Recebemos seu cadastro no Cia Cuidadores. Obrigada! Vou analisar seu perfil e te retorno em até 48h. Qualquer dúvida, responde aqui!"
+            <div className="bg-green-50 rounded-xl p-6 border-2 border-green-200 shadow-sm">
+              <p className="text-gray-800 italic">
+                "Olá, Maria! Recebemos seu cadastro no Cia Cuidadores. Obrigada!<br/>
+                Vou analisar seu perfil e te retorno em até 48h.<br/>
+                Qualquer dúvida, responde aqui!"
               </p>
             </div>
           </ProcessStep>
 
+          {/* Etapa 2 */}
           <ProcessStep
             number={2}
             icon={CheckCircle}
             title="Validação de Dados"
-            description="IA verifica se há problemas no currículo (telefone, CEP, campos obrigatórios) → Se houver erro, solicita correção"
+            description="A IA verifica se há problemas no currículo cadastrado. Se encontrar erros ou campos incompletos, envia mensagens solicitando correção. O candidato responde pelo próprio WhatsApp e o sistema atualiza o currículo automaticamente."
           >
             <div className="grid md:grid-cols-2 gap-4">
-              <div className="bg-white rounded-xl p-4 border border-gray-200">
-                <p className="text-sm font-semibold text-gray-700 mb-2">Email inválido:</p>
-                <p className="text-gray-600 text-sm italic">"Vi que o email ficou estranho. Pode confirmar: é maria@gmial.com?"</p>
+              <div className="bg-white rounded-xl p-5 border-2 border-blue-200 shadow-sm">
+                <p className="text-sm font-bold text-blue-900 mb-2">📧 Email inválido:</p>
+                <p className="text-gray-700 text-sm italic">"Vi que o email ficou estranho. Pode confirmar: é maria@gmial.com?"</p>
               </div>
-              <div className="bg-white rounded-xl p-4 border border-gray-200">
-                <p className="text-sm font-semibold text-gray-700 mb-2">Endereço incompleto:</p>
-                <p className="text-gray-600 text-sm italic">"Faltou o número da sua casa. Qual é?"</p>
+              <div className="bg-white rounded-xl p-5 border-2 border-blue-200 shadow-sm">
+                <p className="text-sm font-bold text-blue-900 mb-2">🏠 Endereço incompleto:</p>
+                <p className="text-gray-700 text-sm italic">"Faltou o número da sua casa. Qual é?"</p>
+              </div>
+              <div className="bg-white rounded-xl p-5 border-2 border-blue-200 shadow-sm">
+                <p className="text-sm font-bold text-blue-900 mb-2">📍 Localização fora da área:</p>
+                <p className="text-gray-700 text-sm italic">"Vi que você mora em Barbacena. Consegue trabalhar em Juiz de Fora?"</p>
+              </div>
+              <div className="bg-white rounded-xl p-5 border-2 border-blue-200 shadow-sm">
+                <p className="text-sm font-bold text-blue-900 mb-2">⚙️ Habilidades não preenchidas:</p>
+                <p className="text-gray-700 text-sm italic">"Não vi nenhuma habilidade marcada. Quais você tem?"</p>
               </div>
             </div>
           </ProcessStep>
 
+          {/* Etapa 3 */}
           <ProcessStep
             number={3}
             icon={Brain}
             title="Análise de Confiança por IA"
-            description="IA analisa o currículo e calcula score de confiança (0-100%)"
+            description="A IA analisa o currículo e calcula um score de confiança de 0 a 100% baseado em cinco critérios. Decisão automática baseada no score."
           >
-            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-6 border border-purple-200">
-              <h4 className="font-bold text-gray-900 mb-4">Score de Confiança:</h4>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-700">Experiência em cuidados</span>
-                  <span className="font-bold text-purple-700">30%</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-700">Completude do currículo</span>
-                  <span className="font-bold text-purple-700">25%</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-700">Habilidades técnicas</span>
-                  <span className="font-bold text-purple-700">20%</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-700">Localização viável</span>
-                  <span className="font-bold text-purple-700">15%</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-700">Coerência de dados</span>
-                  <span className="font-bold text-purple-700">10%</span>
+            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-8 border-2 border-purple-200 shadow-lg">
+              <h4 className="font-bold text-purple-900 mb-6 text-lg">Score de Confiança (0-100%):</h4>
+
+              <table className="w-full mb-6">
+                <thead>
+                  <tr className="border-b-2 border-purple-200">
+                    <th className="text-left py-2 text-purple-900">Critério</th>
+                    <th className="text-center py-2 text-purple-900">Peso</th>
+                    <th className="text-left py-2 text-purple-900">O que avalia</th>
+                  </tr>
+                </thead>
+                <tbody className="text-gray-700">
+                  <tr className="border-b border-purple-100">
+                    <td className="py-2">Experiência em cuidados</td>
+                    <td className="text-center font-bold text-purple-700">30%</td>
+                    <td className="text-sm">Anos de trabalho na área, cursos, certificações</td>
+                  </tr>
+                  <tr className="border-b border-purple-100">
+                    <td className="py-2">Completude do currículo</td>
+                    <td className="text-center font-bold text-purple-700">25%</td>
+                    <td className="text-sm">Quantidade de campos preenchidos corretamente</td>
+                  </tr>
+                  <tr className="border-b border-purple-100">
+                    <td className="py-2">Habilidades técnicas</td>
+                    <td className="text-center font-bold text-purple-700">20%</td>
+                    <td className="text-sm">Habilidades marcadas relevantes para o cargo</td>
+                  </tr>
+                  <tr className="border-b border-purple-100">
+                    <td className="py-2">Localização viável</td>
+                    <td className="text-center font-bold text-purple-700">15%</td>
+                    <td className="text-sm">Residência em Juiz de Fora ou região de atuação</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2">Coerência de dados</td>
+                    <td className="text-center font-bold text-purple-700">10%</td>
+                    <td className="text-sm">Consistência entre informações fornecidas</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div className="bg-white rounded-lg p-4 border-2 border-purple-300">
+                <p className="font-bold text-purple-900 mb-3">Decisão automática baseada no score:</p>
+                <div className="space-y-2">
+                  <p className="text-gray-800"><strong className="text-green-700">Score ≥ 80%:</strong> Sistema convoca o candidato automaticamente.</p>
+                  <p className="text-gray-800"><strong className="text-orange-700">Score &lt; 80%:</strong> Sistema aciona a equipe para revisão manual.</p>
+                  <p className="text-sm text-gray-600 ml-4">→ Se a equipe aprovar: candidato é convocado</p>
+                  <p className="text-sm text-gray-600 ml-4">→ Se a equipe rejeitar: sistema envia mensagem de agradecimento</p>
                 </div>
               </div>
-              <div className="mt-6 pt-6 border-t border-purple-200">
-                <p className="text-sm text-gray-700">
-                  <strong>Score ≥80%:</strong> Convoca automaticamente<br/>
-                  <strong>Score &lt;80%:</strong> Time revisa manualmente
+            </div>
+          </ProcessStep>
+
+          {/* Etapa 4 */}
+          <ProcessStep
+            number={4}
+            icon={Calendar}
+            title="Agendamento de Entrevista"
+            description="Quando o candidato é convocado, a IA consulta os horários disponíveis na agenda e oferece três opções. O candidato responde com a letra escolhida. O sistema confirma e registra no calendário. A equipe mantém controle total sobre os horários disponíveis."
+          >
+            <div className="bg-blue-50 rounded-xl p-6 border-2 border-blue-200 shadow-sm">
+              <p className="text-gray-800 mb-4">
+                "Oi Maria! Você foi convocada para entrevista! Escolha um horário:"
+              </p>
+              <div className="space-y-2 bg-white rounded-lg p-4 border border-blue-200">
+                <p className="text-gray-800"><strong>A)</strong> Segunda, 15/10 às 14h</p>
+                <p className="text-gray-800"><strong>B)</strong> Terça, 16/10 às 10h</p>
+                <p className="text-gray-800"><strong>C)</strong> Terça, 16/10 às 16h</p>
+              </div>
+            </div>
+          </ProcessStep>
+
+          {/* Etapa 5 */}
+          <ProcessStep
+            number={5}
+            icon={Send}
+            title="Confirmação com Instruções Detalhadas"
+            description="Após o agendamento, o sistema envia uma mensagem com todas as informações necessárias. Quando o candidato confirma, o status é atualizado no sistema."
+          >
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Entrevista Presencial */}
+              <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border-2 border-green-300 shadow-lg">
+                <h4 className="font-bold text-green-900 mb-4">📍 Entrevista Presencial</h4>
+                <div className="bg-white rounded-lg p-4 border border-green-200">
+                  <p className="text-gray-800 text-sm">
+                    "Oi Maria! Confirmada sua entrevista:<br/><br/>
+                    <strong>Data:</strong> Segunda, 15/10 às 14h<br/>
+                    <strong>Local:</strong> Rua Dr. Constantino Paleta, 229 - Centro<br/>
+                    <strong>Trazer:</strong> RG, CPF e comprovante de residência<br/>
+                    <strong>Duração:</strong> 10 minutos<br/><br/>
+                    Você vem? Responde CONFIRMAR para garantir sua vaga."
+                  </p>
+                </div>
+              </div>
+
+              {/* Entrevista Remota */}
+              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border-2 border-blue-300 shadow-lg">
+                <h4 className="font-bold text-blue-900 mb-4">💻 Entrevista Remota</h4>
+                <div className="bg-white rounded-lg p-4 border border-blue-200">
+                  <p className="text-gray-800 text-sm">
+                    "Oi Maria! Confirmada sua entrevista:<br/><br/>
+                    <strong>Data:</strong> Segunda, 15/10 às 14h<br/>
+                    <strong>Link:</strong> [Google Meet]<br/>
+                    <strong>Duração:</strong> 10 minutos<br/>
+                    <strong>Dica:</strong> Entre 5min antes para testar câmera/microfone<br/><br/>
+                    Você vem? Responde CONFIRMAR para garantir sua vaga."
+                  </p>
+                </div>
+              </div>
+            </div>
+          </ProcessStep>
+
+          {/* Etapa 6 */}
+          <ProcessStep
+            number={6}
+            icon={Bell}
+            title="Lembretes Automáticos"
+            description="O sistema envia quatro lembretes antes da entrevista. O lembrete de 24 horas exige confirmação obrigatória do candidato. Se o candidato responde que não pode comparecer, o sistema oferece reagendamento imediato."
+          >
+            <div className="space-y-4">
+              {/* 24h antes */}
+              <div className="bg-gradient-to-r from-red-50 to-orange-50 rounded-xl p-5 border-2 border-red-300 shadow-md">
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold">24 HORAS ANTES</span>
+                  <span className="text-red-700 font-semibold text-sm">⚠️ CONFIRMAÇÃO OBRIGATÓRIA</span>
+                </div>
+                <p className="text-gray-800">
+                  "Oi Maria! Sua entrevista é AMANHÃ às 14h.<br/>
+                  Local: Rua Dr. Constantino Paleta, 229<br/>
+                  Você vem? Responde SIM ou NÃO"
+                </p>
+              </div>
+
+              {/* 1h antes */}
+              <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl p-5 border-2 border-blue-300 shadow-md">
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-bold">1 HORA ANTES</span>
+                </div>
+                <p className="text-gray-800">
+                  "Oi Maria! Entrevista daqui 1h (14h).<br/>
+                  Local: Rua Dr. Constantino Paleta, 229<br/>
+                  Nos vemos já!"
+                </p>
+              </div>
+
+              {/* 15min antes */}
+              <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-5 border-2 border-green-300 shadow-md">
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-bold">15 MINUTOS ANTES</span>
+                </div>
+                <p className="text-gray-800">
+                  "Oi Maria! Sua entrevista é daqui 15 minutos (14h).<br/>
+                  Local: Rua Dr. Constantino Paleta, 229<br/>
+                  Estamos te esperando!"
+                </p>
+              </div>
+
+              {/* Hora exata */}
+              <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-5 border-2 border-purple-300 shadow-md">
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="bg-purple-500 text-white px-3 py-1 rounded-full text-sm font-bold">HORA EXATA</span>
+                </div>
+                <p className="text-gray-800">
+                  "Oi Maria! Sua entrevista é AGORA (14h).<br/>
+                  Local: Rua Dr. Constantino Paleta, 229"
                 </p>
               </div>
             </div>
           </ProcessStep>
 
+          {/* Etapa 7 */}
           <ProcessStep
-            number={4}
-            icon={Calendar}
-            title="Agendamento de Entrevista"
-            description="IA negocia horário de entrevista com o candidato oferecendo 3 opções disponíveis"
+            number={7}
+            icon={UserCheck}
+            title="Entrevista e Registro do Resultado"
+            description="A entrevista é conduzida normalmente pela equipe. Ao final, a equipe registra no sistema um dos três resultados possíveis."
           >
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm">
-              <p className="text-gray-700 italic mb-4">
-                "Oi Maria! Você foi convocada para entrevista! Escolha um horário:"
-              </p>
-              <div className="space-y-2 pl-4">
-                <p className="text-gray-700">A) Segunda, 15/10 às 14h</p>
-                <p className="text-gray-700">B) Terça, 16/10 às 10h</p>
-                <p className="text-gray-700">C) Terça, 16/10 às 16h</p>
+            <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-xl p-6 border-2 border-gray-300 shadow-lg">
+              <h4 className="font-bold text-gray-900 mb-4">Resultados possíveis:</h4>
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 bg-green-100 rounded-lg p-4 border-2 border-green-300">
+                  <span className="text-2xl">✅</span>
+                  <div>
+                    <p className="font-bold text-green-900">Aprovado</p>
+                    <p className="text-sm text-green-700">Currículo vai para a lista de admitidos</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 bg-red-100 rounded-lg p-4 border-2 border-red-300">
+                  <span className="text-2xl">❌</span>
+                  <div>
+                    <p className="font-bold text-red-900">Reprovado</p>
+                    <p className="text-sm text-red-700">Candidato é arquivado</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 bg-yellow-100 rounded-lg p-4 border-2 border-yellow-300">
+                  <span className="text-2xl">🚫</span>
+                  <div>
+                    <p className="font-bold text-yellow-900">Não compareceu</p>
+                    <p className="text-sm text-yellow-700">Ativa sequência de follow-up automático</p>
+                  </div>
+                </div>
               </div>
             </div>
           </ProcessStep>
 
+          {/* Etapa 8 */}
           <ProcessStep
-            number={5}
-            icon={Bell}
-            title="Lembretes Automáticos"
-            description="Sistema envia 4 lembretes: 24h antes (com confirmação obrigatória), 1h antes, 15min antes, hora exata"
+            number={8}
+            icon={Send}
+            title="Notificações Pós-Entrevista"
+            description="Sistema notifica automaticamente o candidato sobre o resultado da entrevista."
           >
-            <div className="grid md:grid-cols-2 gap-3">
-              {[
-                { time: '24h antes', text: 'Confirmação obrigatória' },
-                { time: '1h antes', text: 'Nos vemos já!' },
-                { time: '15min antes', text: 'Estamos te esperando!' },
-                { time: 'Hora exata', text: 'É AGORA!' },
-              ].map((reminder, i) => (
-                <div key={i} className="bg-blue-50 rounded-lg p-4 border border-blue-200">
-                  <p className="font-semibold text-blue-900">{reminder.time}</p>
-                  <p className="text-sm text-blue-700">{reminder.text}</p>
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Se aprovado */}
+              <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border-2 border-green-300 shadow-lg">
+                <h4 className="font-bold text-green-900 mb-4 flex items-center gap-2">
+                  <span className="text-2xl">🎉</span>
+                  Se aprovado:
+                </h4>
+                <div className="bg-white rounded-lg p-4 border border-green-200">
+                  <p className="text-gray-800 text-sm">
+                    "Parabéns Maria! Você foi aprovada!<br/>
+                    Próximos passos: [instruções sobre documentação e admissão]"
+                  </p>
                 </div>
-              ))}
+              </div>
+
+              {/* Se reprovado */}
+              <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-xl p-6 border-2 border-gray-300 shadow-lg">
+                <h4 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <span className="text-2xl">📋</span>
+                  Se reprovado:
+                </h4>
+                <div className="bg-white rounded-lg p-4 border border-gray-300">
+                  <p className="text-gray-800 text-sm">
+                    "Olá Maria, agradecemos sua participação no processo seletivo.<br/>
+                    Infelizmente, no momento não seguiremos com sua candidatura.<br/>
+                    Desejamos sucesso em sua jornada profissional!"
+                  </p>
+                </div>
+              </div>
             </div>
           </ProcessStep>
 
+          {/* Etapa 9 */}
           <ProcessStep
-            number={6}
-            icon={UserCheck}
-            title="Entrevista e Resultado"
-            description="Equipe conduz a entrevista e registra o resultado → Sistema notifica o candidato automaticamente"
-          />
-
-          <ProcessStep
-            number={7}
+            number={9}
             icon={RotateCcw}
-            title="Reagendamento Automático (Se não compareceu)"
-            description="IA inicia reagendamento automático com 3 tentativas empáticas: 1h, 24h e 72h depois"
+            title="Reagendamento Automático para No-show"
+            description="Quando o candidato não comparece à entrevista, o sistema inicia uma sequência empática de três tentativas de reagendamento. Se não houver resposta após as três tentativas, o sistema arquiva automaticamente o cadastro."
             isLast
           >
-            <div className="bg-yellow-50 rounded-xl p-6 border border-yellow-200">
-              <p className="text-yellow-900">
-                <strong>1h depois:</strong> "Oi Maria, vi que você não veio hoje. Aconteceu algo?"<br/>
-                <strong>24h depois:</strong> "Temos novos horários disponíveis amanhã. Quer tentar novamente?"<br/>
-                <strong>72h depois:</strong> "Última chance! Responde SIM para voltar ao processo."
-              </p>
+            <div className="space-y-4">
+              {/* 1h depois */}
+              <div className="bg-yellow-50 rounded-xl p-5 border-2 border-yellow-300 shadow-md">
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="bg-yellow-500 text-white px-3 py-1 rounded-full text-sm font-bold">1 HORA DEPOIS</span>
+                </div>
+                <p className="text-gray-800">
+                  "Oi Maria, vi que você não veio hoje. Aconteceu algo?<br/>
+                  Ainda tem interesse? Posso te ajudar a reagendar."
+                </p>
+              </div>
+
+              {/* 24h depois */}
+              <div className="bg-orange-50 rounded-xl p-5 border-2 border-orange-300 shadow-md">
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="bg-orange-500 text-white px-3 py-1 rounded-full text-sm font-bold">24 HORAS DEPOIS</span>
+                </div>
+                <p className="text-gray-800">
+                  "Oi Maria! Temos novos horários disponíveis amanhã.<br/>
+                  Quer tentar novamente? Responde SIM e te mando as opções."
+                </p>
+              </div>
+
+              {/* 72h depois */}
+              <div className="bg-red-50 rounded-xl p-5 border-2 border-red-300 shadow-md">
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold">72 HORAS DEPOIS</span>
+                  <span className="text-red-700 font-semibold text-sm">⚠️ ÚLTIMA TENTATIVA</span>
+                </div>
+                <p className="text-gray-800">
+                  "Oi Maria! Caso ainda tenha interesse, basta responder SIM<br/>
+                  para voltar ao processo. Caso contrário, vamos arquivar seu<br/>
+                  cadastro. Você pode se inscrever de novo quando quiser."
+                </p>
+              </div>
             </div>
           </ProcessStep>
         </div>
       </Section>
 
-      {/* Resultados */}
+      {/* Fluxo Completo Resumido */}
       <Section
-        title="Resultados"
-        subtitle="IMPACTO MENSURÁVEL"
-        background="white"
+        title="Fluxo Completo Resumido"
+        subtitle="OS 12 PASSOS"
+        background="gradient"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <StatsCard
-            value="<5 min"
-            label="Tempo de resposta"
-            trend="Antes: horas/dias"
-          />
-          <StatsCard
-            value="12-15%"
-            label="Taxa de no-show"
-            trend="Antes: ~40%"
-          />
-          <StatsCard
-            value="1-2h"
-            label="Tempo em triagem/semana"
-            trend="Antes: 8-10h/semana"
-          />
-          <StatsCard
-            value="35%+"
-            label="Conversão currículo→entrevista"
-            trend="Antes: 23%"
-          />
+        <div className="max-w-4xl mx-auto">
+          <div className="bg-white rounded-2xl p-8 shadow-2xl border-2 border-primary/30">
+            <div className="grid md:grid-cols-2 gap-x-8 gap-y-4 font-mono text-sm">
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xs">1</span>
+                <p className="text-gray-700 pt-1">Candidato preenche formulário no site</p>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xs">2</span>
+                <p className="text-gray-700 pt-1">Sistema confirma recebimento via WhatsApp (menos de 5min)</p>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xs">3</span>
+                <p className="text-gray-700 pt-1">IA valida dados e solicita correções se necessário</p>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xs">4</span>
+                <p className="text-gray-700 pt-1">IA calcula score de confiança (0-100%)</p>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xs">5</span>
+                <p className="text-gray-700 pt-1">Score ≥80%: convoca automaticamente<br/>Score &lt;80%: equipe revisa e decide</p>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xs">6</span>
+                <p className="text-gray-700 pt-1">IA oferece 3 horários disponíveis</p>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xs">7</span>
+                <p className="text-gray-700 pt-1">Candidato escolhe horário</p>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xs">8</span>
+                <p className="text-gray-700 pt-1">Sistema envia confirmação com instruções</p>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xs">9</span>
+                <p className="text-gray-700 pt-1">Sistema envia 4 lembretes automáticos</p>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xs">10</span>
+                <p className="text-gray-700 pt-1">Equipe conduz entrevista e registra resultado</p>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xs">11</span>
+                <p className="text-gray-700 pt-1">Sistema notifica candidato do resultado</p>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xs">12</span>
+                <p className="text-gray-700 pt-1">Se não compareceu: 3 tentativas de reagendamento</p>
+              </div>
+            </div>
+          </div>
         </div>
       </Section>
 
@@ -251,24 +684,6 @@ export function RecrutamentoAutomatizado() {
                 Pode personalizar os textos enviados aos candidatos. Ajusta tom e conteúdo.
               </p>
             </div>
-          </div>
-        </div>
-      </Section>
-
-      {/* Dependências */}
-      <Section background="white" className="text-center">
-        <div className="max-w-2xl mx-auto">
-          <h3 className="text-2xl font-bold text-gray-900 mb-4">Depende de:</h3>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <span className="px-4 py-2 bg-primary/10 text-primary rounded-lg font-medium">
-              API PrimeCare: /api/curriculos, /api/entrevistas
-            </span>
-            <span className="px-4 py-2 bg-primary/10 text-primary rounded-lg font-medium">
-              WhatsApp Business API
-            </span>
-            <span className="px-4 py-2 bg-primary/10 text-primary rounded-lg font-medium">
-              OpenAI GPT-4
-            </span>
           </div>
         </div>
       </Section>

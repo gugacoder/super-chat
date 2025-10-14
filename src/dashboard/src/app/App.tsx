@@ -9,24 +9,30 @@ import { HumanizacaoDeRelatorios } from '@/pages/HumanizacaoDeRelatorios'
 import { AssistenteDeExpectativasInteligente } from '@/pages/AssistenteDeExpectativasInteligente'
 import { MatchingInteligenteCandidatoAssistido } from '@/pages/MatchingInteligenteCandidatoAssistido'
 import { PlataformaDeGestaoParaOCiaPrime } from '@/pages/PlataformaDeGestaoParaOCiaPrime'
+import { AdminLayout } from '@/pages/Admin/AdminLayout'
+import { CollectionPage } from '@/pages/Admin/CollectionPage'
 
 /**
  * Componente principal da aplicação com definição de todas as rotas
  */
 export function App() {
   return (
-    <Layout>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/recrutamento-automatizado" element={<RecrutamentoAutomatizado />} />
-        <Route path="/memoria-de-entrevista" element={<MemoriaDeEntrevista />} />
-        <Route path="/dashboard-analitico" element={<DashboardAnalitico />} />
-        <Route path="/chat-analitico-com-ia" element={<ChatAnaliticoComIA />} />
-        <Route path="/humanizacao-de-relatorios" element={<HumanizacaoDeRelatorios />} />
-        <Route path="/assistente-de-expectativas-inteligente" element={<AssistenteDeExpectativasInteligente />} />
-        <Route path="/matching-inteligente-candidato-assistido" element={<MatchingInteligenteCandidatoAssistido />} />
-        <Route path="/plataforma-de-gestao-para-o-ciaprime" element={<PlataformaDeGestaoParaOCiaPrime />} />
-      </Routes>
-    </Layout>
+    <Routes>
+      {/* Admin Routes - CRUD System */}
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route path=":collection" element={<CollectionPage />} />
+      </Route>
+
+      {/* Public Routes - Website */}
+      <Route path="/" element={<Layout><Home /></Layout>} />
+      <Route path="/recrutamento-automatizado" element={<Layout><RecrutamentoAutomatizado /></Layout>} />
+      <Route path="/memoria-de-entrevista" element={<Layout><MemoriaDeEntrevista /></Layout>} />
+      <Route path="/dashboard-analitico" element={<Layout><DashboardAnalitico /></Layout>} />
+      <Route path="/chat-analitico-com-ia" element={<Layout><ChatAnaliticoComIA /></Layout>} />
+      <Route path="/humanizacao-de-relatorios" element={<Layout><HumanizacaoDeRelatorios /></Layout>} />
+      <Route path="/assistente-de-expectativas-inteligente" element={<Layout><AssistenteDeExpectativasInteligente /></Layout>} />
+      <Route path="/matching-inteligente-candidato-assistido" element={<Layout><MatchingInteligenteCandidatoAssistido /></Layout>} />
+      <Route path="/plataforma-de-gestao-para-o-ciaprime" element={<Layout><PlataformaDeGestaoParaOCiaPrime /></Layout>} />
+    </Routes>
   )
 }

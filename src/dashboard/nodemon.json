@@ -1,0 +1,9 @@
+{
+  "watch": ["api"],
+  "ext": "ts,json",
+  "ignore": ["api/**/*.test.ts", "api/dist"],
+  "exec": "ts-node -r dotenv/config api/server.ts",
+  "env": {
+    "NODE_ENV": "development"
+  }
+}
