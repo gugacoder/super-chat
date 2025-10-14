@@ -27,4 +27,62 @@
   .prose table {
     @apply w-full;
   }
+
+  /* Estilos para PDF Preview */
+  .pdf-content {
+    font-family: 'Times New Roman', Times, serif;
+    line-height: 1.6;
+    color: #000;
+  }
+
+  .pdf-content h1,
+  .pdf-content h2,
+  .pdf-content h3 {
+    @apply font-serif font-bold mb-4;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 8px;
+  }
+
+  .pdf-content h1 {
+    @apply text-2xl;
+  }
+
+  .pdf-content h2 {
+    @apply text-xl;
+  }
+
+  .pdf-content h3 {
+    @apply text-lg;
+  }
+
+  .pdf-content p {
+    @apply mb-4;
+    text-align: justify;
+  }
+
+  .pdf-content ul,
+  .pdf-content ol {
+    @apply mb-4 pl-6;
+  }
+
+  .pdf-content table {
+    @apply w-full mb-4;
+    border-collapse: collapse;
+  }
+
+  .pdf-content th {
+    @apply bg-gray-200 font-bold p-2 border border-gray-400 text-left;
+  }
+
+  .pdf-content td {
+    @apply p-2 border border-gray-300;
+  }
+
+  .pdf-content strong {
+    @apply font-bold;
+  }
+
+  .pdf-content em {
+    @apply italic;
+  }
 }

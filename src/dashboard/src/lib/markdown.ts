@@ -8,12 +8,13 @@
 export function getMarkdownContent(filename: string): string {
   // Vite permite import dinâmico com ?raw para arquivos markdown
   // import.meta.glob carrega todos os arquivos .md de forma eager
-  const modules = import.meta.glob('../../../docs/atlas/apresentacao/*.md', {
-    as: 'raw',
+  const modules = import.meta.glob('../../content/*.md', {
+    query: '?raw',
+    import: 'default',
     eager: true
   }) as Record<string, string>
 
-  const path = `../../../docs/atlas/apresentacao/${filename}.md`
+  const path = `../../content/${filename}.md`
 
   if (!modules[path]) {
     console.error(`Arquivo markdown não encontrado: ${path}`)
