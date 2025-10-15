@@ -688,6 +688,252 @@
       ]
     },
 
+    "contratos": {
+      "description": "Contratos entre Cia Cuidadores e famílias (Dashboard Financeiro)",
+      "indexes": [
+        {"field": "assistido_id"},
+        {"field": "guardiao_id"},
+        {"field": "status"},
+        {"field": "data_inicio"}
+      ],
+      "sample_documents": [
+        {
+          "_id": "ctr001",
+          "assistido_id": "asst001",
+          "familia": {
+            "nome": "João Silva",
+            "telefone": "+5532988887777",
+            "email": "joao.silva@email.com"
+          },
+          "guardiao_id": "func001",
+          "valor_mensal": 6400,
+          "tipo_servico": "plantao_24h",
+          "data_inicio": "2023-05-15",
+          "data_fim": null,
+          "status": "ativo",
+          "canal_captacao": "Instagram",
+          "reajustes": [
+            {
+              "data": "2024-05-15",
+              "valor_anterior": 5800,
+              "valor_novo": 6400,
+              "motivo": "inflacao"
+            }
+          ],
+          "created_at": "2023-05-15T09:00:00Z",
+          "updated_at": "2025-10-13T14:00:00Z"
+        }
+      ]
+    },
+
+    "recebimentos": {
+      "description": "Faturas e recebimentos de clientes (Dashboard Financeiro)",
+      "indexes": [
+        {"field": "contrato_id"},
+        {"field": "status"},
+        {"field": "vencimento"},
+        {"field": "competencia"}
+      ],
+      "sample_documents": [
+        {
+          "_id": "rec001",
+          "contrato_id": "ctr001",
+          "competencia": "2025-10",
+          "valor": 6400,
+          "vencimento": "2025-10-05",
+          "data_pagamento": "2025-10-03",
+          "status": "pago",
+          "dias_atraso": 0,
+          "metodo_pagamento": "pix",
+          "tentativas_cobranca": 0,
+          "created_at": "2025-10-01T08:00:00Z",
+          "updated_at": "2025-10-03T14:30:00Z"
+        },
+        {
+          "_id": "rec002",
+          "contrato_id": "ctr045",
+          "competencia": "2025-10",
+          "valor": 3800,
+          "vencimento": "2025-10-10",
+          "data_pagamento": null,
+          "status": "atrasado",
+          "dias_atraso": 5,
+          "metodo_pagamento": null,
+          "tentativas_cobranca": 2,
+          "created_at": "2025-10-01T08:00:00Z",
+          "updated_at": "2025-10-13T10:00:00Z"
+        }
+      ]
+    },
+
+    "pagamentos": {
+      "description": "Pagamentos da empresa - folha, fornecedores, impostos (Dashboard Financeiro)",
+      "indexes": [
+        {"field": "tipo"},
+        {"field": "categoria"},
+        {"field": "vencimento"},
+        {"field": "competencia"}
+      ],
+      "sample_documents": [
+        {
+          "_id": "pag001",
+          "tipo": "folha_pagamento",
+          "categoria": "guardiao",
+          "beneficiario_id": "func001",
+          "beneficiario_nome": "Maria Santos",
+          "valor": 3060,
+          "vencimento": "2025-10-05",
+          "data_pagamento": "2025-10-05",
+          "status": "pago",
+          "competencia": "2025-10",
+          "descricao": "Salário + encargos outubro/2025",
+          "created_at": "2025-10-01T08:00:00Z",
+          "updated_at": "2025-10-05T09:00:00Z"
+        },
+        {
+          "_id": "pag002",
+          "tipo": "imposto",
+          "categoria": "inss",
+          "beneficiario_id": null,
+          "beneficiario_nome": "Receita Federal - INSS",
+          "valor": 38000,
+          "vencimento": "2025-10-20",
+          "data_pagamento": null,
+          "status": "pendente",
+          "competencia": "2025-10",
+          "descricao": "INSS 167 funcionários",
+          "created_at": "2025-10-01T08:00:00Z",
+          "updated_at": "2025-10-01T08:00:00Z"
+        }
+      ]
+    },
+
+    "cancelamentos": {
+      "description": "Histórico de cancelamentos de contratos com análise de motivos (Dashboard Financeiro)",
+      "indexes": [
+        {"field": "contrato_id"},
+        {"field": "data_cancelamento"},
+        {"field": "motivo_principal"}
+      ],
+      "sample_documents": [
+        {
+          "_id": "chr001",
+          "contrato_id": "ctr089",
+          "cliente_nome": "Família Oliveira",
+          "assistido_nome": "José Oliveira",
+          "data_cancelamento": "2025-09-28",
+          "motivo_principal": "insatisfacao_guardiao",
+          "motivo_detalhado": "Família relatou falta de comunicação e proatividade do guardião",
+          "sinais_anteriores": [
+            {
+              "tipo": "troca_guardiao",
+              "data": "2025-08-15",
+              "count": 2,
+              "detalhes": "Solicitou troca 2 vezes em 1 mês"
+            },
+            {
+              "tipo": "reclamacao",
+              "data": "2025-09-10",
+              "descricao": "Guardião não informa atividades realizadas"
+            }
+          ],
+          "probabilidade_predita": 0.85,
+          "predito_corretamente": true,
+          "valor_mensal_perdido": 4200,
+          "tempo_contrato_meses": 8,
+          "lifetime_value_perdido": 33600,
+          "created_at": "2025-09-28T16:00:00Z"
+        }
+      ]
+    },
+
+    "alertas_financeiros": {
+      "description": "Alertas inteligentes gerados pela IA para ações financeiras (Dashboard Financeiro)",
+      "indexes": [
+        {"field": "tipo"},
+        {"field": "severidade"},
+        {"field": "status"},
+        {"field": "data_geracao"}
+      ],
+      "sample_documents": [
+        {
+          "_id": "alt001",
+          "tipo": "inadimplencia_risco",
+          "severidade": "critical",
+          "cliente_id": "ctr045",
+          "cliente_nome": "Família Santos",
+          "titulo": "Cliente em risco de inadimplência",
+          "descricao": "Histórico sempre paga em dia, mas desta vez 3 dias do vencimento sem pagamento. Probabilidade 78%",
+          "acao_sugerida": "Ligar hoje para confirmar pagamento",
+          "impacto_financeiro": 3800,
+          "status": "ativo",
+          "prioridade": 5,
+          "data_geracao": "2025-10-12T08:00:00Z",
+          "data_resolucao": null,
+          "created_at": "2025-10-12T08:00:00Z"
+        },
+        {
+          "_id": "alt002",
+          "tipo": "churn_risco",
+          "severidade": "critical",
+          "cliente_id": "ctr067",
+          "cliente_nome": "Família Mendes",
+          "titulo": "Cliente em alto risco de cancelamento",
+          "descricao": "Trocou guardião 2x em 2 meses + 1 reclamação. Probabilidade churn: 85%",
+          "acao_sugerida": "Ligar HOJE para reunião de alinhamento. Perda estimada: R$ 5.200/mês",
+          "impacto_financeiro": 5200,
+          "status": "ativo",
+          "prioridade": 5,
+          "data_geracao": "2025-10-13T08:00:00Z",
+          "data_resolucao": null,
+          "created_at": "2025-10-13T08:00:00Z"
+        }
+      ]
+    },
+
+    "oportunidades": {
+      "description": "Oportunidades de crescimento de receita identificadas pela IA (Dashboard Financeiro)",
+      "indexes": [
+        {"field": "tipo"},
+        {"field": "status"},
+        {"field": "cliente_id"}
+      ],
+      "sample_documents": [
+        {
+          "_id": "opp001",
+          "tipo": "upsell",
+          "cliente_id": "ctr028",
+          "cliente_nome": "Família Silva",
+          "descricao": "Tem 2º idoso em casa sem cuidador. Perfil: pai com demência, mesma residência",
+          "valor_potencial_mensal": 3200,
+          "probabilidade_sucesso": 0.65,
+          "acao_sugerida": "Enviar proposta personalizada esta semana",
+          "status": "identificada",
+          "data_identificacao": "2025-10-10",
+          "prazo_validade": "2025-11-10",
+          "justificativa": "Cliente satisfeito (NPS 9.5), já conhece o serviço, tem necessidade real",
+          "created_at": "2025-10-10T10:00:00Z",
+          "updated_at": "2025-10-10T10:00:00Z"
+        },
+        {
+          "_id": "opp002",
+          "tipo": "reajuste",
+          "cliente_id": "ctr012",
+          "cliente_nome": "Família Costa",
+          "descricao": "Contrato há 18 meses sem reajuste. Inflação período: 12%",
+          "valor_potencial_mensal": 450,
+          "probabilidade_sucesso": 0.80,
+          "acao_sugerida": "Aplicar reajuste de 10% (abaixo da inflação)",
+          "status": "identificada",
+          "data_identificacao": "2025-10-11",
+          "prazo_validade": "2025-11-11",
+          "justificativa": "Cliente fiel, entende necessidade de reajuste, valor justo",
+          "created_at": "2025-10-11T10:00:00Z",
+          "updated_at": "2025-10-11T10:00:00Z"
+        }
+      ]
+    },
+
     "insights_ia": {
       "description": "Insights e análises proativas geradas pela IA (Chat Analítico)",
       "indexes": [
@@ -1037,7 +1283,7 @@
 
   "metadata": {
     "purpose": "Demo database schema for 8 automation solutions",
-    "total_collections": 17,
+    "total_collections": 23,
     "solutions_covered": [
       "Recrutamento Automatizado",
       "Memória de Entrevista",

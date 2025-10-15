@@ -1,0 +1,1178 @@
+[
+  {
+    "name": "cadastrar_candidato",
+    "collection": "candidatos",
+    "method": "CREATE",
+    "description": "Cadastra novo candidato com cálculo automático de score de confiança",
+    "parameters": ["nome", "telefone", "email", "?experiencia", "?habilidades", "?disponibilidade", "?canal_origem"],
+    "granted": true
+  },
+  {
+    "name": "buscar_candidatos",
+    "collection": "candidatos",
+    "method": "READ",
+    "description": "Busca candidatos com filtros avançados",
+    "parameters": ["?status", "?score_minimo", "?regiao", "?convocado", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "obter_candidato",
+    "collection": "candidatos",
+    "method": "READ",
+    "description": "Obtém dados completos de um candidato específico",
+    "parameters": ["candidato_id"],
+    "granted": true
+  },
+  {
+    "name": "convocar_candidato",
+    "collection": "candidatos",
+    "method": "UPDATE",
+    "description": "Marca candidato como convocado para entrevista",
+    "parameters": ["candidato_id", "?observacoes"],
+    "granted": true
+  },
+  {
+    "name": "atualizar_score_candidato",
+    "collection": "candidatos",
+    "method": "UPDATE",
+    "description": "Atualiza score de confiança do candidato",
+    "parameters": ["candidato_id", "score_confianca", "?motivo_atualizacao"],
+    "granted": true
+  },
+  {
+    "name": "atualizar_status_candidato",
+    "collection": "candidatos",
+    "method": "UPDATE",
+    "description": "Atualiza status do candidato no fluxo de recrutamento",
+    "parameters": ["candidato_id", "status", "?motivo"],
+    "granted": true
+  },
+  {
+    "name": "arquivar_candidato",
+    "collection": "candidatos",
+    "method": "UPDATE",
+    "description": "Arquiva candidato (soft delete)",
+    "parameters": ["candidato_id", "motivo_arquivamento"],
+    "granted": true
+  },
+  {
+    "name": "listar_candidatos_regiao",
+    "collection": "candidatos",
+    "method": "READ",
+    "description": "Lista candidatos disponíveis em região específica",
+    "parameters": ["regiao", "?score_minimo", "?experiencia_areas"],
+    "granted": true
+  },
+  {
+    "name": "calcular_score_confianca",
+    "collection": "candidatos",
+    "method": "READ",
+    "description": "Calcula score de confiança via algoritmo IA",
+    "parameters": ["candidato_id", "?recalcular"],
+    "granted": true
+  },
+  {
+    "name": "importar_curriculos_lote",
+    "collection": "candidatos",
+    "method": "CREATE",
+    "description": "Importa múltiplos currículos de uma vez",
+    "parameters": ["candidatos", "?canal_origem"],
+    "granted": true
+  },
+  {
+    "name": "agendar_entrevista",
+    "collection": "entrevistas",
+    "method": "CREATE",
+    "description": "Agenda nova entrevista para candidato",
+    "parameters": ["candidato_id", "data_agendada", "tipo", "?entrevistador"],
+    "granted": true
+  },
+  {
+    "name": "registrar_realizacao_entrevista",
+    "collection": "entrevistas",
+    "method": "UPDATE",
+    "description": "Registra que entrevista foi realizada",
+    "parameters": ["entrevista_id", "data_realizada", "resultado", "?duracao_minutos", "?notas_entrevistador"],
+    "granted": true
+  },
+  {
+    "name": "criar_analise_ia_entrevista",
+    "collection": "entrevistas",
+    "method": "CREATE",
+    "description": "Cria análise IA da entrevista (soft skills, flags)",
+    "parameters": ["entrevista_id", "transcricao", "?gravacao_url"],
+    "granted": true
+  },
+  {
+    "name": "listar_entrevistas",
+    "collection": "entrevistas",
+    "method": "READ",
+    "description": "Lista entrevistas com filtros",
+    "parameters": ["?candidato_id", "?status", "?data_inicio", "?data_fim", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "obter_entrevista",
+    "collection": "entrevistas",
+    "method": "READ",
+    "description": "Obtém dados completos de entrevista",
+    "parameters": ["entrevista_id"],
+    "granted": true
+  },
+  {
+    "name": "registrar_no_show",
+    "collection": "entrevistas",
+    "method": "UPDATE",
+    "description": "Registra não comparecimento à entrevista",
+    "parameters": ["entrevista_id", "?motivo"],
+    "granted": true
+  },
+  {
+    "name": "reagendar_entrevista",
+    "collection": "entrevistas",
+    "method": "UPDATE",
+    "description": "Reagenda entrevista para nova data",
+    "parameters": ["entrevista_id", "nova_data", "?motivo"],
+    "granted": true
+  },
+  {
+    "name": "calcular_taxa_no_show",
+    "collection": "entrevistas",
+    "method": "READ",
+    "description": "Calcula taxa de no-show para período",
+    "parameters": ["data_inicio", "data_fim", "?canal_origem"],
+    "granted": true
+  },
+  {
+    "name": "enviar_mensagem_whatsapp",
+    "collection": "interacoes_whatsapp",
+    "method": "CREATE",
+    "description": "Envia mensagem via WhatsApp e registra interação",
+    "parameters": ["candidato_id", "tipo", "mensagem", "?telefone"],
+    "granted": true
+  },
+  {
+    "name": "listar_interacoes_candidato",
+    "collection": "interacoes_whatsapp",
+    "method": "READ",
+    "description": "Lista histórico de interações de candidato",
+    "parameters": ["candidato_id", "?tipo", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "marcar_mensagem_lida",
+    "collection": "interacoes_whatsapp",
+    "method": "UPDATE",
+    "description": "Marca mensagem como lida (webhook)",
+    "parameters": ["interacao_id", "?lida_em"],
+    "granted": true
+  },
+  {
+    "name": "registrar_resposta_whatsapp",
+    "collection": "interacoes_whatsapp",
+    "method": "UPDATE",
+    "description": "Registra resposta do candidato",
+    "parameters": ["interacao_id", "resposta_candidato"],
+    "granted": true
+  },
+  {
+    "name": "buscar_mensagens_nao_respondidas",
+    "collection": "interacoes_whatsapp",
+    "method": "READ",
+    "description": "Busca mensagens enviadas sem resposta",
+    "parameters": ["?tipo", "?horas_sem_resposta", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "enviar_lote_mensagens",
+    "collection": "interacoes_whatsapp",
+    "method": "CREATE",
+    "description": "Envia mensagens em lote para múltiplos candidatos",
+    "parameters": ["candidatos_ids", "tipo", "mensagem"],
+    "granted": true
+  },
+  {
+    "name": "contratar_funcionario",
+    "collection": "funcionarios",
+    "method": "CREATE",
+    "description": "Registra contratação de candidato aprovado",
+    "parameters": ["candidato_id", "data_admissao", "tipo_contrato", "funcao", "?matricula"],
+    "granted": true
+  },
+  {
+    "name": "listar_funcionarios",
+    "collection": "funcionarios",
+    "method": "READ",
+    "description": "Lista funcionários com filtros",
+    "parameters": ["?status", "?funcao", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "buscar_funcionarios_ativos",
+    "collection": "funcionarios",
+    "method": "READ",
+    "description": "Lista apenas funcionários ativos",
+    "parameters": ["?limit"],
+    "granted": true
+  },
+  {
+    "name": "obter_funcionario",
+    "collection": "funcionarios",
+    "method": "READ",
+    "description": "Obtém dados completos de funcionário",
+    "parameters": ["funcionario_id"],
+    "granted": true
+  },
+  {
+    "name": "atualizar_metricas_funcionario",
+    "collection": "funcionarios",
+    "method": "UPDATE",
+    "description": "Atualiza métricas de desempenho",
+    "parameters": ["funcionario_id", "metricas"],
+    "granted": true
+  },
+  {
+    "name": "registrar_servico_funcionario",
+    "collection": "funcionarios",
+    "method": "UPDATE",
+    "description": "Registra início de serviço com assistido",
+    "parameters": ["funcionario_id", "assistido_id", "data_inicio", "tipo_escala"],
+    "granted": true
+  },
+  {
+    "name": "finalizar_servico_funcionario",
+    "collection": "funcionarios",
+    "method": "UPDATE",
+    "description": "Registra fim de serviço com assistido",
+    "parameters": ["funcionario_id", "assistido_id", "data_fim", "motivo_encerramento"],
+    "granted": true
+  },
+  {
+    "name": "desligar_funcionario",
+    "collection": "funcionarios",
+    "method": "UPDATE",
+    "description": "Registra desligamento (soft delete)",
+    "parameters": ["funcionario_id", "data_demissao", "motivo"],
+    "granted": true
+  },
+  {
+    "name": "cadastrar_assistido",
+    "collection": "assistidos",
+    "method": "CREATE",
+    "description": "Cadastra novo assistido/paciente",
+    "parameters": ["nome", "idade", "endereco", "condicoes_saude", "necessidades", "familia_contato", "?perfil_comportamental", "?horario_necessario"],
+    "granted": true
+  },
+  {
+    "name": "listar_assistidos",
+    "collection": "assistidos",
+    "method": "READ",
+    "description": "Lista assistidos com filtros",
+    "parameters": ["?status", "?condicoes_saude", "?regiao", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "buscar_assistidos_regiao",
+    "collection": "assistidos",
+    "method": "READ",
+    "description": "Busca assistidos em região específica",
+    "parameters": ["regiao"],
+    "granted": true
+  },
+  {
+    "name": "obter_assistido",
+    "collection": "assistidos",
+    "method": "READ",
+    "description": "Obtém dados completos de assistido",
+    "parameters": ["assistido_id"],
+    "granted": true
+  },
+  {
+    "name": "atualizar_condicoes_assistido",
+    "collection": "assistidos",
+    "method": "UPDATE",
+    "description": "Atualiza condições de saúde e necessidades",
+    "parameters": ["assistido_id", "?condicoes_saude", "?necessidades", "?perfil_comportamental"],
+    "granted": true
+  },
+  {
+    "name": "atualizar_familia_contato",
+    "collection": "assistidos",
+    "method": "UPDATE",
+    "description": "Atualiza dados da família/contato",
+    "parameters": ["assistido_id", "familia_contato"],
+    "granted": true
+  },
+  {
+    "name": "desativar_assistido",
+    "collection": "assistidos",
+    "method": "UPDATE",
+    "description": "Marca assistido como inativo (soft delete)",
+    "parameters": ["assistido_id", "motivo"],
+    "granted": true
+  },
+  {
+    "name": "criar_relatorio",
+    "collection": "relatorios",
+    "method": "CREATE",
+    "description": "Cria novo relatório do guardião (original)",
+    "parameters": ["funcionario_id", "assistido_id", "data_plantao", "turno", "relatorio_original"],
+    "granted": true
+  },
+  {
+    "name": "humanizar_relatorio",
+    "collection": "relatorios",
+    "method": "UPDATE",
+    "description": "Aplica humanização IA ao relatório",
+    "parameters": ["relatorio_id"],
+    "granted": true
+  },
+  {
+    "name": "validar_relatorio",
+    "collection": "relatorios",
+    "method": "UPDATE",
+    "description": "Valida relatório humanizado (agente validador IA)",
+    "parameters": ["relatorio_id", "aprovado", "?feedback"],
+    "granted": true
+  },
+  {
+    "name": "aprovar_relatorio",
+    "collection": "relatorios",
+    "method": "UPDATE",
+    "description": "Aprovação humana após validação IA",
+    "parameters": ["relatorio_id", "?edicoes"],
+    "granted": true
+  },
+  {
+    "name": "reprovar_relatorio",
+    "collection": "relatorios",
+    "method": "UPDATE",
+    "description": "Reprova relatório para nova humanização",
+    "parameters": ["relatorio_id", "motivo"],
+    "granted": true
+  },
+  {
+    "name": "enviar_relatorio",
+    "collection": "relatorios",
+    "method": "UPDATE",
+    "description": "Envia relatório para família via WhatsApp",
+    "parameters": ["relatorio_id"],
+    "granted": true
+  },
+  {
+    "name": "listar_relatorios",
+    "collection": "relatorios",
+    "method": "READ",
+    "description": "Lista relatórios com filtros",
+    "parameters": ["?funcionario_id", "?assistido_id", "?data_inicio", "?data_fim", "?status", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "buscar_relatorio",
+    "collection": "relatorios",
+    "method": "READ",
+    "description": "Obtém relatório específico",
+    "parameters": ["relatorio_id"],
+    "granted": true
+  },
+  {
+    "name": "listar_relatorios_pendentes_revisao",
+    "collection": "relatorios",
+    "method": "READ",
+    "description": "Lista relatórios que precisam revisão humana",
+    "parameters": ["?limit"],
+    "granted": true
+  },
+  {
+    "name": "criar_expectativa",
+    "collection": "expectativas",
+    "method": "CREATE",
+    "description": "Cria nova expectativa de ação (ex: registrar ponto)",
+    "parameters": ["nome", "tipo", "descricao", "gatilho", "tolerancia_minutos"],
+    "granted": true
+  },
+  {
+    "name": "listar_expectativas",
+    "collection": "expectativas",
+    "method": "READ",
+    "description": "Lista todas as expectativas",
+    "parameters": ["?tipo", "?ativo"],
+    "granted": true
+  },
+  {
+    "name": "obter_expectativa",
+    "collection": "expectativas",
+    "method": "READ",
+    "description": "Obtém expectativa específica",
+    "parameters": ["expectativa_id"],
+    "granted": true
+  },
+  {
+    "name": "atualizar_expectativa",
+    "collection": "expectativas",
+    "method": "UPDATE",
+    "description": "Atualiza configuração de expectativa",
+    "parameters": ["expectativa_id", "?tolerancia_minutos", "?limiar_preventivo_pct"],
+    "granted": true
+  },
+  {
+    "name": "ativar_expectativa",
+    "collection": "expectativas",
+    "method": "UPDATE",
+    "description": "Ativa expectativa",
+    "parameters": ["expectativa_id"],
+    "granted": true
+  },
+  {
+    "name": "desativar_expectativa",
+    "collection": "expectativas",
+    "method": "UPDATE",
+    "description": "Desativa expectativa",
+    "parameters": ["expectativa_id", "motivo"],
+    "granted": true
+  },
+  {
+    "name": "registrar_cumprimento",
+    "collection": "registros_expectativas",
+    "method": "CREATE",
+    "description": "Registra que expectativa foi cumprida",
+    "parameters": ["funcionario_id", "expectativa_id", "horario_registrado", "?atraso_minutos"],
+    "granted": true
+  },
+  {
+    "name": "registrar_falha_expectativa",
+    "collection": "registros_expectativas",
+    "method": "CREATE",
+    "description": "Registra falha no cumprimento",
+    "parameters": ["funcionario_id", "expectativa_id", "horario_esperado"],
+    "granted": true
+  },
+  {
+    "name": "adicionar_lembrete_expectativa",
+    "collection": "registros_expectativas",
+    "method": "UPDATE",
+    "description": "Adiciona lembrete enviado ao registro",
+    "parameters": ["registro_id", "tipo_lembrete", "mensagem", "enviado_em"],
+    "granted": true
+  },
+  {
+    "name": "listar_registros_expectativas",
+    "collection": "registros_expectativas",
+    "method": "READ",
+    "description": "Lista registros com filtros",
+    "parameters": ["?funcionario_id", "?expectativa_id", "?data_inicio", "?data_fim", "?cumprido", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "adicionar_excecao_expectativa",
+    "collection": "registros_expectativas",
+    "method": "UPDATE",
+    "description": "Adiciona exceção reportada pelo guardião",
+    "parameters": ["registro_id", "motivo", "?requer_aprovacao_humana"],
+    "granted": true
+  },
+  {
+    "name": "calcular_comportamento_guardiao",
+    "collection": "comportamento_guardiao",
+    "method": "CREATE",
+    "description": "Calcula score de comportamento (job noturno)",
+    "parameters": ["funcionario_id", "expectativa_id", "janela_dias"],
+    "granted": true
+  },
+  {
+    "name": "listar_comportamentos",
+    "collection": "comportamento_guardiao",
+    "method": "READ",
+    "description": "Lista scores de comportamento",
+    "parameters": ["?funcionario_id", "?expectativa_id", "?nivel"],
+    "granted": true
+  },
+  {
+    "name": "obter_comportamento_guardiao",
+    "collection": "comportamento_guardiao",
+    "method": "READ",
+    "description": "Obtém score específico",
+    "parameters": ["funcionario_id", "expectativa_id"],
+    "granted": true
+  },
+  {
+    "name": "listar_guardioes_em_risco",
+    "collection": "comportamento_guardiao",
+    "method": "READ",
+    "description": "Lista guardiões em risco (amarelo/vermelho)",
+    "parameters": ["?nivel", "?expectativa_id"],
+    "granted": true
+  },
+  {
+    "name": "atualizar_nivel_comportamento",
+    "collection": "comportamento_guardiao",
+    "method": "UPDATE",
+    "description": "Atualiza nível manualmente",
+    "parameters": ["comportamento_id", "nivel", "motivo"],
+    "granted": true
+  },
+  {
+    "name": "recalcular_comportamento",
+    "collection": "comportamento_guardiao",
+    "method": "UPDATE",
+    "description": "Força recálculo de comportamento",
+    "parameters": ["funcionario_id", "?expectativa_id"],
+    "granted": true
+  },
+  {
+    "name": "solicitar_matching",
+    "collection": "analises_matching",
+    "method": "CREATE",
+    "description": "Solicita análise de matching para assistido",
+    "parameters": ["assistido_id"],
+    "granted": true
+  },
+  {
+    "name": "executar_analise_matching",
+    "collection": "analises_matching",
+    "method": "CREATE",
+    "description": "Executa algoritmo de matching IA",
+    "parameters": ["assistido_id", "perfil_solicitado"],
+    "granted": true
+  },
+  {
+    "name": "obter_resultado_matching",
+    "collection": "analises_matching",
+    "method": "READ",
+    "description": "Obtém resultado de matching",
+    "parameters": ["matching_id"],
+    "granted": true
+  },
+  {
+    "name": "listar_matchings",
+    "collection": "analises_matching",
+    "method": "READ",
+    "description": "Lista análises de matching",
+    "parameters": ["?status", "?data_inicio", "?data_fim", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "acionar_candidato_matching",
+    "collection": "analises_matching",
+    "method": "UPDATE",
+    "description": "Aciona candidato do resultado de matching",
+    "parameters": ["matching_id", "candidato_id"],
+    "granted": true
+  },
+  {
+    "name": "registrar_resposta_matching",
+    "collection": "analises_matching",
+    "method": "UPDATE",
+    "description": "Registra resposta do candidato acionado",
+    "parameters": ["matching_id", "candidato_id", "resposta"],
+    "granted": true
+  },
+  {
+    "name": "gerar_metricas_diarias",
+    "collection": "metricas_dashboard",
+    "method": "CREATE",
+    "description": "Gera métricas do dia (job automático)",
+    "parameters": ["data", "?periodo"],
+    "granted": true
+  },
+  {
+    "name": "consolidar_metricas_mensais",
+    "collection": "metricas_dashboard",
+    "method": "CREATE",
+    "description": "Consolida métricas mensais",
+    "parameters": ["ano", "mes"],
+    "granted": true
+  },
+  {
+    "name": "buscar_metricas",
+    "collection": "metricas_dashboard",
+    "method": "READ",
+    "description": "Busca métricas por data",
+    "parameters": ["data", "?periodo"],
+    "granted": true
+  },
+  {
+    "name": "buscar_metricas_periodo",
+    "collection": "metricas_dashboard",
+    "method": "READ",
+    "description": "Busca métricas em intervalo",
+    "parameters": ["data_inicio", "data_fim", "?periodo"],
+    "granted": true
+  },
+  {
+    "name": "obter_metricas_hoje",
+    "collection": "metricas_dashboard",
+    "method": "READ",
+    "description": "Obtém métricas do dia atual",
+    "parameters": [],
+    "granted": true
+  },
+  {
+    "name": "calcular_agregacao_metricas",
+    "collection": "metricas_dashboard",
+    "method": "READ",
+    "description": "Calcula agregações customizadas",
+    "parameters": ["data_inicio", "data_fim", "metricas"],
+    "granted": true
+  },
+  {
+    "name": "criar_contrato",
+    "collection": "contratos",
+    "method": "CREATE",
+    "description": "Cria novo contrato com família",
+    "parameters": ["assistido_id", "familia", "guardiao_id", "valor_mensal", "tipo_servico", "data_inicio", "?canal_captacao"],
+    "granted": true
+  },
+  {
+    "name": "listar_contratos",
+    "collection": "contratos",
+    "method": "READ",
+    "description": "Lista contratos com filtros",
+    "parameters": ["?status", "?assistido_id", "?guardiao_id", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "obter_contrato",
+    "collection": "contratos",
+    "method": "READ",
+    "description": "Obtém contrato específico",
+    "parameters": ["contrato_id"],
+    "granted": true
+  },
+  {
+    "name": "atualizar_valor_contrato",
+    "collection": "contratos",
+    "method": "UPDATE",
+    "description": "Atualiza valor mensal (reajuste)",
+    "parameters": ["contrato_id", "valor_novo", "motivo", "?data_vigencia"],
+    "granted": true
+  },
+  {
+    "name": "trocar_guardiao_contrato",
+    "collection": "contratos",
+    "method": "UPDATE",
+    "description": "Troca guardião do contrato",
+    "parameters": ["contrato_id", "guardiao_novo_id", "motivo"],
+    "granted": true
+  },
+  {
+    "name": "cancelar_contrato",
+    "collection": "contratos",
+    "method": "UPDATE",
+    "description": "Cancela contrato",
+    "parameters": ["contrato_id", "data_fim", "motivo_principal", "motivo_detalhado"],
+    "granted": true
+  },
+  {
+    "name": "calcular_mrr",
+    "collection": "contratos",
+    "method": "READ",
+    "description": "Calcula MRR (receita recorrente mensal) de contratos ativos",
+    "parameters": [],
+    "granted": true
+  },
+  {
+    "name": "gerar_fatura",
+    "collection": "recebimentos",
+    "method": "CREATE",
+    "description": "Gera fatura mensal do contrato",
+    "parameters": ["contrato_id", "competencia", "valor", "vencimento"],
+    "granted": true
+  },
+  {
+    "name": "registrar_pagamento_recebido",
+    "collection": "recebimentos",
+    "method": "UPDATE",
+    "description": "Registra pagamento recebido",
+    "parameters": ["recebimento_id", "data_pagamento", "metodo_pagamento"],
+    "granted": true
+  },
+  {
+    "name": "listar_recebimentos",
+    "collection": "recebimentos",
+    "method": "READ",
+    "description": "Lista recebimentos com filtros",
+    "parameters": ["?status", "?contrato_id", "?competencia", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "listar_recebimentos_em_atraso",
+    "collection": "recebimentos",
+    "method": "READ",
+    "description": "Lista recebimentos em atraso",
+    "parameters": ["?dias_atraso_minimo"],
+    "granted": true
+  },
+  {
+    "name": "listar_recebimentos_pendentes",
+    "collection": "recebimentos",
+    "method": "READ",
+    "description": "Lista recebimentos pendentes",
+    "parameters": ["?vencimento_ate"],
+    "granted": true
+  },
+  {
+    "name": "registrar_tentativa_cobranca",
+    "collection": "recebimentos",
+    "method": "UPDATE",
+    "description": "Registra tentativa de cobrança",
+    "parameters": ["recebimento_id", "tipo_cobranca", "data_tentativa"],
+    "granted": true
+  },
+  {
+    "name": "calcular_inadimplencia",
+    "collection": "recebimentos",
+    "method": "READ",
+    "description": "Calcula taxa de inadimplência do período",
+    "parameters": ["data_inicio", "data_fim"],
+    "granted": true
+  },
+  {
+    "name": "criar_pagamento",
+    "collection": "pagamentos",
+    "method": "CREATE",
+    "description": "Cria novo pagamento (folha, fornecedor, imposto)",
+    "parameters": ["tipo", "categoria", "beneficiario_nome", "valor", "vencimento", "competencia", "?descricao"],
+    "granted": true
+  },
+  {
+    "name": "registrar_pagamento_efetuado",
+    "collection": "pagamentos",
+    "method": "UPDATE",
+    "description": "Registra que pagamento foi efetuado",
+    "parameters": ["pagamento_id", "data_pagamento"],
+    "granted": true
+  },
+  {
+    "name": "listar_pagamentos",
+    "collection": "pagamentos",
+    "method": "READ",
+    "description": "Lista pagamentos com filtros",
+    "parameters": ["?tipo", "?categoria", "?status", "?competencia", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "listar_pagamentos_pendentes",
+    "collection": "pagamentos",
+    "method": "READ",
+    "description": "Lista pagamentos pendentes",
+    "parameters": ["?vencimento_ate"],
+    "granted": true
+  },
+  {
+    "name": "calcular_total_pagamentos_mes",
+    "collection": "pagamentos",
+    "method": "READ",
+    "description": "Calcula total de pagamentos do mês",
+    "parameters": ["ano", "mes", "?tipo", "?categoria"],
+    "granted": true
+  },
+  {
+    "name": "registrar_cancelamento",
+    "collection": "cancelamentos",
+    "method": "CREATE",
+    "description": "Registra cancelamento de contrato com análise",
+    "parameters": ["contrato_id", "cliente_nome", "assistido_nome", "data_cancelamento", "motivo_principal", "motivo_detalhado", "?sinais_anteriores", "?valor_mensal_perdido"],
+    "granted": true
+  },
+  {
+    "name": "listar_cancelamentos",
+    "collection": "cancelamentos",
+    "method": "READ",
+    "description": "Lista cancelamentos com filtros",
+    "parameters": ["?motivo_principal", "?data_inicio", "?data_fim", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "analisar_motivos_cancelamento",
+    "collection": "cancelamentos",
+    "method": "READ",
+    "description": "Analisa distribuição de motivos de cancelamento",
+    "parameters": ["data_inicio", "data_fim"],
+    "granted": true
+  },
+  {
+    "name": "calcular_churn_rate",
+    "collection": "cancelamentos",
+    "method": "READ",
+    "description": "Calcula taxa de churn do período",
+    "parameters": ["data_inicio", "data_fim"],
+    "granted": true
+  },
+  {
+    "name": "criar_alerta_financeiro",
+    "collection": "alertas_financeiros",
+    "method": "CREATE",
+    "description": "Cria novo alerta financeiro",
+    "parameters": ["tipo", "severidade", "cliente_id", "titulo", "descricao", "acao_sugerida", "?impacto_financeiro"],
+    "granted": true
+  },
+  {
+    "name": "listar_alertas_ativos",
+    "collection": "alertas_financeiros",
+    "method": "READ",
+    "description": "Lista alertas financeiros ativos",
+    "parameters": ["?tipo", "?severidade", "?prioridade"],
+    "granted": true
+  },
+  {
+    "name": "obter_alerta_financeiro",
+    "collection": "alertas_financeiros",
+    "method": "READ",
+    "description": "Obtém alerta específico",
+    "parameters": ["alerta_id"],
+    "granted": true
+  },
+  {
+    "name": "resolver_alerta_financeiro",
+    "collection": "alertas_financeiros",
+    "method": "UPDATE",
+    "description": "Marca alerta como resolvido",
+    "parameters": ["alerta_id", "data_resolucao", "?observacoes"],
+    "granted": true
+  },
+  {
+    "name": "detectar_risco_inadimplencia",
+    "collection": "alertas_financeiros",
+    "method": "CREATE",
+    "description": "Detecta clientes em risco de inadimplência (IA)",
+    "parameters": [],
+    "granted": true
+  },
+  {
+    "name": "detectar_risco_churn",
+    "collection": "alertas_financeiros",
+    "method": "CREATE",
+    "description": "Detecta clientes em risco de cancelamento (IA)",
+    "parameters": [],
+    "granted": true
+  },
+  {
+    "name": "criar_oportunidade",
+    "collection": "oportunidades",
+    "method": "CREATE",
+    "description": "Cria oportunidade de crescimento identificada (IA)",
+    "parameters": ["tipo", "cliente_id", "descricao", "valor_potencial_mensal", "probabilidade_sucesso", "acao_sugerida", "?justificativa"],
+    "granted": true
+  },
+  {
+    "name": "listar_oportunidades",
+    "collection": "oportunidades",
+    "method": "READ",
+    "description": "Lista oportunidades de crescimento",
+    "parameters": ["?tipo", "?status", "?cliente_id", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "obter_oportunidade",
+    "collection": "oportunidades",
+    "method": "READ",
+    "description": "Obtém oportunidade específica",
+    "parameters": ["oportunidade_id"],
+    "granted": true
+  },
+  {
+    "name": "atualizar_status_oportunidade",
+    "collection": "oportunidades",
+    "method": "UPDATE",
+    "description": "Atualiza status da oportunidade",
+    "parameters": ["oportunidade_id", "status", "?observacoes"],
+    "granted": true
+  },
+  {
+    "name": "marcar_oportunidade_convertida",
+    "collection": "oportunidades",
+    "method": "UPDATE",
+    "description": "Marca oportunidade como convertida",
+    "parameters": ["oportunidade_id", "valor_real_convertido"],
+    "granted": true
+  },
+  {
+    "name": "detectar_oportunidades_upsell",
+    "collection": "oportunidades",
+    "method": "CREATE",
+    "description": "Detecta oportunidades de upsell (IA)",
+    "parameters": [],
+    "granted": true
+  },
+  {
+    "name": "detectar_oportunidades_reajuste",
+    "collection": "oportunidades",
+    "method": "CREATE",
+    "description": "Detecta contratos elegíveis para reajuste (IA)",
+    "parameters": [],
+    "granted": true
+  },
+  {
+    "name": "gerar_insight_proativo",
+    "collection": "insights_ia",
+    "method": "CREATE",
+    "description": "Gera insight proativo (análise IA)",
+    "parameters": ["titulo", "tipo", "severidade", "analise"],
+    "granted": true
+  },
+  {
+    "name": "detectar_anomalia",
+    "collection": "insights_ia",
+    "method": "CREATE",
+    "description": "Detecta anomalias em métricas (IA)",
+    "parameters": ["metrica", "janela_dias"],
+    "granted": true
+  },
+  {
+    "name": "listar_insights",
+    "collection": "insights_ia",
+    "method": "READ",
+    "description": "Lista insights com filtros",
+    "parameters": ["?tipo", "?severidade", "?visualizado", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "buscar_insights_nao_visualizados",
+    "collection": "insights_ia",
+    "method": "READ",
+    "description": "Busca insights não visualizados",
+    "parameters": ["?severidade"],
+    "granted": true
+  },
+  {
+    "name": "obter_insight",
+    "collection": "insights_ia",
+    "method": "READ",
+    "description": "Obtém insight específico",
+    "parameters": ["insight_id"],
+    "granted": true
+  },
+  {
+    "name": "marcar_insight_visualizado",
+    "collection": "insights_ia",
+    "method": "UPDATE",
+    "description": "Marca insight como visualizado",
+    "parameters": ["insight_id"],
+    "granted": true
+  },
+  {
+    "name": "iniciar_conversa_chat",
+    "collection": "conversas_chat",
+    "method": "CREATE",
+    "description": "Inicia nova sessão de chat analítico",
+    "parameters": ["usuario"],
+    "granted": true
+  },
+  {
+    "name": "adicionar_mensagem_chat",
+    "collection": "conversas_chat",
+    "method": "UPDATE",
+    "description": "Adiciona mensagem à conversa",
+    "parameters": ["sessao_id", "papel", "conteudo", "?ferramentas_usadas"],
+    "granted": true
+  },
+  {
+    "name": "listar_conversas_chat",
+    "collection": "conversas_chat",
+    "method": "READ",
+    "description": "Lista conversas com filtros",
+    "parameters": ["?usuario", "?data_inicio", "?data_fim", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "obter_conversa_chat",
+    "collection": "conversas_chat",
+    "method": "READ",
+    "description": "Obtém conversa completa",
+    "parameters": ["sessao_id"],
+    "granted": true
+  },
+  {
+    "name": "criar_notificacao",
+    "collection": "notificacoes",
+    "method": "CREATE",
+    "description": "Cria nova notificação para usuário",
+    "parameters": ["tipo", "titulo", "mensagem", "severidade", "destinatario", "?canais", "?acao_url"],
+    "granted": true
+  },
+  {
+    "name": "listar_notificacoes",
+    "collection": "notificacoes",
+    "method": "READ",
+    "description": "Lista notificações com filtros",
+    "parameters": ["?destinatario", "?lida", "?severidade", "?tipo", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "buscar_notificacoes_usuario",
+    "collection": "notificacoes",
+    "method": "READ",
+    "description": "Busca notificações de usuário",
+    "parameters": ["email_usuario", "?apenas_nao_lidas", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "marcar_notificacao_lida",
+    "collection": "notificacoes",
+    "method": "UPDATE",
+    "description": "Marca notificação como lida",
+    "parameters": ["notificacao_id"],
+    "granted": true
+  },
+  {
+    "name": "marcar_todas_notificacoes_lidas",
+    "collection": "notificacoes",
+    "method": "UPDATE",
+    "description": "Marca todas notificações de usuário como lidas",
+    "parameters": ["email_usuario"],
+    "granted": true
+  },
+  {
+    "name": "contar_notificacoes_nao_lidas",
+    "collection": "notificacoes",
+    "method": "READ",
+    "description": "Conta notificações não lidas",
+    "parameters": ["email_usuario"],
+    "granted": true
+  },
+  {
+    "name": "adicionar_fila_aprovacao",
+    "collection": "fila_aprovacoes",
+    "method": "CREATE",
+    "description": "Adiciona item na fila de aprovação",
+    "parameters": ["tipo", "titulo", "descricao", "severidade", "contexto", "acoes_disponiveis", "responsavel", "?prazo_timeout", "?fallback_action"],
+    "granted": true
+  },
+  {
+    "name": "listar_fila_aprovacoes",
+    "collection": "fila_aprovacoes",
+    "method": "READ",
+    "description": "Lista itens na fila com filtros",
+    "parameters": ["?tipo", "?severidade", "?status", "?responsavel", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "obter_item_fila",
+    "collection": "fila_aprovacoes",
+    "method": "READ",
+    "description": "Obtém item específico da fila",
+    "parameters": ["item_id"],
+    "granted": true
+  },
+  {
+    "name": "listar_aprovacoes_pendentes",
+    "collection": "fila_aprovacoes",
+    "method": "READ",
+    "description": "Lista apenas itens pendentes",
+    "parameters": ["?responsavel"],
+    "granted": true
+  },
+  {
+    "name": "aprovar_item_fila",
+    "collection": "fila_aprovacoes",
+    "method": "UPDATE",
+    "description": "Aprova item da fila",
+    "parameters": ["item_id", "?observacoes"],
+    "granted": true
+  },
+  {
+    "name": "rejeitar_item_fila",
+    "collection": "fila_aprovacoes",
+    "method": "UPDATE",
+    "description": "Rejeita item da fila",
+    "parameters": ["item_id", "motivo"],
+    "granted": true
+  },
+  {
+    "name": "executar_fallback_fila",
+    "collection": "fila_aprovacoes",
+    "method": "UPDATE",
+    "description": "Executa ação fallback por timeout",
+    "parameters": ["item_id"],
+    "granted": true
+  },
+  {
+    "name": "registrar_auditoria",
+    "collection": "audit_logs",
+    "method": "CREATE",
+    "description": "Registra ação no log (automático para actions críticas)",
+    "parameters": ["usuario", "tipo_acao", "recurso_tipo", "recurso_id", "acao", "?detalhes"],
+    "granted": true
+  },
+  {
+    "name": "consultar_logs_auditoria",
+    "collection": "audit_logs",
+    "method": "READ",
+    "description": "Consulta logs de auditoria",
+    "parameters": ["?usuario", "?tipo_acao", "?recurso_tipo", "?data_inicio", "?data_fim", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "buscar_logs_usuario",
+    "collection": "audit_logs",
+    "method": "READ",
+    "description": "Busca logs de usuário específico",
+    "parameters": ["usuario", "?data_inicio", "?data_fim", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "buscar_logs_periodo",
+    "collection": "audit_logs",
+    "method": "READ",
+    "description": "Busca logs em período",
+    "parameters": ["data_inicio", "data_fim", "?tipo_acao", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "criar_usuario",
+    "collection": "usuarios",
+    "method": "CREATE",
+    "description": "Cria novo usuário da plataforma",
+    "parameters": ["nome", "email", "role", "telefone", "?preferencias"],
+    "granted": true
+  },
+  {
+    "name": "listar_usuarios",
+    "collection": "usuarios",
+    "method": "READ",
+    "description": "Lista usuários com filtros",
+    "parameters": ["?role", "?limit"],
+    "granted": true
+  },
+  {
+    "name": "buscar_usuario_por_email",
+    "collection": "usuarios",
+    "method": "READ",
+    "description": "Busca usuário por email",
+    "parameters": ["email"],
+    "granted": true
+  },
+  {
+    "name": "obter_usuario",
+    "collection": "usuarios",
+    "method": "READ",
+    "description": "Obtém usuário por ID",
+    "parameters": ["usuario_id"],
+    "granted": true
+  },
+  {
+    "name": "atualizar_usuario",
+    "collection": "usuarios",
+    "method": "UPDATE",
+    "description": "Atualiza dados do usuário",
+    "parameters": ["usuario_id", "?nome", "?telefone", "?role"],
+    "granted": true
+  },
+  {
+    "name": "atualizar_preferencias_usuario",
+    "collection": "usuarios",
+    "method": "UPDATE",
+    "description": "Atualiza preferências do usuário",
+    "parameters": ["usuario_id", "preferencias"],
+    "granted": true
+  },
+  {
+    "name": "registrar_ultimo_acesso",
+    "collection": "usuarios",
+    "method": "UPDATE",
+    "description": "Registra último acesso do usuário",
+    "parameters": ["usuario_id"],
+    "granted": true
+  }
+]

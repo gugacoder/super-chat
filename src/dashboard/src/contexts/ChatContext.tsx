@@ -10,6 +10,7 @@ import { generateAIResponse, generateProactiveInsights } from '@/services/mockCh
 export const ChatContext = createContext<ChatContextType | undefined>(undefined)
 
 const STORAGE_KEY = 'chatHistory'
+const LAST_READ_KEY = 'chatLastRead'
 
 interface ChatProviderProps {
   children: ReactNode
@@ -18,6 +19,14 @@ interface ChatProviderProps {
 export function ChatProvider({ children }: ChatProviderProps) {
   const [messages, setMessages] = useState<Message[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [lastReadTimestamp, setLastReadTimestamp] = useState<Date>(() => {
+    try {
+      const saved = localStorage.getItem(LAST_READ_KEY)
+      return saved ? new Date(saved) : new Date()
+    } catch {
+      return new Date()
+    }
+  })
 
   // Carregar histórico ao montar
   useEffect(() => {
@@ -30,6 +39,24 @@ export function ChatProvider({ children }: ChatProviderProps) {
       saveToLocalStorage()
     }
   }, [messages])
+
+  // Salvar lastReadTimestamp quando mudar
+  useEffect(() => {
+    try {
+      localStorage.setItem(LAST_READ_KEY, lastReadTimestamp.toISOString())
+    } catch (error) {
+      console.error('Error saving last read timestamp:', error)
+    }
+  }, [lastReadTimestamp])
+
+  // Calcular insights não lidos (mensagens assistant após lastReadTimestamp)
+  const unreadInsightsCount = messages.filter(
+    msg => msg.role === 'assistant' && msg.timestamp > lastReadTimestamp
+  ).length
+
+  const markInsightsAsRead = () => {
+    setLastReadTimestamp(new Date())
+  }
 
   const loadHistory = () => {
     try {
@@ -117,7 +144,9 @@ export function ChatProvider({ children }: ChatProviderProps) {
       isLoading,
       sendMessage,
       clearHistory,
-      loadHistory
+      loadHistory,
+      unreadInsightsCount,
+      markInsightsAsRead
     }}>
       {children}
     </ChatContext.Provider>

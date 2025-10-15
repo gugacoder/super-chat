@@ -3,6 +3,7 @@ import { getDatabase, closeDatabase } from './config/database.js';
 import { corsMiddleware } from './middleware/cors.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import collectionsRouter from './routes/collections.js';
+import queryRouter from './routes/query.js';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -58,6 +59,9 @@ app.get('/api/schema', (req, res) => {
 // Collections CRUD routes
 app.use('/api/collections', collectionsRouter);
 
+// MongoDB Query Proxy with permissions validation
+app.use('/api/query', queryRouter);
+
 // Error handlers (must be last)
 app.use(notFoundHandler);
 app.use(errorHandler);
@@ -72,7 +76,9 @@ async function startServer() {
       console.log(`\n🚀 API Server rodando em http://localhost:${PORT}`);
       console.log(`📊 Health check: http://localhost:${PORT}/api/health`);
       console.log(`📋 Schema: http://localhost:${PORT}/api/schema`);
-      console.log(`📁 Collections: http://localhost:${PORT}/api/collections/:collection\n`);
+      console.log(`📁 Collections: http://localhost:${PORT}/api/collections/:collection`);
+      console.log(`🔍 MongoDB Query Proxy: http://localhost:${PORT}/api/query`);
+      console.log(`🔐 Permissões: http://localhost:${PORT}/api/query/permissions\n`);
     });
   } catch (error) {
     console.error('❌ Falha ao iniciar servidor:', error);

@@ -1,51 +1,71 @@
-# Solicitação: Implementação do Dashboard da Plataforma de Gestão CiaPrime
+# PROMPT: Visualizacao Kanban para Fila de Aprovacoes
+
+## Contexto
+
+A Fila de Aprovacoes (`/dashboard/queue`) atualmente exibe os itens em formato de **lista vertical**. Queremos adicionar uma **segunda forma de visualizacao em formato Kanban** com funcionalidade de **drag and drop**.
 
 ## Objetivo
 
-Implementar o Dashboard completo da Plataforma de Gestão conforme especificado na documentação do projeto, na rota `/dashboard/*`.
+Implementar alternancia entre duas visualizacoes da fila:
 
-## Descrição
+1. **Lista** (ja existe) - visualizacao vertical com cards empilhados
+2. **Kanban** (nova) - visualizacao em colunas com drag and drop entre estados
 
-O Dashboard é a interface unificada que centraliza todas as 7+ soluções de IA e automação da Cia Cuidadores. Ele é composto por 4 módulos principais que servem como infraestrutura compartilhada para todas as soluções.
+## Requisitos
 
-### 4 Módulos a Implementar:
+### Visualizacao Kanban
 
-1. **📊 Dashboards** - Visualização de métricas, KPIs e status em tempo real
-2. **🔔 Notificações** - Sistema de alertas proativos multi-canal (WhatsApp, in-app, email)
-3. **💬 Insights + Chat** - Interface conversacional com IA para análise de dados
-4. **✅ Fila de Aprovações** - Área operacional para validação humana de itens pendentes
+- **3 colunas fixas:**
+  - Pendente (itens aguardando decisao)
+  - Aprovado (itens aprovados)
+  - Rejeitado (itens rejeitados)
 
-## Referências Técnicas
+- **Drag and Drop:**
+  - Usuario pode arrastar cards entre colunas
+  - Ao soltar em nova coluna, o item muda de status automaticamente
+  - Feedback visual durante o arrasto (sombra, ghost, highlight da zona de drop)
 
-### Documentação Base:
-- `docs/atlas/projeto/Arquitetura de Soluções.md` - Arquitetura completa (3 níveis: Plataforma, Agentes, Processos)
-- `docs/atlas/projeto/Plataforma de Gestão para o CiaPrime.md` - Especificação detalhada dos 4 módulos
+- **Comportamento:**
+  - Coluna "Pendente" mostra os itens atuais da fila
+  - Colunas "Aprovado" e "Rejeitado" mostram historico (localStorage)
+  - Contador no topo de cada coluna mostrando quantidade de itens
+  - Cards mantem mesma aparencia (badges, timer, etc)
 
-### Página de Apresentação Atual:
-- `src/dashboard/src/pages/PlataformaDeGestaoParaOCiaPrime.tsx` - Apresentação visual que demonstra o conceito e estrutura
+### Toggle de Visualizacao
 
-### Documentação das 7 Soluções que Integram:
-- `docs/atlas/apresentacao/` - Todas as soluções que consumirão o dashboard
-- Cada solução define como utiliza os 4 módulos da plataforma
+- Botao de alternancia entre Lista/Kanban
+- Icones sugestivos (lista = linhas horizontais, kanban = grid/colunas)
+- Estado da preferencia salvo em localStorage
+- Transicao suave entre visualizacoes
 
-## Rota de Implementação
+### Integracao
 
-- **Base**: `/dashboard/*`
-- **Estrutura sugerida**:
-  - `/dashboard` - Visão geral (módulo Dashboards)
-  - `/dashboard/notifications` - Centro de notificações
-  - `/dashboard/chat` - Insights + Chat com IA
-  - `/dashboard/queue` - Fila de aprovações/revisões
+- Reutilizar componentes existentes (QueueItemCard, StatusBadge, TimerBadge)
+- Manter filtros funcionando nas duas visualizacoes
+- Manter todas as acoes existentes (aprovar, rejeitar, preview, editar, delegar)
+- Dark mode totalmente suportado
 
-## Contexto Adicional
+## Resultado Esperado
 
-- O dashboard deve ser **reutilizável** - todas as 7+ soluções se integram a ele
-- Interface **responsiva** - acesso via desktop, tablet e mobile (PWA)
-- **Dark mode** já implementado no projeto
-- Utiliza componentes existentes em `src/dashboard/src/components/`
+Usuario pode escolher entre ver a fila como:
+- **Lista:** mais compacta, scroll vertical, foco em itens pendentes
+- **Kanban:** visao panoramica do fluxo, arraste intuitivo para mudar status
 
-## Observações
+Quando usuario arrasta um card de "Pendente" para "Aprovado", o sistema deve:
+1. Atualizar visualmente a posicao do card
+2. Executar a acao de aprovacao (mesmo comportamento do botao)
+3. Atualizar localStorage
+4. Mostrar feedback (toast/notificacao)
 
-- Esta é uma solicitação de implementação, não uma especificação técnica detalhada
-- Toda a documentação de requisitos e especificações está nas referências apontadas acima
-- A implementação deve seguir os padrões já estabelecidos no projeto React/TypeScript existente
+## Observacoes
+
+- Priorize UX fluida no drag and drop (sem lag, feedback imediato)
+- Kanban deve ser responsivo (mobile: scroll horizontal ou collapse)
+- Mantenha consistencia visual com resto do dashboard
+- Use biblioteca de drag and drop se necessario (ex: dnd-kit, react-beautiful-dnd)
+
+---
+
+**Data:** 2025-10-15
+**Modulo:** Dashboard - Fila de Aprovacoes
+**Prioridade:** Media (enhancement)

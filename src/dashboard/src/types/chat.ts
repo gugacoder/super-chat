@@ -24,6 +24,8 @@ export interface ChatContextType {
   sendMessage: (content: string) => Promise<void>
   clearHistory: () => void
   loadHistory: () => void
+  unreadInsightsCount: number
+  markInsightsAsRead: () => void
 }
 
 export interface ProactiveInsight {
