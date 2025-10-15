@@ -1,4 +1,4 @@
-import { Bot, Minimize2, Maximize2 } from 'lucide-react'
+import { Bot, X, Maximize2 } from 'lucide-react'
 import { ChatHistory } from './ChatHistory'
 import { ChatInput } from './ChatInput'
 import { Message } from '@/types/chat'
@@ -28,7 +28,7 @@ export function ChatWidgetPanel({
   return (
     <div
       className="
-        w-96 h-[600px]
+        w-96 h-[480px]
         bg-white dark:bg-gray-800
         rounded-2xl shadow-2xl
         flex flex-col overflow-hidden
@@ -71,7 +71,7 @@ export function ChatWidgetPanel({
             <Maximize2 className="w-4 h-4" />
           </button>
 
-          {/* Botão minimizar */}
+          {/* Botão fechar */}
           <button
             onClick={onMinimize}
             className="
@@ -79,10 +79,10 @@ export function ChatWidgetPanel({
               rounded transition-colors
               focus:outline-none focus:ring-2 focus:ring-white/50
             "
-            title="Minimizar"
-            aria-label="Minimizar chat"
+            title="Fechar"
+            aria-label="Fechar chat"
           >
-            <Minimize2 className="w-4 h-4" />
+            <X className="w-4 h-4" />
           </button>
         </div>
       </div>

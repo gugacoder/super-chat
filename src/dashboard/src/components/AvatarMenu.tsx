@@ -10,12 +10,10 @@ import { ThemeToggle } from './ThemeToggle'
 
 interface AvatarMenuProps {
   userName?: string
-  userEmail?: string
 }
 
 export function AvatarMenu({
-  userName = 'Rachel Menezes',
-  userEmail = 'rachel@ciacuidadores.com.br'
+  userName = 'Cia Cuidadores'
 }: AvatarMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -55,22 +53,12 @@ export function AvatarMenu({
       {/* Avatar Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+        className="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
         aria-label="Menu do usuário"
       >
         {/* Avatar com iniciais */}
         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary-light flex items-center justify-center text-white font-bold text-sm shadow-md">
           {getInitials(userName)}
-        </div>
-
-        {/* Nome (oculto em mobile) */}
-        <div className="hidden md:flex flex-col items-start">
-          <span className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-            {userName}
-          </span>
-          <span className="text-xs text-gray-500 dark:text-slate-400">
-            Administrador
-          </span>
         </div>
 
         {/* Chevron */}
@@ -92,18 +80,17 @@ export function AvatarMenu({
             animate-in slide-in-from-top-2 duration-200
           "
         >
-          {/* User Info */}
-          <div className="px-4 py-3 border-b border-gray-200 dark:border-slate-700">
-            <p className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-              {userName}
-            </p>
-            <p className="text-xs text-gray-500 dark:text-slate-400">
-              {userEmail}
-            </p>
-          </div>
-
           {/* Menu Items */}
           <div className="py-2">
+            {/* User Info (não clicável) */}
+            <div className="px-4 py-3 flex flex-col gap-0.5 border-b border-gray-200 dark:border-slate-700 mb-2">
+              <span className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                {userName}
+              </span>
+              <span className="text-xs text-gray-500 dark:text-slate-400">
+                Administrador
+              </span>
+            </div>
             {/* Theme Switcher (inline) */}
             <div className="px-4 py-3 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-slate-700/50">
               <div className="flex items-center gap-3">

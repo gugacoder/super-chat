@@ -18,7 +18,7 @@ export function DelegateModal({ isOpen, onClose, onDelegate }: DelegateModalProp
 
   // Mock de usuários disponíveis
   const availableUsers = [
-    'Rachel Christine',
+    'Administrador',
     'Gerente Operacional',
     'Supervisor RH',
     'Coordenador de Escalas',

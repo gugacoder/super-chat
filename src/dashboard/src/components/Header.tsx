@@ -87,14 +87,6 @@ export function Header() {
             </Link>
 
             <Link
-              to="/dashboard"
-              className="px-4 py-2 text-primary dark:text-primary-light border-2 border-primary dark:border-primary-light rounded-lg hover:bg-primary hover:text-white dark:hover:bg-primary-light dark:hover:text-slate-900 transition-all font-medium flex items-center gap-2"
-            >
-              <BarChart3 size={18} />
-              Dashboard
-            </Link>
-
-            <Link
               to="/dashboard/notifications"
               className="relative p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
               aria-label="Notificações"
@@ -119,6 +111,14 @@ export function Header() {
             >
               <MessageSquare className="w-5 h-5 text-gray-600 dark:text-slate-400" />
               <ChatBadge />
+            </Link>
+
+            <Link
+              to="/dashboard"
+              className="px-4 py-2 text-primary dark:text-primary-light border-2 border-primary dark:border-primary-light rounded-lg hover:bg-primary hover:text-white dark:hover:bg-primary-light dark:hover:text-slate-900 transition-all font-medium flex items-center gap-2"
+            >
+              <BarChart3 size={18} />
+              Prova de Conceito
             </Link>
 
             <AvatarMenu />
@@ -183,7 +183,7 @@ export function Header() {
                 className="px-4 py-2 text-primary dark:text-primary-light font-semibold hover:bg-primary/5 dark:hover:bg-primary-light/10 rounded-lg flex items-center gap-2"
               >
                 <BarChart3 size={18} />
-                Dashboard
+                Prova de Conceito
               </Link>
 
               <Link
