@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Menu as MenuIcon, X, ChevronDown, BarChart3, Bell, ClipboardCheck, MessageSquare } from 'lucide-react'
 import { useState } from 'react'
 import { Menu } from '@headlessui/react'
@@ -6,6 +6,7 @@ import { NotificationBadge } from './notifications/NotificationBadge'
 import { QueueBadge } from './queue/QueueBadge'
 import { ChatBadge } from './chat/ChatBadge'
 import { AvatarMenu } from './AvatarMenu'
+import { navigateToHomeSection } from '@/utils/smoothScroll'
 
 const solutions = [
   { path: '/recrutamento-automatizado', label: 'Recrutamento' },
@@ -20,6 +21,7 @@ const solutions = [
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const navigate = useNavigate()
 
   return (
     <header className="bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-700 sticky top-0 z-50 shadow-sm">
@@ -37,12 +39,12 @@ export function Header() {
 
           {/* Desktop Nav */}
           <nav className="hidden lg:flex items-center gap-6">
-            <a
-              href="/#home"
+            <button
+              onClick={() => navigateToHomeSection('home', navigate)}
               className="text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light transition-colors font-medium"
             >
               Home
-            </a>
+            </button>
 
             <Menu as="div" className="relative">
               <Menu.Button className="text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light transition-colors font-medium flex items-center gap-1">
@@ -72,12 +74,12 @@ export function Header() {
               </Menu.Items>
             </Menu>
 
-            <a
-              href="/#roadmap"
+            <button
+              onClick={() => navigateToHomeSection('roadmap', navigate)}
               className="text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light transition-colors font-medium"
             >
               Roadmap
-            </a>
+            </button>
 
             <Link
               to="/inventario"
@@ -138,13 +140,15 @@ export function Header() {
         {mobileMenuOpen && (
           <div className="lg:hidden mt-4 pb-4 border-t border-gray-100 dark:border-slate-700 pt-4">
             <nav className="flex flex-col gap-2">
-              <a
-                href="/#home"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg"
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  navigateToHomeSection('home', navigate)
+                }}
+                className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg text-left"
               >
                 Home
-              </a>
+              </button>
 
               <div className="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-slate-500 uppercase tracking-wider">
                 Soluções
@@ -161,13 +165,15 @@ export function Header() {
                 </Link>
               ))}
 
-              <a
-                href="/#roadmap"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg"
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  navigateToHomeSection('roadmap', navigate)
+                }}
+                className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg text-left"
               >
                 Roadmap
-              </a>
+              </button>
 
               <Link
                 to="/inventario"

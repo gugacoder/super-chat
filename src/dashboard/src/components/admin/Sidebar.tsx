@@ -1,17 +1,22 @@
 import React from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { Database, Home, Moon, Sun } from 'lucide-react';
 import { COLLECTIONS } from '../../types/collections';
 import { useTheme } from '../../contexts/ThemeContext';
+import { navigateToHomeSection } from '../../utils/smoothScroll';
 
 export function Sidebar() {
   const { collection } = useParams();
   const { theme, toggleTheme } = useTheme();
+  const navigate = useNavigate();
 
   return (
     <div className="w-64 h-screen bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 flex flex-col border-r border-gray-200 dark:border-slate-700 shadow-sm">
       {/* Header */}
-      <a href="/#home" className="block p-6 border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
+      <button
+        onClick={() => navigateToHomeSection('home', navigate)}
+        className="block p-6 border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors text-left w-full"
+      >
         <div className="flex items-center gap-3">
           <Database className="w-8 h-8 text-primary dark:text-primary-light" />
           <div>
@@ -19,17 +24,17 @@ export function Sidebar() {
             <p className="text-xs text-gray-500 dark:text-slate-400">Dados fictícios para demonstração</p>
           </div>
         </div>
-      </a>
+      </button>
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto p-4 space-y-1">
-        <a
-          href="/#home"
-          className="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-slate-100 transition-colors"
+        <button
+          onClick={() => navigateToHomeSection('home', navigate)}
+          className="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-slate-100 transition-colors w-full"
         >
           <Home className="w-5 h-5" />
           <span className="text-sm font-medium">← Voltar ao Site</span>
-        </a>
+        </button>
 
         <div className="pt-4 pb-2 px-3">
           <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
