@@ -294,62 +294,6 @@ export function Home() {
           </div>
         </div>
       </Section>
-
-      {/* Tech Stack Section */}
-      <Section
-        title="Stack Tecnológico"
-        subtitle="TECNOLOGIAS"
-        background="gray"
-      >
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {[
-            { name: 'React/Vue.js', category: 'Frontend' },
-            { name: 'n8n', category: 'Orquestração' },
-            { name: 'Node.js', category: 'Backend' },
-            { name: 'GPT-4/Claude', category: 'IA' },
-            { name: 'Qdrant', category: 'Busca Vetorial' },
-            { name: 'MongoDB', category: 'Cache' },
-            { name: 'Redis', category: 'Fila' },
-            { name: 'WhatsApp API', category: 'Comunicação' }
-          ].map((tech) => (
-            <div
-              key={tech.name}
-              className="bg-white rounded-xl p-6 text-center hover:shadow-xl transition-shadow duration-300 border border-gray-100"
-            >
-              <p className="text-sm text-primary font-semibold mb-2">{tech.category}</p>
-              <p className="text-lg font-bold text-gray-900">{tech.name}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-12 bg-gradient-to-br from-primary to-purple-600 rounded-2xl p-8 text-white text-center">
-          <p className="text-lg mb-2">Custo Operacional</p>
-          <p className="text-5xl font-bold mb-4">R$ 780/mês</p>
-          <p className="text-xl text-purple-100">
-            ROI: 11-17x (R$ 9.000-13.000/mês de retorno)
-          </p>
-        </div>
-      </Section>
-
-      {/* CTA Section */}
-      <Section background="white" className="text-center">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-4xl font-bold text-gray-900 mb-6">
-            Pronto para começar?
-          </h2>
-          <p className="text-xl text-gray-600 mb-8">
-            Transforme sua operação com automação inteligente
-          </p>
-          <div className="flex flex-wrap gap-4 justify-center">
-            <a
-              href="#solucoes"
-              className="px-8 py-4 bg-primary text-white font-bold text-lg rounded-xl hover:shadow-2xl transition-all duration-300 hover:scale-105"
-            >
-              Explorar Soluções
-            </a>
-          </div>
-        </div>
-      </Section>
     </div>
   )
 }

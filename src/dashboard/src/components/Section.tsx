@@ -1,6 +1,7 @@
 import { ReactNode } from 'react'
 
 interface SectionProps {
+  id?: string
   title?: string
   subtitle?: string
   children: ReactNode
@@ -8,7 +9,7 @@ interface SectionProps {
   className?: string
 }
 
-export function Section({ title, subtitle, children, background = 'white', className = '' }: SectionProps) {
+export function Section({ id, title, subtitle, children, background = 'white', className = '' }: SectionProps) {
   const bgClasses = {
     white: 'bg-white',
     gray: 'bg-gray-50',
@@ -16,7 +17,7 @@ export function Section({ title, subtitle, children, background = 'white', class
   }
 
   return (
-    <section className={`py-20 px-4 ${bgClasses[background]} ${className}`}>
+    <section id={id} className={`py-20 px-4 ${bgClasses[background]} ${className}`}>
       <div className="container mx-auto max-w-6xl">
         {(title || subtitle) && (
           <div className="text-center mb-16">

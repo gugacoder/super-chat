@@ -1,4 +1,4 @@
-# Sistema CRUD Administrativo - CiaPrime
+# Sistema CRUD Administrativo - CiaDemo
 
 Sistema web completo para gerenciar todas as 17 collections do MongoDB durante apresentações e demonstrações.
 

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, Database } from 'lucide-react'
 import { useState } from 'react'
 
 const solutions = [
@@ -69,6 +69,14 @@ export function Header() {
             >
               Roadmap
             </a>
+
+            <Link
+              to="/admin/candidatos"
+              className="px-4 py-2 text-primary border-2 border-primary rounded-lg hover:bg-primary hover:text-white transition-all font-medium flex items-center gap-2"
+            >
+              <Database size={18} />
+              Admin
+            </Link>
           </nav>
 
           {/* Mobile Menu Button */}
@@ -115,6 +123,15 @@ export function Header() {
               >
                 Roadmap
               </a>
+
+              <Link
+                to="/admin/candidatos"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2 text-primary font-semibold hover:bg-primary/5 rounded-lg flex items-center gap-2"
+              >
+                <Database size={18} />
+                Admin CRUD
+              </Link>
             </nav>
           </div>
         )}

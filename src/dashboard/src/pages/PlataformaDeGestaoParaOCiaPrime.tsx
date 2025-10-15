@@ -8,7 +8,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
     <div className="min-h-screen bg-white">
       <Hero
         subtitle="FASE 1 - FUNDAÇÃO"
-        title="Plataforma de Gestão para o CiaPrime"
+        title="Plataforma de Gestão para o CiaDemo"
         description="Central unificada com 4 módulos reutilizáveis. Todas as 7 soluções se integram a estes módulos. Interface consistente, visão integrada."
         gradient
       />

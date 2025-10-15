@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = '/api'; // Proxied by Vite to localhost:5000
 
 export interface PaginatedResponse<T> {
   data: T[];

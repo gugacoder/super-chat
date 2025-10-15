@@ -8,7 +8,13 @@ export default defineConfig({
   server: {
     port: 4000,
     host: '0.0.0.0',
-    allowedHosts: ['code.codrstudio.dev']
+    allowedHosts: ['code.codrstudio.dev'],
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5000',
+        changeOrigin: true,
+      }
+    }
   },
   resolve: {
     alias: {

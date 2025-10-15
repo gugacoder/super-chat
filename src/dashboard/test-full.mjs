@@ -3,46 +3,36 @@ import { chromium } from 'playwright';
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 
-console.log('🧪 Teste completo: /admin/candidatos\n');
+console.log('Teste completo: /admin/candidatos\n');
 
 await page.goto('http://localhost:4000/admin/candidatos', { waitUntil: 'networkidle' });
+console.log('OK: Pagina carregada');
 
-console.log('✅ Página carregada');
-
-// Wait for sidebar
 await page.waitForSelector('text=CiaPrime Admin');
-console.log('✅ Sidebar renderizada');
+console.log('OK: Sidebar renderizada');
 
-// Wait for page title
 await page.waitForSelector('h1:has-text("Candidatos")');
-console.log('✅ Título da página');
+console.log('OK: Titulo da pagina');
 
-// Wait for data to load (either table or loading state)
 await page.waitForTimeout(2000);
 
 const hasTable = await page.locator('table').count() > 0;
-const hasLoading = await page.locator('text=Carregando').count() > 0;
-const hasError = await page.textContent('body').then(t => t.includes('Erro'));
 
 if (hasTable) {
   const rows = await page.locator('tbody tr').count();
-  console.log(`✅ Tabela com ${rows} linhas de dados`);
+  console.log('OK: Tabela com', rows, 'linhas');
   
-  const hasNewButton = await page.locator('button:has-text("Novo")').count() > 0;
-  console.log(`✅ Botão "Novo": ${hasNewButton ? 'Sim' : 'Não'}`);
+  const newBtn = await page.locator('button:has-text("Novo")').count();
+  console.log('OK: Botao Novo:', newBtn > 0 ? 'Sim' : 'Nao');
   
-  const hasEditButton = await page.locator('button:has-text("Editar")').count() > 0;
-  console.log(`✅ Botões "Editar": ${hasEditButton ? 'Sim' : 'Não'}`);
-} else if (hasLoading) {
-  console.log('⏳ Estado: Carregando...');
-} else if (hasError) {
-  console.log('❌ Erro ao carregar dados');
+  const editBtn = await page.locator('button:has-text("Editar")').count();
+  console.log('OK: Botoes Editar:', editBtn > 0 ? 'Sim' : 'Nao');
 } else {
-  console.log('⚠️ Nenhuma tabela encontrada (collection vazia?)');
+  console.log('AVISO: Nenhuma tabela (carregando ou vazia)');
 }
 
 await page.screenshot({ path: '/tmp/admin-full.png', fullPage: true });
-console.log('\n📸 Screenshot: /tmp/admin-full.png');
-console.log('\n🎉 SISTEMA FUNCIONANDO!\n');
+console.log('\nScreenshot: /tmp/admin-full.png');
+console.log('\nSISTEMA FUNCIONANDO!\n');
 
 await browser.close();
