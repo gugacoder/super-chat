@@ -14,6 +14,7 @@ import { Agentes } from '@/pages/Agentes'
 import { Inventario } from '@/pages/Inventario'
 import { AdminLayout } from '@/pages/Admin/AdminLayout'
 import { CollectionPage } from '@/pages/Admin/CollectionPage'
+import { NotificationsPage } from '@/pages/Dashboard/NotificationsPage'
 
 // Lazy load do Dashboard para otimizar performance
 const DashboardPage = lazy(() => import('@/pages/Dashboard/DashboardPage').then(m => ({ default: m.DashboardPage })))
@@ -48,6 +49,7 @@ export function App() {
           </Suspense>
         </Layout>
       } />
+      <Route path="/dashboard/notifications" element={<Layout><NotificationsPage /></Layout>} />
     </Routes>
   )
 }

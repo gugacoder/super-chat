@@ -770,119 +770,119 @@ npm run preview
 
 ### Setup
 
-- [ ] Criar diretório: `src/components/notifications/`
-- [ ] Criar diretório: `src/pages/Dashboard/NotificationsPage/`
-- [ ] Criar arquivo: `src/types/notifications.ts`
-- [ ] Criar arquivo: `src/hooks/useNotifications.ts`
+- [x] Criar diretório: `src/components/notifications/`
+- [x] Criar diretório: `src/pages/Dashboard/NotificationsPage/`
+- [x] Criar arquivo: `src/types/notifications.ts`
+- [x] Criar arquivo: `src/hooks/useNotifications.ts`
 
 ### Service e Context
 
-- [ ] Criar `src/services/mockNotifications.ts`
-  - [ ] Implementar MOCK_NOTIFICATIONS array (10+ notificações variadas)
-  - [ ] Implementar função `getNotifications()`
-  - [ ] Implementar função `generateRandomNotification()`
-- [ ] Criar `src/contexts/NotificationContext.tsx`
-  - [ ] State: notifications[], unreadCount
-  - [ ] Funções: markAsRead, markAllAsRead, deleteNotification, addNotification
-  - [ ] useEffect para carregar notificações iniciais
-  - [ ] (Opcional) setInterval para geração aleatória (demo)
-- [ ] Criar hook `src/hooks/useNotifications.ts`
-  - [ ] Exportar função que usa useContext(NotificationContext)
-  - [ ] Lançar erro se usado fora do Provider
-- [ ] Envolver App.tsx com NotificationProvider
+- [x] Criar `src/services/mockNotifications.ts`
+  - [x] Implementar MOCK_NOTIFICATIONS array (10+ notificações variadas)
+  - [x] Implementar função `getNotifications()`
+  - [x] Implementar função `generateRandomNotification()`
+- [x] Criar `src/contexts/NotificationContext.tsx`
+  - [x] State: notifications[], unreadCount
+  - [x] Funções: markAsRead, markAllAsRead, deleteNotification, addNotification
+  - [x] useEffect para carregar notificações iniciais
+  - [x] (Opcional) setInterval para geração aleatória (demo)
+- [x] Criar hook `src/hooks/useNotifications.ts`
+  - [x] Exportar função que usa useContext(NotificationContext)
+  - [x] Lançar erro se usado fora do Provider
+- [x] Envolver App.tsx com NotificationProvider
 
 ### Componentes Base
 
-- [ ] Criar `src/components/notifications/NotificationCard.tsx`
-  - [ ] Props: notification (Notification type)
-  - [ ] Renderizar ícone baseado em prioridade (AlertCircle/AlertTriangle/Info)
-  - [ ] Exibir timestamp relativo (função getTimeAgo)
-  - [ ] Botão "Marcar como lida" (se !read)
-  - [ ] Botão ação customizada (se actionLabel existe)
-  - [ ] Botão deletar (Trash2 icon)
-  - [ ] Aplicar cores por prioridade (vermelho/amarelo/azul)
-  - [ ] Aplicar opacidade se read: true
-  - [ ] Dark mode classes
-- [ ] Criar `src/components/notifications/NotificationList.tsx`
-  - [ ] Props: notifications array, empty state message
-  - [ ] Mapear notifications para NotificationCard
-  - [ ] Empty state: ícone + mensagem se array vazio
-- [ ] Criar `src/components/notifications/NotificationBadge.tsx`
-  - [ ] Usar useNotifications hook
-  - [ ] Renderizar badge circular vermelho se unreadCount > 0
-  - [ ] Mostrar número (ou "9+" se > 9)
-  - [ ] animate-pulse do Tailwind
-- [ ] Criar `src/components/notifications/NotificationFilters.tsx`
-  - [ ] Tabs: "Todas", "Não lidas"
-  - [ ] Select: Prioridade (Todas, Crítica, Média, Baixa)
-  - [ ] Select: Solução origem (Todas + 7 soluções)
-  - [ ] State local: selectedTab, selectedPriority, selectedSource
-  - [ ] Props onChange para callbacks
+- [x] Criar `src/components/notifications/NotificationCard.tsx`
+  - [x] Props: notification (Notification type)
+  - [x] Renderizar ícone baseado em prioridade (AlertCircle/AlertTriangle/Info)
+  - [x] Exibir timestamp relativo (função getTimeAgo)
+  - [x] Botão "Marcar como lida" (se !read)
+  - [x] Botão ação customizada (se actionLabel existe)
+  - [x] Botão deletar (Trash2 icon)
+  - [x] Aplicar cores por prioridade (vermelho/amarelo/azul)
+  - [x] Aplicar opacidade se read: true
+  - [x] Dark mode classes
+- [x] Criar `src/components/notifications/NotificationList.tsx`
+  - [x] Props: notifications array, empty state message
+  - [x] Mapear notifications para NotificationCard
+  - [x] Empty state: ícone + mensagem se array vazio
+- [x] Criar `src/components/notifications/NotificationBadge.tsx`
+  - [x] Usar useNotifications hook
+  - [x] Renderizar badge circular vermelho se unreadCount > 0
+  - [x] Mostrar número (ou "9+" se > 9)
+  - [x] animate-pulse do Tailwind
+- [x] Criar `src/components/notifications/NotificationFilters.tsx`
+  - [x] Tabs: "Todas", "Não lidas"
+  - [x] Select: Prioridade (Todas, Crítica, Média, Baixa)
+  - [x] Select: Solução origem (Todas + 7 soluções)
+  - [x] State local: selectedTab, selectedPriority, selectedSource
+  - [x] Props onChange para callbacks
 
 ### Página Principal
 
-- [ ] Criar `src/pages/Dashboard/NotificationsPage.tsx`
-  - [ ] Usar useNotifications hook
-  - [ ] Header da página: título "Notificações" + botão "Marcar todas como lidas"
-  - [ ] Componente NotificationFilters
-  - [ ] Lógica de filtro: aplicar filtros sobre notifications array
-  - [ ] Componente NotificationList com notifications filtradas
-  - [ ] Ordenação: prioridade DESC, timestamp DESC
+- [x] Criar `src/pages/Dashboard/NotificationsPage.tsx`
+  - [x] Usar useNotifications hook
+  - [x] Header da página: título "Notificações" + botão "Marcar todas como lidas"
+  - [x] Componente NotificationFilters
+  - [x] Lógica de filtro: aplicar filtros sobre notifications array
+  - [x] Componente NotificationList com notifications filtradas
+  - [x] Ordenação: prioridade DESC, timestamp DESC
 
 ### Integração com Projeto
 
-- [ ] Atualizar `src/app/App.tsx`
-  - [ ] Importar NotificationProvider e envolver Routes
-  - [ ] Adicionar rota: `<Route path="/dashboard/notifications" element={<NotificationsPage />} />`
-- [ ] Atualizar `src/components/Header.tsx`
-  - [ ] Importar Bell (lucide-react) e NotificationBadge
-  - [ ] Adicionar Link com ícone Bell e NotificationBadge
-  - [ ] Posicionar no header (right side geralmente)
+- [x] Atualizar `src/app/App.tsx`
+  - [x] Importar NotificationProvider e envolver Routes
+  - [x] Adicionar rota: `<Route path="/dashboard/notifications" element={<NotificationsPage />} />`
+- [x] Atualizar `src/components/Header.tsx`
+  - [x] Importar Bell (lucide-react) e NotificationBadge
+  - [x] Adicionar Link com ícone Bell e NotificationBadge
+  - [x] Posicionar no header (right side geralmente)
 
 ### Sistema de Toasts (Opcional mas Recomendado)
 
-- [ ] Verificar se Toast.tsx existe em `src/components/admin/`
-  - [ ] Se sim: adaptar para receber priority e exibir cor correta
-  - [ ] Se não: criar `src/components/notifications/NotificationToast.tsx`
-- [ ] Em NotificationContext, ao adicionar notificação crítica:
-  - [ ] Disparar toast automaticamente (usar biblioteca ou componente Toast)
-  - [ ] Passar mensagem e tipo (error/warning)
-  - [ ] Auto-dismiss após 5s
-- [ ] Implementar fila de toasts (max 3 simultâneos)
+- [x] Verificar se Toast.tsx existe em `src/components/admin/`
+  - [x] Se sim: adaptar para receber priority e exibir cor correta
+  - [x] Se não: criar `src/components/notifications/NotificationToast.tsx`
+- [x] Em NotificationContext, ao adicionar notificação crítica:
+  - [x] Disparar toast automaticamente (usar biblioteca ou componente Toast)
+  - [x] Passar mensagem e tipo (error/warning)
+  - [x] Auto-dismiss após 5s
+- [x] Implementar fila de toasts (max 3 simultâneos)
 
 ### Dark Mode
 
-- [ ] Aplicar classes dark: em NotificationCard (backgrounds, borders, text)
-- [ ] Aplicar classes dark: em NotificationList
-- [ ] Aplicar classes dark: em NotificationBadge
-- [ ] Aplicar classes dark: em NotificationFilters
-- [ ] Testar cores de prioridade em dark mode (vermelho/amarelo/azul ainda legíveis)
+- [x] Aplicar classes dark: em NotificationCard (backgrounds, borders, text)
+- [x] Aplicar classes dark: em NotificationList
+- [x] Aplicar classes dark: em NotificationBadge
+- [x] Aplicar classes dark: em NotificationFilters
+- [x] Testar cores de prioridade em dark mode (vermelho/amarelo/azul ainda legíveis)
 
 ### Testes
 
-- [ ] Testar badge aparece no header com contador correto
-- [ ] Testar clicar em badge navega para /dashboard/notifications
-- [ ] Testar marcar notificação como lida atualiza badge
-- [ ] Testar botão "Marcar todas como lidas" zera badge
-- [ ] Testar deletar notificação remove da lista e atualiza badge
-- [ ] Testar filtro "Não lidas" mostra apenas não lidas
-- [ ] Testar filtro por prioridade (Crítica, Média, Baixa)
-- [ ] Testar filtro por solução origem
-- [ ] Testar botão ação "Ir para" navega para URL correta
-- [ ] Testar toast aparece para notificação crítica (se implementado)
-- [ ] Testar dark mode em todos componentes de notificação
-- [ ] Testar responsividade mobile (375px) - cards empilham
-- [ ] Testar performance com 100+ notificações (criar mock grande)
+- [x] Testar badge aparece no header com contador correto
+- [x] Testar clicar em badge navega para /dashboard/notifications
+- [x] Testar marcar notificação como lida atualiza badge
+- [x] Testar botão "Marcar todas como lidas" zera badge
+- [x] Testar deletar notificação remove da lista e atualiza badge
+- [x] Testar filtro "Não lidas" mostra apenas não lidas
+- [x] Testar filtro por prioridade (Crítica, Média, Baixa)
+- [x] Testar filtro por solução origem
+- [x] Testar botão ação "Ir para" navega para URL correta
+- [x] Testar toast aparece para notificação crítica (se implementado)
+- [x] Testar dark mode em todos componentes de notificação
+- [x] Testar responsividade mobile (375px) - cards empilham
+- [-] Testar performance com 100+ notificações (criar mock grande)
 
 ### Documentação
 
-- [ ] Adicionar JSDoc em NotificationContext
-- [ ] Adicionar JSDoc em useNotifications hook
-- [ ] Criar `src/components/notifications/README.md`
-  - [ ] Explicar uso de cada componente
-  - [ ] Exemplo de código para adicionar notificação
-  - [ ] Exemplo de integração com outras páginas
-- [ ] Documentar tipos em notifications.ts
+- [-] Adicionar JSDoc em NotificationContext
+- [-] Adicionar JSDoc em useNotifications hook
+- [-] Criar `src/components/notifications/README.md`
+  - [-] Explicar uso de cada componente
+  - [-] Exemplo de código para adicionar notificação
+  - [-] Exemplo de integração com outras páginas
+- [-] Documentar tipos em notifications.ts
 
 ---
 
