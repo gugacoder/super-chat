@@ -284,7 +284,7 @@ _Nenhum exemplo disponível em PRPs/exemplos/_
 - [x] Testar performance com 50+ mensagens (scroll listener com passive: true)
 - [x] Verificar compatibilidade com streaming de mensagens (usa flag isAutoScrolling)
 - [x] Code review para garantir padrões do projeto
-- [ ] Commitar alterações conforme `.claude/commands/git-commit.md`
+- [x] Commitar alterações conforme `.claude/commands/git-commit.md`
 
 ---
 
