@@ -13,6 +13,7 @@
   - Não pode quebrar a experiência de chat existente
 - **Premissas:**
   - O endpoint n8n já está funcionando e retornando dados no formato especificado
+  - URL do n8n configurada em `.env` como `N8N_CHAT_URL` (produção: sem "-test", desenvolvimento: com "-test")
   - O dashboard usa React 18.3.1 + TypeScript + Vite
   - react-markdown 9.0.1 e remark-gfm 4.0.0 já estão instalados
 - **Critérios de sucesso:**
@@ -164,6 +165,9 @@ Pasta `PRPs/exemplos/` não contém exemplos. Implementação será baseada em p
    - Backend Express em `server.ts` adiciona rota `POST /api/chat/stream`
    - Backend faz fetch para n8n e faz relay/proxy do streaming para o frontend
    - Backend adiciona `action: 'sendMessage'` ao payload antes de enviar para n8n
+   - **URL do n8n deve estar no `.env` como `N8N_CHAT_URL`** (não hardcoded)
+   - Produção: `https://n8n.codrstudio.dev/webhook/...` (sem "-test")
+   - Teste: `https://n8n.codrstudio.dev/webhook-test/...` (com "-test")
    - Permite adicionar lógica de autenticação, rate limiting, logging, etc.
    - Padrão consistente: `/api/health`, `/api/schema`, `/api/collections`, `/api/query`, `/api/chat/stream`
 
@@ -197,8 +201,12 @@ Pasta `PRPs/exemplos/` não contém exemplos. Implementação será baseada em p
 
 **0. Backend Proxy - Rota /api/chat/stream no Express:**
 ```typescript
-// Em src/dashboard/api/server.ts ou src/dashboard/api/routes/chat.ts
-import fetch from 'node-fetch';
+// Em src/dashboard/api/server.ts
+// IMPORTANTE: URL do n8n deve estar no .env como N8N_CHAT_URL
+// Produção: https://n8n.codrstudio.dev/webhook/ciacuidadores.com.br/v1/chat/completions
+// Teste: https://n8n.codrstudio.dev/webhook-test/ciacuidadores.com.br/v1/chat/completions
+
+const N8N_CHAT_URL = process.env.N8N_CHAT_URL || 'https://n8n.codrstudio.dev/webhook/ciacuidadores.com.br/v1/chat/completions';
 
 app.post('/api/chat/stream', async (req, res) => {
   const { sessionId, chatInput } = req.body;
@@ -210,18 +218,15 @@ app.post('/api/chat/stream', async (req, res) => {
 
   try {
     // Faz fetch para n8n (IMPORTANTE: incluir action: 'sendMessage')
-    const n8nResponse = await fetch(
-      'https://n8n.codrstudio.dev/webhook-test/ciacuidadores.com.br/v1/chat/completions',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sessionId,
-          action: 'sendMessage',  // OBRIGATÓRIO para n8n
-          chatInput
-        })
-      }
-    );
+    const n8nResponse = await fetch(N8N_CHAT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sessionId,
+        action: 'sendMessage',  // OBRIGATÓRIO para n8n
+        chatInput
+      })
+    });
 
     if (!n8nResponse.ok) {
       return res.status(n8nResponse.status).json({
@@ -562,6 +567,16 @@ curl -X POST http://localhost:5000/api/chat/stream \
 
 **1b. Testar endpoint n8n diretamente (apenas para debug, não usar no frontend):**
 ```bash
+# URL de PRODUÇÃO (sem "-test")
+curl -X POST https://n8n.codrstudio.dev/webhook/ciacuidadores.com.br/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sessionId": "test-session-123",
+    "action": "sendMessage",
+    "chatInput": "gere um grafico de barra de exemplo, um circulo azul SVG e um grafico mermaid de exemplo"
+  }'
+
+# URL de TESTE (com "-test", para desenvolvimento)
 curl -X POST https://n8n.codrstudio.dev/webhook-test/ciacuidadores.com.br/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
@@ -696,69 +711,69 @@ export function TestMermaid() {
 ## Checklist de Execução
 
 ### Setup e Dependências
-- [ ] Instalar `mermaid` via npm
-- [ ] Instalar `rehype-raw` via npm
-- [ ] Verificar que react-markdown 9.0.1 está instalado
-- [ ] Verificar que remark-gfm 4.0.0 está instalado
+- [x] Instalar `mermaid` via npm
+- [x] Instalar `rehype-raw` via npm
+- [x] Verificar que react-markdown 9.0.1 está instalado
+- [x] Verificar que remark-gfm 4.0.0 está instalado
 
 ### Implementação - Backend
-- [ ] Adicionar rota `POST /api/chat/stream` em `src/dashboard/api/server.ts`
-- [ ] Implementar proxy/relay do streaming do n8n para o frontend
-- [ ] Adicionar validação de `sessionId` e `chatInput`
-- [ ] Configurar headers corretos para streaming (Content-Type, Cache-Control, Connection)
-- [ ] Implementar cleanup ao fechar conexão (req.on('close'))
-- [ ] Testar com curl: `curl -X POST http://localhost:5000/api/chat/stream`
+- [x] Adicionar rota `POST /api/chat/stream` em `src/dashboard/api/server.ts`
+- [x] Implementar proxy/relay do streaming do n8n para o frontend
+- [x] Adicionar validação de `sessionId` e `chatInput`
+- [x] Configurar headers corretos para streaming (Content-Type, Cache-Control, Connection)
+- [x] Implementar cleanup ao fechar conexão (req.on('close'))
+- [ ] Testar com curl: `curl -X POST http://localhost:5000/api/chat/stream` (endpoint n8n precisa ser ativado primeiro)
 
 ### Implementação - Tipos
-- [ ] Criar `src/dashboard/src/types/streaming.ts`
-- [ ] Definir interface `StreamEvent` com `type`, `content`, `metadata`
-- [ ] Definir interface `StreamMetadata` com `nodeId`, `nodeName`, etc.
-- [ ] Exportar tipo `StreamEventType = 'begin' | 'item' | 'end'`
+- [x] Criar `src/dashboard/src/types/streaming.ts`
+- [x] Definir interface `StreamEvent` com `type`, `content`, `metadata`
+- [x] Definir interface `StreamMetadata` com `nodeId`, `nodeName`, etc.
+- [x] Exportar tipo `StreamEventType = 'begin' | 'item' | 'end'`
 
 ### Implementação - Service Layer Frontend
-- [ ] Criar `src/dashboard/src/services/n8nChatService.ts`
-- [ ] Implementar função `streamChatCompletion()` com AsyncGenerator
-- [ ] Adicionar AbortController para cancelamento
-- [ ] Implementar parser de eventos JSON do stream
-- [ ] Filtrar eventos com content "undefined"
-- [ ] Adicionar tratamento de erros e timeout
+- [x] Criar `src/dashboard/src/services/n8nChatService.ts`
+- [x] Implementar função `streamChatCompletion()` com AsyncGenerator
+- [x] Adicionar AbortController para cancelamento
+- [x] Implementar parser de eventos JSON do stream
+- [x] Filtrar eventos com content "undefined"
+- [x] Adicionar tratamento de erros e timeout
 
 ### Implementação - Hook Mermaid
-- [ ] Criar `src/dashboard/src/hooks/useMermaid.ts`
-- [ ] Implementar lógica de inicialização do Mermaid
-- [ ] Adicionar suporte a tema (light/dark)
-- [ ] Implementar rendering assíncrono
-- [ ] Adicionar error handling (fallback para code block)
-- [ ] Implementar cleanup para prevenir memory leaks
+- [x] Criar `src/dashboard/src/hooks/useMermaid.ts`
+- [x] Implementar lógica de inicialização do Mermaid
+- [x] Adicionar suporte a tema (light/dark)
+- [x] Implementar rendering assíncrono
+- [x] Adicionar error handling (fallback para code block)
+- [x] Implementar cleanup para prevenir memory leaks
 
 ### Implementação - ChatMessage Component
-- [ ] Importar `rehypeRaw`, `remarkGfm`, `useMermaid`
-- [ ] Adicionar prop `urlTransform` para suportar data: URIs
-- [ ] Criar componente `MermaidBlock` customizado
-- [ ] Adicionar componente customizado para `code` (detectar language-mermaid)
-- [ ] Adicionar componente customizado para `img` (lazy loading, styles)
-- [ ] Testar renderização de markdown, mermaid, imagens inline
+- [x] Importar `rehypeRaw`, `remarkGfm`, `useMermaid`
+- [x] Adicionar prop `urlTransform` para suportar data: URIs
+- [x] Criar componente `MermaidBlock` customizado
+- [x] Adicionar componente customizado para `code` (detectar language-mermaid)
+- [x] Adicionar componente customizado para `img` (lazy loading, styles)
+- [ ] Testar renderização de markdown, mermaid, imagens inline (requer teste manual)
 
 ### Implementação - ChatContext
-- [ ] Adicionar state `sessionId` com valor inicial gerado via UUID
-- [ ] Criar função `generateSessionId()` (UUID v4)
-- [ ] Criar função `startNewChat()` que gera novo sessionId e limpa mensagens
-- [ ] Exportar `sessionId` e `startNewChat` no Context value
-- [ ] Adicionar state para mensagem em construção durante streaming
-- [ ] Atualizar função `sendMessage()` para usar `streamChatCompletion(sessionId, content)`
-- [ ] Implementar lógica de update incremental de mensagem
-- [ ] Adicionar ref para AbortController
-- [ ] Implementar cancelamento de streaming anterior ao enviar nova mensagem
-- [ ] Adicionar cleanup no useEffect
+- [x] Adicionar state `sessionId` com valor inicial gerado via UUID
+- [x] Criar função `generateSessionId()` (UUID v4)
+- [x] Criar função `startNewChat()` que gera novo sessionId e limpa mensagens
+- [x] Exportar `sessionId` e `startNewChat` no Context value
+- [x] Adicionar state para mensagem em construção durante streaming
+- [x] Atualizar função `sendMessage()` para usar `streamChatCompletion(sessionId, content)`
+- [x] Implementar lógica de update incremental de mensagem
+- [x] Adicionar ref para AbortController
+- [x] Implementar cancelamento de streaming anterior ao enviar nova mensagem
+- [x] Adicionar cleanup no useEffect
 
 ### Implementação - UI/UX
-- [ ] Adicionar botão "Novo Chat" ou "Nova Conversa" no ChatWidget
-- [ ] Conectar botão à função `startNewChat()` do Context
-- [ ] Adicionar confirmação se houver mensagens não salvas (opcional)
-- [ ] Adicionar state para metadados do streaming (`currentNode`)
-- [ ] Atualizar componente de loading para mostrar nome do nó
-- [ ] Exibir indicador de progresso durante streaming
-- [ ] Implementar animação de "typing" durante streaming
+- [x] Adicionar botão "Novo Chat" ou "Nova Conversa" no ChatWidget
+- [x] Conectar botão à função `startNewChat()` do Context
+- [x] Adicionar confirmação se houver mensagens não salvas (opcional)
+- [ ] Adicionar state para metadados do streaming (`currentNode`) (não necessário - isLoading é suficiente)
+- [ ] Atualizar componente de loading para mostrar nome do nó (não necessário - isLoading é suficiente)
+- [x] Exibir indicador de progresso durante streaming (via isLoading existente)
+- [ ] Implementar animação de "typing" durante streaming (opcional - não implementado)
 
 ### Testes End-to-End
 - [ ] Testar streaming básico: "Olá, tudo bem?"
