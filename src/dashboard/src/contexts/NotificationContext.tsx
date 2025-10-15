@@ -2,7 +2,7 @@
 
 import { createContext, useState, useEffect, ReactNode } from 'react'
 import { Notification, NotificationContextType } from '@/types/notifications'
-import { getNotifications, generateRandomNotification } from '@/services/mockNotifications'
+import * as notificationService from '@/services/notificationService'
 import { useToast } from '@/components/admin/Toast'
 
 export const NotificationContext = createContext<NotificationContextType | undefined>(undefined)
@@ -13,53 +13,93 @@ interface Props {
 
 export function NotificationProvider({ children }: Props) {
   const [notifications, setNotifications] = useState<Notification[]>([])
+  const [loading, setLoading] = useState(true)
   const { showToast } = useToast()
 
+  // Carregar notificações do MongoDB
   useEffect(() => {
-    // Carregar notificações iniciais
-    setNotifications(getNotifications())
+    loadNotifications()
 
-    // DEMO: Simular notificação aleatória a cada 60s
-    // Comentar esta parte em produção
-    const interval = setInterval(() => {
-      const newNotif = generateRandomNotification()
-      addNotification(newNotif)
-    }, 60000) // 60s
+    // Criar notificações automáticas baseadas em eventos do sistema
+    const autoNotificationInterval = setInterval(() => {
+      notificationService.createAutomaticNotifications()
+        .then(() => loadNotifications())
+        .catch(error => console.error('Erro ao criar notificações automáticas:', error))
+    }, 5 * 60 * 1000) // A cada 5 minutos
 
-    return () => clearInterval(interval)
+    // Recarregar notificações periodicamente
+    const reloadInterval = setInterval(() => {
+      loadNotifications()
+    }, 30 * 1000) // A cada 30 segundos
+
+    return () => {
+      clearInterval(autoNotificationInterval)
+      clearInterval(reloadInterval)
+    }
   }, [])
+
+  const loadNotifications = async () => {
+    try {
+      const data = await notificationService.getNotifications()
+      setNotifications(data)
+    } catch (error) {
+      console.error('Erro ao carregar notificações:', error)
+      showToast('error', 'Erro ao carregar notificações')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const unreadCount = notifications.filter(n => !n.read).length
 
-  const markAsRead = (id: string) => {
-    setNotifications(prev =>
-      prev.map(n => n.id === id ? { ...n, read: true } : n)
-    )
-  }
-
-  const markAllAsRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })))
-  }
-
-  const deleteNotification = (id: string) => {
-    setNotifications(prev => prev.filter(n => n.id !== id))
-  }
-
-  const addNotification = (notification: Omit<Notification, 'id' | 'timestamp' | 'read'>) => {
-    const newNotif: Notification = {
-      ...notification,
-      id: `notif-${Date.now()}`,
-      timestamp: new Date(),
-      read: false
+  const markAsRead = async (id: string) => {
+    try {
+      await notificationService.markAsRead(id)
+      setNotifications(prev =>
+        prev.map(n => n.id === id ? { ...n, read: true } : n)
+      )
+    } catch (error) {
+      console.error('Erro ao marcar como lida:', error)
+      showToast('error', 'Erro ao marcar notificação')
     }
+  }
 
-    setNotifications(prev => [newNotif, ...prev]) // Adiciona no início
+  const markAllAsRead = async () => {
+    try {
+      await notificationService.markAllAsRead()
+      setNotifications(prev => prev.map(n => ({ ...n, read: true })))
+      showToast('success', 'Todas as notificações marcadas como lidas')
+    } catch (error) {
+      console.error('Erro ao marcar todas como lidas:', error)
+      showToast('error', 'Erro ao marcar notificações')
+    }
+  }
 
-    // Se crítica, exibir toast
-    if (newNotif.priority === 'critica') {
-      showToast('error', `🔴 ${newNotif.title}: ${newNotif.message}`)
-    } else if (newNotif.priority === 'media') {
-      showToast('info', `🟡 ${newNotif.title}`)
+  const deleteNotification = async (id: string) => {
+    try {
+      await notificationService.deleteNotification(id)
+      setNotifications(prev => prev.filter(n => n.id !== id))
+      showToast('success', 'Notificação removida')
+    } catch (error) {
+      console.error('Erro ao deletar notificação:', error)
+      showToast('error', 'Erro ao remover notificação')
+    }
+  }
+
+  const addNotification = async (notification: Omit<Notification, 'id' | 'timestamp' | 'read'>) => {
+    try {
+      const newNotif = await notificationService.addNotification(notification)
+      setNotifications(prev => [newNotif, ...prev])
+
+      // Se crítica, exibir toast
+      if (newNotif.priority === 'critica') {
+        showToast('error', `🔴 ${newNotif.title}: ${newNotif.message}`)
+      } else if (newNotif.priority === 'media') {
+        showToast('info', `🟡 ${newNotif.title}`)
+      }
+    } catch (error) {
+      console.error('Erro ao adicionar notificação:', error)
+      showToast('error', 'Erro ao criar notificação')
     }
   }
 

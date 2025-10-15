@@ -3,6 +3,7 @@
  * Exibe adesão, distribuição de níveis e notificações
  */
 
+import { useState, useEffect } from 'react'
 import { MetricCard } from '@/components/dashboard/MetricCard'
 import { ChartCard } from '@/components/dashboard/ChartCard'
 import { DashboardGrid } from '@/components/dashboard/DashboardGrid'
@@ -13,7 +14,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts'
 import { useTheme } from '@/contexts/ThemeContext'
-import { getAdesaoPorMomento, getEvolucaoAdesao } from '@/services/mockDashboardData'
+import { getAdesaoPorMomento, getEvolucaoAdesao } from '@/services/dashboardService'
 
 interface ExpectativasSectionProps {
   metrics: ExpectativasMetrics
@@ -21,8 +22,28 @@ interface ExpectativasSectionProps {
 
 export function ExpectativasSection({ metrics }: ExpectativasSectionProps) {
   const { theme } = useTheme()
-  const adesaoPorMomento = getAdesaoPorMomento()
-  const evolucaoAdesao = getEvolucaoAdesao()
+  const [adesaoPorMomento, setAdesaoPorMomento] = useState<any[]>([])
+  const [evolucaoAdesao, setEvolucaoAdesao] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadChartData()
+  }, [])
+
+  const loadChartData = async () => {
+    try {
+      const [adesao, evolucao] = await Promise.all([
+        getAdesaoPorMomento(),
+        getEvolucaoAdesao()
+      ])
+      setAdesaoPorMomento(adesao)
+      setEvolucaoAdesao(evolucao)
+    } catch (error) {
+      console.error('Erro ao carregar dados dos gráficos:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const chartColors = {
     grid: theme === 'dark' ? '#334155' : '#e5e7eb',

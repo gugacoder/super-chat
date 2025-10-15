@@ -5,11 +5,10 @@
 
 import { createContext, useState, useEffect, ReactNode } from 'react'
 import { Message, ChatContextType, MessageRole } from '@/types/chat'
-import { generateAIResponse, generateProactiveInsights } from '@/services/mockChatAI'
+import * as chatService from '@/services/chatService'
 
 export const ChatContext = createContext<ChatContextType | undefined>(undefined)
 
-const STORAGE_KEY = 'chatHistory'
 const LAST_READ_KEY = 'chatLastRead'
 
 interface ChatProviderProps {
@@ -19,6 +18,7 @@ interface ChatProviderProps {
 export function ChatProvider({ children }: ChatProviderProps) {
   const [messages, setMessages] = useState<Message[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [conversationId, setConversationId] = useState<string | undefined>()
   const [lastReadTimestamp, setLastReadTimestamp] = useState<Date>(() => {
     try {
       const saved = localStorage.getItem(LAST_READ_KEY)
@@ -36,7 +36,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
   // Salvar histórico quando messages mudar
   useEffect(() => {
     if (messages.length > 0) {
-      saveToLocalStorage()
+      saveConversation()
     }
   }, [messages])
 
@@ -58,20 +58,15 @@ export function ChatProvider({ children }: ChatProviderProps) {
     setLastReadTimestamp(new Date())
   }
 
-  const loadHistory = () => {
+  const loadHistory = async () => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY)
-      if (stored) {
-        const parsed = JSON.parse(stored)
-        // Converter timestamps de string para Date
-        const messagesWithDates = parsed.map((m: any) => ({
-          ...m,
-          timestamp: new Date(m.timestamp)
-        }))
-        setMessages(messagesWithDates)
+      const history = await chatService.loadConversation(conversationId)
+
+      if (history && history.length > 0) {
+        setMessages(history)
       } else {
-        // Se histórico vazio, adicionar insight proativo
-        const insights = generateProactiveInsights()
+        // Se histórico vazio, adicionar insights proativos
+        const insights = await chatService.generateProactiveInsights()
         if (insights.length > 0) {
           addMessage('assistant', insights[0].message)
         }
@@ -81,33 +76,40 @@ export function ChatProvider({ children }: ChatProviderProps) {
     }
   }
 
-  const saveToLocalStorage = () => {
+  const saveConversation = async () => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages))
+      if (conversationId) {
+        await chatService.updateConversation(conversationId, messages)
+      } else {
+        const newId = await chatService.saveConversation(messages)
+        setConversationId(newId)
+      }
     } catch (error) {
-      console.error('Error saving chat history:', error)
-      // Se localStorage cheio, limitar histórico
+      console.error('Error saving conversation:', error)
+
+      // Fallback: limitar histórico se muito grande
       if (messages.length > 100) {
         const limited = messages.slice(-100)
         setMessages(limited)
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(limited))
-        } catch {
-          console.error('Failed to save even limited history')
-        }
       }
     }
   }
 
-  const clearHistory = () => {
+  const clearHistory = async () => {
     setMessages([])
-    localStorage.removeItem(STORAGE_KEY)
-    // Adicionar insight proativo após limpar
-    const insights = generateProactiveInsights()
-    if (insights.length > 0) {
-      setTimeout(() => {
-        addMessage('assistant', insights[0].message)
-      }, 300)
+    setConversationId(undefined)
+    chatService.clearHistory()
+
+    // Adicionar insights proativos após limpar
+    try {
+      const insights = await chatService.generateProactiveInsights()
+      if (insights.length > 0) {
+        setTimeout(() => {
+          addMessage('assistant', insights[0].message)
+        }, 300)
+      }
+    } catch (error) {
+      console.error('Error generating proactive insights:', error)
     }
   }
 
@@ -127,13 +129,18 @@ export function ChatProvider({ children }: ChatProviderProps) {
     // Adicionar mensagem do usuário
     addMessage('user', content)
 
-    // Simular delay de "pensamento" (1-2 segundos)
+    // Delay de "pensamento" (1-2 segundos)
     setIsLoading(true)
     await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 1000))
 
-    // Gerar resposta da IA
-    const aiResponse = generateAIResponse(content)
-    addMessage('assistant', aiResponse)
+    try {
+      // Gerar resposta da IA usando dados reais do MongoDB
+      const aiResponse = await chatService.generateAIResponse(content)
+      addMessage('assistant', aiResponse)
+    } catch (error) {
+      console.error('Error generating AI response:', error)
+      addMessage('assistant', 'Desculpe, ocorreu um erro ao processar sua pergunta. Por favor, tente novamente.')
+    }
 
     setIsLoading(false)
   }

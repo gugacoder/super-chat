@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { QueueItem, QueueAction, QueueItemStatus } from '@/types/queue'
-import { getQueueItems, getQueueHistory, saveQueueHistory } from '@/services/mockQueueData'
+import * as queueService from '@/services/queueService'
 import { useToast } from '@/components/admin/Toast'
 
 interface QueueContextType {
@@ -13,6 +13,7 @@ interface QueueContextType {
   editItem: (itemId: string, newContent: string) => void
   retryItem: (itemId: string) => void
   delegateItem: (itemId: string, toUser: string, comment: string) => void
+  refreshItems: () => Promise<void>
 }
 
 const QueueContext = createContext<QueueContextType | null>(null)
@@ -34,18 +35,49 @@ export function useQueue() {
 export function QueueProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<QueueItem[]>([])
   const [history, setHistory] = useState<QueueAction[]>([])
+  const [loading, setLoading] = useState(true)
   const { showToast } = useToast()
+
+  // Carregar dados do MongoDB
+  const loadItems = async () => {
+    try {
+      const data = await queueService.getQueueItems()
+      setItems(data)
+    } catch (error) {
+      console.error('Erro ao carregar itens da fila:', error)
+      showToast('error', 'Erro ao carregar fila de aprovações')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   // Carregar dados iniciais
   useEffect(() => {
-    setItems(getQueueItems())
-    setHistory(getQueueHistory())
+    loadItems()
+    setHistory(queueService.getQueueHistory())
+
+    // Verificar timeouts periodicamente
+    const timeoutInterval = setInterval(() => {
+      queueService.checkTimeouts()
+        .then(() => loadItems())
+        .catch(error => console.error('Erro ao verificar timeouts:', error))
+    }, 60 * 1000) // A cada 1 minuto
+
+    // Recarregar itens periodicamente
+    const reloadInterval = setInterval(() => {
+      loadItems()
+    }, 30 * 1000) // A cada 30 segundos
+
+    return () => {
+      clearInterval(timeoutInterval)
+      clearInterval(reloadInterval)
+    }
   }, [])
 
   // Salvar histórico no localStorage sempre que mudar
   useEffect(() => {
     if (history.length > 0) {
-      saveQueueHistory(history)
+      queueService.saveQueueHistory(history)
     }
   }, [history])
 
@@ -72,14 +104,19 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
    * Aprovar item
    */
   const approveItem = useCallback(
-    (itemId: string, comment?: string) => {
+    async (itemId: string, comment?: string) => {
       const item = items.find(i => i.id === itemId)
       if (!item) return
 
-      recordAction(itemId, 'approved', comment)
-      setItems(prev => prev.filter(i => i.id !== itemId))
-
-      showToast('success', `✅ Item aprovado: ${item.title}`)
+      try {
+        await queueService.approveItem(itemId, 'Rachel Christine', comment)
+        recordAction(itemId, 'approved', comment)
+        await loadItems()
+        showToast('success', `✅ Item aprovado: ${item.title}`)
+      } catch (error) {
+        console.error('Erro ao aprovar item:', error)
+        showToast('error', 'Erro ao aprovar item')
+      }
     },
     [items, recordAction, showToast]
   )
@@ -88,14 +125,19 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
    * Rejeitar item
    */
   const rejectItem = useCallback(
-    (itemId: string, comment: string) => {
+    async (itemId: string, comment: string) => {
       const item = items.find(i => i.id === itemId)
       if (!item) return
 
-      recordAction(itemId, 'rejected', comment)
-      setItems(prev => prev.filter(i => i.id !== itemId))
-
-      showToast('error', `❌ Item rejeitado: ${item.title}`)
+      try {
+        await queueService.rejectItem(itemId, 'Rachel Christine', comment)
+        recordAction(itemId, 'rejected', comment)
+        await loadItems()
+        showToast('error', `❌ Item rejeitado: ${item.title}`)
+      } catch (error) {
+        console.error('Erro ao rejeitar item:', error)
+        showToast('error', 'Erro ao rejeitar item')
+      }
     },
     [items, recordAction, showToast]
   )
@@ -104,16 +146,21 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
    * Editar conteúdo proposto
    */
   const editItem = useCallback(
-    (itemId: string, newContent: string) => {
-      setItems(prev =>
-        prev.map(item =>
-          item.id === itemId
-            ? { ...item, proposedContent: newContent }
-            : item
+    async (itemId: string, newContent: string) => {
+      try {
+        await queueService.editItem(itemId, newContent, 'Rachel Christine')
+        setItems(prev =>
+          prev.map(item =>
+            item.id === itemId
+              ? { ...item, proposedContent: newContent }
+              : item
+          )
         )
-      )
-
-      showToast('info', '✏️ Conteúdo editado')
+        showToast('info', '✏️ Conteúdo editado')
+      } catch (error) {
+        console.error('Erro ao editar item:', error)
+        showToast('error', 'Erro ao editar item')
+      }
     },
     [showToast]
   )
@@ -122,26 +169,18 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
    * Reenviar para IA (retry)
    */
   const retryItem = useCallback(
-    (itemId: string) => {
+    async (itemId: string) => {
       const item = items.find(i => i.id === itemId)
       if (!item) return
 
-      // Simular reenvio para IA
-      setItems(prev =>
-        prev.map(i =>
-          i.id === itemId
-            ? {
-                ...i,
-                metadata: {
-                  ...i.metadata,
-                  tentativasIA: (i.metadata.tentativasIA || 0) + 1,
-                },
-              }
-            : i
-        )
-      )
-
-      showToast('info', '🔄 Item reenviado para IA')
+      try {
+        await queueService.retryItem(itemId, 'Rachel Christine')
+        await loadItems()
+        showToast('info', '🔄 Item reenviado para IA')
+      } catch (error) {
+        console.error('Erro ao reenviar item:', error)
+        showToast('error', 'Erro ao reenviar item')
+      }
     },
     [items, showToast]
   )
@@ -150,29 +189,29 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
    * Delegar item para outro usuário
    */
   const delegateItem = useCallback(
-    (itemId: string, toUser: string, comment: string) => {
+    async (itemId: string, toUser: string, comment: string) => {
       const item = items.find(i => i.id === itemId)
       if (!item) return
 
-      recordAction(itemId, 'delegated', comment)
-
-      setItems(prev =>
-        prev.map(i =>
-          i.id === itemId
-            ? {
-                ...i,
-                assignedTo: toUser,
-                delegatedBy: 'Rachel Christine', // Mock
-                delegationComment: comment,
-              }
-            : i
-        )
-      )
-
-      showToast('success', `➡️ Item delegado para ${toUser}`)
+      try {
+        await queueService.delegateItem(itemId, toUser, 'Rachel Christine', comment)
+        recordAction(itemId, 'delegated', comment)
+        await loadItems()
+        showToast('success', `➡️ Item delegado para ${toUser}`)
+      } catch (error) {
+        console.error('Erro ao delegar item:', error)
+        showToast('error', 'Erro ao delegar item')
+      }
     },
     [items, recordAction, showToast]
   )
+
+  /**
+   * Atualizar lista de itens manualmente
+   */
+  const refreshItems = useCallback(async () => {
+    await loadItems()
+  }, [])
 
   return (
     <QueueContext.Provider
@@ -184,6 +223,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
         editItem,
         retryItem,
         delegateItem,
+        refreshItems,
       }}
     >
       {children}

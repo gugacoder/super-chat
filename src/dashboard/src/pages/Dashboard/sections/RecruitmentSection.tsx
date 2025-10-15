@@ -3,6 +3,7 @@
  * Exibe currículos, entrevistas, taxa de conversão e funil
  */
 
+import { useState, useEffect } from 'react'
 import { MetricCard } from '@/components/dashboard/MetricCard'
 import { ChartCard } from '@/components/dashboard/ChartCard'
 import { DashboardGrid } from '@/components/dashboard/DashboardGrid'
@@ -13,7 +14,7 @@ import { RecruitmentMetrics } from '@/types/dashboard'
 import { FileText, Calendar, TrendingUp } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { useTheme } from '@/contexts/ThemeContext'
-import { getCurriculosPorDia } from '@/services/mockDashboardData'
+import { getCurriculosPorDia } from '@/services/dashboardService'
 
 interface RecruitmentSectionProps {
   metrics: RecruitmentMetrics
@@ -21,7 +22,23 @@ interface RecruitmentSectionProps {
 
 export function RecruitmentSection({ metrics }: RecruitmentSectionProps) {
   const { theme } = useTheme()
-  const chartData = getCurriculosPorDia()
+  const [chartData, setChartData] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadChartData()
+  }, [])
+
+  const loadChartData = async () => {
+    try {
+      const data = await getCurriculosPorDia()
+      setChartData(data)
+    } catch (error) {
+      console.error('Erro ao carregar dados do gráfico:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const chartColors = {
     grid: theme === 'dark' ? '#334155' : '#e5e7eb',

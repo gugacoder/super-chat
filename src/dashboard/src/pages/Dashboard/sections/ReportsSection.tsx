@@ -3,6 +3,7 @@
  * Exibe relatórios enviados, aprovação automática e aguardando revisão
  */
 
+import { useState, useEffect } from 'react'
 import { MetricCard } from '@/components/dashboard/MetricCard'
 import { ChartCard } from '@/components/dashboard/ChartCard'
 import { DashboardGrid } from '@/components/dashboard/DashboardGrid'
@@ -12,7 +13,7 @@ import { ReportsMetrics } from '@/types/dashboard'
 import { Send, CheckCircle, Clock } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
 import { useTheme } from '@/contexts/ThemeContext'
-import { getRelatoriosPorSemana } from '@/services/mockDashboardData'
+import { getRelatoriosPorSemana } from '@/services/dashboardService'
 
 interface ReportsSectionProps {
   metrics: ReportsMetrics
@@ -20,7 +21,23 @@ interface ReportsSectionProps {
 
 export function ReportsSection({ metrics }: ReportsSectionProps) {
   const { theme } = useTheme()
-  const chartData = getRelatoriosPorSemana()
+  const [chartData, setChartData] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadChartData()
+  }, [])
+
+  const loadChartData = async () => {
+    try {
+      const data = await getRelatoriosPorSemana()
+      setChartData(data)
+    } catch (error) {
+      console.error('Erro ao carregar dados do gráfico:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const chartColors = {
     grid: theme === 'dark' ? '#334155' : '#e5e7eb',

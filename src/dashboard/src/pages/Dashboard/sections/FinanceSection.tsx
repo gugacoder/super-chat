@@ -3,6 +3,7 @@
  * Exibe faturamento, inadimplência, churn, alertas inteligentes e rentabilidade
  */
 
+import { useState, useEffect } from 'react'
 import { MetricCard } from '@/components/dashboard/MetricCard'
 import { ChartCard } from '@/components/dashboard/ChartCard'
 import { DashboardGrid } from '@/components/dashboard/DashboardGrid'
@@ -19,7 +20,7 @@ import {
   getFaturamentoEvolucao,
   getFluxoCaixaPrevisao,
   getInadimplenciaPorFaixa
-} from '@/services/mockDashboardData'
+} from '@/services/dashboardService'
 
 interface FinanceSectionProps {
   metrics: FinanceMetrics
@@ -27,11 +28,37 @@ interface FinanceSectionProps {
 
 export function FinanceSection({ metrics }: FinanceSectionProps) {
   const { theme } = useTheme()
-  const smartAlerts = getSmartAlerts()
-  const contractRentability = getContractRentability()
-  const faturamentoEvolucao = getFaturamentoEvolucao()
-  const fluxoCaixaPrevisao = getFluxoCaixaPrevisao()
-  const inadimplenciaPorFaixa = getInadimplenciaPorFaixa()
+  const [smartAlerts, setSmartAlerts] = useState<any[]>([])
+  const [contractRentability, setContractRentability] = useState<any[]>([])
+  const [faturamentoEvolucao, setFaturamentoEvolucao] = useState<any[]>([])
+  const [fluxoCaixaPrevisao, setFluxoCaixaPrevisao] = useState<any[]>([])
+  const [inadimplenciaPorFaixa, setInadimplenciaPorFaixa] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadChartData()
+  }, [])
+
+  const loadChartData = async () => {
+    try {
+      const [alerts, rentability, faturamento, fluxo, inadimplencia] = await Promise.all([
+        getSmartAlerts(),
+        getContractRentability(),
+        getFaturamentoEvolucao(),
+        getFluxoCaixaPrevisao(),
+        getInadimplenciaPorFaixa()
+      ])
+      setSmartAlerts(alerts)
+      setContractRentability(rentability)
+      setFaturamentoEvolucao(faturamento)
+      setFluxoCaixaPrevisao(fluxo)
+      setInadimplenciaPorFaixa(inadimplencia)
+    } catch (error) {
+      console.error('Erro ao carregar dados dos gráficos:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const chartColors = {
     grid: theme === 'dark' ? '#334155' : '#e5e7eb',
