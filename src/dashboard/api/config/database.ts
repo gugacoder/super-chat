@@ -53,16 +53,29 @@ export async function closeDatabase(): Promise<void> {
  * Get list of valid collection names from schema
  */
 export const VALID_COLLECTIONS = [
+  // Core collections
   'candidatos',
   'entrevistas',
   'interacoes_whatsapp',
   'funcionarios',
   'assistidos',
   'relatorios',
+
+  // Operations collections
   'expectativas',
   'registros_expectativas',
   'comportamento_guardiao',
   'analises_matching',
+
+  // Financial collections
+  'contratos',
+  'recebimentos',
+  'pagamentos',
+  'cancelamentos',
+  'alertas_financeiros',
+  'oportunidades',
+
+  // System collections
   'metricas_dashboard',
   'insights_ia',
   'conversas_chat',

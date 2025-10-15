@@ -1,0 +1,118 @@
+{
+  "permissions": [
+    { "collection": "alertas_financeiros", "action": "create", "enabled": true },
+    { "collection": "alertas_financeiros", "action": "read", "enabled": true },
+    { "collection": "alertas_financeiros", "action": "update", "enabled": true },
+    { "collection": "alertas_financeiros", "action": "delete", "enabled": false },
+
+    { "collection": "analises_matching", "action": "create", "enabled": true },
+    { "collection": "analises_matching", "action": "read", "enabled": true },
+    { "collection": "analises_matching", "action": "update", "enabled": true },
+    { "collection": "analises_matching", "action": "delete", "enabled": false },
+
+    { "collection": "assistidos", "action": "create", "enabled": true },
+    { "collection": "assistidos", "action": "read", "enabled": true },
+    { "collection": "assistidos", "action": "update", "enabled": true },
+    { "collection": "assistidos", "action": "delete", "enabled": false },
+
+    { "collection": "audit_logs", "action": "create", "enabled": true },
+    { "collection": "audit_logs", "action": "read", "enabled": true },
+    { "collection": "audit_logs", "action": "update", "enabled": false },
+    { "collection": "audit_logs", "action": "delete", "enabled": false },
+
+    { "collection": "candidatos", "action": "create", "enabled": true },
+    { "collection": "candidatos", "action": "read", "enabled": true },
+    { "collection": "candidatos", "action": "update", "enabled": true },
+    { "collection": "candidatos", "action": "delete", "enabled": true },
+
+    { "collection": "cancelamentos", "action": "create", "enabled": true },
+    { "collection": "cancelamentos", "action": "read", "enabled": true },
+    { "collection": "cancelamentos", "action": "update", "enabled": true },
+    { "collection": "cancelamentos", "action": "delete", "enabled": false },
+
+    { "collection": "comportamento_guardiao", "action": "create", "enabled": true },
+    { "collection": "comportamento_guardiao", "action": "read", "enabled": true },
+    { "collection": "comportamento_guardiao", "action": "update", "enabled": true },
+    { "collection": "comportamento_guardiao", "action": "delete", "enabled": false },
+
+    { "collection": "contratos", "action": "create", "enabled": true },
+    { "collection": "contratos", "action": "read", "enabled": true },
+    { "collection": "contratos", "action": "update", "enabled": true },
+    { "collection": "contratos", "action": "delete", "enabled": false },
+
+    { "collection": "conversas_chat", "action": "create", "enabled": true },
+    { "collection": "conversas_chat", "action": "read", "enabled": true },
+    { "collection": "conversas_chat", "action": "update", "enabled": true },
+    { "collection": "conversas_chat", "action": "delete", "enabled": true },
+
+    { "collection": "entrevistas", "action": "create", "enabled": true },
+    { "collection": "entrevistas", "action": "read", "enabled": true },
+    { "collection": "entrevistas", "action": "update", "enabled": true },
+    { "collection": "entrevistas", "action": "delete", "enabled": false },
+
+    { "collection": "expectativas", "action": "create", "enabled": true },
+    { "collection": "expectativas", "action": "read", "enabled": true },
+    { "collection": "expectativas", "action": "update", "enabled": true },
+    { "collection": "expectativas", "action": "delete", "enabled": false },
+
+    { "collection": "fila_aprovacoes", "action": "create", "enabled": true },
+    { "collection": "fila_aprovacoes", "action": "read", "enabled": true },
+    { "collection": "fila_aprovacoes", "action": "update", "enabled": true },
+    { "collection": "fila_aprovacoes", "action": "delete", "enabled": true },
+
+    { "collection": "funcionarios", "action": "create", "enabled": true },
+    { "collection": "funcionarios", "action": "read", "enabled": true },
+    { "collection": "funcionarios", "action": "update", "enabled": true },
+    { "collection": "funcionarios", "action": "delete", "enabled": false },
+
+    { "collection": "insights_ia", "action": "create", "enabled": true },
+    { "collection": "insights_ia", "action": "read", "enabled": true },
+    { "collection": "insights_ia", "action": "update", "enabled": true },
+    { "collection": "insights_ia", "action": "delete", "enabled": true },
+
+    { "collection": "interacoes_whatsapp", "action": "create", "enabled": true },
+    { "collection": "interacoes_whatsapp", "action": "read", "enabled": true },
+    { "collection": "interacoes_whatsapp", "action": "update", "enabled": false },
+    { "collection": "interacoes_whatsapp", "action": "delete", "enabled": false },
+
+    { "collection": "metricas_dashboard", "action": "create", "enabled": true },
+    { "collection": "metricas_dashboard", "action": "read", "enabled": true },
+    { "collection": "metricas_dashboard", "action": "update", "enabled": true },
+    { "collection": "metricas_dashboard", "action": "delete", "enabled": false },
+
+    { "collection": "notificacoes", "action": "create", "enabled": true },
+    { "collection": "notificacoes", "action": "read", "enabled": true },
+    { "collection": "notificacoes", "action": "update", "enabled": true },
+    { "collection": "notificacoes", "action": "delete", "enabled": true },
+
+    { "collection": "oportunidades", "action": "create", "enabled": true },
+    { "collection": "oportunidades", "action": "read", "enabled": true },
+    { "collection": "oportunidades", "action": "update", "enabled": true },
+    { "collection": "oportunidades", "action": "delete", "enabled": false },
+
+    { "collection": "pagamentos", "action": "create", "enabled": true },
+    { "collection": "pagamentos", "action": "read", "enabled": true },
+    { "collection": "pagamentos", "action": "update", "enabled": true },
+    { "collection": "pagamentos", "action": "delete", "enabled": false },
+
+    { "collection": "recebimentos", "action": "create", "enabled": true },
+    { "collection": "recebimentos", "action": "read", "enabled": true },
+    { "collection": "recebimentos", "action": "update", "enabled": true },
+    { "collection": "recebimentos", "action": "delete", "enabled": false },
+
+    { "collection": "registros_expectativas", "action": "create", "enabled": true },
+    { "collection": "registros_expectativas", "action": "read", "enabled": true },
+    { "collection": "registros_expectativas", "action": "update", "enabled": true },
+    { "collection": "registros_expectativas", "action": "delete", "enabled": false },
+
+    { "collection": "relatorios", "action": "create", "enabled": true },
+    { "collection": "relatorios", "action": "read", "enabled": true },
+    { "collection": "relatorios", "action": "update", "enabled": true },
+    { "collection": "relatorios", "action": "delete", "enabled": false },
+
+    { "collection": "usuarios", "action": "create", "enabled": true },
+    { "collection": "usuarios", "action": "read", "enabled": true },
+    { "collection": "usuarios", "action": "update", "enabled": true },
+    { "collection": "usuarios", "action": "delete", "enabled": false }
+  ]
+}

@@ -5,6 +5,7 @@
 
 import { DashboardGrid } from '@/components/dashboard/DashboardGrid'
 import { QueueAccessCard } from '@/components/dashboard/QueueAccessCard'
+import { ChatAccessCard } from '@/components/dashboard/ChatAccessCard'
 
 export function ManagementSection() {
   return (
@@ -21,6 +22,7 @@ export function ManagementSection() {
       {/* Cards de Acesso */}
       <DashboardGrid columns={3}>
         <QueueAccessCard />
+        <ChatAccessCard />
 
         {/* Futuros cards podem ser adicionados aqui:
           - Card de Relatórios Gerenciais

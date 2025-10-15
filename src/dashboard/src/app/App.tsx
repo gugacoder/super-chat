@@ -18,6 +18,7 @@ import { NotificationsPage } from '@/pages/Dashboard/NotificationsPage'
 import { QueuePage } from '@/pages/Dashboard/QueuePage'
 import { ChatPage } from '@/pages/Dashboard/ChatPage'
 import { ChatWidget } from '@/components/chat/ChatWidget'
+import { SettingsPage } from '@/pages/SettingsPage'
 
 // Lazy load do Dashboard para otimizar performance
 const DashboardPage = lazy(() => import('@/pages/Dashboard/DashboardPage').then(m => ({ default: m.DashboardPage })))
@@ -56,6 +57,7 @@ export function App() {
         <Route path="/dashboard/notifications" element={<Layout><NotificationsPage /></Layout>} />
         <Route path="/dashboard/queue" element={<Layout><QueuePage /></Layout>} />
         <Route path="/dashboard/chat" element={<Layout><ChatPage /></Layout>} />
+        <Route path="/configuracoes" element={<Layout><SettingsPage /></Layout>} />
       </Routes>
 
       {/* Widget flutuante de Chat - disponível em todas as páginas */}

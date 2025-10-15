@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
-import { Menu as MenuIcon, X, Database, ChevronDown, BarChart3, Bell, ClipboardCheck } from 'lucide-react'
+import { Menu as MenuIcon, X, ChevronDown, BarChart3, Bell, ClipboardCheck, MessageSquare } from 'lucide-react'
 import { useState } from 'react'
-import { ThemeToggle } from './ThemeToggle'
 import { Menu } from '@headlessui/react'
 import { NotificationBadge } from './notifications/NotificationBadge'
 import { QueueBadge } from './queue/QueueBadge'
+import { ChatBadge } from './chat/ChatBadge'
+import { AvatarMenu } from './AvatarMenu'
 
 const solutions = [
   { path: '/recrutamento-automatizado', label: 'Recrutamento' },
@@ -94,14 +95,6 @@ export function Header() {
             </Link>
 
             <Link
-              to="/admin/candidatos"
-              className="px-4 py-2 text-primary dark:text-primary-light border-2 border-primary dark:border-primary-light rounded-lg hover:bg-primary hover:text-white dark:hover:bg-primary-light dark:hover:text-slate-900 transition-all font-medium flex items-center gap-2"
-            >
-              <Database size={18} />
-              Admin
-            </Link>
-
-            <Link
               to="/dashboard/notifications"
               className="relative p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
               aria-label="Notificações"
@@ -119,7 +112,16 @@ export function Header() {
               <QueueBadge />
             </Link>
 
-            <ThemeToggle />
+            <Link
+              to="/dashboard/chat"
+              className="relative p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+              aria-label="Chat Analítico"
+            >
+              <MessageSquare className="w-5 h-5 text-gray-600 dark:text-slate-400" />
+              <ChatBadge />
+            </Link>
+
+            <AvatarMenu />
           </nav>
 
           {/* Mobile Menu Button */}
@@ -185,15 +187,6 @@ export function Header() {
               </Link>
 
               <Link
-                to="/admin/candidatos"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2 text-primary dark:text-primary-light font-semibold hover:bg-primary/5 dark:hover:bg-primary-light/10 rounded-lg flex items-center gap-2"
-              >
-                <Database size={18} />
-                Admin CRUD
-              </Link>
-
-              <Link
                 to="/dashboard/notifications"
                 onClick={() => setMobileMenuOpen(false)}
                 className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg flex items-center gap-2 relative"
@@ -213,9 +206,18 @@ export function Header() {
                 <QueueBadge />
               </Link>
 
-              <div className="px-4 py-2 flex items-center gap-2">
-                <ThemeToggle />
-                <span className="text-sm text-gray-600 dark:text-slate-400">Tema</span>
+              <Link
+                to="/dashboard/chat"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg flex items-center gap-2 relative"
+              >
+                <MessageSquare size={18} />
+                Chat Analítico
+                <ChatBadge />
+              </Link>
+
+              <div className="px-4 py-2 mt-2 border-t border-gray-200 dark:border-slate-700 pt-4">
+                <AvatarMenu />
               </div>
             </nav>
           </div>
