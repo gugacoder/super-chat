@@ -166,8 +166,8 @@ export function CollectionPage() {
     <div className="p-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">{collectionMeta.label}</h1>
-        <p className="text-gray-600 mt-1">{collectionMeta.description}</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-slate-100">{collectionMeta.label}</h1>
+        <p className="text-gray-600 dark:text-slate-400 mt-1">{collectionMeta.description}</p>
       </div>
 
       {/* Toolbar */}
