@@ -1,0 +1,409 @@
+{
+  "collection": "entrevistas",
+  "description": "Operações sobre entrevistas com análise IA (Memória de Entrevista)",
+  "database": "ciaprime_demo",
+  "solution": "Memória de Entrevista",
+  "actions": [
+    {
+      "name": "agendar_entrevista",
+      "method": "CREATE",
+      "description": "Agenda uma nova entrevista para candidato aprovado",
+      "parameters": {
+        "required": ["candidato_id", "data_agendada", "tipo"],
+        "optional": ["entrevistador", "observacoes"],
+        "schema": {
+          "type": "object",
+          "required": ["candidato_id", "data_agendada", "tipo"],
+          "properties": {
+            "candidato_id": {"type": "string"},
+            "data_agendada": {"type": "string", "format": "date-time"},
+            "tipo": {"type": "string", "enum": ["presencial", "remota"]},
+            "entrevistador": {"type": "string", "default": "Raquel Pereira"},
+            "observacoes": {"type": "string"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "entrevista_id": {"type": "string"},
+              "candidato_id": {"type": "string"},
+              "data_agendada": {"type": "string"},
+              "link_reuniao": {"type": "string"}
+            }
+          },
+          "message": {"type": "string"}
+        }
+      },
+      "permissions": ["admin", "supervisora", "sistema_ia"],
+      "audit": true,
+      "example": {
+        "input": {
+          "candidato_id": "cand001",
+          "data_agendada": "2025-10-20T10:00:00Z",
+          "tipo": "remota"
+        },
+        "output": {
+          "success": true,
+          "data": {
+            "entrevista_id": "ent001",
+            "candidato_id": "cand001",
+            "data_agendada": "2025-10-20T10:00:00Z",
+            "link_reuniao": "https://meet.google.com/abc-defg-hij"
+          },
+          "message": "Entrevista agendada com sucesso"
+        }
+      }
+    },
+    {
+      "name": "registrar_realizacao",
+      "method": "UPDATE",
+      "description": "Registra que entrevista foi realizada com resultado",
+      "parameters": {
+        "required": ["entrevista_id", "data_realizada", "resultado"],
+        "optional": ["duracao_minutos", "notas_entrevistador"],
+        "schema": {
+          "type": "object",
+          "required": ["entrevista_id", "data_realizada", "resultado"],
+          "properties": {
+            "entrevista_id": {"type": "string"},
+            "data_realizada": {"type": "string", "format": "date-time"},
+            "resultado": {"type": "string", "enum": ["aprovado", "reprovado", "em_analise"]},
+            "duracao_minutos": {"type": "number"},
+            "notas_entrevistador": {"type": "string"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "entrevista_id": {"type": "string"},
+              "status": {"type": "string"},
+              "resultado": {"type": "string"}
+            }
+          },
+          "message": {"type": "string"}
+        }
+      },
+      "permissions": ["admin", "supervisora"],
+      "audit": true,
+      "example": {
+        "input": {
+          "entrevista_id": "ent001",
+          "data_realizada": "2025-10-20T10:05:00Z",
+          "resultado": "aprovado",
+          "duracao_minutos": 18,
+          "notas_entrevistador": "Candidata excepcional"
+        },
+        "output": {
+          "success": true,
+          "data": {
+            "entrevista_id": "ent001",
+            "status": "realizada",
+            "resultado": "aprovado"
+          },
+          "message": "Entrevista registrada com sucesso"
+        }
+      }
+    },
+    {
+      "name": "criar_analise_ia",
+      "method": "CREATE",
+      "description": "Cria análise IA da entrevista (soft skills, red/green flags)",
+      "parameters": {
+        "required": ["entrevista_id", "transcricao"],
+        "optional": ["gravacao_url"],
+        "schema": {
+          "type": "object",
+          "required": ["entrevista_id", "transcricao"],
+          "properties": {
+            "entrevista_id": {"type": "string"},
+            "transcricao": {"type": "string", "description": "Transcrição completa da entrevista"},
+            "gravacao_url": {"type": "string"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "entrevista_id": {"type": "string"},
+              "analise_ia": {
+                "type": "object",
+                "properties": {
+                  "soft_skills": {"type": "object"},
+                  "red_flags": {"type": "array"},
+                  "green_flags": {"type": "array"},
+                  "recomendacao": {"type": "string"}
+                }
+              }
+            }
+          }
+        }
+      },
+      "permissions": ["admin", "sistema_ia"],
+      "audit": true,
+      "example": {
+        "input": {
+          "entrevista_id": "ent001",
+          "transcricao": "Transcrição completa da entrevista..."
+        },
+        "output": {
+          "success": true,
+          "data": {
+            "entrevista_id": "ent001",
+            "analise_ia": {
+              "soft_skills": {"empatia": "alta", "paciencia": "alta", "score_total": 8.5},
+              "red_flags": [],
+              "green_flags": ["Experiência sólida", "Certificação recente"],
+              "recomendacao": "contratar_imediatamente"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "listar_entrevistas",
+      "method": "READ",
+      "description": "Lista entrevistas com filtros",
+      "parameters": {
+        "required": [],
+        "optional": ["candidato_id", "status", "data_inicio", "data_fim", "resultado", "limit", "skip"],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "candidato_id": {"type": "string"},
+            "status": {"type": "string", "enum": ["agendada", "realizada", "cancelada", "no_show"]},
+            "data_inicio": {"type": "string", "format": "date"},
+            "data_fim": {"type": "string", "format": "date"},
+            "resultado": {"type": "string"},
+            "limit": {"type": "number", "default": 50},
+            "skip": {"type": "number", "default": 0}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "entrevistas": {"type": "array"},
+              "total": {"type": "number"}
+            }
+          }
+        }
+      },
+      "permissions": ["admin", "supervisora"],
+      "audit": false
+    },
+    {
+      "name": "obter_entrevista",
+      "method": "READ",
+      "description": "Obtém dados completos de uma entrevista específica",
+      "parameters": {
+        "required": ["entrevista_id"],
+        "schema": {
+          "type": "object",
+          "required": ["entrevista_id"],
+          "properties": {
+            "entrevista_id": {"type": "string"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {"type": "object"}
+        }
+      },
+      "permissions": ["admin", "supervisora", "sistema_ia"],
+      "audit": false
+    },
+    {
+      "name": "registrar_no_show",
+      "method": "UPDATE",
+      "description": "Registra que candidato não compareceu à entrevista",
+      "parameters": {
+        "required": ["entrevista_id"],
+        "optional": ["motivo"],
+        "schema": {
+          "type": "object",
+          "required": ["entrevista_id"],
+          "properties": {
+            "entrevista_id": {"type": "string"},
+            "motivo": {"type": "string"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "entrevista_id": {"type": "string"},
+              "status": {"type": "string"},
+              "no_show": {"type": "boolean"}
+            }
+          }
+        }
+      },
+      "permissions": ["admin", "supervisora", "sistema_ia"],
+      "audit": true
+    },
+    {
+      "name": "reagendar_entrevista",
+      "method": "UPDATE",
+      "description": "Reagenda entrevista para nova data",
+      "parameters": {
+        "required": ["entrevista_id", "nova_data"],
+        "optional": ["motivo"],
+        "schema": {
+          "type": "object",
+          "required": ["entrevista_id", "nova_data"],
+          "properties": {
+            "entrevista_id": {"type": "string"},
+            "nova_data": {"type": "string", "format": "date-time"},
+            "motivo": {"type": "string"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "entrevista_id": {"type": "string"},
+              "data_anterior": {"type": "string"},
+              "data_nova": {"type": "string"}
+            }
+          }
+        }
+      },
+      "permissions": ["admin", "supervisora", "sistema_ia"],
+      "audit": true
+    },
+    {
+      "name": "buscar_entrevistas_hoje",
+      "method": "READ",
+      "description": "Busca entrevistas agendadas para hoje",
+      "parameters": {
+        "required": [],
+        "optional": [],
+        "schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "entrevistas": {"type": "array"},
+              "total": {"type": "number"},
+              "data": {"type": "string"}
+            }
+          }
+        }
+      },
+      "permissions": ["admin", "supervisora"],
+      "audit": false
+    },
+    {
+      "name": "calcular_taxa_no_show",
+      "method": "READ",
+      "description": "Calcula taxa de no-show para período especificado",
+      "parameters": {
+        "required": ["data_inicio", "data_fim"],
+        "optional": ["canal_origem"],
+        "schema": {
+          "type": "object",
+          "required": ["data_inicio", "data_fim"],
+          "properties": {
+            "data_inicio": {"type": "string", "format": "date"},
+            "data_fim": {"type": "string", "format": "date"},
+            "canal_origem": {"type": "string"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "total_agendadas": {"type": "number"},
+              "total_no_shows": {"type": "number"},
+              "taxa_no_show": {"type": "number"},
+              "periodo": {"type": "object"}
+            }
+          }
+        }
+      },
+      "permissions": ["admin", "supervisora", "sistema_ia"],
+      "audit": false
+    },
+    {
+      "name": "fluxo_completo_entrevista",
+      "method": "WORKFLOW",
+      "description": "Workflow completo: agendar → enviar confirmação → lembrete 24h → atualizar status",
+      "parameters": {
+        "required": ["candidato_id", "data_agendada", "tipo"],
+        "optional": [],
+        "schema": {
+          "type": "object",
+          "required": ["candidato_id", "data_agendada", "tipo"],
+          "properties": {
+            "candidato_id": {"type": "string"},
+            "data_agendada": {"type": "string", "format": "date-time"},
+            "tipo": {"type": "string", "enum": ["presencial", "remota"]}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "entrevista_id": {"type": "string"},
+              "mensagens_enviadas": {"type": "array"},
+              "lembretes_agendados": {"type": "array"}
+            }
+          }
+        }
+      },
+      "steps": [
+        "agendar_entrevista",
+        "enviar_confirmacao_whatsapp",
+        "agendar_lembrete_24h",
+        "atualizar_status_candidato"
+      ],
+      "collections_affected": ["entrevistas", "interacoes_whatsapp", "candidatos"],
+      "permissions": ["admin", "supervisora", "sistema_ia"],
+      "audit": true
+    }
+  ]
+}

@@ -8,20 +8,27 @@ import { DashboardFilters } from '@/components/dashboard/DashboardFilters'
 import { RecruitmentSection } from './sections/RecruitmentSection'
 import { ReportsSection } from './sections/ReportsSection'
 import { OperationSection } from './sections/OperationSection'
-import { PeriodFilter, SolutionFilter } from '@/types/dashboard'
+import { ExpectativasSection } from './sections/ExpectativasSection'
+import { FinanceSection } from './sections/FinanceSection'
+import { ManagementSection } from './sections/ManagementSection'
+import { PeriodFilter, DashboardFilter } from '@/types/dashboard'
 import {
   getRecruitmentMetrics,
   getReportsMetrics,
-  getOperationMetrics
+  getOperationMetrics,
+  getExpectativasMetrics,
+  getFinanceMetrics
 } from '@/services/mockDashboardData'
 
 export function DashboardPage() {
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodFilter>('hoje')
-  const [selectedSolution, setSelectedSolution] = useState<SolutionFilter>('todas')
+  const [selectedDashboard, setSelectedDashboard] = useState<DashboardFilter>('todos')
 
   // Buscar dados mockados baseado no período selecionado
   const recruitmentMetrics = getRecruitmentMetrics(selectedPeriod)
   const reportsMetrics = getReportsMetrics(selectedPeriod)
+  const expectativasMetrics = getExpectativasMetrics(selectedPeriod)
+  const financeMetrics = getFinanceMetrics(selectedPeriod)
   const operationMetrics = getOperationMetrics()
 
   return (
@@ -40,23 +47,35 @@ export function DashboardPage() {
         {/* Filtros */}
         <DashboardFilters
           selectedPeriod={selectedPeriod}
-          selectedSolution={selectedSolution}
+          selectedDashboard={selectedDashboard}
           onPeriodChange={setSelectedPeriod}
-          onSolutionChange={setSelectedSolution}
+          onDashboardChange={setSelectedDashboard}
         />
 
         {/* Seções */}
         <div className="space-y-12">
-          {/* Mostrar seções baseado no filtro de solução */}
-          {(selectedSolution === 'todas' || selectedSolution === 'recrutamento') && (
+          {/* Mostrar seções baseado no filtro de dashboard */}
+          {(selectedDashboard === 'todos' || selectedDashboard === 'recrutamento') && (
             <RecruitmentSection metrics={recruitmentMetrics} />
           )}
 
-          {(selectedSolution === 'todas' || selectedSolution === 'relatorios') && (
+          {(selectedDashboard === 'todos' || selectedDashboard === 'relatorios') && (
             <ReportsSection metrics={reportsMetrics} />
           )}
 
-          {(selectedSolution === 'todas') && (
+          {(selectedDashboard === 'todos' || selectedDashboard === 'expectativas') && (
+            <ExpectativasSection metrics={expectativasMetrics} />
+          )}
+
+          {(selectedDashboard === 'todos' || selectedDashboard === 'financeiro') && (
+            <FinanceSection metrics={financeMetrics} />
+          )}
+
+          {(selectedDashboard === 'todos') && (
+            <ManagementSection />
+          )}
+
+          {(selectedDashboard === 'todos') && (
             <OperationSection metrics={operationMetrics} />
           )}
         </div>

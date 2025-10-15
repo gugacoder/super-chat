@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
-import { Menu as MenuIcon, X, Database, ChevronDown, BarChart3, Bell } from 'lucide-react'
+import { Menu as MenuIcon, X, Database, ChevronDown, BarChart3, Bell, ClipboardCheck } from 'lucide-react'
 import { useState } from 'react'
 import { ThemeToggle } from './ThemeToggle'
 import { Menu } from '@headlessui/react'
 import { NotificationBadge } from './notifications/NotificationBadge'
+import { QueueBadge } from './queue/QueueBadge'
 
 const solutions = [
   { path: '/recrutamento-automatizado', label: 'Recrutamento' },
@@ -109,6 +110,15 @@ export function Header() {
               <NotificationBadge />
             </Link>
 
+            <Link
+              to="/dashboard/queue"
+              className="relative p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+              aria-label="Fila de Aprovações"
+            >
+              <ClipboardCheck className="w-5 h-5 text-gray-600 dark:text-slate-400" />
+              <QueueBadge />
+            </Link>
+
             <ThemeToggle />
           </nav>
 
@@ -191,6 +201,16 @@ export function Header() {
                 <Bell size={18} />
                 Notificações
                 <NotificationBadge />
+              </Link>
+
+              <Link
+                to="/dashboard/queue"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg flex items-center gap-2 relative"
+              >
+                <ClipboardCheck size={18} />
+                Fila de Aprovações
+                <QueueBadge />
               </Link>
 
               <div className="px-4 py-2 flex items-center gap-2">

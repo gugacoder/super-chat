@@ -1,0 +1,297 @@
+{
+  "collection": "relatorios",
+  "description": "Operações sobre relatórios diários com humanização IA",
+  "database": "ciaprime_demo",
+  "solution": "Humanização de Relatórios",
+  "actions": [
+    {
+      "name": "criar_relatorio",
+      "method": "CREATE",
+      "description": "Cria novo relatório do guardião (original)",
+      "parameters": {
+        "required": ["funcionario_id", "assistido_id", "data_plantao", "turno", "relatorio_original"],
+        "schema": {
+          "type": "object",
+          "required": ["funcionario_id", "assistido_id", "data_plantao", "turno", "relatorio_original"],
+          "properties": {
+            "funcionario_id": {"type": "string"},
+            "assistido_id": {"type": "string"},
+            "data_plantao": {"type": "string", "format": "date"},
+            "turno": {"type": "string", "enum": ["diurno", "noturno", "plantao_24h"]},
+            "relatorio_original": {"type": "string", "description": "Texto original do guardião"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "relatorio_id": {"type": "string"},
+              "status": {"type": "string"}
+            }
+          }
+        }
+      },
+      "permissions": ["admin", "guardiao", "sistema_ia"],
+      "audit": true
+    },
+    {
+      "name": "humanizar_relatorio",
+      "method": "UPDATE",
+      "description": "Aplica humanização IA ao relatório original",
+      "parameters": {
+        "required": ["relatorio_id"],
+        "schema": {
+          "type": "object",
+          "required": ["relatorio_id"],
+          "properties": {
+            "relatorio_id": {"type": "string"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "relatorio_id": {"type": "string"},
+              "relatorio_humanizado": {
+                "type": "object",
+                "properties": {
+                  "mensagem": {"type": "string"},
+                  "pdf_url": {"type": "string"}
+                }
+              },
+              "alertas_detectados": {"type": "array"}
+            }
+          }
+        }
+      },
+      "permissions": ["sistema_ia"],
+      "audit": true
+    },
+    {
+      "name": "validar_relatorio",
+      "method": "UPDATE",
+      "description": "Valida relatório humanizado (agente validador IA)",
+      "parameters": {
+        "required": ["relatorio_id", "aprovado"],
+        "optional": ["feedback"],
+        "schema": {
+          "type": "object",
+          "required": ["relatorio_id", "aprovado"],
+          "properties": {
+            "relatorio_id": {"type": "string"},
+            "aprovado": {"type": "boolean"},
+            "feedback": {"type": "string", "description": "Feedback do agente validador"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "relatorio_id": {"type": "string"},
+              "validacao": {
+                "type": "object",
+                "properties": {
+                  "tentativa": {"type": "number"},
+                  "aprovado": {"type": "boolean"},
+                  "requer_revisao_humana": {"type": "boolean"}
+                }
+              }
+            }
+          }
+        }
+      },
+      "permissions": ["sistema_ia"],
+      "audit": true
+    },
+    {
+      "name": "aprovar_relatorio",
+      "method": "UPDATE",
+      "description": "Aprovação humana de relatório (após validação IA)",
+      "parameters": {
+        "required": ["relatorio_id"],
+        "optional": ["edicoes"],
+        "schema": {
+          "type": "object",
+          "required": ["relatorio_id"],
+          "properties": {
+            "relatorio_id": {"type": "string"},
+            "edicoes": {"type": "string", "description": "Edições manuais aplicadas"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "relatorio_id": {"type": "string"},
+              "status": {"type": "string"},
+              "aprovado_por": {"type": "string"}
+            }
+          }
+        }
+      },
+      "permissions": ["admin", "supervisora"],
+      "audit": true
+    },
+    {
+      "name": "enviar_relatorio",
+      "method": "UPDATE",
+      "description": "Envia relatório humanizado para família via WhatsApp",
+      "parameters": {
+        "required": ["relatorio_id"],
+        "schema": {
+          "type": "object",
+          "required": ["relatorio_id"],
+          "properties": {
+            "relatorio_id": {"type": "string"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "relatorio_id": {"type": "string"},
+              "enviado": {
+                "type": "object",
+                "properties": {
+                  "canal": {"type": "string"},
+                  "enviado_em": {"type": "string"},
+                  "familia_telefone": {"type": "string"}
+                }
+              }
+            }
+          }
+        }
+      },
+      "permissions": ["admin", "supervisora", "sistema_ia"],
+      "audit": true
+    },
+    {
+      "name": "listar_pendentes_revisao",
+      "method": "READ",
+      "description": "Lista relatórios que precisam revisão humana",
+      "parameters": {
+        "optional": ["limit"],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "limit": {"type": "number", "default": 50}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "relatorios": {"type": "array"},
+              "total": {"type": "number"}
+            }
+          }
+        }
+      },
+      "permissions": ["admin", "supervisora"],
+      "audit": false
+    },
+    {
+      "name": "buscar_relatorios_periodo",
+      "method": "READ",
+      "description": "Busca relatórios em período específico",
+      "parameters": {
+        "required": ["data_inicio", "data_fim"],
+        "optional": ["funcionario_id", "assistido_id", "status"],
+        "schema": {
+          "type": "object",
+          "required": ["data_inicio", "data_fim"],
+          "properties": {
+            "data_inicio": {"type": "string", "format": "date"},
+            "data_fim": {"type": "string", "format": "date"},
+            "funcionario_id": {"type": "string"},
+            "assistido_id": {"type": "string"},
+            "status": {"type": "string"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "relatorios": {"type": "array"},
+              "total": {"type": "number"},
+              "periodo": {"type": "object"}
+            }
+          }
+        }
+      },
+      "permissions": ["admin", "supervisora"],
+      "audit": false
+    },
+    {
+      "name": "fluxo_completo_relatorio",
+      "method": "WORKFLOW",
+      "description": "Workflow completo: criar → humanizar → validar → (revisão se necessário) → enviar",
+      "parameters": {
+        "required": ["funcionario_id", "assistido_id", "data_plantao", "turno", "relatorio_original"],
+        "schema": {
+          "type": "object",
+          "required": ["funcionario_id", "assistido_id", "data_plantao", "turno", "relatorio_original"],
+          "properties": {
+            "funcionario_id": {"type": "string"},
+            "assistido_id": {"type": "string"},
+            "data_plantao": {"type": "string", "format": "date"},
+            "turno": {"type": "string"},
+            "relatorio_original": {"type": "string"}
+          }
+        }
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "relatorio_id": {"type": "string"},
+              "status_final": {"type": "string"},
+              "etapas_concluidas": {"type": "array"},
+              "revisao_humana_necessaria": {"type": "boolean"}
+            }
+          }
+        }
+      },
+      "steps": [
+        "criar_relatorio",
+        "humanizar_relatorio",
+        "validar_relatorio",
+        "enviar_relatorio_ou_adicionar_fila"
+      ],
+      "collections_affected": ["relatorios", "fila_aprovacoes", "notificacoes"],
+      "permissions": ["sistema_ia"],
+      "audit": true
+    }
+  ]
+}

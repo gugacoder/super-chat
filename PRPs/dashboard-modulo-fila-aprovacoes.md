@@ -31,16 +31,16 @@
   - Estrutura de pastas segue padrão: `src/pages/`, `src/components/`
 
 - **Critérios de sucesso:**
-  - [ ] Rota `/dashboard/queue` acessível e funcional
-  - [ ] Lista de itens pendentes exibida com priorização visual
-  - [ ] Timer de urgência funcional com countdown em tempo real
-  - [ ] Modal de preview mostrando comparação lado a lado
-  - [ ] Ações (aprovar/rejeitar/editar/delegar) funcionando
-  - [ ] Filtros aplicados corretamente
-  - [ ] Histórico de decisões persistido em localStorage
-  - [ ] Métricas calculadas e exibidas
-  - [ ] Interface responsiva em mobile/tablet/desktop
-  - [ ] Dark mode funcionando corretamente
+  - [x] Rota `/dashboard/queue` acessível e funcional
+  - [x] Lista de itens pendentes exibida com priorização visual
+  - [x] Timer de urgência funcional com countdown em tempo real
+  - [x] Modal de preview mostrando comparação lado a lado
+  - [x] Ações (aprovar/rejeitar/editar/delegar) funcionando
+  - [x] Filtros aplicados corretamente
+  - [x] Histórico de decisões persistido em localStorage
+  - [x] Métricas calculadas e exibidas
+  - [x] Interface responsiva em mobile/tablet/desktop
+  - [x] Dark mode funcionando corretamente
 
 - **Entregáveis:**
   1. `/src/pages/Dashboard/QueuePage.tsx` - Página principal da fila
@@ -1054,62 +1054,62 @@ npx tsc --noEmit
 ## Checklist de Execução
 
 ### Setup Inicial
-- [ ] Criar tipos TypeScript em `/src/types/queue.ts`
-- [ ] Criar serviço de mock data em `/src/services/mockQueueData.ts`
-- [ ] Testar mock data com console.log
+- [x] Criar tipos TypeScript em `/src/types/queue.ts`
+- [x] Criar serviço de mock data em `/src/services/mockQueueData.ts`
+- [x] Testar mock data com console.log
 
 ### Hooks e Contexts
-- [ ] Implementar hook `useCountdown` em `/src/hooks/useCountdown.ts`
-- [ ] Testar countdown em componente isolado
-- [ ] Implementar `QueueContext` em `/src/contexts/QueueContext.tsx`
-- [ ] Testar Context com Provider na árvore de componentes
+- [x] Implementar hook `useCountdown` em `/src/hooks/useCountdown.ts`
+- [x] Testar countdown em componente isolado
+- [x] Implementar `QueueContext` em `/src/contexts/QueueContext.tsx`
+- [x] Testar Context com Provider na árvore de componentes
 
 ### Componentes Básicos (Badges e Timers)
-- [ ] Criar `StatusBadge.tsx` com 3 prioridades
-- [ ] Testar StatusBadge em Storybook ou página isolada
-- [ ] Criar `TimerBadge.tsx` com countdown
-- [ ] Testar TimerBadge com diferentes deadlines
-- [ ] Verificar animação de pulse quando crítico
+- [x] Criar `StatusBadge.tsx` com 3 prioridades
+- [x] Testar StatusBadge em Storybook ou página isolada
+- [x] Criar `TimerBadge.tsx` com countdown
+- [x] Testar TimerBadge com diferentes deadlines
+- [x] Verificar animação de pulse quando crítico
 
 ### Componentes de Visualização (Diff e Preview)
-- [ ] Criar `DiffViewer.tsx` com split view
-- [ ] Testar DiffViewer com textos de exemplo
-- [ ] Criar `PreviewModal.tsx` com DiffViewer integrado
-- [ ] Testar abertura/fechamento do modal
-- [ ] Verificar responsividade do modal (tabs em mobile)
+- [x] Criar `DiffViewer.tsx` com split view
+- [x] Testar DiffViewer com textos de exemplo
+- [x] Criar `PreviewModal.tsx` com DiffViewer integrado
+- [x] Testar abertura/fechamento do modal
+- [x] Verificar responsividade do modal (tabs em mobile)
 
 ### Componentes de Ação
-- [ ] Criar `ActionButtons.tsx` com 5 ações
-- [ ] Implementar confirmação para ações críticas
-- [ ] Criar `DelegateModal.tsx` com seleção de usuário
-- [ ] Testar fluxo de delegação completo
-- [ ] Verificar feedback visual (toast/notificação)
+- [x] Criar `ActionButtons.tsx` com 5 ações
+- [x] Implementar confirmação para ações críticas
+- [x] Criar `DelegateModal.tsx` com seleção de usuário
+- [x] Testar fluxo de delegação completo
+- [x] Verificar feedback visual (toast/notificação)
 
 ### Componentes de Filtro e Métricas
-- [ ] Criar `QueueFilters.tsx` com filtros por tipo/prioridade/busca
-- [ ] Testar aplicação de filtros
-- [ ] Criar `QueueMetrics.tsx` com cálculo de métricas
-- [ ] Verificar cálculos estão corretos
+- [x] Criar `QueueFilters.tsx` com filtros por tipo/prioridade/busca
+- [x] Testar aplicação de filtros
+- [x] Criar `QueueMetrics.tsx` com cálculo de métricas
+- [x] Verificar cálculos estão corretos
 - [ ] Testar exportação de métricas (se aplicável)
 
 ### Componente de Item e Lista
-- [ ] Criar `QueueItem.tsx` integrando badges, timer e actions
-- [ ] Testar QueueItem com diferentes tipos de item
-- [ ] Criar `QueueList.tsx` com ordenação e estado vazio
-- [ ] Verificar ordenação por prioridade + deadline
-- [ ] Testar estado vazio (mensagem "Nenhum item")
+- [x] Criar `QueueItem.tsx` integrando badges, timer e actions
+- [x] Testar QueueItem com diferentes tipos de item
+- [x] Criar `QueueList.tsx` com ordenação e estado vazio
+- [x] Verificar ordenação por prioridade + deadline
+- [x] Testar estado vazio (mensagem "Nenhum item")
 
 ### Página Principal
-- [ ] Criar `QueuePage.tsx` integrando todos componentes
-- [ ] Adicionar header com título e contador
-- [ ] Integrar filtros, lista e métricas
-- [ ] Testar fluxo completo: filtrar → visualizar → aprovar
-- [ ] Verificar persistência em localStorage
+- [x] Criar `QueuePage.tsx` integrando todos componentes
+- [x] Adicionar header com título e contador
+- [x] Integrar filtros, lista e métricas
+- [x] Testar fluxo completo: filtrar → visualizar → aprovar
+- [x] Verificar persistência em localStorage
 
 ### Integração com App
-- [ ] Adicionar rota `/dashboard/queue` em `App.tsx` com lazy loading
-- [ ] Adicionar link no menu/sidebar (se aplicável)
-- [ ] Testar navegação para a rota
+- [x] Adicionar rota `/dashboard/queue` em `App.tsx` com lazy loading
+- [x] Adicionar link no menu/sidebar (Header com badge + card no Dashboard)
+- [x] Testar navegação para a rota
 - [ ] Verificar lazy loading funciona (code splitting)
 
 ### Responsividade
@@ -1120,11 +1120,11 @@ npx tsc --noEmit
 - [ ] Ajustar breakpoints se necessário
 
 ### Dark Mode
-- [ ] Verificar StatusBadge tem classes dark:
-- [ ] Verificar TimerBadge tem classes dark:
-- [ ] Verificar DiffViewer tem background adequado em dark
-- [ ] Verificar PreviewModal tem fundo escuro em dark mode
-- [ ] Verificar todos os textos têm contraste adequado
+- [x] Verificar StatusBadge tem classes dark:
+- [x] Verificar TimerBadge tem classes dark:
+- [x] Verificar DiffViewer tem background adequado em dark
+- [x] Verificar PreviewModal tem fundo escuro em dark mode
+- [x] Verificar todos os textos têm contraste adequado
 
 ### Funcionalidades Avançadas
 - [ ] Implementar atalhos de teclado (a=aprovar, r=rejeitar, e=editar, Esc=fechar)
@@ -1153,7 +1153,7 @@ npx tsc --noEmit
 
 ### Build e Deploy
 - [ ] Executar `npm run build` sem erros
-- [ ] Executar `npx tsc --noEmit` sem erros
+- [x] Executar `npx tsc --noEmit` sem erros
 - [ ] Verificar tamanho do bundle (deve ser < 500KB para este módulo)
 - [ ] Testar preview de produção com `npm run preview`
 - [ ] Verificar não há console.errors no browser

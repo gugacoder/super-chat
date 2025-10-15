@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider } from '@/contexts/ThemeContext'
 import { ToastProvider } from '@/components/admin/Toast'
 import { NotificationProvider } from '@/contexts/NotificationContext'
+import { QueueProvider } from '@/contexts/QueueContext'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { App } from './App'
 import '@/styles/globals.css'
@@ -16,10 +17,12 @@ createRoot(document.getElementById('root')!).render(
     <ThemeProvider>
       <ToastProvider>
         <NotificationProvider>
-          <BrowserRouter>
-            <ScrollToTop />
-            <App />
-          </BrowserRouter>
+          <QueueProvider>
+            <BrowserRouter>
+              <ScrollToTop />
+              <App />
+            </BrowserRouter>
+          </QueueProvider>
         </NotificationProvider>
       </ToastProvider>
     </ThemeProvider>
