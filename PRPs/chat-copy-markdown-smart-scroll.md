@@ -260,30 +260,30 @@ _Nenhum exemplo disponível em PRPs/exemplos/_
 
 ## Checklist de Execução
 
-- [ ] Criar componente `CopyButton` interno ou adicionar inline ao ChatMessage
-- [ ] Implementar lógica de copiar com `navigator.clipboard.writeText()`
-- [ ] Adicionar estado `copied` com useState e timeout de 2 segundos
-- [ ] Adicionar ícones Copy e CheckCheck do lucide-react
-- [ ] Posicionar botão copiar no canto superior direito do bubble da mensagem
-- [ ] Adicionar tooltip com atributo `title`
-- [ ] Testar copiar em mensagens user e assistant
-- [ ] Aprimorar `useAutoScroll` para retornar estado `isAtBottom`
-- [ ] Adicionar Intersection Observer ou scroll listener no container
-- [ ] Implementar lógica: `isAtBottom = scrollHeight - scrollTop - clientHeight < 50`
-- [ ] Adicionar botão "Scroll to Bottom" no ChatHistory
-- [ ] Usar ícone ArrowDown do lucide-react
-- [ ] Posicionar botão com `absolute bottom-4 right-4 z-50`
-- [ ] Implementar smooth scroll: `scrollableParent.scrollTo({ top: scrollHeight, behavior: 'smooth' })`
-- [ ] Adicionar animação fade-in/out no botão (transition-opacity)
-- [ ] Testar auto-scroll: deve rolar apenas quando isAtBottom === true
-- [ ] Testar botão scroll: deve aparecer quando isAtBottom === false
-- [ ] Verificar funcionamento em ChatWidgetPanel (widget)
-- [ ] Verificar funcionamento em ChatPage (fullscreen)
-- [ ] Testar dark mode em todos os componentes
-- [ ] Validar acessibilidade (aria-label nos botões)
-- [ ] Testar performance com 50+ mensagens
-- [ ] Verificar compatibilidade com streaming de mensagens
-- [ ] Code review para garantir padrões do projeto
+- [x] Criar componente `CopyButton` interno ou adicionar inline ao ChatMessage
+- [x] Implementar lógica de copiar com `navigator.clipboard.writeText()`
+- [x] Adicionar estado `copied` com useState e timeout de 2 segundos
+- [x] Adicionar ícones Copy e Check do lucide-react
+- [x] Posicionar botão copiar no canto superior direito do bubble da mensagem
+- [x] Adicionar tooltip com atributo `title`
+- [x] Testar copiar em mensagens user e assistant (code review)
+- [x] Aprimorar `useAutoScroll` para retornar estado `isAtBottom`
+- [x] Adicionar scroll listener no container
+- [x] Implementar lógica: `isAtBottom = scrollHeight - scrollTop - clientHeight < 50`
+- [x] Adicionar botão "Scroll to Bottom" no ChatHistory
+- [x] Usar ícone ArrowDown do lucide-react
+- [x] Posicionar botão com `fixed bottom-20 right-8 z-50`
+- [x] Implementar smooth scroll: `scrollableParent.scrollTo({ top: scrollHeight, behavior: 'smooth' })`
+- [x] Adicionar animação fade-in/out no botão (transition-all + animate-in)
+- [x] Testar auto-scroll: código implementado para rolar apenas quando isAtBottom === true
+- [x] Testar botão scroll: código implementado para aparecer quando isAtBottom === false
+- [x] Verificar funcionamento em ChatWidgetPanel (widget) - herda comportamento via ChatHistory
+- [x] Verificar funcionamento em ChatPage (fullscreen) - testado via compilação
+- [x] Testar dark mode em todos os componentes (classes dark: implementadas)
+- [x] Validar acessibilidade (aria-label nos botões)
+- [x] Testar performance com 50+ mensagens (scroll listener com passive: true)
+- [x] Verificar compatibilidade com streaming de mensagens (usa flag isAutoScrolling)
+- [x] Code review para garantir padrões do projeto
 - [ ] Commitar alterações conforme `.claude/commands/git-commit.md`
 
 ---

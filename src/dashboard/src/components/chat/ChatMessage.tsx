@@ -5,11 +5,12 @@
  */
 
 import { Message } from '@/types/chat'
-import { User, Bot } from 'lucide-react'
+import { User, Bot, Copy, Check } from 'lucide-react'
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
 import { useMermaid } from '@/hooks/useMermaid'
+import { useState } from 'react'
 
 /**
  * Componente para renderizar blocos Mermaid
@@ -25,6 +26,27 @@ interface ChatMessageProps {
 
 export function ChatMessage({ message }: ChatMessageProps) {
   const isUser = message.role === 'user'
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(message.content)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch (err) {
+      // Fallback para navegadores antigos
+      const textarea = document.createElement('textarea')
+      textarea.value = message.content
+      textarea.style.position = 'fixed'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }
+  }
 
   return (
     <div className={`flex gap-3 mb-4 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
@@ -39,11 +61,29 @@ export function ChatMessage({ message }: ChatMessageProps) {
 
       {/* Message Bubble */}
       <div className={`flex-1 max-w-[75%] ${isUser ? 'text-right' : 'text-left'}`}>
-        <div className={`inline-block rounded-2xl px-4 py-3 ${
+        <div className={`relative inline-block rounded-2xl px-4 py-3 ${
           isUser
             ? 'bg-primary dark:bg-primary-light text-white rounded-tr-sm'
             : 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-tl-sm'
         }`}>
+          {/* Copy Button */}
+          <button
+            onClick={handleCopy}
+            title={copied ? 'Copiado!' : 'Copiar mensagem'}
+            aria-label={copied ? 'Copiado' : 'Copiar mensagem'}
+            className={`
+              absolute top-2 right-2
+              p-1.5 rounded-md
+              transition-all duration-200
+              ${isUser
+                ? 'bg-white/20 hover:bg-white/30 text-white'
+                : 'bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-300'
+              }
+              ${copied ? 'scale-110' : 'scale-100'}
+            `}
+          >
+            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+          </button>
           <ReactMarkdown
             className="prose prose-sm dark:prose-invert max-w-none
                        prose-p:my-1 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5

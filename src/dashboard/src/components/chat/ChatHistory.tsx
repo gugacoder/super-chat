@@ -1,11 +1,12 @@
 /**
- * ChatHistory - Lista de mensagens com auto-scroll
- * Exibe histórico de conversas e loading indicator
+ * ChatHistory - Lista de mensagens com auto-scroll inteligente
+ * Exibe histórico de conversas, loading indicator e botão scroll to bottom
  */
 
 import { Message } from '@/types/chat'
 import { ChatMessage } from './ChatMessage'
 import { useAutoScroll } from '@/hooks/useAutoScroll'
+import { ArrowDown } from 'lucide-react'
 
 interface ChatHistoryProps {
   messages: Message[]
@@ -13,10 +14,10 @@ interface ChatHistoryProps {
 }
 
 export function ChatHistory({ messages, isLoading }: ChatHistoryProps) {
-  const scrollRef = useAutoScroll(messages.length + (isLoading ? 1 : 0))
+  const { ref: scrollRef, isAtBottom, scrollToBottom } = useAutoScroll(messages.length + (isLoading ? 1 : 0))
 
   return (
-    <div className="p-6 space-y-2 min-h-full bg-gradient-to-b from-gray-50 to-white dark:from-slate-900 dark:to-slate-800">
+    <div className="relative p-6 space-y-2 min-h-full bg-gradient-to-b from-gray-50 to-white dark:from-slate-900 dark:to-slate-800">
       {messages.length === 0 && !isLoading && (
         <div className="flex items-center justify-center min-h-[400px]">
           <div className="text-center max-w-md">
@@ -58,6 +59,26 @@ export function ChatHistory({ messages, isLoading }: ChatHistoryProps) {
 
       {/* Scroll anchor */}
       <div ref={scrollRef} />
+
+      {/* Scroll to Bottom Button */}
+      {!isAtBottom && messages.length > 0 && (
+        <button
+          onClick={scrollToBottom}
+          aria-label="Rolar para o final"
+          className="
+            fixed bottom-20 right-8
+            p-3 rounded-full
+            bg-primary dark:bg-primary-light text-white
+            shadow-lg hover:shadow-xl
+            transition-all duration-200
+            hover:scale-110
+            z-50
+            animate-in fade-in slide-in-from-bottom-4
+          "
+        >
+          <ArrowDown className="w-5 h-5" />
+        </button>
+      )}
     </div>
   )
 }
