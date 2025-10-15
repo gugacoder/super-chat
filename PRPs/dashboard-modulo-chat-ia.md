@@ -861,63 +861,63 @@ npm run preview
 
 ### Setup
 
-- [ ] Criar diretório: `src/components/chat/`
-- [ ] Criar diretório: `src/pages/Dashboard/ChatPage/`
-- [ ] Criar arquivo: `src/types/chat.ts`
-- [ ] Criar arquivo: `src/hooks/useChat.ts`
-- [ ] Criar arquivo: `src/hooks/useAutoScroll.ts`
+- [x] Criar diretório: `src/components/chat/`
+- [x] Criar diretório: `src/pages/Dashboard/ChatPage/`
+- [x] Criar arquivo: `src/types/chat.ts`
+- [x] Criar arquivo: `src/hooks/useChat.ts`
+- [x] Criar arquivo: `src/hooks/useAutoScroll.ts`
 
 ### Service e Context
 
-- [ ] Criar `src/services/mockChatAI.ts`
-  - [ ] Array QUESTION_PATTERNS com 6+ patterns (regex + handler)
-  - [ ] Função `generateAIResponse(question: string)`
-  - [ ] Função `generateProactiveInsights()` retornando insights iniciais
-  - [ ] Array SUGGESTED_QUESTIONS com 6+ perguntas
-  - [ ] Handlers acessam mockDashboardData para responder com dados reais
-- [ ] Criar `src/contexts/ChatContext.tsx`
-  - [ ] State: messages[], isLoading
-  - [ ] Funções: sendMessage, clearHistory, loadHistory, saveToLocalStorage
-  - [ ] useEffect para carregar histórico ao montar
-  - [ ] useEffect para salvar ao atualizar messages
-  - [ ] Adicionar insight proativo se histórico vazio
-- [ ] Criar hook `src/hooks/useChat.ts`
-  - [ ] useContext(ChatContext) com error handling
-- [ ] Criar hook `src/hooks/useAutoScroll.ts`
-  - [ ] useRef + useEffect dependendo de messages.length
-  - [ ] scrollIntoView({ behavior: 'smooth' })
-- [ ] Envolver App.tsx com ChatProvider
+- [x] Criar `src/services/mockChatAI.ts`
+  - [x] Array QUESTION_PATTERNS com 6+ patterns (regex + handler)
+  - [x] Função `generateAIResponse(question: string)`
+  - [x] Função `generateProactiveInsights()` retornando insights iniciais
+  - [x] Array SUGGESTED_QUESTIONS com 6+ perguntas
+  - [x] Handlers acessam mockDashboardData para responder com dados reais
+- [x] Criar `src/contexts/ChatContext.tsx`
+  - [x] State: messages[], isLoading
+  - [x] Funções: sendMessage, clearHistory, loadHistory, saveToLocalStorage
+  - [x] useEffect para carregar histórico ao montar
+  - [x] useEffect para salvar ao atualizar messages
+  - [x] Adicionar insight proativo se histórico vazio
+- [x] Criar hook `src/hooks/useChat.ts`
+  - [x] useContext(ChatContext) com error handling
+- [x] Criar hook `src/hooks/useAutoScroll.ts`
+  - [x] useRef + useEffect dependendo de messages.length
+  - [x] scrollIntoView({ behavior: 'smooth' })
+- [x] Envolver App.tsx com ChatProvider
 
 ### Componentes Base
 
-- [ ] Criar `src/components/chat/ChatMessage.tsx`
-  - [ ] Props: message (Message type)
-  - [ ] Flex row-reverse se user, row normal se assistant
-  - [ ] Avatar: User icon (primary bg) se user, Bot icon (gray bg) se assistant
-  - [ ] Bubble: primary bg se user, gray bg se assistant
-  - [ ] ReactMarkdown para renderizar content
-  - [ ] Timestamp formatado (função formatTimestamp)
-  - [ ] Dark mode classes
-- [ ] Criar `src/components/chat/ChatInput.tsx`
-  - [ ] Props: onSend callback, isDisabled boolean
-  - [ ] Textarea com value, onChange, onKeyDown
-  - [ ] Enter envia (sem Shift), Shift+Enter quebra linha
-  - [ ] Botão Send com ícone lucide-react
-  - [ ] Disabled quando loading ou vazio
-  - [ ] Clear input após envio
-  - [ ] Placeholder com dica de atalhos
-- [ ] Criar `src/components/chat/ChatHistory.tsx`
-  - [ ] Props: messages array, isLoading
-  - [ ] Map messages para ChatMessage
-  - [ ] useAutoScroll hook para scroll automático
-  - [ ] Ref anchor no final da lista
-  - [ ] Loading indicator (3 dots animados) se isLoading
-  - [ ] Overflow-y-auto para scroll
-- [ ] Criar `src/components/chat/SuggestedQuestions.tsx`
-  - [ ] Props: questions array, onSelect callback
-  - [ ] Grid de botões (2 colunas em desktop, 1 em mobile)
-  - [ ] onClick chama onSelect(question)
-  - [ ] Estilo: border, hover, ícone de pergunta
+- [x] Criar `src/components/chat/ChatMessage.tsx`
+  - [x] Props: message (Message type)
+  - [x] Flex row-reverse se user, row normal se assistant
+  - [x] Avatar: User icon (primary bg) se user, Bot icon (gray bg) se assistant
+  - [x] Bubble: primary bg se user, gray bg se assistant
+  - [x] ReactMarkdown para renderizar content
+  - [x] Timestamp formatado (função formatTimestamp)
+  - [x] Dark mode classes
+- [x] Criar `src/components/chat/ChatInput.tsx`
+  - [x] Props: onSend callback, isDisabled boolean
+  - [x] Textarea com value, onChange, onKeyDown
+  - [x] Enter envia (sem Shift), Shift+Enter quebra linha
+  - [x] Botão Send com ícone lucide-react
+  - [x] Disabled quando loading ou vazio
+  - [x] Clear input após envio
+  - [x] Placeholder com dica de atalhos
+- [x] Criar `src/components/chat/ChatHistory.tsx`
+  - [x] Props: messages array, isLoading
+  - [x] Map messages para ChatMessage
+  - [x] useAutoScroll hook para scroll automático
+  - [x] Ref anchor no final da lista
+  - [x] Loading indicator (3 dots animados) se isLoading
+  - [x] Overflow-y-auto para scroll
+- [x] Criar `src/components/chat/SuggestedQuestions.tsx`
+  - [x] Props: questions array, onSelect callback
+  - [x] Grid de botões (2 colunas em desktop, 1 em mobile)
+  - [x] onClick chama onSelect(question)
+  - [x] Estilo: border, hover, ícone de pergunta
 - [ ] (Opcional) Criar `src/components/chat/InsightsPanel.tsx`
   - [ ] Props: insights array
   - [ ] Cards com ícones de alerta, mensagem, CTA
@@ -925,64 +925,64 @@ npm run preview
 
 ### Página Principal
 
-- [ ] Criar `src/pages/Dashboard/ChatPage.tsx`
-  - [ ] Usar useChat hook
-  - [ ] Layout 2 colunas desktop (chat + sugestões), 1 coluna mobile
-  - [ ] Header: título "Chat Analítico" + botão "Limpar conversa"
-  - [ ] ChatHistory com messages e isLoading
-  - [ ] ChatInput com onSend={sendMessage} e isDisabled={isLoading}
-  - [ ] SuggestedQuestions à direita (desktop) ou embaixo (mobile)
-  - [ ] Botão limpar com confirmação (confirm())
-  - [ ] Empty state se sem mensagens (mostrar sugestões)
+- [x] Criar `src/pages/Dashboard/ChatPage.tsx`
+  - [x] Usar useChat hook
+  - [x] Layout 2 colunas desktop (chat + sugestões), 1 coluna mobile
+  - [x] Header: título "Chat Analítico" + botão "Limpar conversa"
+  - [x] ChatHistory com messages e isLoading
+  - [x] ChatInput com onSend={sendMessage} e isDisabled={isLoading}
+  - [x] SuggestedQuestions à direita (desktop) ou embaixo (mobile)
+  - [x] Botão limpar com confirmação (confirm())
+  - [x] Empty state se sem mensagens (mostrar sugestões)
 
 ### Integração com Projeto
 
-- [ ] Atualizar `src/app/App.tsx`
-  - [ ] Importar ChatProvider e envolver Routes
-  - [ ] Adicionar rota: `<Route path="/dashboard/chat" element={<ChatPage />} />`
+- [x] Atualizar `src/app/App.tsx`
+  - [x] Importar ChatProvider e envolver Routes
+  - [x] Adicionar rota: `<Route path="/dashboard/chat" element={<ChatPage />} />`
 - [ ] (Opcional) Adicionar link no Header ou Sidebar para `/dashboard/chat`
 
 ### Persistência
 
-- [ ] Implementar saveToLocalStorage em ChatContext
-  - [ ] Chave: 'chatHistory'
-  - [ ] JSON.stringify(messages)
-  - [ ] Try-catch para quota exceeded
-- [ ] Implementar loadFromLocalStorage em ChatContext
-  - [ ] localStorage.getItem('chatHistory')
-  - [ ] JSON.parse, converter timestamps de string para Date
-  - [ ] Se vazio, adicionar insight proativo
-- [ ] Implementar clearHistory
-  - [ ] setMessages([])
-  - [ ] localStorage.removeItem('chatHistory')
+- [x] Implementar saveToLocalStorage em ChatContext
+  - [x] Chave: 'chatHistory'
+  - [x] JSON.stringify(messages)
+  - [x] Try-catch para quota exceeded
+- [x] Implementar loadFromLocalStorage em ChatContext
+  - [x] localStorage.getItem('chatHistory')
+  - [x] JSON.parse, converter timestamps de string para Date
+  - [x] Se vazio, adicionar insight proativo
+- [x] Implementar clearHistory
+  - [x] setMessages([])
+  - [x] localStorage.removeItem('chatHistory')
 
 ### Pattern Matching AI
 
-- [ ] Adicionar pattern para "candidatos"
-  - [ ] Regex: /quantos? candidatos?|currículos?/i
-  - [ ] Handler busca getRecruitmentMetrics('semana')
-  - [ ] Resposta formatada com markdown
-- [ ] Adicionar pattern para "relatórios"
-  - [ ] Regex: /relatórios?.*enviados?/i
-  - [ ] Handler busca getReportsMetrics('hoje')
-- [ ] Adicionar pattern para "guardiões"
-  - [ ] Regex: /guardiões?.*ativos?/i
-  - [ ] Handler busca getOperationMetrics()
-- [ ] Adicionar pattern para "no-show"
-  - [ ] Regex: /no-show|não compareceram/i
-  - [ ] Resposta com análise de causas (mockada)
-- [ ] Adicionar pattern para "em risco"
-  - [ ] Regex: /em risco|perder prêmio/i
-  - [ ] Handler busca getOperationMetrics().emRisco
-- [ ] Implementar fallback para perguntas desconhecidas
+- [x] Adicionar pattern para "candidatos"
+  - [x] Regex: /quantos? candidatos?|currículos?/i
+  - [x] Handler busca getRecruitmentMetrics('semana')
+  - [x] Resposta formatada com markdown
+- [x] Adicionar pattern para "relatórios"
+  - [x] Regex: /relatórios?.*enviados?/i
+  - [x] Handler busca getReportsMetrics('hoje')
+- [x] Adicionar pattern para "guardiões"
+  - [x] Regex: /guardiões?.*ativos?/i
+  - [x] Handler busca getOperationMetrics()
+- [x] Adicionar pattern para "no-show"
+  - [x] Regex: /no-show|não compareceram/i
+  - [x] Resposta com análise de causas (mockada)
+- [x] Adicionar pattern para "em risco"
+  - [x] Regex: /em risco|perder prêmio/i
+  - [x] Handler busca getOperationMetrics().emRisco
+- [x] Implementar fallback para perguntas desconhecidas
 
 ### Dark Mode
 
-- [ ] Aplicar classes dark: em ChatMessage (bubbles, avatars, timestamps)
-- [ ] Aplicar classes dark: em ChatInput (textarea, botão)
-- [ ] Aplicar classes dark: em ChatHistory (container)
-- [ ] Aplicar classes dark: em SuggestedQuestions (botões)
-- [ ] Testar contraste de user bubble (primary) em ambos temas
+- [x] Aplicar classes dark: em ChatMessage (bubbles, avatars, timestamps)
+- [x] Aplicar classes dark: em ChatInput (textarea, botão)
+- [x] Aplicar classes dark: em ChatHistory (container)
+- [x] Aplicar classes dark: em SuggestedQuestions (botões)
+- [x] Testar contraste de user bubble (primary) em ambos temas
 
 ### Testes
 
