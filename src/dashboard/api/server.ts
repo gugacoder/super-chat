@@ -62,6 +62,77 @@ app.use('/api/collections', collectionsRouter);
 // MongoDB Query Proxy with permissions validation
 app.use('/api/query', queryRouter);
 
+// Chat Streaming Proxy - relay n8n streaming to frontend
+app.post('/api/chat/stream', async (req, res) => {
+  const { sessionId, chatInput } = req.body;
+
+  // Validação
+  if (!sessionId || !chatInput) {
+    return res.status(400).json({ error: 'sessionId e chatInput são obrigatórios' });
+  }
+
+  try {
+    // Faz fetch para n8n (IMPORTANTE: incluir action: 'sendMessage')
+    const n8nResponse = await fetch(
+      'https://n8n.codrstudio.dev/webhook-test/ciacuidadores.com.br/v1/chat/completions',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId,
+          action: 'sendMessage',  // OBRIGATÓRIO para n8n
+          chatInput
+        })
+      }
+    );
+
+    if (!n8nResponse.ok) {
+      return res.status(n8nResponse.status).json({
+        error: 'Erro ao conectar com n8n',
+        status: n8nResponse.status
+      });
+    }
+
+    // Configura headers para streaming
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no'); // Disable nginx buffering
+
+    // Faz relay do stream do n8n para o frontend
+    if (n8nResponse.body) {
+      const reader = n8nResponse.body.getReader();
+      const decoder = new TextDecoder();
+
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          res.write(chunk);
+        }
+        res.end();
+      } catch (streamError) {
+        console.error('Stream relay error:', streamError);
+        res.end();
+      }
+    } else {
+      res.status(500).json({ error: 'n8n response body is not readable' });
+    }
+
+    // Cleanup ao fechar conexão
+    req.on('close', () => {
+      console.log('Client disconnected from stream');
+    });
+  } catch (error: any) {
+    console.error('Erro no streaming:', error);
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Erro interno no streaming', message: error.message });
+    }
+  }
+});
+
 // Error handlers (must be last)
 app.use(notFoundHandler);
 app.use(errorHandler);
