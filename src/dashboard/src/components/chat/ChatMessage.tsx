@@ -1,11 +1,23 @@
 /**
  * ChatMessage - Componente de mensagem individual do chat
  * Renderiza mensagens do usuário (direita) e assistente (esquerda)
+ * Suporte a Markdown, Mermaid diagrams e imagens inline
  */
 
 import { Message } from '@/types/chat'
 import { User, Bot } from 'lucide-react'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import rehypeRaw from 'rehype-raw'
+import { useMermaid } from '@/hooks/useMermaid'
+
+/**
+ * Componente para renderizar blocos Mermaid
+ */
+function MermaidBlock({ code }: { code: string }) {
+  const ref = useMermaid(code, 'light') // TODO: detectar tema dark/light do sistema
+  return <div ref={ref} className="mermaid-diagram my-4 p-2 bg-white dark:bg-slate-900 rounded border border-gray-200 dark:border-slate-700" />
+}
 
 interface ChatMessageProps {
   message: Message
@@ -37,7 +49,46 @@ export function ChatMessage({ message }: ChatMessageProps) {
                        prose-p:my-1 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
                        prose-strong:font-bold prose-headings:my-2
                        [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeRaw]}
+            urlTransform={(url) => {
+              // Permitir data: URIs para imagens base64
+              if (url.startsWith('data:')) return url
+              return defaultUrlTransform(url)
+            }}
             components={{
+              // Code blocks - detectar language-mermaid
+              code({ node, inline, className, children, ...props }) {
+                const match = /language-(\w+)/.exec(className || '')
+                const language = match ? match[1] : ''
+
+                // Renderizar Mermaid se for code block com language-mermaid
+                if (!inline && language === 'mermaid') {
+                  return <MermaidBlock code={String(children).trim()} />
+                }
+
+                // Code inline ou outros languages
+                return (
+                  <code
+                    className={`${className || ''} ${isUser ? 'text-white bg-white/20' : 'bg-gray-200 dark:bg-slate-700'} px-1 rounded`}
+                    {...props}
+                  >
+                    {children}
+                  </code>
+                )
+              },
+              // Imagens inline (URLs, base64, quickchart.io, etc)
+              img({ src, alt, ...props }) {
+                return (
+                  <img
+                    src={src}
+                    alt={alt || 'Chat image'}
+                    className="inline-block max-w-full my-2 rounded shadow-sm"
+                    loading="lazy"
+                    {...props}
+                  />
+                )
+              },
               // Customizar cores para dark mode quando é mensagem do user
               p: ({ children }) => (
                 <p className={isUser ? 'text-white' : ''}>{children}</p>
@@ -47,6 +98,16 @@ export function ChatMessage({ message }: ChatMessageProps) {
               ),
               li: ({ children }) => (
                 <li className={isUser ? 'text-white' : ''}>{children}</li>
+              ),
+              // Headings
+              h1: ({ children }) => (
+                <h1 className={isUser ? 'text-white font-bold text-lg' : 'font-bold text-lg'}>{children}</h1>
+              ),
+              h2: ({ children }) => (
+                <h2 className={isUser ? 'text-white font-bold text-base' : 'font-bold text-base'}>{children}</h2>
+              ),
+              h3: ({ children }) => (
+                <h3 className={isUser ? 'text-white font-semibold text-sm' : 'font-semibold text-sm'}>{children}</h3>
               )
             }}
           >
