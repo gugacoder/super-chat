@@ -63,6 +63,8 @@ export function DynamicForm({ data = {}, onSubmit, onCancel, fields, isLoading }
 
           {field.type === 'textarea' ? (
             <textarea
+              name={field.key}
+              data-testid={`field-${field.key}`}
               value={formData[field.key] || ''}
               onChange={(e) => handleChange(field.key, e.target.value)}
               placeholder={field.placeholder}
@@ -74,6 +76,8 @@ export function DynamicForm({ data = {}, onSubmit, onCancel, fields, isLoading }
           ) : field.type === 'checkbox' ? (
             <input
               type="checkbox"
+              name={field.key}
+              data-testid={`field-${field.key}`}
               checked={formData[field.key] || false}
               onChange={(e) => handleChange(field.key, e.target.checked)}
               className="w-4 h-4 text-blue-600 dark:text-blue-400 border-gray-300 dark:border-slate-600 dark:bg-slate-700 rounded focus:ring-blue-500 dark:focus:ring-blue-400"
@@ -81,6 +85,8 @@ export function DynamicForm({ data = {}, onSubmit, onCancel, fields, isLoading }
           ) : (
             <input
               type={field.type}
+              name={field.key}
+              data-testid={`field-${field.key}`}
               value={formData[field.key] || ''}
               onChange={(e) => handleChange(field.key, e.target.value)}
               placeholder={field.placeholder}

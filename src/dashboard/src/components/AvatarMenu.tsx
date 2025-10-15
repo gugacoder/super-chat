@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Database, Settings, LogOut, ChevronDown } from 'lucide-react'
-import { ThemeToggle } from './ThemeToggle'
+import { Database, Settings, LogOut, ChevronDown, Moon, Sun } from 'lucide-react'
+import { useTheme } from '@/contexts/ThemeContext'
 
 /**
  * Avatar Menu com dropdown
@@ -17,6 +17,7 @@ export function AvatarMenu({
 }: AvatarMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const { theme, toggleTheme } = useTheme()
 
   // Fechar ao clicar fora
   useEffect(() => {
@@ -91,18 +92,25 @@ export function AvatarMenu({
                 Administrador
               </span>
             </div>
-            {/* Theme Switcher (inline) */}
-            <div className="px-4 py-3 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-slate-700/50">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-slate-700 flex items-center justify-center">
-                  <span className="text-lg">🌓</span>
-                </div>
-                <span className="text-sm font-medium text-gray-700 dark:text-slate-300">
-                  Tema
-                </span>
+            {/* Theme Switcher */}
+            <button
+              onClick={() => {
+                toggleTheme()
+                handleMenuItemClick()
+              }}
+              className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors"
+            >
+              <div className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-slate-700 flex items-center justify-center">
+                {theme === 'light' ? (
+                  <Moon className="w-4 h-4 text-gray-600 dark:text-slate-400" />
+                ) : (
+                  <Sun className="w-4 h-4 text-yellow-500" />
+                )}
               </div>
-              <ThemeToggle />
-            </div>
+              <span className="text-sm font-medium text-gray-700 dark:text-slate-300">
+                {theme === 'light' ? 'Tema Escuro' : 'Tema Claro'}
+              </span>
+            </button>
 
             {/* Base de Dados */}
             <Link
