@@ -1,4 +1,5 @@
 import { Routes, Route } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
 import { Layout } from '@/components/Layout'
 import { Home } from '@/pages/Home'
 import { RecrutamentoAutomatizado } from '@/pages/RecrutamentoAutomatizado'
@@ -13,6 +14,9 @@ import { Agentes } from '@/pages/Agentes'
 import { Inventario } from '@/pages/Inventario'
 import { AdminLayout } from '@/pages/Admin/AdminLayout'
 import { CollectionPage } from '@/pages/Admin/CollectionPage'
+
+// Lazy load do Dashboard para otimizar performance
+const DashboardPage = lazy(() => import('@/pages/Dashboard/DashboardPage').then(m => ({ default: m.DashboardPage })))
 
 /**
  * Componente principal da aplicação com definição de todas as rotas
@@ -37,6 +41,13 @@ export function App() {
       <Route path="/plataforma-de-gestao-para-o-ciaprime" element={<Layout><PlataformaDeGestaoParaOCiaPrime /></Layout>} />
       <Route path="/agentes" element={<Layout><Agentes /></Layout>} />
       <Route path="/inventario" element={<Layout><Inventario /></Layout>} />
+      <Route path="/dashboard" element={
+        <Layout>
+          <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><div className="text-lg">Carregando...</div></div>}>
+            <DashboardPage />
+          </Suspense>
+        </Layout>
+      } />
     </Routes>
   )
 }

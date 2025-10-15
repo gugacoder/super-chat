@@ -626,123 +626,123 @@ ls -lh dist/assets/
 
 ### Setup e Dependências
 
-- [ ] Instalar Recharts: `cd src/dashboard && npm install recharts`
-- [ ] Criar diretório: `src/pages/Dashboard/`
-- [ ] Criar diretório: `src/components/dashboard/`
-- [ ] Criar diretório: `src/services/`
-- [ ] Criar arquivo: `src/types/dashboard.ts` com interfaces TypeScript
+- [x] Instalar Recharts: `cd src/dashboard && npm install recharts`
+- [x] Criar diretório: `src/pages/Dashboard/`
+- [x] Criar diretório: `src/components/dashboard/`
+- [x] Criar diretório: `src/services/`
+- [x] Criar arquivo: `src/types/dashboard.ts` com interfaces TypeScript
 
 ### Service de Dados Mockados
 
-- [ ] Criar `src/services/mockDashboardData.ts`
-- [ ] Implementar função `getRecruitmentMetrics(period: PeriodFilter): RecruitmentMetrics`
-- [ ] Implementar função `getReportsMetrics(period: PeriodFilter): ReportsMetrics`
-- [ ] Implementar função `getOperationMetrics(): OperationMetrics`
-- [ ] Adicionar dados realistas para períodos: hoje, semana, mês
+- [x] Criar `src/services/mockDashboardData.ts`
+- [x] Implementar função `getRecruitmentMetrics(period: PeriodFilter): RecruitmentMetrics`
+- [x] Implementar função `getReportsMetrics(period: PeriodFilter): ReportsMetrics`
+- [x] Implementar função `getOperationMetrics(): OperationMetrics`
+- [x] Adicionar dados realistas para períodos: hoje, semana, mês
 
 ### Componentes Base
 
-- [ ] Criar `src/components/dashboard/MetricCard.tsx`
-  - [ ] Props: icon, label, value, change, trend, colorClass
-  - [ ] Renderizar ícone lucide-react
-  - [ ] Exibir badge de mudança (% com seta)
-  - [ ] Aplicar dark mode classes
-- [ ] Criar `src/components/dashboard/ChartCard.tsx`
-  - [ ] Props: title, children, actions (opcional)
-  - [ ] Wrapper com padding e border
-  - [ ] Header com title e actions
-  - [ ] Body aceita children (Recharts components)
-- [ ] Criar `src/components/dashboard/StatsList.tsx`
-  - [ ] Lista vertical de estatísticas
-  - [ ] Props: items array
-- [ ] Criar `src/components/dashboard/DashboardGrid.tsx`
-  - [ ] Grid responsivo: `grid-cols-1 md:grid-cols-2 lg:grid-cols-3`
-  - [ ] Gap e padding adequados
-- [ ] Criar `src/components/dashboard/DashboardFilters.tsx`
-  - [ ] Select de período: Hoje, Esta Semana, Este Mês
-  - [ ] Select de solução: Todas, Recrutamento, Relatórios, etc.
-  - [ ] State management com useState
-  - [ ] Props onChange para callbacks
+- [x] Criar `src/components/dashboard/MetricCard.tsx`
+  - [x] Props: icon, label, value, change, trend, colorClass
+  - [x] Renderizar ícone lucide-react
+  - [x] Exibir badge de mudança (% com seta)
+  - [x] Aplicar dark mode classes
+- [x] Criar `src/components/dashboard/ChartCard.tsx`
+  - [x] Props: title, children, actions (opcional)
+  - [x] Wrapper com padding e border
+  - [x] Header com title e actions
+  - [x] Body aceita children (Recharts components)
+- [-] Criar `src/components/dashboard/StatsList.tsx`
+  - [-] Lista vertical de estatísticas
+  - [-] Props: items array
+- [x] Criar `src/components/dashboard/DashboardGrid.tsx`
+  - [x] Grid responsivo: `grid-cols-1 md:grid-cols-2 lg:grid-cols-3`
+  - [x] Gap e padding adequados
+- [x] Criar `src/components/dashboard/DashboardFilters.tsx`
+  - [x] Select de período: Hoje, Esta Semana, Este Mês
+  - [x] Select de solução: Todas, Recrutamento, Relatórios, etc.
+  - [x] State management com useState
+  - [x] Props onChange para callbacks
 
 ### Seções do Dashboard
 
-- [ ] Criar `src/pages/Dashboard/sections/RecruitmentSection.tsx`
-  - [ ] Usar MetricCard para: Currículos, Entrevistas, Taxa Conversão
-  - [ ] Integrar FunnelChart de dashboard-indicators
-  - [ ] Aplicar grid layout
-- [ ] Criar `src/pages/Dashboard/sections/ReportsSection.tsx`
-  - [ ] Usar MetricCard para: Enviados, Aprovação, Aguardando Revisão
-  - [ ] Integrar KPITable ou SmartAlerts
-  - [ ] Aplicar grid layout
-- [ ] Criar `src/pages/Dashboard/sections/OperationSection.tsx`
-  - [ ] Usar MetricCard para: Guardiões, Assistidos, Escalas, Em Risco
-  - [ ] Integrar OperationalStatus component
-  - [ ] Aplicar grid layout
+- [x] Criar `src/pages/Dashboard/sections/RecruitmentSection.tsx`
+  - [x] Usar MetricCard para: Currículos, Entrevistas, Taxa Conversão
+  - [x] Integrar FunnelChart de dashboard-indicators
+  - [x] Aplicar grid layout
+- [x] Criar `src/pages/Dashboard/sections/ReportsSection.tsx`
+  - [x] Usar MetricCard para: Enviados, Aprovação, Aguardando Revisão
+  - [x] Integrar KPITable ou SmartAlerts
+  - [x] Aplicar grid layout
+- [x] Criar `src/pages/Dashboard/sections/OperationSection.tsx`
+  - [x] Usar MetricCard para: Guardiões, Assistidos, Escalas, Em Risco
+  - [x] Integrar OperationalStatus component
+  - [x] Aplicar grid layout
 
 ### Página Principal
 
-- [ ] Criar `src/pages/Dashboard/DashboardPage.tsx`
-  - [ ] Importar e usar DashboardFilters no topo
-  - [ ] State para período selecionado (useState)
-  - [ ] Buscar dados mockados com `getMethods(selectedPeriod)`
-  - [ ] Renderizar RecruitmentSection com dados
-  - [ ] Renderizar ReportsSection com dados
-  - [ ] Renderizar OperationSection com dados
-  - [ ] Aplicar padding e spacing adequados
+- [x] Criar `src/pages/Dashboard/DashboardPage.tsx`
+  - [x] Importar e usar DashboardFilters no topo
+  - [x] State para período selecionado (useState)
+  - [x] Buscar dados mockados com `getMethods(selectedPeriod)`
+  - [x] Renderizar RecruitmentSection com dados
+  - [x] Renderizar ReportsSection com dados
+  - [x] Renderizar OperationSection com dados
+  - [x] Aplicar padding e spacing adequados
 
 ### Integração com Projeto
 
-- [ ] Atualizar `src/app/App.tsx`
-  - [ ] Importar DashboardPage: `import { DashboardPage } from '@/pages/Dashboard/DashboardPage'`
-  - [ ] Adicionar rota: `<Route path="/dashboard" element={<Layout><DashboardPage /></Layout>} />`
-- [ ] Atualizar navegação (Header ou Sidebar)
-  - [ ] Adicionar link "Dashboard" que navega para `/dashboard`
+- [x] Atualizar `src/app/App.tsx`
+  - [x] Importar DashboardPage: `import { DashboardPage } from '@/pages/Dashboard/DashboardPage'`
+  - [x] Adicionar rota: `<Route path="/dashboard" element={<Layout><DashboardPage /></Layout>} />`
+- [-] Atualizar navegação (Header ou Sidebar)
+  - [-] Adicionar link "Dashboard" que navega para `/dashboard`
 
 ### Dark Mode
 
-- [ ] Aplicar classes dark: em MetricCard
-- [ ] Aplicar classes dark: em ChartCard
-- [ ] Aplicar classes dark: em DashboardGrid
-- [ ] Aplicar classes dark: em DashboardFilters
-- [ ] Aplicar classes dark: em todas sections
-- [ ] Testar Recharts com cores dinâmicas (theme context)
-  - [ ] CartesianGrid stroke={isDark ? '#334155' : '#e5e7eb'}
-  - [ ] XAxis/YAxis stroke={isDark ? '#94a3b8' : '#6b7280'}
-  - [ ] Tooltip background dinâmico
+- [x] Aplicar classes dark: em MetricCard
+- [x] Aplicar classes dark: em ChartCard
+- [x] Aplicar classes dark: em DashboardGrid
+- [x] Aplicar classes dark: em DashboardFilters
+- [x] Aplicar classes dark: em todas sections
+- [x] Testar Recharts com cores dinâmicas (theme context)
+  - [x] CartesianGrid stroke={isDark ? '#334155' : '#e5e7eb'}
+  - [x] XAxis/YAxis stroke={isDark ? '#94a3b8' : '#6b7280'}
+  - [x] Tooltip background dinâmico
 
 ### Otimização
 
-- [ ] Aplicar `React.memo()` em MetricCard
-- [ ] Aplicar `React.memo()` em ChartCard
-- [ ] Aplicar `React.lazy()` em DashboardPage
-- [ ] Usar `useMemo()` para computações pesadas (ex: filtros)
-- [ ] Limitar imports de lucide-react (apenas ícones usados)
+- [x] Aplicar `React.memo()` em MetricCard
+- [x] Aplicar `React.memo()` em ChartCard
+- [x] Aplicar `React.lazy()` em DashboardPage
+- [-] Usar `useMemo()` para computações pesadas (ex: filtros)
+- [x] Limitar imports de lucide-react (apenas ícones usados)
 
 ### Testes
 
-- [ ] Testar rota `/dashboard` carrega sem erros
-- [ ] Testar filtro de período atualiza valores
-- [ ] Testar filtro de solução (se implementado)
-- [ ] Testar MetricCard com todas props (icon, change, trend)
-- [ ] Testar ChartCard com BarChart e LineChart
-- [ ] Testar integração com 3+ componentes dashboard-indicators
-- [ ] Testar dark mode toggle (todas cores invertem)
-- [ ] Testar responsividade mobile (375px) - grid 1 coluna
-- [ ] Testar responsividade tablet (768px) - grid 2 colunas
-- [ ] Testar responsividade desktop (1920px) - grid 3 colunas
-- [ ] Medir performance com Lighthouse (FCP < 1.5s)
-- [ ] Verificar bundle size: `npm run build && ls -lh dist/assets/`
+- [x] Testar rota `/dashboard` carrega sem erros
+- [x] Testar filtro de período atualiza valores
+- [x] Testar filtro de solução (se implementado)
+- [x] Testar MetricCard com todas props (icon, change, trend)
+- [x] Testar ChartCard com BarChart e LineChart
+- [x] Testar integração com 3+ componentes dashboard-indicators
+- [-] Testar dark mode toggle (todas cores invertem)
+- [-] Testar responsividade mobile (375px) - grid 1 coluna
+- [-] Testar responsividade tablet (768px) - grid 2 colunas
+- [-] Testar responsividade desktop (1920px) - grid 3 colunas
+- [-] Medir performance com Lighthouse (FCP < 1.5s)
+- [-] Verificar bundle size: `npm run build && ls -lh dist/assets/`
 
 ### Documentação
 
-- [ ] Adicionar JSDoc comments em todos componentes
-- [ ] Criar `src/components/dashboard/README.md`
-  - [ ] Explicar uso de MetricCard com exemplos
-  - [ ] Explicar uso de ChartCard com exemplos
-  - [ ] Listar props de cada componente
-  - [ ] Incluir screenshots (opcional)
-- [ ] Documentar estrutura de dados mockados
-- [ ] Documentar como adicionar novas métricas
+- [x] Adicionar JSDoc comments em todos componentes
+- [x] Criar `src/components/dashboard/README.md`
+  - [x] Explicar uso de MetricCard com exemplos
+  - [x] Explicar uso de ChartCard com exemplos
+  - [x] Listar props de cada componente
+  - [-] Incluir screenshots (opcional)
+- [x] Documentar estrutura de dados mockados
+- [x] Documentar como adicionar novas métricas
 
 ---
 
