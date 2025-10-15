@@ -12,19 +12,19 @@ export function Hero({ title, subtitle, description, children, gradient = true }
   return (
     <section className={`relative py-20 px-4 overflow-hidden ${
       gradient
-        ? 'bg-gradient-to-br from-primary via-purple-600 to-indigo-700'
-        : 'bg-primary'
+        ? 'bg-gradient-to-br from-primary via-purple-600 to-indigo-700 dark:from-primary-dark dark:via-purple-800 dark:to-indigo-900'
+        : 'bg-primary dark:bg-primary-dark'
     }`}>
       {/* Decorative elements */}
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-10 right-10 w-72 h-72 bg-white rounded-full blur-3xl"></div>
-        <div className="absolute bottom-10 left-10 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+      <div className="absolute inset-0 opacity-10 dark:opacity-5">
+        <div className="absolute top-10 right-10 w-72 h-72 bg-white dark:bg-slate-200 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-10 left-10 w-96 h-96 bg-white dark:bg-slate-200 rounded-full blur-3xl"></div>
       </div>
 
       <div className="container mx-auto max-w-6xl relative z-10">
-        <div className="text-center text-white">
+        <div className="text-center text-white dark:text-slate-100">
           {subtitle && (
-            <p className="text-purple-200 text-sm font-semibold uppercase tracking-wider mb-4">
+            <p className="text-purple-200 dark:text-purple-300 text-sm font-semibold uppercase tracking-wider mb-4">
               {subtitle}
             </p>
           )}
@@ -34,7 +34,7 @@ export function Hero({ title, subtitle, description, children, gradient = true }
           </h1>
 
           {description && (
-            <p className="text-xl md:text-2xl text-purple-100 mb-8 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-xl md:text-2xl text-purple-100 dark:text-purple-200 mb-8 max-w-3xl mx-auto leading-relaxed">
               {description}
             </p>
           )}

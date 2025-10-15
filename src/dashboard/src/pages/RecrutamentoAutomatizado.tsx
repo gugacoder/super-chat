@@ -52,115 +52,113 @@ export function RecrutamentoAutomatizado() {
             <div className="absolute left-1/2 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-400 via-purple-400 to-green-400 transform -translate-x-1/2 hidden md:block"></div>
 
             <div className="space-y-6">
-              {/* Passo 1 - DIREITA */}
+              {/* GRUPO 1 - DIREITA: 1 → 2 */}
+              {/* Passo 1 */}
               <div className="relative flex items-center">
-                <div className="flex-1 text-right pr-8"></div>
+                <div className="flex-1"></div>
                 <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
                   1
                 </div>
-                <div className="flex-1 pl-8 md:pl-8">
-                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-blue-200 hover:shadow-xl transition-shadow">
+                <div className="flex-1 pl-8">
+                  <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border-2 border-blue-200 dark:border-blue-800 hover:shadow-xl transition-shadow max-w-md">
                     <div className="flex items-center gap-3">
-                      <FileText className="w-5 h-5 text-blue-600 flex-shrink-0" />
-                      <p className="text-gray-800 font-medium">Candidato preenche formulário</p>
+                      <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
+                      <p className="text-gray-900 dark:text-slate-100 font-medium">Candidato preenche formulário</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Passo 2 - ESQUERDA */}
+              {/* Passo 2 (conectado ao 1, mesmo lado DIREITA) */}
               <div className="relative flex items-center">
-                <div className="flex-1 flex justify-end pr-8">
-                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-blue-200 hover:shadow-xl transition-shadow max-w-md w-full">
+                <div className="flex-1"></div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  2
+                </div>
+                <div className="flex-1 pl-8">
+                  <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border-2 border-blue-200 dark:border-blue-800 hover:shadow-xl transition-shadow max-w-md">
                     <div className="flex items-center gap-3 mb-3">
-                      <Send className="w-5 h-5 text-blue-600 flex-shrink-0" />
-                      <p className="text-gray-800 font-medium">Sistema envia confirmação (menos de 5 minutos)</p>
+                      <Send className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
+                      <p className="text-gray-900 dark:text-slate-100 font-medium">Sistema envia confirmação (menos de 5 minutos)</p>
                     </div>
-                    <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                      <p className="text-gray-700 text-sm italic">
+                    <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 border border-blue-200 dark:border-blue-800">
+                      <p className="text-gray-700 dark:text-slate-300 text-sm italic">
                         "Olá, Maria! Recebemos seu cadastro no Cia Cuidadores. Obrigada! Vou analisar seu perfil e te retorno em até 48h."
                       </p>
                     </div>
                   </div>
                 </div>
-                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
-                  2
-                </div>
-                <div className="flex-1 pl-8"></div>
               </div>
 
-              {/* Passo 3 - DIREITA (expandido) */}
+              {/* GRUPO 2 - ESQUERDA: 3 */}
               <div className="relative flex items-center">
-                <div className="flex-1 text-right pr-8"></div>
-                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
-                  3
-                </div>
-                <div className="flex-1 pl-8 md:pl-8">
-                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-purple-200 hover:shadow-xl transition-shadow max-w-md">
+                <div className="flex-1 flex justify-end pr-8">
+                  <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border-2 border-purple-200 dark:border-purple-800 hover:shadow-xl transition-shadow max-w-md w-full">
                     <div className="flex items-center gap-3 mb-3">
-                      <Search className="w-5 h-5 text-purple-600 flex-shrink-0" />
-                      <p className="text-gray-800 font-medium">IA valida e solicita correções se necessário</p>
+                      <Search className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0" />
+                      <p className="text-gray-900 dark:text-slate-100 font-medium">IA valida e solicita correções se necessário</p>
                     </div>
-                    <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                      <p className="text-gray-700 text-xs italic">
+                    <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-3 border border-purple-200 dark:border-purple-800">
+                      <p className="text-gray-700 dark:text-slate-300 text-xs italic">
                         "Vi que o email ficou estranho. Pode confirmar?"<br/>
                         "Faltou o número da sua casa. Qual é?"
                       </p>
                     </div>
                   </div>
                 </div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  3
+                </div>
+                <div className="flex-1"></div>
               </div>
 
-              {/* Passo 4 - ESQUERDA */}
+              {/* GRUPO 3 - DIREITA: 4 */}
               <div className="relative flex items-center">
-                <div className="flex-1 flex justify-end pr-8">
-                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-purple-200 hover:shadow-xl transition-shadow max-w-md w-full">
-                    <div className="flex items-center gap-3">
-                      <Brain className="w-5 h-5 text-purple-600 flex-shrink-0" />
-                      <p className="text-gray-800 font-medium">IA analisa currículo e calcula score de confiança</p>
-                    </div>
-                  </div>
-                </div>
+                <div className="flex-1"></div>
                 <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
                   4
                 </div>
-                <div className="flex-1 pl-8"></div>
-              </div>
-
-              {/* Decisão Score - CENTRO */}
-              <div className="relative flex items-center justify-center">
-                <div className="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-2xl p-8 shadow-2xl border-4 border-yellow-300 max-w-2xl">
-                  <p className="text-center text-yellow-900 font-bold text-lg mb-4">⚡ DECISÃO AUTOMÁTICA</p>
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div className="bg-green-100 rounded-lg p-4 border-2 border-green-400">
-                      <p className="font-bold text-green-800">Score ≥ 80%</p>
-                      <p className="text-sm text-green-700">Convoca automaticamente</p>
-                    </div>
-                    <div className="bg-orange-100 rounded-lg p-4 border-2 border-orange-400">
-                      <p className="font-bold text-orange-800">Score &lt; 80%</p>
-                      <p className="text-sm text-orange-700">Equipe revisa manualmente</p>
+                <div className="flex-1 pl-8">
+                  <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border-2 border-purple-200 dark:border-purple-800 hover:shadow-xl transition-shadow max-w-md">
+                    <div className="flex items-center gap-3">
+                      <Brain className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0" />
+                      <p className="text-gray-900 dark:text-slate-100 font-medium">IA analisa currículo e calcula score de confiança</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Passo 5 - DIREITA */}
-              <div className="relative flex items-center">
-                <div className="flex-1 text-right pr-8"></div>
-                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-indigo-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
-                  5
-                </div>
-                <div className="flex-1 pl-8 md:pl-8">
-                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-indigo-200 hover:shadow-xl transition-shadow max-w-md">
-                    <div className="flex items-center gap-3 mb-3">
-                      <Clock className="w-5 h-5 text-indigo-600 flex-shrink-0" />
-                      <p className="text-gray-800 font-medium">IA oferece 3 horários disponíveis</p>
+              {/* DECISÃO 1 - CENTRO */}
+              <div className="relative flex items-center justify-center">
+                <div className="bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 rounded-2xl p-8 shadow-2xl border-4 border-yellow-300 dark:border-yellow-700 max-w-2xl">
+                  <p className="text-center text-yellow-900 dark:text-yellow-100 font-bold text-lg mb-4">⚡ DECISÃO AUTOMÁTICA</p>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="bg-green-100 dark:bg-green-900/30 rounded-lg p-4 border-2 border-green-400 dark:border-green-700">
+                      <p className="font-bold text-green-800 dark:text-green-300">Score ≥ 80%</p>
+                      <p className="text-sm text-green-700 dark:text-green-400">Convoca automaticamente</p>
                     </div>
-                    <div className="bg-indigo-50 rounded-lg p-3 border border-indigo-200">
-                      <p className="text-gray-700 text-sm italic mb-2">
+                    <div className="bg-orange-100 dark:bg-orange-900/30 rounded-lg p-4 border-2 border-orange-400 dark:border-orange-700">
+                      <p className="font-bold text-orange-800 dark:text-orange-300">Score &lt; 80%</p>
+                      <p className="text-sm text-orange-700 dark:text-orange-400">Equipe revisa manualmente</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* GRUPO 4 - ESQUERDA: 5 → 6 */}
+              {/* Passo 5 */}
+              <div className="relative flex items-center">
+                <div className="flex-1 flex justify-end pr-8">
+                  <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border-2 border-indigo-200 dark:border-indigo-800 hover:shadow-xl transition-shadow max-w-md w-full">
+                    <div className="flex items-center gap-3 mb-3">
+                      <Clock className="w-5 h-5 text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
+                      <p className="text-gray-900 dark:text-slate-100 font-medium">IA oferece 3 horários disponíveis</p>
+                    </div>
+                    <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-lg p-3 border border-indigo-200 dark:border-indigo-800">
+                      <p className="text-gray-700 dark:text-slate-300 text-sm italic mb-2">
                         "Oi Maria! Você foi convocada para entrevista! Escolha um horário:"
                       </p>
-                      <p className="text-gray-700 text-xs">
+                      <p className="text-gray-700 dark:text-slate-300 text-xs">
                         A) Segunda, 15/10 às 14h<br/>
                         B) Terça, 16/10 às 10h<br/>
                         C) Terça, 16/10 às 16h
@@ -168,48 +166,53 @@ export function RecrutamentoAutomatizado() {
                     </div>
                   </div>
                 </div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-indigo-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  5
+                </div>
+                <div className="flex-1"></div>
               </div>
 
-              {/* Passo 6 - ESQUERDA */}
+              {/* Passo 6 (conectado ao 5, mesmo lado ESQUERDA) */}
               <div className="relative flex items-center">
                 <div className="flex-1 flex justify-end pr-8">
-                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-indigo-200 hover:shadow-xl transition-shadow max-w-md w-full">
+                  <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border-2 border-indigo-200 dark:border-indigo-800 hover:shadow-xl transition-shadow max-w-md w-full">
                     <div className="flex items-center gap-3">
-                      <MousePointerClick className="w-5 h-5 text-indigo-600 flex-shrink-0" />
-                      <p className="text-gray-800 font-medium">Candidato escolhe</p>
+                      <MousePointerClick className="w-5 h-5 text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
+                      <p className="text-gray-900 dark:text-slate-100 font-medium">Candidato escolhe</p>
                     </div>
                   </div>
                 </div>
                 <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-indigo-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
                   6
                 </div>
-                <div className="flex-1 pl-8"></div>
+                <div className="flex-1"></div>
               </div>
 
-              {/* Decisão Horário - CENTRO (NOVO) */}
+              {/* DECISÃO 2 - CENTRO */}
               <div className="relative flex items-center justify-center">
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 shadow-2xl border-4 border-indigo-300 max-w-lg">
-                  <p className="text-center text-indigo-900 font-bold text-base mb-3">⚡ NEGOCIAÇÃO</p>
-                  <p className="text-center text-gray-700 text-sm">
+                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-6 shadow-2xl border-4 border-indigo-300 dark:border-indigo-700 max-w-lg">
+                  <p className="text-center text-indigo-900 dark:text-indigo-100 font-bold text-base mb-3">⚡ NEGOCIAÇÃO</p>
+                  <p className="text-center text-gray-700 dark:text-slate-300 text-sm">
                     Se não aceita as opções: IA negocia novos horários ou candidato desiste
                   </p>
                 </div>
               </div>
 
-              {/* Passo 7 - DIREITA */}
+              {/* GRUPO 5 - DIREITA: 7 → 8 */}
+              {/* Passo 7 */}
               <div className="relative flex items-center">
-                <div className="flex-1 text-right pr-8"></div>
+                <div className="flex-1"></div>
                 <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
                   7
                 </div>
-                <div className="flex-1 pl-8 md:pl-8">
-                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-green-200 hover:shadow-xl transition-shadow max-w-md">
+                <div className="flex-1 pl-8">
+                  <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border-2 border-green-200 dark:border-green-800 hover:shadow-xl transition-shadow max-w-md">
                     <div className="flex items-center gap-3 mb-3">
-                      <FileCheck className="w-5 h-5 text-green-600 flex-shrink-0" />
-                      <p className="text-gray-800 font-medium">Confirmação com instruções detalhadas</p>
+                      <FileCheck className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" />
+                      <p className="text-gray-900 dark:text-slate-100 font-medium">Confirmação com instruções detalhadas</p>
                     </div>
-                    <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                      <p className="text-gray-700 text-sm italic">
+                    <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3 border border-green-200 dark:border-green-800">
+                      <p className="text-gray-700 dark:text-slate-300 text-sm italic">
                         "Oi Maria! Confirmada sua entrevista:<br/>
                         Data: Segunda, 15/10 às 14h<br/>
                         Local: Rua Dr. Constantino Paleta, 229<br/>
@@ -221,57 +224,57 @@ export function RecrutamentoAutomatizado() {
                 </div>
               </div>
 
-              {/* Passo 8 - ESQUERDA */}
+              {/* Passo 8 (conectado ao 7, mesmo lado DIREITA) */}
               <div className="relative flex items-center">
-                <div className="flex-1 flex justify-end pr-8">
-                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-green-200 hover:shadow-xl transition-shadow max-w-md w-full">
-                    <div className="flex items-center gap-3">
-                      <Bell className="w-5 h-5 text-green-600 flex-shrink-0" />
-                      <p className="text-gray-800 font-medium">4 lembretes automáticos</p>
-                    </div>
-                  </div>
-                </div>
+                <div className="flex-1"></div>
                 <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
                   8
                 </div>
-                <div className="flex-1 pl-8"></div>
-              </div>
-
-              {/* Passo 9 - DIREITA */}
-              <div className="relative flex items-center">
-                <div className="flex-1 text-right pr-8"></div>
-                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-teal-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
-                  9
-                </div>
-                <div className="flex-1 pl-8 md:pl-8">
-                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-teal-200 hover:shadow-xl transition-shadow">
+                <div className="flex-1 pl-8">
+                  <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border-2 border-green-200 dark:border-green-800 hover:shadow-xl transition-shadow max-w-md">
                     <div className="flex items-center gap-3">
-                      <Users className="w-5 h-5 text-teal-600 flex-shrink-0" />
-                      <p className="text-gray-800 font-medium">Equipe conduz entrevista e registra resultado</p>
+                      <Bell className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" />
+                      <p className="text-gray-900 dark:text-slate-100 font-medium">4 lembretes automáticos</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Passo 10 - ESQUERDA */}
+              {/* GRUPO 6 - ESQUERDA: 9 */}
               <div className="relative flex items-center">
                 <div className="flex-1 flex justify-end pr-8">
-                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-teal-200 hover:shadow-xl transition-shadow max-w-md w-full">
-                    <div className="flex items-center gap-3 mb-3">
-                      <Mail className="w-5 h-5 text-teal-600 flex-shrink-0" />
-                      <p className="text-gray-800 font-medium">Sistema notifica candidato do resultado</p>
+                  <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border-2 border-teal-200 dark:border-teal-800 hover:shadow-xl transition-shadow max-w-md w-full">
+                    <div className="flex items-center gap-3">
+                      <Users className="w-5 h-5 text-teal-600 dark:text-teal-400 flex-shrink-0" />
+                      <p className="text-gray-900 dark:text-slate-100 font-medium">Equipe conduz entrevista e registra resultado</p>
                     </div>
-                    <div className="bg-teal-50 rounded-lg p-3 border border-teal-200">
-                      <p className="text-gray-700 text-sm italic">
+                  </div>
+                </div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-teal-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  9
+                </div>
+                <div className="flex-1"></div>
+              </div>
+
+              {/* GRUPO 7 - DIREITA: 10 */}
+              <div className="relative flex items-center">
+                <div className="flex-1"></div>
+                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-teal-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
+                  10
+                </div>
+                <div className="flex-1 pl-8">
+                  <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border-2 border-teal-200 dark:border-teal-800 hover:shadow-xl transition-shadow max-w-md">
+                    <div className="flex items-center gap-3 mb-3">
+                      <Mail className="w-5 h-5 text-teal-600 dark:text-teal-400 flex-shrink-0" />
+                      <p className="text-gray-900 dark:text-slate-100 font-medium">Sistema notifica candidato do resultado</p>
+                    </div>
+                    <div className="bg-teal-50 dark:bg-teal-900/20 rounded-lg p-3 border border-teal-200 dark:border-teal-800">
+                      <p className="text-gray-700 dark:text-slate-300 text-sm italic">
                         "Parabéns Maria! Você foi aprovada! Próximos passos: [instruções sobre documentação e admissão]"
                       </p>
                     </div>
                   </div>
                 </div>
-                <div className="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-teal-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg z-10 hidden md:flex">
-                  10
-                </div>
-                <div className="flex-1 pl-8"></div>
               </div>
             </div>
           </div>

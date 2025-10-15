@@ -11,9 +11,9 @@ interface SectionProps {
 
 export function Section({ id, title, subtitle, children, background = 'white', className = '' }: SectionProps) {
   const bgClasses = {
-    white: 'bg-white',
-    gray: 'bg-gray-50',
-    gradient: 'bg-gradient-to-br from-purple-50 via-white to-indigo-50'
+    white: 'bg-white dark:bg-slate-900',
+    gray: 'bg-gray-50 dark:bg-slate-800',
+    gradient: 'bg-gradient-to-br from-purple-50 via-white to-indigo-50 dark:from-slate-800 dark:via-slate-900 dark:to-slate-800'
   }
 
   return (
@@ -22,12 +22,12 @@ export function Section({ id, title, subtitle, children, background = 'white', c
         {(title || subtitle) && (
           <div className="text-center mb-16">
             {subtitle && (
-              <p className="text-primary text-sm font-semibold uppercase tracking-wider mb-4">
+              <p className="text-primary dark:text-primary-light text-sm font-semibold uppercase tracking-wider mb-4">
                 {subtitle}
               </p>
             )}
             {title && (
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-slate-100 mb-4">
                 {title}
               </h2>
             )}
