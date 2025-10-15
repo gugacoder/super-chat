@@ -17,7 +17,7 @@ export interface QueryParams {
 }
 
 /**
- * Generic API client for CRUD operations on any collection
+ * Generic API client for CRUD operations using /api/query (MongoDB Query Proxy)
  */
 export const api = {
   /**
@@ -27,50 +27,122 @@ export const api = {
     collection: string,
     params?: QueryParams
   ): Promise<PaginatedResponse<T>> {
-    const queryString = new URLSearchParams(
-      params as Record<string, string>
-    ).toString();
-    const url = `${API_BASE}/collections/${collection}${queryString ? `?${queryString}` : ''}`;
+    const page = params?.page || 1;
+    const limit = params?.limit || 50;
+    const search = params?.search || '';
 
-    const response = await fetch(url);
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch ${collection}: ${response.statusText}`);
+    // Construir filtro de busca se necessário
+    const filter: any = {};
+    if (search) {
+      filter.$or = [
+        { nome: { $regex: search, $options: 'i' } },
+        { email: { $regex: search, $options: 'i' } },
+        { telefone: { $regex: search, $options: 'i' } }
+      ];
     }
 
-    return response.json();
+    // Executar query usando /api/query
+    const response = await fetch(`${API_BASE}/query`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        collection,
+        command: {
+          find: filter,
+          limit,
+          skip: (page - 1) * limit,
+          sort: { _id: -1 } // Mais recentes primeiro
+        }
+      })
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || `Failed to fetch ${collection}`);
+    }
+
+    const result = await response.json();
+
+    // Buscar total de documentos para paginação
+    const countResponse = await fetch(`${API_BASE}/query`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        collection,
+        command: {
+          countDocuments: filter
+        }
+      })
+    });
+
+    const countResult = await countResponse.json();
+    const total = countResult.data || 0;
+
+    return {
+      data: result.data || [],
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit)
+      }
+    };
   },
 
   /**
    * Get a single document by ID
    */
   async getById<T = any>(collection: string, id: string): Promise<T> {
-    const response = await fetch(`${API_BASE}/collections/${collection}/${id}`);
+    const response = await fetch(`${API_BASE}/query`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        collection,
+        command: {
+          findOne: { _id: id }
+        }
+      })
+    });
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch document: ${response.statusText}`);
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to fetch document');
     }
 
-    return response.json();
+    const result = await response.json();
+    return result.data;
   },
 
   /**
    * Create a new document
    */
   async create<T = any>(collection: string, data: Partial<T>): Promise<T> {
-    const response = await fetch(`${API_BASE}/collections/${collection}`, {
+    const response = await fetch(`${API_BASE}/query`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        collection,
+        command: {
+          insertOne: data
+        }
+      })
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to create document: ${response.statusText}`);
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to create document');
     }
 
-    return response.json();
+    const result = await response.json();
+    return result.data;
   },
 
   /**
@@ -81,31 +153,51 @@ export const api = {
     id: string,
     data: Partial<T>
   ): Promise<T> {
-    const response = await fetch(`${API_BASE}/collections/${collection}/${id}`, {
-      method: 'PUT',
+    const response = await fetch(`${API_BASE}/query`, {
+      method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        collection,
+        command: {
+          updateOne: {
+            filter: { _id: id },
+            update: { $set: data }
+          }
+        }
+      })
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to update document: ${response.statusText}`);
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to update document');
     }
 
-    return response.json();
+    const result = await response.json();
+    return result.data;
   },
 
   /**
    * Delete a document
    */
   async delete(collection: string, id: string): Promise<void> {
-    const response = await fetch(`${API_BASE}/collections/${collection}/${id}`, {
-      method: 'DELETE',
+    const response = await fetch(`${API_BASE}/query`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        collection,
+        command: {
+          deleteOne: { _id: id }
+        }
+      })
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to delete document: ${response.statusText}`);
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to delete document');
     }
   },
 
