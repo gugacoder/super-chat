@@ -16,9 +16,9 @@ export function ChatHistory({ messages, isLoading }: ChatHistoryProps) {
   const scrollRef = useAutoScroll(messages.length + (isLoading ? 1 : 0))
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-2 bg-gradient-to-b from-gray-50 to-white dark:from-slate-900 dark:to-slate-800">
+    <div className="p-6 space-y-2 min-h-full bg-gradient-to-b from-gray-50 to-white dark:from-slate-900 dark:to-slate-800">
       {messages.length === 0 && !isLoading && (
-        <div className="flex items-center justify-center h-full">
+        <div className="flex items-center justify-center min-h-[400px]">
           <div className="text-center max-w-md">
             <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-primary/20 to-primary/10 dark:from-primary-light/20 dark:to-primary-light/10 rounded-full flex items-center justify-center">
               <svg className="w-8 h-8 text-primary dark:text-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">

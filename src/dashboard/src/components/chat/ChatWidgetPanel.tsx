@@ -1,11 +1,13 @@
-import { Bot, X, Maximize2 } from 'lucide-react'
+import { Bot, X, Maximize2, RefreshCw } from 'lucide-react'
 import { ChatHistory } from './ChatHistory'
 import { ChatInput } from './ChatInput'
 import { Message } from '@/types/chat'
+import { useState } from 'react'
 
 /**
  * Painel expandido do Chat Widget
  * Exibe histórico de mensagens e input em formato compacto
+ * Suporta botão "Novo Chat" para reiniciar sessão
  */
 
 interface ChatWidgetPanelProps {
@@ -13,16 +15,35 @@ interface ChatWidgetPanelProps {
   isLoading: boolean
   onSend: (content: string) => Promise<void>
   onMinimize: () => void
+  onNewChat?: () => void
 }
 
 export function ChatWidgetPanel({
   messages,
   isLoading,
   onSend,
-  onMinimize
+  onMinimize,
+  onNewChat
 }: ChatWidgetPanelProps) {
+  const [isConfirmingNewChat, setIsConfirmingNewChat] = useState(false)
+
   const handleOpenFullScreen = () => {
     window.location.href = '/dashboard/chat'
+  }
+
+  const handleNewChat = () => {
+    // Se já tem mensagens, pedir confirmação
+    if (messages.length > 1 && !isConfirmingNewChat) {
+      setIsConfirmingNewChat(true)
+      setTimeout(() => setIsConfirmingNewChat(false), 3000) // Reset após 3s
+      return
+    }
+
+    // Executar novo chat
+    if (onNewChat) {
+      onNewChat()
+      setIsConfirmingNewChat(false)
+    }
   }
 
   return (
@@ -57,6 +78,25 @@ export function ChatWidgetPanel({
         </div>
 
         <div className="flex items-center gap-1">
+          {/* Botão Novo Chat */}
+          {onNewChat && messages.length > 1 && (
+            <button
+              onClick={handleNewChat}
+              className={`
+                p-2 rounded transition-colors
+                focus:outline-none focus:ring-2 focus:ring-white/50
+                ${isConfirmingNewChat
+                  ? 'bg-red-600 hover:bg-red-700 animate-pulse'
+                  : 'hover:bg-blue-700 dark:hover:bg-blue-600'
+                }
+              `}
+              title={isConfirmingNewChat ? 'Clique novamente para confirmar' : 'Novo Chat'}
+              aria-label="Iniciar novo chat"
+            >
+              <RefreshCw className={`w-4 h-4 ${isConfirmingNewChat ? 'animate-spin' : ''}`} />
+            </button>
+          )}
+
           {/* Botão para abrir em tela cheia */}
           <button
             onClick={handleOpenFullScreen}

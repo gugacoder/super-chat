@@ -16,7 +16,7 @@ import { useChatWidget } from '@/hooks/useChatWidget'
  */
 
 export function ChatWidget() {
-  const { messages, isLoading, sendMessage, unreadInsightsCount, markInsightsAsRead } = useChat()
+  const { messages, isLoading, sendMessage, startNewChat, unreadInsightsCount, markInsightsAsRead } = useChat()
   const { isMinimized, setIsMinimized } = useChatWidget()
   const [isMobile, setIsMobile] = useState(false)
 
@@ -62,6 +62,7 @@ export function ChatWidget() {
           isLoading={isLoading}
           onSend={sendMessage}
           onMinimize={() => setIsMinimized(true)}
+          onNewChat={startNewChat}
         />
       )}
     </div>

@@ -58,9 +58,11 @@ export function ChatMessage({ message }: ChatMessageProps) {
             }}
             components={{
               // Code blocks - detectar language-mermaid
-              code({ node, inline, className, children, ...props }) {
+              code(props) {
+                const { node, className, children, ...rest } = props
                 const match = /language-(\w+)/.exec(className || '')
                 const language = match ? match[1] : ''
+                const inline = !className
 
                 // Renderizar Mermaid se for code block com language-mermaid
                 if (!inline && language === 'mermaid') {
@@ -71,7 +73,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
                 return (
                   <code
                     className={`${className || ''} ${isUser ? 'text-white bg-white/20' : 'bg-gray-200 dark:bg-slate-700'} px-1 rounded`}
-                    {...props}
+                    {...rest}
                   >
                     {children}
                   </code>
