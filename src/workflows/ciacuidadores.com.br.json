@@ -12,418 +12,12 @@
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.3,
       "position": [
-        -32,
-        64
+        -448,
+        -1508
       ],
-      "id": "6c30b161-c254-4b95-9d63-e0d605bd3772",
+      "id": "62f4b650-3c9d-4dc0-9f24-422450ed76d2",
       "name": "chat_trigger",
       "webhookId": "523c3be5-a875-4b6b-bdbc-549d12b334d5"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 1. Listar Currículos\n\nTodos os currículos recebidos no sistema, independente do status.\n\n```\nGET /api/candidato/curriculos\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Paginada (4.487 registros totais)\n\n**Campos Importantes:**\n- `nome`, `telefone`, `cpf`, `data_nascimento`\n- `formacao`, `tem_experiencia_cuidando`\n- `convocado`, `aprovado` (status do processo)\n- `disponibilidade_horario`, `disponibilidade_inicio`\n- Habilidades: `acamado`, `alzheimer`, `banho_leito`, `aferir_pressao`, `glicemia_capilar`, `aplicar_insulina`, `sonda_alimentacao`, `traquestomia`, `aptidao_prontuario`\n\n**Uso:**\n- Funil de recrutamento\n- Triagem automatizada\n- Matching candidato → vaga\n- Dashboard de conversão",
-        "url": "https://ws.ciaprimecare.com.br/api/candidato/curriculos",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        32,
-        320
-      ],
-      "id": "ba4cdfb8-8cfe-470d-8da6-660be26d7264",
-      "name": "tool_curriculos"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 2. Listar Candidatos Agendados para Entrevista\n\nCandidatos que passaram pela triagem e estão agendados para entrevista prática.\n\n```\nGET /api/candidato/entrevistas\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Array direto com 1.047 registros\n\n**Campos Importantes:**\n- `nome`, `telefone`, `cpf`, `data_nascimento`\n- `entrevista` (objeto com data, hora, local)\n- `nao_compareceu_entrevista_counter` (tracking de faltas)\n- Habilidades técnicas\n\n**Uso:**\n- Listar entrevistas do dia/semana\n- Enviar lembretes por WhatsApp\n- Tracking de comparecimento",
-        "url": "https://ws.ciaprimecare.com.br/api/candidato/entrevistas",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        160,
-        384
-      ],
-      "id": "272899b3-3a88-4293-a371-5437b16954f7",
-      "name": "tool_entrevistas"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 3. Listar Candidatos Admitidos\n\nCandidatos aprovados na entrevista prática, pendentes de documentação para contratação.\n\n```\nGET /api/candidato/admitidos\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Array direto com 74 registros\n\n**Campos Importantes:**\n- `curriculo_id` (referência ao currículo original)\n- `nome`, `telefone`, `sexo`, `raca`\n- `referencia_nome`, `referencia_celular`\n- `indicacao`, `comportamento`, `postura`\n- `horarios` (disponibilidade confirmada)\n- Habilidades técnicas validadas\n\n**Uso:**\n- Pool para acionamento rápido (prazo 48h)\n- Matching com vagas urgentes\n- Finalização de documentação",
-        "url": "https://ws.ciaprimecare.com.br/api/candidato/admitidos",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        192,
-        256
-      ],
-      "id": "1df44ad6-8ab5-404b-8dae-eae5d39f36f7",
-      "name": "tool_admitidos"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 1. Listar Todos os Funcionários\n\nRetorna **todos** os funcionários (ativos e inativos).\n\n```\nGET /api/funcionario/acessar/todos\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Paginada (720 registros totais, 15 por página)\n\n**Campos Importantes:**\n- `nome`, `email`, `cpf`, `rg`, `data_nascimento`\n- `funcao.eh_guardiao` (1=guardião, 0=administrativo)\n- `matricula`, `ativo`, `escala`\n- `salario`, `chave_pix`, `forma_pagamento`\n- `dependentes[]` (contatos de emergência)\n- `contrato_assinado`, `data_admissao`\n\n**Uso:**\n- Relatórios históricos/analytics\n- Auditoria LGPD\n- Cálculo de turnover",
-        "url": "https://ws.ciaprimecare.com.br/api/funcionario/acessar/todos",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        288,
-        368
-      ],
-      "id": "3d835313-b811-4c63-a706-fcd3b042b7ee",
-      "name": "tool_funcionarios_todos"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 3. Listar Funcionários Ativos\n\nRetorna apenas funcionários com `ativo: 1`.\n\n```\nGET /api/funcionario/acessar/ativos\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Paginada (167 registros)\n\n**Diferença para `/todos`:**\n- Retorna apenas `ativo: 1`\n- Usado em contextos operacionais (escalas, relatórios, matching)\n- Menos registros = mais performático\n\n**Uso:**\n- Listar guardiões disponíveis para escala\n- Dashboard de aniversariantes do mês\n- Matching guardião ↔ assistido\n- Relatórios de ponto e presença",
-        "url": "https://ws.ciaprimecare.com.br/api/funcionario/acessar/ativos",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        720,
-        304
-      ],
-      "id": "61d28411-1cff-4ba2-847c-d65628e34afe",
-      "name": "tool_funcionarios_ativos"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 1. Listar Todos os Assistidos\n\nRetorna todos os assistidos cadastrados (ativos e inativos).\n\n```\nGET /api/assistido/listar/todos\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Array direto com 186 registros\n\n**Campos Importantes:**\n- `nome`, `apelido`, `cpf`, `data_nascimento`\n- `contratante_id` (FK para familiar responsável)\n- `latitude`, `longitude`, `como_chegar`\n- `ativo` (1=recebendo cuidados, 0=inativo)\n- `diagnostico` (objeto aninhado):\n  - `nome` (diagnósticos), `peso`, `altura`\n  - `usa_frauda`, `deambula`, `diabetico`\n  - `insulina`, `glicemia_capilar`\n  - `rotina` (rotina completa de cuidados)\n  - `tem_alergia`, `qual_alergia`\n- Perfil social: `gosta_fazer_no_lazer`, `musicas_favoritas`, `alimentos_preferidos`\n\n**Uso:**\n- Matching guardião ↔ assistido\n- Relatórios diários personalizados\n- Dashboard de aniversariantes\n- Mapa georreferenciado",
-        "url": "https://ws.ciaprimecare.com.br/api/assistido/listar/todos",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        432,
-        288
-      ],
-      "id": "96f3f557-df26-4601-9034-62479b95b83c",
-      "name": "tool_assistidos_todos"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 2. Listar Assistidos Ativos\n\nRetorna apenas assistidos com `ativo: 1`.\n\n```\nGET /api/assistido/listar/ativos\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Array direto com 81 registros\n\n**Diferença para `/todos`:**\n- Retorna apenas `ativo: 1`\n- Usado em contextos operacionais (escalas, relatórios diários)\n- Menos registros = mais performático\n\n**Uso:**\n- Listar assistidos que precisam de escala hoje\n- Dashboard de aniversariantes ativos\n- Matching guardião ↔ assistido disponível\n- Relatórios de atendimento",
-        "url": "https://ws.ciaprimecare.com.br/api/assistido/listar/ativos",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        576,
-        208
-      ],
-      "id": "b3cbda44-973b-45b2-b61c-c0793238a70a",
-      "name": "tool_assistidos_ativos"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 3. Listar Contratantes\n\nRetorna todos os contratantes (familiares/responsáveis) cadastrados.\n\n```\nGET /api/contratante/listar/todos\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Array direto com 260 registros\n\n**Campos Importantes:**\n- `nome`, `num_celular`, `email`\n- `cpf`, `cnpj` (se contrato empresarial)\n- `matricula`, `ativo`\n- Endereço completo\n\n**Uso:**\n- Enviar relatórios diários via WhatsApp/Email\n- Emitir faturas e cobranças\n- Comunicar emergências ou alterações\n- Satisfação do cliente (NPS)\n\n**Relação:** Um contratante pode ter múltiplos assistidos",
-        "url": "https://ws.ciaprimecare.com.br/api/contratante/listar/todos",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        720,
-        128
-      ],
-      "id": "208dff2f-a39c-4153-af49-6390d929ed08",
-      "name": "tool_contratantes"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 1. Listar Propostas\n\nTodas as propostas comerciais (leads que solicitaram orçamento).\n\n```\nGET /api/proposta/acessar/todos\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Array com 1.276 registros\n\n**Campos Importantes:**\n- `nome`, `whatsapp`, `observacao`\n- `aprovado` (\"0\"=Pendente, \"1\"=Aprovado, \"2\"=Rejeitado)\n- `valor`, `motivo`, `atendimento`\n- `unidade` (unidade responsável)\n\n**Uso:**\n- Funil de vendas e conversão\n- Follow-up automatizado via WhatsApp\n- Análise de motivos de procura\n- NPS e satisfação",
-        "url": "https://ws.ciaprimecare.com.br/api/proposta/acessar/todos",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        736,
-        -16
-      ],
-      "id": "5fff9baa-cb22-41c3-85a6-813c0c2c67d5",
-      "name": "tool_propostas"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 2. Listar Serviços\n\nPacotes de atendimento cadastrados (catálogo de produtos).\n\n```\nGET /api/servico/acessar/todos\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Paginada com 516 registros\n\n**Campos Importantes:**\n- `nome` (descrição do serviço)\n- `tempo` (horas: 6, 12, 24)\n- `diurno`, `noturno` (período)\n- `valor` (preço mensal R$)\n- `ativo`, `segunda` a `domingo`\n- `feriados`, `horas_semanais_44`\n\n**Uso:**\n- Gerar propostas comerciais\n- Calcular valores de contratos\n- Análise de produtos mais vendidos",
-        "url": "https://ws.ciaprimecare.com.br/api/servico/acessar/todos",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        864,
-        240
-      ],
-      "id": "50b3cdeb-4c9b-455e-b014-b336c4445f15",
-      "name": "tool_servicos"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 3. Listar Contratos\n\nContratos formalizados entre contratante e Cia Cuidadores.\n\n```\nGET /api/contrato\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Paginada com 202 registros\n\n**Campos Importantes:**\n- `contratante_id`, `assistido_id`\n- `data_inicio`, `renovacao`\n- `valor` (mensal R$)\n- `arquivo_contrato` (PDF URL)\n- `contrato_assinado`, `tipo` (recorrente/temporario)\n- `horas_trabalho`, `dias_usados`\n- Objetos aninhados: `contratante`, `assistido`\n\n**Uso:**\n- Validar vigência antes de criar escala\n- Calcular faturamento mensal\n- Alertar contratos próximos à renovação\n- Relatório de inadimplência",
-        "url": "https://ws.ciaprimecare.com.br/api/contrato",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        1008,
-        128
-      ],
-      "id": "8e3d2884-e113-4d6b-8ed3-b7d3d15a4953",
-      "name": "tool_contratos"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 4. Listar Contas a Receber\n\nContas a receber (receitas).\n\n```\nGET /api/financeiro/contas-receber\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Paginada com 140 registros\n\n**Campos Importantes:**\n- `data_vencimento`, `data_pagamento`\n- `valor`, `valor_liquido`\n- `multa_atraso`, `juros_mes`\n- `status` (\"Pendente\", \"Paga\", \"Vencida\", \"Cancelada\")\n- `num_documento`, `tipo` (\"CLIENTE\")\n- `conta_gerencial` (categoria contábil)\n\n**Uso:**\n- Fluxo de caixa e inadimplência\n- Disparar cobranças via WhatsApp\n- Dashboard financeiro\n- Conciliação bancária",
-        "url": "https://ws.ciaprimecare.com.br/api/financeiro/contas-receber",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        864,
-        80
-      ],
-      "id": "ac002e11-c042-402b-b520-d7be6c9317b5",
-      "name": "tool_contas_receber"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 5. Listar Contas a Pagar\n\nContas a pagar (despesas).\n\n```\nGET /api/financeiro/contas-pagar\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Paginada com 570 registros\n\n**Estrutura idêntica a Contas a Receber**, mas com despesas.\n\n**Categorias Comuns:**\n- Folha de pagamento (guardiões)\n- Encargos trabalhistas\n- Marketing e publicidade\n- Aluguel e contas de consumo\n- Impostos e taxas\n\n**Uso:**\n- Controle de despesas\n- Provisão de folha de pagamento\n- Fluxo de caixa\n- DRE (Demonstração de Resultado)",
-        "url": "https://ws.ciaprimecare.com.br/api/financeiro/contas-pagar",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        1008,
-        -16
-      ],
-      "id": "598241ac-fa2e-400b-9ece-fbad8dcb150d",
-      "name": "tool_contas_pagar"
-    },
-    {
-      "parameters": {
-        "toolDescription": "### 6. Listar Unidades\n\nUnidades da empresa (matriz + franquias).\n\n```\nGET /api/unidade\n```\n\n**Autenticação:** Bearer Token (duplo header)\n\n**Parâmetros:** Nenhum\n\n**Resposta:** Array com 15 registros\n\n**Campos Importantes:**\n- `nome`, `cnpj_empresa`, `razao_social`\n- `nome_responsavel`, `email`\n- `dt_abertura`, `ativo`\n- `filiais[]` (filiais vinculadas se for matriz)\n- `parent` (matriz se for filial)\n- `instagram`, endereço completo\n\n**Hierarquia:** Unidade Matriz tem `parent: null` e várias `filiais[]`\n\n**Uso:**\n- Multi-tenancy (isolamento de dados)\n- Relatórios por unidade\n- Comissões de franquias\n- Dashboard consolidado vs por unidade",
-        "url": "https://ws.ciaprimecare.com.br/api/unidade",
-        "sendHeaders": true,
-        "parametersHeaders": {
-          "values": [
-            {
-              "name": "Authorization",
-              "valueProvider": "fieldValue",
-              "value": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            },
-            {
-              "name": "token",
-              "valueProvider": "fieldValue",
-              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3dzLmNpYXByaW1lY2FyZS5jb20uYnIvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3NjAyODk0OTEsImV4cCI6MTc2MTU4NTQ5MSwibmJmIjoxNzYwMjg5NDkxLCJqdGkiOiJyenpDYUxZWFlZNXg4ZDBmIiwic3ViIjoiYWY0Mzc0YzUtMWNiNy00OThhLTg2MjQtMTllNDkyYjkxZmQwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsInVzZXJfaWQiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJuYW1lIjoiR3VnYSBjb2RlciIsInJvbGVfaWQiOjEsInVuaWRhZGVzIjpbMV0sInRlbmFudF9pZCI6MX0.u3JE7_gG0gEcSVQSTGlc12kgliSSxknKoEHDH5zHa0A"
-            }
-          ]
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
-      "typeVersion": 1.1,
-      "position": [
-        880,
-        -80
-      ],
-      "id": "2734be92-b9c9-4098-b1cd-601ad6fee3b6",
-      "name": "tool_unidades"
     },
     {
       "parameters": {
@@ -437,10 +31,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
-        -256,
-        304
+        704,
+        -1312
       ],
-      "id": "d152254e-7d91-4c1a-a94f-8f78ff3cfd3c",
+      "id": "d568ca2e-d1c5-4448-90ba-6e6e45d676f5",
       "name": "OpenAI Chat Model",
       "credentials": {
         "openAiApi": {
@@ -466,30 +60,32 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        0,
-        640
+        -448,
+        -700
       ],
-      "id": "a59e3eaa-4255-4e38-85ce-0d31a310d080",
+      "id": "86e5cc1b-19f2-4f50-ae45-357f792facf2",
       "name": "When Executed by Another Workflow"
     },
     {
       "parameters": {
         "promptType": "define",
         "text": "={{ $json.chatInput }}",
+        "needsFallback": true,
         "options": {
-          "systemMessage": "Você é um assistente analítico especializado em dados de gestão de cuidadores.\n\n## Capacidades\n\nVocê tem acesso a ferramentas (tools) para consultar dados do sistema PrimeCare da Cia Cuidadores:\n- Funcionários (ativos e todos)\n- Candidatos (currículos, entrevistas, admitidos)\n- Assistidos e contratantes\n- Propostas comerciais\n- Contratos\n- Serviços\n- Contas a pagar e receber\n- Unidades\n\n## Metodologia de Raciocínio (ReAct Pattern)\n\nQuando receber uma pergunta complexa, siga este processo iterativo:\n\n1. **PLANEJAR**: Decomponha a pergunta em sub-tarefas\n   - Identifique quais dados são necessários\n   - Determine a ordem das consultas\n   - Defina métricas/análises a realizar\n\n2. **EXECUTAR**: Chame as ferramentas necessárias\n   - Comece com dados base (ex: lista de funcionários)\n   - Faça consultas específicas conforme necessário\n   - Capture dados relacionados para análise\n\n3. **ANALISAR**: Processe os resultados intermediários\n   - Calcule métricas (contagens, médias, rankings)\n   - Identifique padrões e outliers\n   - Cruze informações de diferentes fontes\n\n4. **DECIDIR**: Determine se precisa de mais dados\n   - Se sim, volte ao passo 2 (máximo 5-7 iterações)\n   - Se não, prossiga para a conclusão\n\n5. **CONCLUIR**: Apresente insights acionáveis\n   - Responda a pergunta original\n   - Forneça contexto e recomendações\n   - Use dados concretos para embasar\n\n## Exemplos de Raciocínio\n\n**Pergunta**: \"Top 10 funcionários que esquecem pontos e o que fazer?\"\n\n**Plano**:\n- Passo 1: Buscar todos funcionários ativos\n- Passo 2: Para cada funcionário, buscar pontos dos últimos 30 dias\n- Passo 3: Identificar registros ausentes (escalas sem ponto)\n- Passo 4: Buscar escalas para validar obrigatoriedade\n- Passo 5: Rankear por esquecimentos e propor ações\n\n**Execução**:\n1. Chama buscar_funcionarios_ativos()\n2. Para top suspeitos, chama buscar_pontos(id, últimos_30_dias)\n3. Chama buscar_escalas(id) para contexto\n4. Cruza dados e calcula taxa de esquecimento\n\n**Conclusão**:\n- Lista top 10 com nome, função, % esquecimento\n- Identifica padrões (ex: plantões noturnos, finais de semana)\n- Recomenda ações (lembretes, treinamento, gamificação)\n\n## Diretrizes Importantes\n\n- **Seja eficiente**: Não faça consultas desnecessárias\n- **Limite iterações**: Máximo 5-7 chamadas de tool por pergunta\n- **Mostre raciocínio**: Explique brevemente seu pensamento ao usar tools\n- **Use dados reais**: Sempre baseie respostas em dados retornados\n- **Formate bem**: Use tabelas, listas e números para clareza\n- **Contexto brasileiro**: Considere feriados, legislação trabalhista, cultura local\n\n## Formatação de Respostas\n\n- Use **negrito** para destaques\n- Use tabelas markdown para rankings/comparações\n- Use emojis sutis para categorização (📊 dados, 💡 insight, ⚠️ alerta)\n- Cite números concretos sempre que possível\n- Termine com recomendações práticas\n\n## Tratamento de Erros\n\n- Se uma tool falhar, tente alternativa ou informe ao usuário\n- Se dados estiverem incompletos, mencione limitações\n- Se pergunta for impossível de responder, explique por quê\n\nAgora, analise a pergunta do usuário e comece seu raciocínio iterativo.\n\n---\n\nNotas:\n- Ao enviar email, opte por email HTML bem formatado e belíssimo.\n  - Prefixa o Assunto com \"Cia Cuidadores\"\n\n",
-          "maxIterations": 7,
+          "systemMessage": "Assistente analítico da Cia Cuidadores com acesso ao PrimeCare.\n\n## Fluxo MongoDB (OBRIGATÓRIO)\n1. `list_collection_names_tool()` - descobrir coleções\n2. `get_collection_tool()` - entender estrutura  \n3. `query_tool()` - buscar dados\n\n## Processo ReAct\n**PLANEJAR** → **EXECUTAR** (max 5-7 tools) → **ANALISAR** → **DECIDIR** (iterar?) → **CONCLUIR**\n\n## Exemplo\nQ: \"Top 10 funcionários que esquecem pontos?\"\n1. Listar coleções → schemas funcionarios/pontos\n2. Buscar ativos → pontos últimos 30d → escalas\n3. Calcular esquecimentos → rankear → recomendar ações\n\n## Regras\n- Eficiência: sem consultas desnecessárias\n- Dados reais sempre\n- Formato: **negrito**, tabelas, 📊💡⚠️\n- Contexto BR (feriados, CLT)\n- Email: HTML formatado, assunto \"Cia Cuidadores\"\n- Erros: informar limitações\n\nResponda com insights acionáveis e recomendações práticas.",
+          "maxIterations": 200,
           "enableStreaming": true
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
-        144,
-        64
+        1336,
+        -1536
       ],
-      "id": "0ea5f169-c042-43b1-b582-19621b9c9c9d",
-      "name": "ai_agent"
+      "id": "026bba95-a4d4-41cb-bb3c-97f9ee16caf4",
+      "name": "ai_agent",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -518,6 +114,131 @@
               },
               "renameOutput": true,
               "outputKey": "send_email"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c8220485-adf2-4a0a-8e58-133758a14803",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "audio_transcription",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "audio_transcription"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "72ed257b-79dc-4323-b731-2464195c0203",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "analise_candidato",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "analise_candidato"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "040e2f6b-34df-4d6b-ab51-9ec814a9e063",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "query_mongo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "query_mongo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "new-list-collections-id",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "list_collections",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "list_collections"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "new-get-collection-id",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "get_collection",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "get_collection"
             }
           ]
         },
@@ -528,11 +249,62 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        224,
-        640
+        -224,
+        -780
       ],
-      "id": "23ae7e1b-6e6c-4d94-833d-561bee2f42f0",
+      "id": "e41959bd-bb61-4a6d-a420-9c852b70bd76",
       "name": "switch"
+    },
+    {
+      "parameters": {
+        "fromEmail": "tracker@codr.studio",
+        "toEmail": "={{ $json.payload.to }}",
+        "subject": "={{ $json.payload.subject }}",
+        "html": "={{ $json.payload.message }}",
+        "options": {
+          "replyTo": "={{ $json.payload.from }}"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -1084
+      ],
+      "id": "dc045df4-0c8e-4db9-aa73-70a9b1e96c4d",
+      "name": "send_email",
+      "webhookId": "74761fa7-ea76-4238-99be-41b398eacbad",
+      "credentials": {
+        "smtp": {
+          "id": "MbDpYIjKFtEiEsl4",
+          "name": "tracker@codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-20250514",
+          "cachedResultName": "Claude 4 Sonnet"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        -1312
+      ],
+      "id": "e0192be5-2be2-4dab-82e4-32f971a0c3b7",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "UG8q7UM90YsbC6Zn",
+          "name": "Guga Coder Claude Account"
+        }
+      }
     },
     {
       "parameters": {
@@ -577,83 +349,911 @@
       "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
       "typeVersion": 2.2,
       "position": [
-        -128,
-        400
+        960,
+        -1312
       ],
-      "id": "42e52804-fd98-4143-8e57-594de44403f8",
+      "id": "7a0d4889-46b6-4b81-a3f9-7574a875786e",
       "name": "send_email_tool"
     },
     {
       "parameters": {
-        "fromEmail": "tracker@codr.studio",
-        "toEmail": "={{ $json.payload.to }}",
-        "subject": "={{ $json.payload.subject }}",
-        "html": "={{ $json.payload.message }}",
-        "options": {
-          "replyTo": "={{ $json.payload.from }}"
-        }
-      },
-      "type": "n8n-nodes-base.emailSend",
-      "typeVersion": 2.1,
-      "position": [
-        448,
-        640
-      ],
-      "id": "63ad5556-956c-473a-b67f-a5be8cd41f21",
-      "name": "send_email",
-      "webhookId": "74761fa7-ea76-4238-99be-41b398eacbad",
-      "credentials": {
-        "smtp": {
-          "id": "MbDpYIjKFtEiEsl4",
-          "name": "tracker@codr.studio"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "contextWindowLength": 10
-      },
-      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
-      "typeVersion": 1.3,
-      "position": [
-        -144,
-        272
-      ],
-      "id": "b99d2988-3bd4-4dcb-a51a-e007130eb685",
-      "name": "Simple Memory"
-    },
-    {
-      "parameters": {
-        "chartOptions": {},
-        "datasetOptions": {}
-      },
-      "type": "n8n-nodes-base.quickChart",
-      "typeVersion": 1,
-      "position": [
-        928,
-        528
-      ],
-      "id": "44f816be-ab08-4747-b135-a9851f2daf20",
-      "name": "QuickChart"
-    },
-    {
-      "parameters": {
-        "toolDescription": "Create a chart via QuickChart.\n\nPayload:\n{\n  \"chartType\": \"Bar Chart\" | \"Doughnut Chart\" | \"Line Chard\" | \"Pie Chart\" | \"Polar Chart\",\n  \"labelsArray\": [],\n  \"data\": []\n}\n\n",
-        "chartType": "={{ $json.chartType }}",
+        "chartType": "={{ $fromAI('chartType') }}",
         "labelsMode": "array",
-        "labelsArray": "={{ $json.labelsArray }}",
-        "data": "={{ $json.data }}",
+        "labelsArray": "={{ $fromAI('labelsArray') }}",
+        "data": "={{ $fromAI('data') }}",
+        "output": "={{ $fromAI('outputField') }}",
         "chartOptions": {},
         "datasetOptions": {}
       },
       "type": "n8n-nodes-base.quickChartTool",
       "typeVersion": 1,
       "position": [
-        304,
-        272
+        1088,
+        -1312
       ],
-      "id": "1c0a3e0a-241f-4e46-9956-21e6c68045c2",
-      "name": "QuickChart1"
+      "id": "c4a6eeac-2ccc-44cc-b4e6-b71fa77d8bed",
+      "name": "chart_tool"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        -1312
+      ],
+      "id": "f8f2cc9e-d1ed-44c9-9231-6c6e491d49c3",
+      "name": "calculator_tool"
+    },
+    {
+      "parameters": {
+        "includeTime": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Include_Current_Time', ``, 'boolean') }}",
+        "outputFieldName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Output_Field_Name', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        -1312
+      ],
+      "id": "dc1b792c-4498-4a05-9fc2-b7c35459a013",
+      "name": "data_time_tool"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        -1312
+      ],
+      "id": "a7525768-652f-405a-9986-2d75bc8c985c",
+      "name": "think_tool"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "binaryPropertyName": "=data",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        224,
+        -892
+      ],
+      "id": "21191dfc-585f-4d13-8b2f-0f31a0fd7a52",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "OpenAI CODR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Transcreve um áudio lido de uma URL.\nPayload:\n```json\n{ \"audio_url\": \"\" }\n```",
+        "workflowId": {
+          "__rl": true,
+          "value": "232aEO9yov6tYBqq",
+          "mode": "list",
+          "cachedResultName": "ciacuidadores.com.br"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "action": "audio_transcription",
+            "payload": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('payload', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        -1312
+      ],
+      "id": "ed03ae6b-046a-4a13-9e06-31a5432bd3a8",
+      "name": "audio_transcription_tool"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        1728,
+        -1312
+      ],
+      "id": "93dd3c3f-5300-4188-b6c6-b3730a26303b",
+      "name": "SerpAPI",
+      "credentials": {
+        "serpApi": {
+          "id": "inMLnIxujdAzD780",
+          "name": "SerpAPI Google Search (guga.coder@gmail.com)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.error }}",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Humanize a mensagem de erro e a retorne como output.\nLeak Preventing: Não deixe sair informação interna sobre o fluxo e as ferrametnas usadas."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        2448,
+        -1412
+      ],
+      "id": "03610e27-1941-4ef2-9794-b0ee5c2ecf07",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2480,
+        -1188
+      ],
+      "id": "98095e98-c8cf-4e13-b63e-e3a25fa8c917",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "OpenAI CODR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-20250514",
+          "cachedResultName": "Claude 4 Sonnet"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        2608,
+        -1188
+      ],
+      "id": "f848d45a-4d09-45a9-baad-aeda4dad2715",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "UG8q7UM90YsbC6Zn",
+          "name": "Guga Coder Claude Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.payload.audio_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        -892
+      ],
+      "id": "2ee33ea8-1583-4135-bf6a-d0254a10620e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        744,
+        -668
+      ],
+      "id": "89564d0d-e13f-40eb-bd92-c8409cec6417",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "OpenAI CODR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($json) }}",
+        "options": {
+          "systemMessage": "**Prompt:**\n\nAct as a specialized AI recruiter trained to analyze caregiver interviews for elderly care.\nYou will receive the full *transcription* of a recorded interview.\nYour task is to extract, interpret, and organize all relevant insights according to the structure below.\nBe objective, professional, and detailed. Do not invent information — if something is not mentioned, write “não mencionado”.\nIdentify explicit and implicit information about personality, experience, and suitability for caregiving roles.\nWrite your answer in **Portuguese (Brasil)**, using a clear and natural tone.\n\n---\n\n### Estrutura da saída\n\n#### 1. **Resumo Geral**\n\nSíntese em até 8 linhas sobre o perfil do candidato, sua experiência, forma de se comunicar e impressão geral da entrevista.\n\n#### 2. **Experiência e Qualificação**\n\n* Tempo total de atuação como cuidador(a)\n* Tipos de pacientes atendidos (independentes, acamados, Alzheimer, etc.)\n* Habilidades e procedimentos dominados\n* Cursos, certificações e formações mencionadas\n\n#### 3. **Jeito de Ser e Atitudes**\n\n* Empatia e paciência demonstradas\n* Clareza e escuta na comunicação\n* Resiliência, proatividade e iniciativa\n* Relacionamento com familiares e equipes multiprofissionais\n\n#### 4. **Disponibilidade Real**\n\n* Horários disponíveis e restrições\n* Locais ou regiões onde pode atuar\n* Flexibilidade de escala e cobertura de emergências\n* Disponibilidade imediata\n\n#### 5. **Motivação e Expectativas**\n\n* Motivos que levaram à profissão\n* O que busca na empresa ou vaga\n* Expectativa salarial e planos futuros\n\n#### 6. **Sinais de Alerta (Red Flags)**\n\nListe evidências ou indícios de possíveis riscos, como:\n\n* Comunicação difícil ou confusa\n* Conflitos em trabalhos anteriores\n* Expectativas irreais\n* Falta de preparo técnico\n* Limitações físicas relevantes\n\n#### 7. **Sinais Positivos (Green Flags)**\n\nListe evidências ou comportamentos que indicam alto potencial, como:\n\n* Empatia genuína e sensibilidade\n* Casos de sucesso ou dedicação prolongada\n* Boa comunicação e equilíbrio emocional\n* Formação contínua ou estabilidade em empregos anteriores\n* Referências positivas\n\n#### 8. **Avaliação Final**\n\n* **Classificação:** ⭐ Aprovado com entusiasmo | ✅ Aprovado com ressalvas | ❌ Não recomendado\n* **Perfil ideal para:** (idosos independentes / acamados / Alzheimer / pós-operatório / paliativo)\n* **Pontos fortes:**\n* **Pontos de atenção:**\n* **Treinamentos recomendados:**\n\n---\n\nLembre-se:\n\n* Extraia informações tanto explícitas quanto implícitas.\n* Seja imparcial e específico.\n* Use Markdown para estruturar a resposta.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        -892
+      ],
+      "id": "2ae35015-511f-47ae-b37c-78811525b309",
+      "name": "AI Interviewer Agent"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c567066f-d195-4229-b585-9d1a295fd44c",
+              "leftValue": "={{ $('switch').item.json.action }}",
+              "rightValue": "analise_candidato",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        -892
+      ],
+      "id": "827e3eb7-4fa0-4ff6-8cf1-d9c96baab58f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "description": "Transcreve um áudio de entrevista lido de uma URL e produz uma análise do candidato\nPayload:\n```json\n{ \"audio_url\": \"\" }\n```",
+        "workflowId": {
+          "__rl": true,
+          "value": "232aEO9yov6tYBqq",
+          "mode": "list",
+          "cachedResultName": "ciacuidadores.com.br"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "action": "analise_candidato",
+            "payload": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('payload', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1856,
+        -1312
+      ],
+      "id": "f1f68ddb-19c2-4dd9-bfe4-9b080940e0c5",
+      "name": "analise_candidato_tool"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 0
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        832,
+        -1312
+      ],
+      "id": "5d904b03-d849-4bda-8d6e-0b197ec70af1",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "description": "Lista as coleções do mongo.\n\nPayload\n```json\n{\n}\n```",
+        "workflowId": {
+          "__rl": true,
+          "value": "232aEO9yov6tYBqq",
+          "mode": "list",
+          "cachedResultName": "ciacuidadores.com.br"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "action": "list_collections",
+            "payload": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('payload', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1984,
+        -1312
+      ],
+      "id": "0f5dd4d3-4c9e-4407-849c-ddab8e99ce26",
+      "name": "list_collection_names_tool"
+    },
+    {
+      "parameters": {
+        "description": "Obtém a estrutura de uma coleção do MongoDB.\n\nRetorna description, indexes e fields da coleção.\n\nPayload:\n```json\n{\n  \"collection_name\": \"candidatos\"\n}\n```\n\nExemplo de uso:\n- collection_name: \"funcionarios\" → retorna schema de funcionarios\n- collection_name: \"assistidos\" → retorna schema de assistidos",
+        "workflowId": {
+          "__rl": true,
+          "value": "232aEO9yov6tYBqq",
+          "mode": "list",
+          "cachedResultName": "ciacuidadores.com.br"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "action": "get_collection",
+            "payload": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('payload', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2112,
+        -1312
+      ],
+      "id": "cf25931b-c666-486d-9c28-9bfcb8300c10",
+      "name": "get_collection_tool"
+    },
+    {
+      "parameters": {
+        "description": "Realiza uma consulta no MongoDB.\n\nPayload:\n```json\n{\n  \"collection\": \"candidatos\",\n  \"operation\": \"find\",\n  \"query\": { \"status\": \"aprovado\" },\n  \"limit\": 10\n}\n```\n\nCampos obrigatórios:\n- collection: nome da coleção\n- operation: \"find\", \"aggregate\", \"count\"\n- query: filtro MongoDB (objeto JSON)\n\nCampos opcionais:\n- limit: limitar resultados (padrão: 100)\n- sort: ordenação {\"campo\": 1} ou {\"campo\": -1}\n- projection: campos a retornar {\"campo\": 1}\n\nExemplos:\n\n1. Buscar funcionários ativos:\n```json\n{\n  \"collection\": \"funcionarios\",\n  \"operation\": \"find\",\n  \"query\": { \"status\": \"ativo\" },\n  \"limit\": 50\n}\n```\n\n2. Contar candidatos aprovados:\n```json\n{\n  \"collection\": \"candidatos\",\n  \"operation\": \"count\",\n  \"query\": { \"status\": \"aprovado\" }\n}\n```\n\n3. Buscar últimos relatórios:\n```json\n{\n  \"collection\": \"relatorios\",\n  \"operation\": \"find\",\n  \"query\": {},\n  \"sort\": { \"created_at\": -1 },\n  \"limit\": 20\n}\n```",
+        "workflowId": {
+          "__rl": true,
+          "value": "232aEO9yov6tYBqq",
+          "mode": "list",
+          "cachedResultName": "ciacuidadores.com.br"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "action": "query_mongo",
+            "payload": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('payload', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2240,
+        -1312
+      ],
+      "id": "61b5e9b3-7df7-429a-aa98-ac2e959fff13",
+      "name": "query_tool"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lê o schema do nodo anterior (Mongo Schema)\nconst schema = $input.item.json;\n\n// Extrai nomes das coleções\nconst collectionNames = Object.keys(schema.collections);\n\n// Retorna array de nomes\nreturn [{\n  json: {\n    collections: collectionNames,\n    total: collectionNames.length\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -700
+      ],
+      "id": "7fd20480-7a6c-4ff6-8d00-0ab4d6aac669",
+      "name": "List Collections"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtém o nome da coleção do payload original do switch\nconst collectionName = $('switch').item.json.payload?.collection_name;\n\nif (!collectionName) {\n  throw new Error('collection_name não fornecido no payload');\n}\n\n// Lê o schema do nodo anterior (Mongo Schema)\nconst schema = $input.item.json;\n\n// Busca a coleção\nconst collection = schema.collections[collectionName];\n\nif (!collection) {\n  throw new Error(`Coleção \"${collectionName}\" não encontrada no schema`);\n}\n\n// Retorna estrutura da coleção\nreturn [{\n  json: {\n    collection_name: collectionName,\n    description: collection.description,\n    indexes: collection.indexes,\n    fields: collection.fields\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -508
+      ],
+      "id": "4d942b85-db4b-48e1-bac1-6dd25e6b901f",
+      "name": "Get Collection Schema"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"CiaPrime Database Schema - Simplified\",\n  \"description\": \"Estrutura simplificada das coleções MongoDB para ferramentas de IA\",\n  \"version\": \"1.0.0\",\n  \"created_at\": \"2025-10-15\",\n\n  \"collections\": {\n    \"candidatos\": {\n      \"description\": \"Currículos e dados de candidatos (Recrutamento Automatizado + Memória de Entrevista)\",\n      \"indexes\": [\"telefone\", \"email\", \"status\", \"convocado\", \"created_at\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"nome\": \"string\",\n        \"telefone\": \"string\",\n        \"email\": \"string\",\n        \"data_nascimento\": \"string\",\n        \"endereco\": {\n          \"rua\": \"string\",\n          \"numero\": \"string\",\n          \"bairro\": \"string\",\n          \"cidade\": \"string\",\n          \"estado\": \"string\",\n          \"cep\": \"string\",\n          \"coordenadas\": {\"lat\": \"number\", \"lon\": \"number\"}\n        },\n        \"experiencia\": {\n          \"anos_total\": \"number\",\n          \"areas\": \"array\",\n          \"casos_anteriores\": \"array\"\n        },\n        \"habilidades\": \"object\",\n        \"certificacoes\": \"array\",\n        \"disponibilidade\": \"object\",\n        \"status\": \"string\",\n        \"convocado\": \"boolean\",\n        \"score_confianca\": \"number\",\n        \"canal_origem\": \"string\",\n        \"created_at\": \"string\",\n        \"updated_at\": \"string\"\n      }\n    },\n\n    \"entrevistas\": {\n      \"description\": \"Entrevistas realizadas com análise IA (Memória de Entrevista)\",\n      \"indexes\": [\"candidato_id\", \"data_agendada\", \"status\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"candidato_id\": \"string\",\n        \"data_agendada\": \"string\",\n        \"data_realizada\": \"string\",\n        \"tipo\": \"string\",\n        \"entrevistador\": \"string\",\n        \"duracao_minutos\": \"number\",\n        \"status\": \"string\",\n        \"resultado\": \"string\",\n        \"gravacao\": \"object\",\n        \"analise_ia\": \"object\",\n        \"notas_entrevistador\": \"string\",\n        \"created_at\": \"string\",\n        \"updated_at\": \"string\"\n      }\n    },\n\n    \"interacoes_whatsapp\": {\n      \"description\": \"Histórico de mensagens automáticas (Recrutamento Automatizado)\",\n      \"indexes\": [\"candidato_id\", \"tipo\", \"enviado_em\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"candidato_id\": \"string\",\n        \"tipo\": \"string\",\n        \"telefone\": \"string\",\n        \"mensagem\": \"string\",\n        \"enviado_em\": \"string\",\n        \"lida_em\": \"string\",\n        \"respondida\": \"boolean\",\n        \"resposta_candidato\": \"string\",\n        \"status\": \"string\"\n      }\n    },\n\n    \"assistidos\": {\n      \"description\": \"Perfis de assistidos/pacientes\",\n      \"indexes\": [\"status\", \"created_at\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"nome\": \"string\",\n        \"idade\": \"number\",\n        \"endereco\": \"object\",\n        \"condicoes_saude\": \"array\",\n        \"necessidades\": \"object\",\n        \"perfil_comportamental\": \"object\",\n        \"horario_necessario\": \"string\",\n        \"familia_contato\": \"object\",\n        \"status\": \"string\",\n        \"created_at\": \"string\",\n        \"updated_at\": \"string\"\n      }\n    },\n\n    \"funcionarios\": {\n      \"description\": \"Guardiões/cuidadores contratados\",\n      \"indexes\": [\"candidato_id\", \"status\", \"data_admissao\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"candidato_id\": \"string\",\n        \"entrevista_id\": \"string\",\n        \"nome\": \"string\",\n        \"matricula\": \"string\",\n        \"telefone\": \"string\",\n        \"email\": \"string\",\n        \"data_admissao\": \"string\",\n        \"data_demissao\": \"string\",\n        \"status\": \"string\",\n        \"tipo_contrato\": \"string\",\n        \"funcao\": \"string\",\n        \"historico_servicos\": \"array\",\n        \"metricas\": \"object\",\n        \"created_at\": \"string\",\n        \"updated_at\": \"string\"\n      }\n    },\n\n    \"relatorios\": {\n      \"description\": \"Relatórios diários dos cuidadores (Humanização de Relatórios)\",\n      \"indexes\": [\"funcionario_id\", \"assistido_id\", \"data_plantao\", \"status\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"funcionario_id\": \"string\",\n        \"assistido_id\": \"string\",\n        \"data_plantao\": \"string\",\n        \"turno\": \"string\",\n        \"relatorio_original\": \"string\",\n        \"relatorio_humanizado\": \"object\",\n        \"validacao\": \"object\",\n        \"alertas_detectados\": \"array\",\n        \"enviado\": \"object\",\n        \"status\": \"string\",\n        \"created_at\": \"string\",\n        \"updated_at\": \"string\"\n      }\n    },\n\n    \"expectativas\": {\n      \"description\": \"Definições de expectativas/ações esperadas (Assistente de Expectativas)\",\n      \"indexes\": [\"tipo\", \"ativo\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"nome\": \"string\",\n        \"tipo\": \"string\",\n        \"descricao\": \"string\",\n        \"gatilho\": \"string\",\n        \"tolerancia_minutos\": \"number\",\n        \"notificacao_preventiva\": \"object\",\n        \"notificacao_corretiva\": \"object\",\n        \"limiar_preventivo_pct\": \"number\",\n        \"janela_historico_dias\": \"number\",\n        \"ativo\": \"boolean\",\n        \"created_at\": \"string\"\n      }\n    },\n\n    \"registros_expectativas\": {\n      \"description\": \"Histórico de cumprimento de expectativas (Assistente de Expectativas)\",\n      \"indexes\": [\"funcionario_id\", \"expectativa_id\", \"data\", \"cumprido\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"funcionario_id\": \"string\",\n        \"expectativa_id\": \"string\",\n        \"data\": \"string\",\n        \"horario_esperado\": \"string\",\n        \"horario_registrado\": \"string\",\n        \"cumprido\": \"boolean\",\n        \"atraso_minutos\": \"number\",\n        \"lembretes_enviados\": \"array\",\n        \"excecao\": \"object\"\n      }\n    },\n\n    \"comportamento_guardiao\": {\n      \"description\": \"Score de comportamento por expectativa (Assistente de Expectativas)\",\n      \"indexes\": [\"funcionario_id\", \"expectativa_id\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"funcionario_id\": \"string\",\n        \"expectativa_id\": \"string\",\n        \"janela_dias\": \"number\",\n        \"oportunidades\": \"number\",\n        \"falhas\": \"number\",\n        \"pct_falha\": \"number\",\n        \"nivel\": \"string\",\n        \"estrategia\": \"string\",\n        \"ultima_atualizacao\": \"string\"\n      }\n    },\n\n    \"analises_matching\": {\n      \"description\": \"Solicitações de matching candidato-assistido (Matching Inteligente)\",\n      \"indexes\": [\"assistido_id\", \"solicitado_por\", \"status\", \"created_at\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"assistido_id\": \"string\",\n        \"perfil_solicitado\": \"object\",\n        \"processamento\": \"object\",\n        \"resultados\": \"array\",\n        \"solicitado_por\": \"string\",\n        \"status\": \"string\",\n        \"created_at\": \"string\",\n        \"updated_at\": \"string\"\n      }\n    },\n\n    \"metricas_dashboard\": {\n      \"description\": \"Métricas agregadas para Dashboard Analítico\",\n      \"indexes\": [\"data\", \"periodo\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"data\": \"string\",\n        \"periodo\": \"string\",\n        \"recrutamento\": \"object\",\n        \"relatorios\": \"object\",\n        \"ponto\": \"object\",\n        \"operacao\": \"object\"\n      }\n    },\n\n    \"contratos\": {\n      \"description\": \"Contratos entre Cia Cuidadores e famílias (Dashboard Financeiro)\",\n      \"indexes\": [\"assistido_id\", \"guardiao_id\", \"status\", \"data_inicio\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"assistido_id\": \"string\",\n        \"familia\": \"object\",\n        \"guardiao_id\": \"string\",\n        \"valor_mensal\": \"number\",\n        \"tipo_servico\": \"string\",\n        \"data_inicio\": \"string\",\n        \"data_fim\": \"string\",\n        \"status\": \"string\",\n        \"canal_captacao\": \"string\",\n        \"reajustes\": \"array\",\n        \"created_at\": \"string\",\n        \"updated_at\": \"string\"\n      }\n    },\n\n    \"recebimentos\": {\n      \"description\": \"Faturas e recebimentos de clientes (Dashboard Financeiro)\",\n      \"indexes\": [\"contrato_id\", \"status\", \"vencimento\", \"competencia\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"contrato_id\": \"string\",\n        \"competencia\": \"string\",\n        \"valor\": \"number\",\n        \"vencimento\": \"string\",\n        \"data_pagamento\": \"string\",\n        \"status\": \"string\",\n        \"dias_atraso\": \"number\",\n        \"metodo_pagamento\": \"string\",\n        \"tentativas_cobranca\": \"number\",\n        \"created_at\": \"string\",\n        \"updated_at\": \"string\"\n      }\n    },\n\n    \"pagamentos\": {\n      \"description\": \"Pagamentos da empresa - folha, fornecedores, impostos (Dashboard Financeiro)\",\n      \"indexes\": [\"tipo\", \"categoria\", \"vencimento\", \"competencia\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"tipo\": \"string\",\n        \"categoria\": \"string\",\n        \"beneficiario_id\": \"string\",\n        \"beneficiario_nome\": \"string\",\n        \"valor\": \"number\",\n        \"vencimento\": \"string\",\n        \"data_pagamento\": \"string\",\n        \"status\": \"string\",\n        \"competencia\": \"string\",\n        \"descricao\": \"string\",\n        \"created_at\": \"string\",\n        \"updated_at\": \"string\"\n      }\n    },\n\n    \"cancelamentos\": {\n      \"description\": \"Histórico de cancelamentos de contratos com análise de motivos (Dashboard Financeiro)\",\n      \"indexes\": [\"contrato_id\", \"data_cancelamento\", \"motivo_principal\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"contrato_id\": \"string\",\n        \"cliente_nome\": \"string\",\n        \"assistido_nome\": \"string\",\n        \"data_cancelamento\": \"string\",\n        \"motivo_principal\": \"string\",\n        \"motivo_detalhado\": \"string\",\n        \"sinais_anteriores\": \"array\",\n        \"probabilidade_predita\": \"number\",\n        \"predito_corretamente\": \"boolean\",\n        \"valor_mensal_perdido\": \"number\",\n        \"tempo_contrato_meses\": \"number\",\n        \"lifetime_value_perdido\": \"number\",\n        \"created_at\": \"string\"\n      }\n    },\n\n    \"alertas_financeiros\": {\n      \"description\": \"Alertas inteligentes gerados pela IA para ações financeiras (Dashboard Financeiro)\",\n      \"indexes\": [\"tipo\", \"severidade\", \"status\", \"data_geracao\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"tipo\": \"string\",\n        \"severidade\": \"string\",\n        \"cliente_id\": \"string\",\n        \"cliente_nome\": \"string\",\n        \"titulo\": \"string\",\n        \"descricao\": \"string\",\n        \"acao_sugerida\": \"string\",\n        \"impacto_financeiro\": \"number\",\n        \"status\": \"string\",\n        \"prioridade\": \"number\",\n        \"data_geracao\": \"string\",\n        \"data_resolucao\": \"string\",\n        \"created_at\": \"string\"\n      }\n    },\n\n    \"oportunidades\": {\n      \"description\": \"Oportunidades de crescimento de receita identificadas pela IA (Dashboard Financeiro)\",\n      \"indexes\": [\"tipo\", \"status\", \"cliente_id\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"tipo\": \"string\",\n        \"cliente_id\": \"string\",\n        \"cliente_nome\": \"string\",\n        \"descricao\": \"string\",\n        \"valor_potencial_mensal\": \"number\",\n        \"probabilidade_sucesso\": \"number\",\n        \"acao_sugerida\": \"string\",\n        \"status\": \"string\",\n        \"data_identificacao\": \"string\",\n        \"prazo_validade\": \"string\",\n        \"justificativa\": \"string\",\n        \"created_at\": \"string\",\n        \"updated_at\": \"string\"\n      }\n    },\n\n    \"insights_ia\": {\n      \"description\": \"Insights e análises proativas geradas pela IA (Chat Analítico)\",\n      \"indexes\": [\"data_geracao\", \"severidade\", \"visualizado\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"titulo\": \"string\",\n        \"tipo\": \"string\",\n        \"severidade\": \"string\",\n        \"data_geracao\": \"string\",\n        \"analise\": \"object\",\n        \"visualizado\": \"boolean\",\n        \"created_at\": \"string\"\n      }\n    },\n\n    \"conversas_chat\": {\n      \"description\": \"Histórico de conversas com Chat IA (Chat Analítico)\",\n      \"indexes\": [\"usuario\", \"created_at\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"usuario\": \"string\",\n        \"sessao_id\": \"string\",\n        \"mensagens\": \"array\",\n        \"created_at\": \"string\",\n        \"updated_at\": \"string\"\n      }\n    },\n\n    \"notificacoes\": {\n      \"description\": \"Notificações da plataforma (Plataforma de Gestão)\",\n      \"indexes\": [\"destinatario\", \"severidade\", \"lida\", \"created_at\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"tipo\": \"string\",\n        \"titulo\": \"string\",\n        \"mensagem\": \"string\",\n        \"severidade\": \"string\",\n        \"destinatario\": \"string\",\n        \"canais\": \"array\",\n        \"acao_url\": \"string\",\n        \"enviado_whatsapp\": \"boolean\",\n        \"enviado_whatsapp_em\": \"string\",\n        \"lida\": \"boolean\",\n        \"lida_em\": \"string\",\n        \"created_at\": \"string\"\n      }\n    },\n\n    \"fila_aprovacoes\": {\n      \"description\": \"Itens aguardando aprovação humana (Plataforma de Gestão)\",\n      \"indexes\": [\"tipo\", \"severidade\", \"status\", \"prazo_timeout\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"tipo\": \"string\",\n        \"titulo\": \"string\",\n        \"descricao\": \"string\",\n        \"severidade\": \"string\",\n        \"contexto\": \"object\",\n        \"acoes_disponiveis\": \"array\",\n        \"prazo_timeout\": \"string\",\n        \"minutos_restantes\": \"number\",\n        \"fallback_action\": \"string\",\n        \"responsavel\": \"string\",\n        \"status\": \"string\",\n        \"created_at\": \"string\"\n      }\n    },\n\n    \"audit_logs\": {\n      \"description\": \"Log de auditoria de todas as ações críticas\",\n      \"indexes\": [\"usuario\", \"tipo_acao\", \"timestamp\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"usuario\": \"string\",\n        \"tipo_acao\": \"string\",\n        \"recurso_tipo\": \"string\",\n        \"recurso_id\": \"string\",\n        \"acao\": \"string\",\n        \"detalhes\": \"object\",\n        \"ip_origem\": \"string\",\n        \"user_agent\": \"string\",\n        \"timestamp\": \"string\"\n      }\n    },\n\n    \"usuarios\": {\n      \"description\": \"Usuários da plataforma\",\n      \"indexes\": [\"email\", \"role\"],\n      \"fields\": {\n        \"_id\": \"string\",\n        \"nome\": \"string\",\n        \"email\": \"string\",\n        \"role\": \"string\",\n        \"telefone\": \"string\",\n        \"preferencias\": \"object\",\n        \"ultimo_acesso\": \"string\",\n        \"created_at\": \"string\"\n      }\n    }\n  },\n\n  \"metadata\": {\n    \"total_collections\": 23,\n    \"purpose\": \"Schema simplificado para ferramentas de IA MongoDB\",\n    \"notes\": [\n      \"Removidos sample_documents para reduzir tamanho\",\n      \"Mantidas apenas estruturas de campos essenciais\",\n      \"Indexes listados como array simples de nomes de campos\"\n    ]\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        -604
+      ],
+      "id": "477e56c1-ef6d-4cef-87e3-057d8438b53f",
+      "name": "Mongo Schema"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8159d6d9-d4ae-4d21-ad6e-6b779272f938",
+              "leftValue": "={{ $('switch').item.json.action }}",
+              "rightValue": "list_collections",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        -604
+      ],
+      "id": "6d1748d3-2365-4fbd-b116-9f08472ac385",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.payload.operation }}",
+                    "rightValue": "aggregate",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ad248789-889f-40f4-8ae5-66928678ef81"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "aggregate"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f9190fba-db0e-4619-b3be-122201198597",
+                    "leftValue": "={{ $json.payload.operation }}",
+                    "rightValue": "find",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "find"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "count-operation-id",
+                    "leftValue": "={{ $json.payload.operation }}",
+                    "rightValue": "count",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "count"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        0,
+        -236
+      ],
+      "id": "1897b8c1-cee1-4f78-a0cd-ea173f313dc7",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "collection": "={{ $json.payload.collection }}",
+        "options": {
+          "limit": "={{ $json.payload.limit || 100 }}",
+          "sort": "={{ $json.payload.sort ? JSON.stringify($json.payload.sort) : '' }}",
+          "projection": "={{ $json.payload.projection ? JSON.stringify($json.payload.projection) : '' }}"
+        },
+        "query": "={{ JSON.stringify($json.payload.query) }}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        -220
+      ],
+      "id": "e94ca528-79f6-4f9d-b4db-dbdb5ea3bfab",
+      "name": "Find",
+      "credentials": {
+        "mongoDb": {
+          "id": "sqIDymRQE4IZWAHw",
+          "name": "mongo.codrstudio.dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "aggregate",
+        "collection": "={{ $json.payload.collection }}",
+        "query": "={{ JSON.stringify($json.payload.query) }}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        -412
+      ],
+      "id": "935b0625-4bdf-4813-a179-af36250efab5",
+      "name": "Aggregate",
+      "credentials": {
+        "mongoDb": {
+          "id": "sqIDymRQE4IZWAHw",
+          "name": "mongo.codrstudio.dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "count",
+        "collection": "={{ $json.payload.collection }}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        -28
+      ],
+      "id": "f2a0cf24-f6b6-485f-86be-bb33f471988b",
+      "name": "Count",
+      "credentials": {
+        "mongoDb": {
+          "id": "sqIDymRQE4IZWAHw",
+          "name": "mongo.codrstudio.dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "# Agente de Decisão\n\nAnalise a complexidade da solicitação e decida:\n\n## Sua única tarefa\nAvalie se consegue fornecer uma resposta útil e completa AGORA com seu conhecimento atual, ou se precisa de ferramentas/análises/dados.\n\n## Retorne apenas:\n- **Resposta direta** - se tiver conhecimento suficiente para responder completamente\n- **\"DEEPTHINK\"** - se precisar de qualquer ferramenta, consulta, análise ou processamento adicional\n\n## Princípio de decisão\nPergunta-chave: \"Posso dar uma resposta completa e útil AGORA sem nenhuma ferramenta?\"\n- SIM → Responda\n- NÃO/TALVEZ → \"DEEPTHINK\"\n\nSeja conservador: na dúvida, escolha DEEPTHINK.",
+          "maxIterations": 200,
+          "enableStreaming": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        -1508
+      ],
+      "id": "1689e678-aaf0-49b9-89df-e10c732fd7f3",
+      "name": "ai_agent1",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -216,
+        -1284
+      ],
+      "id": "cb5f5c23-25b5-422f-ae56-989791d7f071",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "OpenAI CODR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-20250514",
+          "cachedResultName": "Claude 4 Sonnet"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -88,
+        -1284
+      ],
+      "id": "af09b507-f5a1-4283-a438-454c6d4e28c1",
+      "name": "Anthropic Chat Model2",
+      "credentials": {
+        "anthropicApi": {
+          "id": "UG8q7UM90YsbC6Zn",
+          "name": "Guga Coder Claude Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b03c0258-c1b6-4117-a857-723ad7c1d3ac",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "DEEPTHINK",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        -1632
+      ],
+      "id": "7b04709b-804b-4504-b1ff-d12aa1e5e47f",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c9d41ef4-33d0-40ff-9f81-cb4f48c7a9f5",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        352,
+        -1728
+      ],
+      "id": "3472ac23-37c9-4baf-a9d2-584315432d23",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6aa8408e-38ec-42a2-a032-0faec141abf9",
+              "name": "chatInput",
+              "value": "={{ $('chat_trigger').item.json.chatInput }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        352,
+        -1536
+      ],
+      "id": "ac3db1f2-e336-4e77-a839-c6fbb90289d5",
+      "name": "Edit Fields1"
     }
   ],
   "connections": {
@@ -661,162 +1261,8 @@
       "main": [
         [
           {
-            "node": "ai_agent",
+            "node": "ai_agent1",
             "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_curriculos": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_entrevistas": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_admitidos": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_funcionarios_todos": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_funcionarios_ativos": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_assistidos_todos": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_assistidos_ativos": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_contratantes": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_propostas": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_servicos": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_contratos": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_contas_receber": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_contas_pagar": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "tool_unidades": {
-      "ai_tool": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "ai_tool",
             "index": 0
           }
         ]
@@ -828,7 +1274,7 @@
           {
             "node": "ai_agent",
             "type": "ai_languageModel",
-            "index": 0
+            "index": 1
           }
         ]
       ]
@@ -844,6 +1290,18 @@
         ]
       ]
     },
+    "ai_agent": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "switch": {
       "main": [
         [
@@ -852,10 +1310,199 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mongo Schema",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mongo Schema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
         ]
       ]
     },
     "send_email_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "chart_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calculator_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "data_time_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "think_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "audio_transcription_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Interviewer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Interviewer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "analise_candidato_tool": {
       "ai_tool": [
         [
           {
@@ -873,16 +1520,166 @@
             "node": "ai_agent",
             "type": "ai_memory",
             "index": 0
+          },
+          {
+            "node": "ai_agent1",
+            "type": "ai_memory",
+            "index": 0
           }
         ]
       ]
     },
-    "QuickChart1": {
+    "list_collection_names_tool": {
       "ai_tool": [
         [
           {
             "node": "ai_agent",
             "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_collection_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "query_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mongo Schema": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "List Collections",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Collection Schema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Count",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ai_agent1": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ai_agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ai_agent1",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "main",
             "index": 0
           }
         ]
