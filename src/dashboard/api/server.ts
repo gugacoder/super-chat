@@ -13,6 +13,7 @@ const __dirname = dirname(__filename);
 
 const app: Express = express();
 const PORT = process.env.API_PORT || 5000;
+const N8N_CHAT_URL = process.env.N8N_CHAT_URL || 'https://n8n.codrstudio.dev/webhook/ciacuidadores.com.br/v1/chat/completions';
 
 // Middleware
 app.use(corsMiddleware);
@@ -73,18 +74,15 @@ app.post('/api/chat/stream', async (req, res) => {
 
   try {
     // Faz fetch para n8n (IMPORTANTE: incluir action: 'sendMessage')
-    const n8nResponse = await fetch(
-      'https://n8n.codrstudio.dev/webhook-test/ciacuidadores.com.br/v1/chat/completions',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sessionId,
-          action: 'sendMessage',  // OBRIGATÓRIO para n8n
-          chatInput
-        })
-      }
-    );
+    const n8nResponse = await fetch(N8N_CHAT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sessionId,
+        action: 'sendMessage',  // OBRIGATÓRIO para n8n
+        chatInput
+      })
+    });
 
     if (!n8nResponse.ok) {
       return res.status(n8nResponse.status).json({
