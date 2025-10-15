@@ -286,14 +286,14 @@ export async function generateProactiveInsights(): Promise<ProactiveInsight[]> {
  * Sugestões de perguntas
  */
 export const SUGGESTED_QUESTIONS = [
-  "Quantos candidatos se inscreveram esta semana?",
-  "Qual a taxa de conversão atual?",
-  "Quantos relatórios foram enviados hoje?",
-  "Quantos guardiões estão em risco?",
-  "Como está o faturamento este mês?",
-  "Qual o fluxo de caixa previsto?",
-  "Qual a taxa de inadimplência?",
-  "Quantas expectativas foram alinhadas?"
+  "Analise o funil de recrutamento dos últimos 30 dias e mostre um gráfico de conversão",
+  "Liste os candidatos que não compareceram às entrevistas e sugira ações de reengajamento",
+  "Mostre um mapa de calor dos guardiões em risco de perder prêmio e sugira intervenções prioritárias",
+  "Projete a necessidade de contratação para os próximos 3 meses baseado nas escalas atuais",
+  "Identifique os 3 maiores gargalos que afetam a margem líquida e proponha soluções",
+  "Envie-me um email com o gráfico de evolução do faturamento vs meta dos últimos 6 meses",
+  "Analise os relatórios com baixa aprovação automática e mostre padrões de erro",
+  "Quais assistidos têm maior risco de churn? Sugira ações preventivas urgentes"
 ]
 
 /**

@@ -13,7 +13,7 @@ interface SuggestedQuestionsProps {
 
 export function SuggestedQuestions({ questions, onSelect, isDisabled = false }: SuggestedQuestionsProps) {
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-700 p-6 h-full">
+    <div className="p-6 h-full">
       <div className="flex items-center gap-2 mb-4">
         <Sparkles className="w-5 h-5 text-primary dark:text-primary-light" />
         <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100">

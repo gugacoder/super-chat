@@ -24,7 +24,7 @@ export function ChatPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-gradient-to-br from-gray-50 to-gray-100 dark:from-slate-900 dark:to-slate-800">
+    <div className="h-[calc(100vh-64px)] flex flex-col bg-gradient-to-br from-gray-50 to-gray-100 dark:from-slate-900 dark:to-slate-800">
       {/* Header - Fixo no topo */}
       <header className="flex-shrink-0 px-4 py-4 border-b border-gray-200 dark:border-slate-700">
         <div className="flex items-center justify-between">

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { ChatWidgetButton } from './ChatWidgetButton'
 import { ChatWidgetPanel } from './ChatWidgetPanel'
 import { useChat } from '@/hooks/useChat'
@@ -19,6 +20,7 @@ export function ChatWidget() {
   const { messages, isLoading, sendMessage, startNewChat, unreadInsightsCount, markInsightsAsRead } = useChat()
   const { isMinimized, setIsMinimized } = useChatWidget()
   const [isMobile, setIsMobile] = useState(false)
+  const location = useLocation()
 
   // Detectar mobile (< 768px)
   useEffect(() => {
@@ -45,7 +47,7 @@ export function ChatWidget() {
   }
 
   // Não renderizar na página de chat (evitar duplicação)
-  if (window.location.pathname === '/dashboard/chat') {
+  if (location.pathname === '/dashboard/chat') {
     return null
   }
 
