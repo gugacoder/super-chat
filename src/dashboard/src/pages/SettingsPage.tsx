@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Settings, AlertCircle, CheckCircle } from 'lucide-react'
+import { Settings, AlertCircle } from 'lucide-react'
 import actionsData from '@/model/actions.json'
+import { useToast } from '@/components/admin/Toast'
 
 /**
  * Página de Configurações - Gerenciamento de Permissões
@@ -14,14 +15,9 @@ interface Permission {
   enabled: boolean
 }
 
-interface SaveStatus {
-  type: 'idle' | 'saving' | 'success' | 'error'
-  message?: string
-}
-
 export function SettingsPage() {
   const [permissions, setPermissions] = useState<Permission[]>([])
-  const [saveStatus, setSaveStatus] = useState<SaveStatus>({ type: 'idle' })
+  const { showToast } = useToast()
 
   // Carregar permissões do JSON
   useEffect(() => {
@@ -39,16 +35,12 @@ export function SettingsPage() {
       )
     )
 
-    // Indicador de salvamento
-    setSaveStatus({ type: 'saving', message: 'Salvando...' })
-
     try {
       // Simular chamada API (substituir por chamada real)
       await savePermissionToAPI(collection, action)
 
       // Sucesso
-      setSaveStatus({ type: 'success', message: 'Salvo com sucesso!' })
-      setTimeout(() => setSaveStatus({ type: 'idle' }), 2000)
+      showToast('success', 'Salvo com sucesso!')
     } catch (error) {
       // Erro: reverter mudança
       setPermissions(prev =>
@@ -58,8 +50,7 @@ export function SettingsPage() {
             : p
         )
       )
-      setSaveStatus({ type: 'error', message: 'Erro ao salvar. Tente novamente.' })
-      setTimeout(() => setSaveStatus({ type: 'idle' }), 3000)
+      showToast('error', 'Erro ao salvar. Tente novamente.')
     }
   }
 
@@ -94,26 +85,6 @@ export function SettingsPage() {
             </div>
           </div>
         </div>
-
-        {/* Save Status */}
-        {saveStatus.type !== 'idle' && (
-          <div
-            className={`mb-6 p-4 rounded-lg flex items-center gap-3 ${
-              saveStatus.type === 'saving'
-                ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
-                : saveStatus.type === 'success'
-                ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'
-                : 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300'
-            }`}
-          >
-            {saveStatus.type === 'saving' && (
-              <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-            )}
-            {saveStatus.type === 'success' && <CheckCircle className="w-5 h-5" />}
-            {saveStatus.type === 'error' && <AlertCircle className="w-5 h-5" />}
-            <span className="font-medium">{saveStatus.message}</span>
-          </div>
-        )}
 
         {/* Permissions Table */}
         <div className="bg-white dark:bg-slate-800 rounded-xl shadow-lg overflow-hidden">

@@ -25,10 +25,10 @@ export function Header() {
 
   return (
     <header className="bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-700 sticky top-0 z-50 shadow-sm">
-      <div className="max-w-7xl mx-auto px-6 py-4">
-        <div className="flex items-center justify-between">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+      <div className="px-6 py-4">
+        <div className="flex items-center justify-center relative">
+          {/* Brand - Left (absolute) */}
+          <Link to="/" className="absolute left-0 flex items-center gap-3 hover:opacity-80 transition-opacity">
             <img
               src="/logo-white.svg"
               alt="Cia Cuidadores"
@@ -37,7 +37,7 @@ export function Header() {
             />
           </Link>
 
-          {/* Desktop Nav */}
+          {/* Navigation Menu - Center */}
           <nav className="hidden lg:flex items-center gap-6">
             <button
               onClick={() => navigateToHomeSection('home', navigate)}
@@ -87,7 +87,10 @@ export function Header() {
             >
               Inventário
             </Link>
+          </nav>
 
+          {/* Actions - Right (absolute) */}
+          <div className="absolute right-0 hidden lg:flex items-center gap-3">
             <Link
               to="/dashboard/notifications"
               className="relative p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
@@ -124,12 +127,12 @@ export function Header() {
             </Link>
 
             <AvatarMenu />
-          </nav>
+          </div>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile Menu Button - Right (absolute) */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-gray-700 dark:text-slate-300"
+            className="absolute right-0 lg:hidden p-2 text-gray-700 dark:text-slate-300"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X size={24} /> : <MenuIcon size={24} />}
