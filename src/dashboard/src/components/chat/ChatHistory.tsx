@@ -73,17 +73,17 @@ export function ChatHistory({ messages, isLoading }: ChatHistoryProps) {
           onClick={scrollToBottom}
           aria-label="Rolar para o final"
           className="
-            fixed bottom-20 right-8
-            p-3 rounded-full
+            absolute bottom-4 right-4
+            p-2.5 rounded-full
             bg-primary dark:bg-primary-light text-white
             shadow-lg hover:shadow-xl
             transition-all duration-200
             hover:scale-110
-            z-50
-            animate-in fade-in slide-in-from-bottom-4
+            z-10
+            animate-in fade-in slide-in-from-bottom-2
           "
         >
-          <ArrowDown className="w-5 h-5" />
+          <ArrowDown className="w-4 h-4" />
         </button>
       )}
     </div>
