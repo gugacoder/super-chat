@@ -7,6 +7,7 @@ import { Message } from '@/types/chat'
 import { ChatMessage } from './ChatMessage'
 import { useAutoScroll } from '@/hooks/useAutoScroll'
 import { ArrowDown } from 'lucide-react'
+import { useMemo } from 'react'
 
 interface ChatHistoryProps {
   messages: Message[]
@@ -14,7 +15,13 @@ interface ChatHistoryProps {
 }
 
 export function ChatHistory({ messages, isLoading }: ChatHistoryProps) {
-  const { ref: scrollRef, isAtBottom, scrollToBottom } = useAutoScroll(messages.length + (isLoading ? 1 : 0))
+  // Dependência que muda durante o streaming (conteúdo da última mensagem)
+  const scrollDependency = useMemo(() => {
+    const lastMessage = messages[messages.length - 1]
+    return `${messages.length}-${lastMessage?.content.length || 0}-${isLoading ? 1 : 0}`
+  }, [messages, isLoading])
+
+  const { ref: scrollRef, isAtBottom, scrollToBottom } = useAutoScroll(scrollDependency)
 
   return (
     <div className="relative p-6 space-y-2 min-h-full bg-gradient-to-b from-gray-50 to-white dark:from-slate-900 dark:to-slate-800">

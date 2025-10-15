@@ -61,29 +61,11 @@ export function ChatMessage({ message }: ChatMessageProps) {
 
       {/* Message Bubble */}
       <div className={`flex-1 max-w-[75%] ${isUser ? 'text-right' : 'text-left'}`}>
-        <div className={`relative inline-block rounded-2xl px-4 py-3 ${
+        <div className={`inline-block rounded-2xl px-4 py-3 ${
           isUser
             ? 'bg-primary dark:bg-primary-light text-white rounded-tr-sm'
             : 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-tl-sm'
         }`}>
-          {/* Copy Button */}
-          <button
-            onClick={handleCopy}
-            title={copied ? 'Copiado!' : 'Copiar mensagem'}
-            aria-label={copied ? 'Copiado' : 'Copiar mensagem'}
-            className={`
-              absolute top-2 right-2
-              p-1.5 rounded-md
-              transition-all duration-200
-              ${isUser
-                ? 'bg-white/20 hover:bg-white/30 text-white'
-                : 'bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-300'
-              }
-              ${copied ? 'scale-110' : 'scale-100'}
-            `}
-          >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-          </button>
           <ReactMarkdown
             className="prose prose-sm dark:prose-invert max-w-none
                        prose-p:my-1 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
@@ -157,10 +139,48 @@ export function ChatMessage({ message }: ChatMessageProps) {
           </ReactMarkdown>
         </div>
 
-        {/* Timestamp */}
-        <p className="text-xs text-gray-500 dark:text-slate-400 mt-1 px-1">
-          {formatTimestamp(message.timestamp)}
-        </p>
+        {/* Action Bar: Timestamp + Copy Button */}
+        <div className={`flex items-center gap-2 mt-1 px-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
+          {/* Para mensagens da IA: botão à esquerda */}
+          {!isUser && (
+            <button
+              onClick={handleCopy}
+              title={copied ? 'Copiado!' : 'Copiar'}
+              aria-label={copied ? 'Copiado' : 'Copiar mensagem'}
+              className="
+                p-1 rounded
+                text-gray-400 dark:text-slate-500
+                hover:text-gray-600 dark:hover:text-slate-300
+                hover:bg-gray-100 dark:hover:bg-slate-800
+                transition-colors duration-200
+              "
+            >
+              {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+            </button>
+          )}
+
+          <span className="text-xs text-gray-500 dark:text-slate-400">
+            {formatTimestamp(message.timestamp)}
+          </span>
+
+          {/* Para mensagens do usuário: botão à direita */}
+          {isUser && (
+            <button
+              onClick={handleCopy}
+              title={copied ? 'Copiado!' : 'Copiar'}
+              aria-label={copied ? 'Copiado' : 'Copiar mensagem'}
+              className="
+                p-1 rounded
+                text-gray-400 dark:text-slate-500
+                hover:text-gray-600 dark:hover:text-slate-300
+                hover:bg-gray-100 dark:hover:bg-slate-800
+                transition-colors duration-200
+              "
+            >
+              {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   )

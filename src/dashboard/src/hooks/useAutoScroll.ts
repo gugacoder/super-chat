@@ -75,13 +75,16 @@ export function useAutoScroll<T>(dependency: T, threshold: number = 50) {
       return
     }
 
-    isAutoScrolling.current = true
-    scrollableParent.scrollTop = scrollableParent.scrollHeight
+    // Usar requestAnimationFrame para suavizar durante streaming
+    requestAnimationFrame(() => {
+      isAutoScrolling.current = true
+      scrollableParent.scrollTop = scrollableParent.scrollHeight
 
-    // Reset flag
-    setTimeout(() => {
-      isAutoScrolling.current = false
-    }, 100)
+      // Reset flag
+      setTimeout(() => {
+        isAutoScrolling.current = false
+      }, 100)
+    })
   }, [dependency, isAtBottom])
 
   return { ref, isAtBottom, scrollToBottom }
