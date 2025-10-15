@@ -9,6 +9,8 @@ import { HumanizacaoDeRelatorios } from '@/pages/HumanizacaoDeRelatorios'
 import { AssistenteDeExpectativasInteligente } from '@/pages/AssistenteDeExpectativasInteligente'
 import { MatchingInteligenteCandidatoAssistido } from '@/pages/MatchingInteligenteCandidatoAssistido'
 import { PlataformaDeGestaoParaOCiaPrime } from '@/pages/PlataformaDeGestaoParaOCiaPrime'
+import { Agentes } from '@/pages/Agentes'
+import { Inventario } from '@/pages/Inventario'
 import { AdminLayout } from '@/pages/Admin/AdminLayout'
 import { CollectionPage } from '@/pages/Admin/CollectionPage'
 
@@ -33,6 +35,8 @@ export function App() {
       <Route path="/assistente-de-expectativas-inteligente" element={<Layout><AssistenteDeExpectativasInteligente /></Layout>} />
       <Route path="/matching-inteligente-candidato-assistido" element={<Layout><MatchingInteligenteCandidatoAssistido /></Layout>} />
       <Route path="/plataforma-de-gestao-para-o-ciaprime" element={<Layout><PlataformaDeGestaoParaOCiaPrime /></Layout>} />
+      <Route path="/agentes" element={<Layout><Agentes /></Layout>} />
+      <Route path="/inventario" element={<Layout><Inventario /></Layout>} />
     </Routes>
   )
 }

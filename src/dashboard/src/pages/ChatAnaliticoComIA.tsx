@@ -445,23 +445,142 @@ export function ChatAnaliticoComIA() {
       </Section>
 
       <Section
-        title="Perguntas que você pode fazer"
-        subtitle="EXEMPLOS RÁPIDOS"
+        title="Como Funciona a Análise"
+        subtitle="PROCESSO EM 9 PASSOS"
+        background="gradient"
+      >
+        <div className="max-w-4xl mx-auto">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-slate-700">
+            <ol className="space-y-4">
+              {[
+                "Você faz uma pergunta em português simples",
+                "A IA interpreta o que você quer saber",
+                "Decide quais ferramentas usar para responder",
+                "Consulta banco de dados histórico",
+                "Calcula estatísticas e correlações necessárias",
+                "Compara períodos quando relevante",
+                "Identifica padrões e anomalias",
+                "Gera visualizações se necessário",
+                "Monta resposta com: Contexto do problema, Dados de suporte, Insights identificados, Recomendações priorizadas"
+              ].map((step, i) => (
+                <li key={i} className="flex gap-4 items-start">
+                  <span className="flex-shrink-0 w-8 h-8 bg-primary dark:bg-primary-light text-white dark:text-slate-900 rounded-full flex items-center justify-center font-bold text-sm">
+                    {i + 1}
+                  </span>
+                  <span className="text-gray-700 dark:text-slate-300 pt-1">{step}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-6 text-center text-primary dark:text-primary-light font-semibold">
+              ⚡ Toda a análise acontece em segundos
+            </p>
+          </div>
+        </div>
+      </Section>
+
+      <Section
+        title="Perguntas de Follow-up"
+        subtitle="CONVERSAÇÃO CONTEXTUAL"
         background="white"
       >
-        <div className="grid md:grid-cols-2 gap-4 max-w-4xl mx-auto">
-          {[
-            "Qual canal de captação tem melhor custo-benefício?",
-            "Quantos candidatos vou precisar no próximo trimestre?",
-            "Qual perfil de candidato tem melhor taxa de permanência?",
-            "Se eu investir 30% mais em Instagram, qual o retorno esperado?",
-            "Por que a conversão caiu este mês?",
-            "Quais candidatos estão prontos para casos de Alzheimer?"
-          ].map((question, i) => (
-            <div key={i} className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-gray-200 dark:border-slate-700 hover:border-primary dark:hover:border-primary-light hover:shadow-md transition">
-              <p className="text-gray-700 dark:text-slate-300">{question}</p>
+        <div className="max-w-4xl mx-auto">
+          <p className="text-gray-700 dark:text-slate-300 mb-6 text-center">
+            Depois de receber uma resposta, você pode continuar a conversa. O chat mantém contexto da conversa.
+          </p>
+
+          <div className="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-2xl p-8 border-2 border-indigo-200 dark:border-indigo-800 shadow-xl">
+            <div className="space-y-4">
+              <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-gray-200 dark:border-slate-700">
+                <p className="text-sm font-semibold text-gray-600 dark:text-slate-400 mb-1">Pergunta inicial:</p>
+                <p className="text-gray-900 dark:text-slate-100">"Por que no-show subiu?"</p>
+              </div>
+
+              <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-gray-200 dark:border-slate-700">
+                <p className="text-sm font-semibold text-primary dark:text-primary-light mb-2">🤖 Resposta:</p>
+                <p className="text-sm text-gray-700 dark:text-slate-300">(análise completa com 3 fatores identificados...)</p>
+              </div>
+
+              <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
+                <p className="text-sm font-semibold text-purple-600 dark:text-purple-400 mb-2">💬 Follow-up possível:</p>
+                <ul className="space-y-2 text-sm text-gray-700 dark:text-slate-300">
+                  <li>• "Mostre dados de no-show dos últimos 6 meses"</li>
+                  <li>• "Como implementar lembretes mais efetivos?"</li>
+                  <li>• "Qual seria o impacto de mudar todos horários para manhã?"</li>
+                  <li>• "Me dê lista dos 20 candidatos aprovados para reativar"</li>
+                </ul>
+              </div>
+
+              <div className="text-center text-sm text-gray-600 dark:text-slate-400 italic">
+                A IA entende que você está se referindo ao assunto anterior.
+              </div>
             </div>
-          ))}
+          </div>
+        </div>
+      </Section>
+
+      <Section
+        title="Frequência e Acesso"
+        subtitle="SEMPRE DISPONÍVEL"
+        background="gradient"
+      >
+        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-8">
+          {/* Frequência */}
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-slate-700">
+            <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-4 flex items-center gap-2">
+              <span className="text-2xl">⏰</span> Modo Proativo
+            </h3>
+            <p className="text-gray-700 dark:text-slate-300 mb-4">
+              O Agente Especialista roda automaticamente:
+            </p>
+            <ul className="space-y-2 text-gray-700 dark:text-slate-300">
+              <li className="flex items-start gap-2">
+                <span className="text-primary dark:text-primary-light">•</span>
+                <span>Todo dia às 8h da manhã</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-primary dark:text-primary-light">•</span>
+                <span>Sempre que uma métrica ultrapassa threshold crítico</span>
+              </li>
+            </ul>
+            <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
+              <p className="text-sm text-gray-700 dark:text-slate-300">
+                Você abre o dashboard e vê os insights detectados nas últimas 24 horas.
+              </p>
+            </div>
+          </div>
+
+          {/* Acesso */}
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-slate-700">
+            <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-4 flex items-center gap-2">
+              <span className="text-2xl">💬</span> Como Acessar
+            </h3>
+            <p className="text-gray-700 dark:text-slate-300 mb-4">
+              O chat está sempre disponível no dashboard:
+            </p>
+            <ul className="space-y-2 text-gray-700 dark:text-slate-300">
+              <li className="flex items-start gap-2">
+                <span className="text-primary dark:text-primary-light">•</span>
+                <span>Botão flutuante visível em todas as páginas</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-primary dark:text-primary-light">•</span>
+                <span>Clica e o chat abre instantaneamente</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-primary dark:text-primary-light">•</span>
+                <span>Histórico de conversas salvo por sessão</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-primary dark:text-primary-light">•</span>
+                <span>Exportar análises em PDF ou texto</span>
+              </li>
+            </ul>
+            <div className="mt-6 bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
+              <p className="text-sm text-gray-700 dark:text-slate-300">
+                <strong className="text-green-700 dark:text-green-400">Disponível 24/7</strong> - Sempre pronto para responder suas perguntas.
+              </p>
+            </div>
+          </div>
         </div>
       </Section>
 

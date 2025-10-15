@@ -31,6 +31,20 @@ Menu: [Home](#) | [Soluções](#solucoes) | [Roadmap](#roadmap)
 
 ---
 
+## COMO IMPLEMENTAMOS IA?
+
+Estamos propondo que a implementação da IA na Cia Cuidadores seja feita em três níveis: **Processos**, **Assistentes** e **Agentes**.
+
+**Processos** são mapeamentos da realidade operacional do negócio — como o recrutamento funciona hoje, como os relatórios são gerados, como candidatos são alocados. Eles servem de base para identificar onde a IA pode agregar valor.
+
+**Assistentes** são sistemas que agem mediante instrução. Um chat que responde perguntas sobre dados, uma interface que busca candidatos, uma ferramenta que sugere ações. Eles amplificam a capacidade da equipe, mas sempre dependem de um comando humano para agir.
+
+**Agentes** são sistemas autônomos que rodam sozinhos, disparados por horário ou por eventos do sistema. Eles executam tarefas repetitivas com consistência e velocidade — reescrever relatórios, enviar lembretes personalizados, analisar entrevistas gravadas.
+
+As 8 soluções que apresentamos a seguir combinam assistentes e agentes, sempre fundamentadas no mapeamento dos processos reais da Cia Cuidadores.
+
+---
+
 ## BLOCO 1: Recrutamento Automatizado
 
 ### O Problema

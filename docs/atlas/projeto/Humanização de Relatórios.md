@@ -43,7 +43,7 @@ Valida qualidade (acurácia, tom, completude)
             "⚠️ Relatório de [Assistido] precisa de atenção"
         ↓
         ├─ Responsável revisa em 30 min → Envia versão revisada
-        └─ Não revisado em 30 min → Envia original + disclaimer
+        └─ Não revisado em 30 min → Envia PDF técnico + mensagem padrão
             (família não pode ficar sem relatório)
 ```
 
@@ -248,17 +248,19 @@ Sistema notifica responsável IMEDIATAMENTE via WhatsApp:
     └─ Timeout (30 min): Vai para Fase 3
 
 [FASE 3 - Fallback]
-Envia relatório ORIGINAL do PrimeCare com disclaimer:
+Envia PDF TÉCNICO gerado pelo Agente 1 com mensagem padrão:
 
-"📋 Relatório do Cuidador - [Nome do Assistido]
+"Boa tarde, família!
 
-[conteúdo original registrado pelo guardião]
+Segue o relatório técnico de cuidados da [Nome do Assistido]
+referente ao dia de hoje.
 
-ℹ️ Nota: Este relatório foi enviado no formato original
-registrado pelo cuidador. Para esclarecimentos, estamos
-à disposição.
+Qualquer dúvida, estamos à disposição.
 
-Cia Cuidadores"
+Com carinho,
+Cia Cuidadores
+
+📎 Anexo: PDF técnico estruturado gerado pelo Agente 1"
 ```
 
 **Justificativa da estratégia:**

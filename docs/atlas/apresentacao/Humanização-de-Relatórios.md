@@ -88,18 +88,20 @@ O responsável tem 30 minutos para revisar e aprovar ou editar o relatório.
 
 Se não for revisado em 30 minutos:
 
-Sistema envia o relatório original do PrimeCare com disclaimer:
+Sistema envia o PDF técnico acompanhado de mensagem padrão:
 
 ```
-📋 Relatório do Cuidador - Dona Maria Silva
+Boa tarde, família!
 
-[conteúdo original registrado pelo guardião]
+Segue o relatório técnico de cuidados da Dona Maria Silva
+referente ao dia de hoje.
 
-ℹ️ Nota: Este relatório foi enviado no formato original
-registrado pelo cuidador. Para esclarecimentos, estamos
-à disposição.
+Qualquer dúvida, estamos à disposição.
 
+Com carinho,
 Cia Cuidadores
+
+📎 Anexo: PDF técnico estruturado gerado pelo Agente 1
 ```
 
 **Princípio:** Família nunca fica sem relatório.
@@ -320,7 +322,7 @@ Cuidador: João Silva
    - Tentativa 2: Tenta novamente se necessário
    - Se ainda reprovado: notifica responsável
    - Responsável tem 30 minutos para revisar
-   - Se não revisar: envia original com disclaimer
+   - Se não revisar: envia PDF técnico com mensagem padrão
 6. Sistema detecta alertas automaticamente
 7. Notifica responsável se houver padrão crítico
 ```

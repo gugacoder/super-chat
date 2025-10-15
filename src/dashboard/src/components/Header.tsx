@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Menu, X, Database } from 'lucide-react'
+import { Menu as MenuIcon, X, Database, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { ThemeToggle } from './ThemeToggle'
+import { Menu } from '@headlessui/react'
 
 const solutions = [
   { path: '/recrutamento-automatizado', label: 'Recrutamento' },
@@ -40,36 +41,47 @@ export function Header() {
               Home
             </a>
 
-            <div className="relative group">
-              <button className="text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light transition-colors font-medium flex items-center gap-1">
+            <Menu as="div" className="relative">
+              <Menu.Button className="text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light transition-colors font-medium flex items-center gap-1">
                 Soluções
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
+                <ChevronDown className="w-4 h-4" />
+              </Menu.Button>
 
-              {/* Dropdown */}
-              <div className="absolute top-full left-0 mt-2 w-64 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-gray-100 dark:border-slate-700 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+              <Menu.Items className="absolute top-full left-0 mt-2 w-64 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-gray-100 dark:border-slate-700 focus:outline-none">
                 <div className="p-2">
                   {solutions.map((solution) => (
-                    <Link
-                      key={solution.path}
-                      to={solution.path}
-                      className="block px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-primary/5 dark:hover:bg-primary-light/10 hover:text-primary dark:hover:text-primary-light rounded-lg transition-colors"
-                    >
-                      {solution.label}
-                    </Link>
+                    <Menu.Item key={solution.path}>
+                      {({ active }) => (
+                        <Link
+                          to={solution.path}
+                          className={`block px-4 py-2 rounded-lg transition-colors ${
+                            active
+                              ? 'bg-primary/5 dark:bg-primary-light/10 text-primary dark:text-primary-light'
+                              : 'text-gray-700 dark:text-slate-300'
+                          }`}
+                        >
+                          {solution.label}
+                        </Link>
+                      )}
+                    </Menu.Item>
                   ))}
                 </div>
-              </div>
-            </div>
+              </Menu.Items>
+            </Menu>
 
             <a
-              href="#roadmap"
+              href="/#roadmap"
               className="text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light transition-colors font-medium"
             >
               Roadmap
             </a>
+
+            <Link
+              to="/inventario"
+              className="text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light transition-colors font-medium"
+            >
+              Inventário
+            </Link>
 
             <Link
               to="/admin/candidatos"
@@ -88,7 +100,7 @@ export function Header() {
             className="lg:hidden p-2 text-gray-700 dark:text-slate-300"
             aria-label="Toggle menu"
           >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {mobileMenuOpen ? <X size={24} /> : <MenuIcon size={24} />}
           </button>
         </div>
 
@@ -120,12 +132,20 @@ export function Header() {
               ))}
 
               <a
-                href="#roadmap"
+                href="/#roadmap"
                 onClick={() => setMobileMenuOpen(false)}
                 className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg"
               >
                 Roadmap
               </a>
+
+              <Link
+                to="/inventario"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg"
+              >
+                Inventário
+              </Link>
 
               <Link
                 to="/admin/candidatos"

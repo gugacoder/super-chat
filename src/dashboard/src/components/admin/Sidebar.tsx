@@ -1,11 +1,12 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Database, Home } from 'lucide-react';
+import { Database, Home, Moon, Sun } from 'lucide-react';
 import { COLLECTIONS } from '../../types/collections';
-import { ThemeToggle } from '../ThemeToggle';
+import { useTheme } from '../../contexts/ThemeContext';
 
 export function Sidebar() {
   const { collection } = useParams();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <div className="w-64 h-screen bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 flex flex-col border-r border-gray-200 dark:border-slate-700 shadow-sm">
@@ -14,8 +15,8 @@ export function Sidebar() {
         <div className="flex items-center gap-3">
           <Database className="w-8 h-8 text-primary dark:text-primary-light" />
           <div>
-            <h1 className="text-lg font-bold text-gray-900 dark:text-slate-100">CiaDemo Admin</h1>
-            <p className="text-xs text-gray-500 dark:text-slate-400">Sistema CRUD</p>
+            <h1 className="text-lg font-bold text-gray-900 dark:text-slate-100">Base de Dados</h1>
+            <p className="text-xs text-gray-500 dark:text-slate-400">Dados fictícios para demonstração</p>
           </div>
         </div>
       </a>
@@ -63,11 +64,20 @@ export function Sidebar() {
         {/* Separador */}
         <div className="border-t border-gray-200 dark:border-slate-700 my-2"></div>
 
-        {/* Menu Tema */}
-        <div className="flex items-center justify-between px-3 py-2">
-          <span className="text-sm font-medium text-gray-600 dark:text-slate-400">Tema</span>
-          <ThemeToggle />
-        </div>
+        {/* Botão de Tema */}
+        <button
+          onClick={toggleTheme}
+          className="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-slate-100 transition-colors w-full"
+        >
+          {theme === 'light' ? (
+            <Moon className="w-5 h-5" />
+          ) : (
+            <Sun className="w-5 h-5" />
+          )}
+          <span className="text-sm font-medium">
+            {theme === 'light' ? 'Tema Escuro' : 'Tema Claro'}
+          </span>
+        </button>
       </nav>
 
       {/* Footer */}

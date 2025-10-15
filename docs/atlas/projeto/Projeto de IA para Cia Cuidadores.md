@@ -21,7 +21,10 @@ modified_at: "2025-10-13"
 
 ## Estrutura do Projeto
 
-Este projeto está organizado em três perspectivas complementares:
+Este projeto está organizado em quatro perspectivas complementares:
+
+### [[Introdução]]
+Conceitos fundamentais: como implementamos IA em três níveis (Processos, Assistentes e Agentes).
 
 ### [[Dores e Soluções]]
 O que resolve: problemas do negócio mapeados para 8 soluções específicas.
@@ -62,6 +65,8 @@ Como funciona tecnicamente: plataforma, agentes IA e processos orquestrados.
 ---
 
 **Documentação completa:**
+- Conceitos fundamentais → [[Introdução]]
+- Inventário (Processos, Assistentes, Agentes) → [[Inventário]]
 - Sequência de implementação → [[Plano de Implementação]]
 - Casos de uso → [[Dores e Soluções]]
 - Arquitetura técnica → [[Arquitetura de Soluções]]
