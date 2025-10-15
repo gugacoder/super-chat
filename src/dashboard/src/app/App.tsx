@@ -16,6 +16,7 @@ import { AdminLayout } from '@/pages/Admin/AdminLayout'
 import { CollectionPage } from '@/pages/Admin/CollectionPage'
 import { NotificationsPage } from '@/pages/Dashboard/NotificationsPage'
 import { QueuePage } from '@/pages/Dashboard/QueuePage'
+import { ChatPage } from '@/pages/Dashboard/ChatPage'
 
 // Lazy load do Dashboard para otimizar performance
 const DashboardPage = lazy(() => import('@/pages/Dashboard/DashboardPage').then(m => ({ default: m.DashboardPage })))
@@ -52,6 +53,7 @@ export function App() {
       } />
       <Route path="/dashboard/notifications" element={<Layout><NotificationsPage /></Layout>} />
       <Route path="/dashboard/queue" element={<Layout><QueuePage /></Layout>} />
+      <Route path="/dashboard/chat" element={<Layout><ChatPage /></Layout>} />
     </Routes>
   )
 }

@@ -5,6 +5,7 @@ import { ThemeProvider } from '@/contexts/ThemeContext'
 import { ToastProvider } from '@/components/admin/Toast'
 import { NotificationProvider } from '@/contexts/NotificationContext'
 import { QueueProvider } from '@/contexts/QueueContext'
+import { ChatProvider } from '@/contexts/ChatContext'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { App } from './App'
 import '@/styles/globals.css'
@@ -18,10 +19,12 @@ createRoot(document.getElementById('root')!).render(
       <ToastProvider>
         <NotificationProvider>
           <QueueProvider>
-            <BrowserRouter>
-              <ScrollToTop />
-              <App />
-            </BrowserRouter>
+            <ChatProvider>
+              <BrowserRouter>
+                <ScrollToTop />
+                <App />
+              </BrowserRouter>
+            </ChatProvider>
           </QueueProvider>
         </NotificationProvider>
       </ToastProvider>
