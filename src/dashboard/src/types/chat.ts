@@ -21,7 +21,9 @@ export interface Conversation {
 export interface ChatContextType {
   messages: Message[]
   isLoading: boolean
+  sessionId: string
   sendMessage: (content: string) => Promise<void>
+  startNewChat: () => void
   clearHistory: () => void
   loadHistory: () => void
   unreadInsightsCount: number
