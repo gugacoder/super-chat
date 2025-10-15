@@ -1,32 +1,28 @@
+import { useState, useEffect } from 'react'
 import { AlertCircle, AlertTriangle, Info } from 'lucide-react'
+import { getOperationalAlerts } from '@/services/dashboardService'
 
 export function SmartAlerts() {
-  const alerts = [
-    {
-      level: 'critical',
-      icon: AlertCircle,
-      color: 'red',
-      title: 'CRÍTICO',
-      message: 'Taxa de no-show subiu para 28% (normal: 18%)',
-      action: 'Verificar se lembretes estão sendo enviados'
-    },
-    {
-      level: 'warning',
-      icon: AlertTriangle,
-      color: 'yellow',
-      title: 'ATENÇÃO',
-      message: '12 candidatos aprovados há mais de 30 dias sem acionamento',
-      action: 'Revisar lista e reativar candidatos'
-    },
-    {
-      level: 'info',
-      icon: Info,
-      color: 'blue',
-      title: 'INSIGHT',
-      message: 'Instagram com desempenho 27% melhor que Facebook',
-      action: 'Considerar realocar budget de marketing'
+  const [alerts, setAlerts] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadAlerts()
+  }, [])
+
+  const loadAlerts = async () => {
+    try {
+      const data = await getOperationalAlerts()
+      setAlerts(data.map((alert: any) => ({
+        ...alert,
+        icon: alert.level === 'critical' ? AlertCircle : alert.level === 'warning' ? AlertTriangle : Info
+      })))
+    } catch (error) {
+      console.error('Erro ao carregar alertas:', error)
+    } finally {
+      setLoading(false)
     }
-  ]
+  }
 
   const colorMap = {
     red: {

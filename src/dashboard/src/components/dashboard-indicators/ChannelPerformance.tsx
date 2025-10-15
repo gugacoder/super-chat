@@ -1,38 +1,50 @@
-import { Instagram, Facebook, Users } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Instagram, Facebook, Users, Globe, Linkedin } from 'lucide-react'
+import { getChannelPerformance } from '@/services/dashboardService'
 
 export function ChannelPerformance() {
-  const channels = [
-    {
-      name: 'Instagram',
-      icon: Instagram,
-      candidates: 89,
-      hires: 8,
-      rate: 9.0,
-      cost: 12.50,
-      best: true,
-      color: 'from-pink-500 to-purple-500'
-    },
-    {
-      name: 'Facebook',
-      icon: Facebook,
-      candidates: 42,
-      hires: 3,
-      rate: 7.1,
-      cost: 18.30,
-      best: false,
-      color: 'from-blue-500 to-blue-600'
-    },
-    {
-      name: 'Indicação',
-      icon: Users,
-      candidates: 11,
-      hires: 1,
-      rate: 9.1,
-      cost: 0,
-      best: false,
-      color: 'from-green-500 to-emerald-500'
+  const [channels, setChannels] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  const loadData = async () => {
+    try {
+      const data = await getChannelPerformance()
+      const iconMap: Record<string, any> = {
+        'Instagram': Instagram,
+        'Facebook': Facebook,
+        'LinkedIn': Linkedin,
+        'Indicação': Users,
+        'Site': Globe
+      }
+      const colorMap: Record<string, string> = {
+        'Instagram': 'from-pink-500 to-purple-500',
+        'Facebook': 'from-blue-500 to-blue-600',
+        'LinkedIn': 'from-blue-700 to-blue-800',
+        'Indicação': 'from-green-500 to-emerald-500',
+        'Site': 'from-gray-500 to-gray-600'
+      }
+
+      const maxTaxa = Math.max(...data.map((d: any) => d.taxa))
+      setChannels(data.map((ch: any) => ({
+        name: ch.name,
+        icon: iconMap[ch.name] || Globe,
+        candidates: ch.leads,
+        hires: ch.conversoes,
+        rate: ch.taxa,
+        cost: ch.name === 'Indicação' ? 0 : 15,
+        best: ch.taxa === maxTaxa,
+        color: colorMap[ch.name] || 'from-gray-500 to-gray-600'
+      })))
+    } catch (error) {
+      console.error('Erro ao carregar performance de canais:', error)
+    } finally {
+      setLoading(false)
     }
-  ]
+  }
 
   return (
     <div className="space-y-4">

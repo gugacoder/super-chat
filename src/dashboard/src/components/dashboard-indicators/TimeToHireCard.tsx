@@ -1,7 +1,27 @@
+import { useState, useEffect } from 'react'
 import { Clock } from 'lucide-react'
+import { getTimeToHireData } from '@/services/dashboardService'
 
 export function TimeToHireCard() {
-  const hires = [8, 5, 4, 9, 7, 3, 6, 8]
+  const [hires, setHires] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  const loadData = async () => {
+    try {
+      const data = await getTimeToHireData()
+      setHires(data.map((h: any) => h.days))
+    } catch (error) {
+      console.error('Erro ao carregar dados de time to hire:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const avg = hires.length > 0 ? (hires.reduce((a, b) => a + b, 0) / hires.length).toFixed(1) : '0'
 
   return (
     <div className="space-y-4">
@@ -12,7 +32,7 @@ export function TimeToHireCard() {
         </div>
 
         <div className="text-center mb-8">
-          <p className="text-6xl font-bold text-red-600 dark:text-red-400 mb-2">6.2 dias</p>
+          <p className="text-6xl font-bold text-red-600 dark:text-red-400 mb-2">{avg} dias</p>
         </div>
 
         <div className="relative mb-8">

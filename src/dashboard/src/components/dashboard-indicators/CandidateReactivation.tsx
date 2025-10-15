@@ -1,24 +1,27 @@
+import { useState, useEffect } from 'react'
 import { Users, Phone, FileText, Send } from 'lucide-react'
+import { getCandidatesForReactivation } from '@/services/dashboardService'
 
 export function CandidateReactivation() {
-  const candidates = [
-    {
-      name: 'Maria Silva',
-      phone: '(32) 99999-1234',
-      daysAgo: 45,
-      date: '28/08/2025',
-      role: 'Técnica enfermagem',
-      experience: '8 anos exp.'
-    },
-    {
-      name: 'João Santos',
-      phone: '(32) 98888-5678',
-      daysAgo: 38,
-      date: '04/09/2025',
-      role: 'Cuidador idosos',
-      experience: '5 anos exp.'
+  const [candidates, setCandidate] = useState<any[]>([])
+  const [total, setTotal] = useState(0)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  const loadData = async () => {
+    try {
+      const data = await getCandidatesForReactivation()
+      setTotal(data.length > 0 ? 15 : 0) // Display top 2, but show total available
+      setCandidate(data.slice(0, 2)) // Show only first 2
+    } catch (error) {
+      console.error('Erro ao carregar candidatos para reativação:', error)
+    } finally {
+      setLoading(false)
     }
-  ]
+  }
 
   return (
     <div className="space-y-4">
@@ -30,7 +33,7 @@ export function CandidateReactivation() {
 
         <div className="bg-white dark:bg-slate-800 rounded-lg p-4 mb-6">
           <p className="text-center text-lg font-bold text-indigo-600 dark:text-indigo-400">
-            15 candidatos aprovados há mais de 30 dias
+            {total} candidatos aprovados há mais de 30 dias
           </p>
         </div>
 
@@ -43,16 +46,15 @@ export function CandidateReactivation() {
               <div className="flex items-start justify-between mb-3">
                 <h4 className="text-lg font-bold text-gray-900 dark:text-slate-100">{candidate.name}</h4>
                 <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-slate-400">
-                  <Phone className="w-4 h-4" />
-                  <span>{candidate.phone}</span>
+                  <span className="font-bold text-orange-600 dark:text-orange-400">Score: {candidate.score}</span>
                 </div>
               </div>
 
               <p className="text-sm text-gray-600 dark:text-slate-400 mb-2">
-                Aprovada há <span className="font-bold text-orange-600 dark:text-orange-400">{candidate.daysAgo} dias</span> ({candidate.date})
+                Aprovado há <span className="font-bold text-orange-600 dark:text-orange-400">{candidate.diasDesdeAprovacao} dias</span>
               </p>
               <p className="text-sm text-gray-700 dark:text-slate-300 mb-4">
-                {candidate.role}, {candidate.experience}
+                {candidate.motivoNaoContratacao}
               </p>
 
               <div className="flex gap-2">

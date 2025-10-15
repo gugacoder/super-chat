@@ -1,9 +1,29 @@
+import { useState, useEffect } from 'react'
+import { getFunnelStages } from '@/services/dashboardService'
+
 export function FunnelChart() {
-  const stages = [
-    { label: 'Currículos Cadastrados', value: 4487, percentage: 100, width: 100 },
-    { label: 'Entrevistas Realizadas', value: 1047, percentage: 23, width: 33 },
-    { label: 'Contratações Efetivadas', value: 167, percentage: 16, width: 11 }
-  ]
+  const [stages, setStages] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  const loadData = async () => {
+    try {
+      const data = await getFunnelStages()
+      // Map to component format
+      setStages([
+        { label: 'Currículos Cadastrados', value: data[0]?.count || 0, percentage: data[0]?.percentage || 100, width: 100 },
+        { label: 'Entrevistas Realizadas', value: data[2]?.count || 0, percentage: data[2]?.percentage || 0, width: data[2]?.percentage || 0 },
+        { label: 'Contratações Efetivadas', value: data[4]?.count || 0, percentage: data[4]?.percentage || 0, width: data[4]?.percentage || 0 }
+      ])
+    } catch (error) {
+      console.error('Erro ao carregar funil:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="space-y-6">

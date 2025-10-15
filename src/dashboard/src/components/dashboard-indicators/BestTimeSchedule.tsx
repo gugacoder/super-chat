@@ -1,16 +1,32 @@
+import { useState, useEffect } from 'react'
 import { Clock } from 'lucide-react'
+import { getBestScheduleTimes } from '@/services/dashboardService'
 
 export function BestTimeSchedule() {
-  const schedule = [
-    { time: '09h', rate: 12, best: true },
-    { time: '10h', rate: 15, best: false },
-    { time: '11h', rate: 18, best: false },
-    { time: '14h', rate: 28, best: false },
-    { time: '15h', rate: 32, best: false },
-    { time: '16h', rate: 35, best: false }
-  ]
+  const [schedule, setSchedule] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
 
-  const maxRate = Math.max(...schedule.map(s => s.rate))
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  const loadData = async () => {
+    try {
+      const data = await getBestScheduleTimes()
+      // Transform to simpler format for display
+      setSchedule(data.map((d: any) => ({
+        time: d.periodo.split(' ')[0],
+        rate: 100 - d.comparecimento, // No-show rate
+        best: d.recomendado
+      })))
+    } catch (error) {
+      console.error('Erro ao carregar melhores horários:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const maxRate = schedule.length > 0 ? Math.max(...schedule.map(s => s.rate)) : 35
 
   return (
     <div className="space-y-4">

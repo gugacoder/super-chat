@@ -1,6 +1,26 @@
+import { useState, useEffect } from 'react'
 import { Calendar, AlertTriangle } from 'lucide-react'
+import { getOperationalStatus } from '@/services/dashboardService'
 
 export function OperationalStatus() {
+  const [status, setStatus] = useState<any>({})
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  const loadData = async () => {
+    try {
+      const data = await getOperationalStatus()
+      setStatus(data)
+    } catch (error) {
+      console.error('Erro ao carregar status operacional:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-xl p-8 border-2 border-orange-300 dark:border-orange-800">
@@ -43,11 +63,15 @@ export function OperationalStatus() {
             <ul className="space-y-2 text-gray-700 dark:text-slate-300">
               <li className="flex items-start gap-2">
                 <span className="text-primary">•</span>
-                <span>167 funcionários ativos</span>
+                <span>{status.guardioesAtivos || 0} guardiões ativos</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-primary">•</span>
-                <span>42 candidatos em processo</span>
+                <span>{status.assistidosAtivos || 0} assistidos ativos</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-primary">•</span>
+                <span>{status.escalasHoje || 0} escalas hoje</span>
               </li>
             </ul>
           </div>

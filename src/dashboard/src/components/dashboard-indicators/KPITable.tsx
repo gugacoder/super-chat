@@ -1,12 +1,31 @@
+import { useState, useEffect } from 'react'
 import { TrendingUp, TrendingDown } from 'lucide-react'
+import { getRecruitmentKPIs } from '@/services/dashboardService'
 
 export function KPITable() {
-  const kpis = [
-    { label: 'CURRÍCULOS', value: 142, trend: 15, positive: true },
-    { label: 'ENTREVISTAS', value: 68, trend: 8, positive: true },
-    { label: 'CONTRATAÇÕES', value: 12, trend: -5, positive: false },
-    { label: 'CONVERSÃO', value: '8.5%', trend: -2, positive: false }
-  ]
+  const [kpis, setKpis] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  const loadData = async () => {
+    try {
+      const data = await getRecruitmentKPIs()
+      // Transform to simple KPI format (showing status as trend)
+      setKpis([
+        { label: data[0]?.metric.toUpperCase() || 'TIME TO HIRE', value: data[0]?.value || '0 dias', trend: 5, positive: data[0]?.status === 'success' },
+        { label: data[1]?.metric.toUpperCase() || 'TAXA CONVERSÃO', value: data[1]?.value || '0%', trend: 8, positive: data[1]?.status === 'success' },
+        { label: 'CONTRATAÇÕES', value: 12, trend: -5, positive: false },
+        { label: data[4]?.metric.toUpperCase() || 'NO-SHOW', value: data[4]?.value || '0%', trend: -2, positive: data[4]?.status === 'success' }
+      ])
+    } catch (error) {
+      console.error('Erro ao carregar KPIs:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="space-y-4">

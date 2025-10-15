@@ -1,6 +1,28 @@
+import { useState, useEffect } from 'react'
 import { AlertCircle } from 'lucide-react'
+import { getNoShowData } from '@/services/dashboardService'
 
 export function NoShowCard() {
+  const [data, setData] = useState({ percentual: 0, noShows: 0, comparecimentos: 0, total: 0 })
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  const loadData = async () => {
+    try {
+      const noShowData = await getNoShowData()
+      setData(noShowData)
+    } catch (error) {
+      console.error('Erro ao carregar dados de no-show:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const isAboveTarget = data.percentual > 18
+
   return (
     <div className="space-y-4">
       <div className="bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 rounded-xl p-8 border-2 border-yellow-300 dark:border-yellow-800">
@@ -10,22 +32,22 @@ export function NoShowCard() {
         </div>
 
         <div className="text-center mb-6">
-          <p className="text-6xl font-bold text-yellow-600 dark:text-yellow-400 mb-2">28%</p>
-          <p className="text-sm text-gray-600 dark:text-slate-400">(Esta Semana)</p>
+          <p className="text-6xl font-bold text-yellow-600 dark:text-yellow-400 mb-2">{data.percentual}%</p>
+          <p className="text-sm text-gray-600 dark:text-slate-400">(Últimos 30 dias)</p>
         </div>
 
         <div className="space-y-3 mb-6">
           <div className="flex justify-between items-center py-2 border-b border-gray-300 dark:border-slate-700">
             <span className="text-gray-700 dark:text-slate-300">Entrevistas agendadas:</span>
-            <span className="font-bold text-gray-900 dark:text-slate-100">28</span>
+            <span className="font-bold text-gray-900 dark:text-slate-100">{data.total}</span>
           </div>
           <div className="flex justify-between items-center py-2 border-b border-gray-300 dark:border-slate-700">
             <span className="text-gray-700 dark:text-slate-300">Faltas:</span>
-            <span className="font-bold text-red-600 dark:text-red-400">8</span>
+            <span className="font-bold text-red-600 dark:text-red-400">{data.noShows}</span>
           </div>
           <div className="flex justify-between items-center py-2">
             <span className="text-gray-700 dark:text-slate-300">Realizadas:</span>
-            <span className="font-bold text-green-600 dark:text-green-400">20</span>
+            <span className="font-bold text-green-600 dark:text-green-400">{data.comparecimentos}</span>
           </div>
         </div>
 
@@ -36,7 +58,9 @@ export function NoShowCard() {
           </div>
           <div className="flex justify-between items-center">
             <span className="text-sm font-semibold text-gray-700 dark:text-slate-300">Status:</span>
-            <span className="text-lg font-bold text-red-600 dark:text-red-400">ACIMA DA META</span>
+            <span className={`text-lg font-bold ${isAboveTarget ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+              {isAboveTarget ? 'ACIMA DA META' : 'DENTRO DA META'}
+            </span>
           </div>
         </div>
       </div>

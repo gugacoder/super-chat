@@ -1,10 +1,30 @@
-export function TimelineChart() {
-  const months = ['mai', 'jun', 'jul', 'ago', 'set', 'out']
-  const curriculos = [120, 135, 140, 155, 165, 180]
-  const entrevistas = [50, 52, 48, 55, 60, 65]
-  const contratacoes = [12, 14, 13, 15, 14, 16]
+import { useState, useEffect } from 'react'
+import { getRecruitmentTimeline } from '@/services/dashboardService'
 
-  const maxValue = Math.max(...curriculos)
+export function TimelineChart() {
+  const [data, setData] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  const loadData = async () => {
+    try {
+      const timeline = await getRecruitmentTimeline()
+      setData(timeline)
+    } catch (error) {
+      console.error('Erro ao carregar timeline:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const months = data.map(d => d.name)
+  const curriculos = data.map(d => d.curriculos)
+  const entrevistas = data.map(d => d.entrevistas)
+  const contratacoes = data.map(d => d.contratacoes)
+  const maxValue = curriculos.length > 0 ? Math.max(...curriculos) : 180
 
   return (
     <div className="space-y-4">
