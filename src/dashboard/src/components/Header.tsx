@@ -15,6 +15,13 @@ const fundacaoSections = [
   { section: 'api', label: 'PrimeCare API' },
 ]
 
+const provaDeConceito = [
+  { path: '/dashboard', label: 'Dashboard Analítico' },
+  { path: '/dashboard/queue', label: 'Tarefas de Aprovação' },
+  { path: '/dashboard/chat', label: 'Chat Analítico Multi-Tarefa' },
+  { path: '/analise-de-entrevista', label: 'Análise de Entrevista por Transcrição' },
+]
+
 const solutions = [
   { path: '/recrutamento-automatizado', label: 'Recrutamento Automatizado' },
   { path: '/humanizacao-de-relatorios', label: 'Humanização de Relatórios' },
@@ -148,6 +155,34 @@ export function Header() {
                 </div>
               </Menu.Items>
             </Menu>
+
+            <Menu as="div" className="relative">
+              <Menu.Button className="text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light transition-colors font-medium flex items-center gap-1">
+                Prova de Conceito
+                <ChevronDown className="w-4 h-4" />
+              </Menu.Button>
+
+              <Menu.Items className="absolute top-full left-0 mt-2 w-72 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-gray-100 dark:border-slate-700 focus:outline-none">
+                <div className="p-2">
+                  {provaDeConceito.map((item) => (
+                    <Menu.Item key={item.path}>
+                      {({ active }) => (
+                        <Link
+                          to={item.path}
+                          className={`block px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
+                            active
+                              ? 'bg-primary/5 dark:bg-primary-light/10 text-primary dark:text-primary-light'
+                              : 'text-gray-700 dark:text-slate-300'
+                          }`}
+                        >
+                          {item.label}
+                        </Link>
+                      )}
+                    </Menu.Item>
+                  ))}
+                </div>
+              </Menu.Items>
+            </Menu>
           </nav>
 
           {/* Actions - Right (absolute) */}
@@ -177,14 +212,6 @@ export function Header() {
             >
               <MessageSquare className="w-5 h-5 text-gray-600 dark:text-slate-400" />
               <ChatBadge />
-            </Link>
-
-            <Link
-              to="/dashboard"
-              className="px-4 py-2 text-primary dark:text-primary-light border-2 border-primary dark:border-primary-light rounded-lg hover:bg-primary hover:text-white dark:hover:bg-primary-light dark:hover:text-slate-900 transition-all font-medium flex items-center gap-2"
-            >
-              <BarChart3 size={18} />
-              Prova de Conceito
             </Link>
 
             <AvatarMenu />
@@ -268,14 +295,20 @@ export function Header() {
                 Setup: Mapa de Recursos
               </Link>
 
-              <Link
-                to="/dashboard"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2 text-primary dark:text-primary-light font-semibold hover:bg-primary/5 dark:hover:bg-primary-light/10 rounded-lg flex items-center gap-2"
-              >
-                <BarChart3 size={18} />
+              <div className="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-slate-500 uppercase tracking-wider">
                 Prova de Conceito
-              </Link>
+              </div>
+
+              {provaDeConceito.map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg pl-8"
+                >
+                  {item.label}
+                </Link>
+              ))}
 
               <Link
                 to="/dashboard/notifications"
