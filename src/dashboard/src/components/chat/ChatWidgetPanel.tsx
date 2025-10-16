@@ -54,7 +54,7 @@ export function ChatWidgetPanel({
   return (
     <div
       className="
-        w-[30rem] h-[75vh]
+        w-96 h-[75vh]
         bg-white dark:bg-gray-800
         rounded-2xl shadow-2xl
         flex flex-col overflow-hidden
