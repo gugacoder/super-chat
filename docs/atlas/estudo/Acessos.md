@@ -26,5 +26,11 @@
 
 ---
 
+# Mongo Connection
+MONGO_URI=mongodb://sandbox:!oca1iza@mongo.codrstudio.dev:27017/sandbox?tls=true&tlsAllowInvalidCertificates=true&authSource=sandbox
+
+---
+
 **Última atualização:** 2025-10-12
 **Fonte:** Conversa com Raquel em 2025-10-08
+
