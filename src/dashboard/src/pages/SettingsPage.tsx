@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Settings, AlertCircle } from 'lucide-react'
+import { Settings, AlertCircle, Map } from 'lucide-react'
 import { useToast } from '@/components/admin/Toast'
+import { useJourneyProgress } from '@/hooks/useJourneyProgress'
 
 /**
  * Página de Configurações - Gerenciamento de Permissões
@@ -18,6 +19,7 @@ export function SettingsPage() {
   const [permissions, setPermissions] = useState<Permission[]>([])
   const [loading, setLoading] = useState(true)
   const { showToast } = useToast()
+  const journeyProgress = useJourneyProgress()
 
   // Carregar permissões da API
   useEffect(() => {
@@ -217,6 +219,80 @@ export function SettingsPage() {
                 Em caso de erro, a alteração será revertida automaticamente.
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Seção Jornada de Descoberta */}
+        <div className="mt-8 bg-white dark:bg-slate-800 rounded-xl shadow-lg p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-lg bg-blue-600 dark:bg-blue-700 flex items-center justify-center">
+              <Map className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-slate-100">
+                🗺️ Jornada de Descoberta
+              </h2>
+              <p className="text-sm text-gray-600 dark:text-slate-400">
+                Acompanhe seu progresso na jornada de exploração
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {/* Progresso atual */}
+            <div className="p-4 bg-gray-50 dark:bg-slate-700 rounded-lg">
+              <p className="text-sm text-gray-600 dark:text-slate-400 mb-2">
+                Progresso Atual
+              </p>
+              <div className="flex items-center gap-4">
+                <div className="flex-1 h-2 bg-gray-200 dark:bg-slate-600 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-primary transition-all duration-500"
+                    style={{ width: `${journeyProgress.completionPercentage}%` }}
+                  />
+                </div>
+                <span className="text-lg font-bold text-primary">
+                  {journeyProgress.completionPercentage}%
+                </span>
+              </div>
+              <p className="text-xs text-gray-500 dark:text-slate-500 mt-2">
+                {journeyProgress.progress.visitedPages.length} de 18 páginas visitadas
+              </p>
+            </div>
+
+            {/* Toggles */}
+            <label className="flex items-center justify-between p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded-lg cursor-pointer transition-colors">
+              <span className="text-gray-700 dark:text-slate-300">Mostrar barra de progresso</span>
+              <input
+                type="checkbox"
+                checked={journeyProgress.settings.showProgressBar}
+                onChange={(e) => journeyProgress.updateSettings({ showProgressBar: e.target.checked })}
+                className="w-5 h-5 rounded border-gray-300 dark:border-slate-600 text-primary focus:ring-2 focus:ring-primary cursor-pointer"
+              />
+            </label>
+
+            <label className="flex items-center justify-between p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded-lg cursor-pointer transition-colors">
+              <span className="text-gray-700 dark:text-slate-300">Mostrar sugestões de próxima etapa</span>
+              <input
+                type="checkbox"
+                checked={journeyProgress.settings.showNextStepWidget}
+                onChange={(e) => journeyProgress.updateSettings({ showNextStepWidget: e.target.checked })}
+                className="w-5 h-5 rounded border-gray-300 dark:border-slate-600 text-primary focus:ring-2 focus:ring-primary cursor-pointer"
+              />
+            </label>
+
+            {/* Botão de reset */}
+            <button
+              onClick={() => {
+                if (confirm('Tem certeza que deseja reiniciar sua jornada? Todo o progresso será perdido.')) {
+                  journeyProgress.resetJourney()
+                  showToast('success', 'Jornada reiniciada com sucesso!')
+                }
+              }}
+              className="w-full bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors font-medium"
+            >
+              🔄 Reiniciar Jornada
+            </button>
           </div>
         </div>
       </div>

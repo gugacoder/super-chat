@@ -1,11 +1,13 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { Menu as MenuIcon, X, ChevronDown, BarChart3, Bell, ClipboardCheck, MessageSquare } from 'lucide-react'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Menu as MenuIcon, X, ChevronDown, Bell, ClipboardCheck, MessageSquare } from 'lucide-react'
 import { useState } from 'react'
 import { Menu } from '@headlessui/react'
 import { NotificationBadge } from './notifications/NotificationBadge'
 import { QueueBadge } from './queue/QueueBadge'
 import { ChatBadge } from './chat/ChatBadge'
 import { AvatarMenu } from './AvatarMenu'
+import { ProgressBar } from './journey/ProgressBar'
+import { MenuItemStatus } from './journey/MenuItemStatus'
 import { navigateToHomeSection } from '@/utils/smoothScroll'
 
 const fundacaoSections = [
@@ -36,10 +38,12 @@ const solutions = [
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const navigate = useNavigate()
+  const location = useLocation()
 
   return (
-    <header className="bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-700 sticky top-0 z-50 shadow-sm">
-      <div className="px-6 py-4">
+    <>
+      <header className="bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-700 sticky top-0 z-50 shadow-sm">
+        <div className="px-6 py-4">
         <div className="flex items-center justify-center relative">
           {/* Brand - Left (absolute) */}
           <Link to="/" className="absolute left-0 flex items-center gap-3 hover:opacity-80 transition-opacity">
@@ -73,12 +77,16 @@ export function Header() {
                       {({ active }) => (
                         <button
                           onClick={() => navigateToHomeSection(item.section, navigate)}
-                          className={`w-full text-left block px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
+                          className={`w-full text-left flex items-center gap-2 px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
                             active
                               ? 'bg-primary/5 dark:bg-primary-light/10 text-primary dark:text-primary-light'
                               : 'text-gray-700 dark:text-slate-300'
                           }`}
                         >
+                          <MenuItemStatus
+                            pageId={`fundacao-${item.section}`}
+                            isCurrent={location.pathname === '/' && location.hash === `#${item.section}`}
+                          />
                           {item.label}
                         </button>
                       )}
@@ -96,22 +104,29 @@ export function Header() {
 
               <Menu.Items className="absolute top-full left-0 mt-2 w-64 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-gray-100 dark:border-slate-700 focus:outline-none">
                 <div className="p-2">
-                  {solutions.map((solution) => (
-                    <Menu.Item key={solution.path}>
-                      {({ active }) => (
-                        <Link
-                          to={solution.path}
-                          className={`block px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
-                            active
-                              ? 'bg-primary/5 dark:bg-primary-light/10 text-primary dark:text-primary-light'
-                              : 'text-gray-700 dark:text-slate-300'
-                          }`}
-                        >
-                          {solution.label}
-                        </Link>
-                      )}
-                    </Menu.Item>
-                  ))}
+                  {solutions.map((solution, idx) => {
+                    const solutionIds = ['recrutamento', 'humanizacao', 'dashboard', 'memoria', 'chat', 'expectativas', 'matching', 'plataforma']
+                    return (
+                      <Menu.Item key={solution.path}>
+                        {({ active }) => (
+                          <Link
+                            to={solution.path}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
+                              active
+                                ? 'bg-primary/5 dark:bg-primary-light/10 text-primary dark:text-primary-light'
+                                : 'text-gray-700 dark:text-slate-300'
+                            }`}
+                          >
+                            <MenuItemStatus
+                              pageId={`solucao-${solutionIds[idx]}`}
+                              isCurrent={location.pathname === solution.path}
+                            />
+                            {solution.label}
+                          </Link>
+                        )}
+                      </Menu.Item>
+                    )
+                  })}
                 </div>
               </Menu.Items>
             </Menu>
@@ -128,12 +143,16 @@ export function Header() {
                     {({ active }) => (
                       <button
                         onClick={() => navigateToHomeSection('roadmap', navigate)}
-                        className={`w-full text-left block px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
+                        className={`w-full text-left flex items-center gap-2 px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
                           active
                             ? 'bg-primary/5 dark:bg-primary-light/10 text-primary dark:text-primary-light'
                             : 'text-gray-700 dark:text-slate-300'
                         }`}
                       >
+                        <MenuItemStatus
+                          pageId="roadmap-jornada"
+                          isCurrent={location.pathname === '/' && location.hash === '#roadmap'}
+                        />
                         Jornada de Transformação
                       </button>
                     )}
@@ -142,12 +161,16 @@ export function Header() {
                     {({ active }) => (
                       <Link
                         to="/inventario"
-                        className={`block px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
                           active
                             ? 'bg-primary/5 dark:bg-primary-light/10 text-primary dark:text-primary-light'
                             : 'text-gray-700 dark:text-slate-300'
                         }`}
                       >
+                        <MenuItemStatus
+                          pageId="roadmap-inventario"
+                          isCurrent={location.pathname === '/inventario'}
+                        />
                         Setup: Mapa de Recursos
                       </Link>
                     )}
@@ -164,22 +187,29 @@ export function Header() {
 
               <Menu.Items className="absolute top-full left-0 mt-2 w-72 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-gray-100 dark:border-slate-700 focus:outline-none">
                 <div className="p-2">
-                  {provaDeConceito.map((item) => (
-                    <Menu.Item key={item.path}>
-                      {({ active }) => (
-                        <Link
-                          to={item.path}
-                          className={`block px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
-                            active
-                              ? 'bg-primary/5 dark:bg-primary-light/10 text-primary dark:text-primary-light'
-                              : 'text-gray-700 dark:text-slate-300'
-                          }`}
-                        >
-                          {item.label}
-                        </Link>
-                      )}
-                    </Menu.Item>
-                  ))}
+                  {provaDeConceito.map((item, idx) => {
+                    const pocIds = ['dashboard', 'queue', 'chat', 'analise']
+                    return (
+                      <Menu.Item key={item.path}>
+                        {({ active }) => (
+                          <Link
+                            to={item.path}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
+                              active
+                                ? 'bg-primary/5 dark:bg-primary-light/10 text-primary dark:text-primary-light'
+                                : 'text-gray-700 dark:text-slate-300'
+                            }`}
+                          >
+                            <MenuItemStatus
+                              pageId={`poc-${pocIds[idx]}`}
+                              isCurrent={location.pathname === item.path}
+                            />
+                            {item.label}
+                          </Link>
+                        )}
+                      </Menu.Item>
+                    )
+                  })}
                 </div>
               </Menu.Items>
             </Menu>
@@ -346,7 +376,11 @@ export function Header() {
             </nav>
           </div>
         )}
-      </div>
-    </header>
+        </div>
+      </header>
+
+      {/* Barra de progresso global da jornada */}
+      <ProgressBar />
+    </>
   )
 }

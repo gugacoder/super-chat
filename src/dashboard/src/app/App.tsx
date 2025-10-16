@@ -19,6 +19,8 @@ import { NotificationsPage } from '@/pages/Dashboard/NotificationsPage'
 import { QueuePage } from '@/pages/Dashboard/QueuePage'
 import { ChatPage } from '@/pages/Dashboard/ChatPage'
 import { ChatWidget } from '@/components/chat/ChatWidget'
+import { NextStepWidget } from '@/components/journey/NextStepWidget'
+import { CompletionBadge } from '@/components/journey/CompletionBadge'
 import { SettingsPage } from '@/pages/SettingsPage'
 
 // Lazy load do Dashboard para otimizar performance
@@ -64,6 +66,12 @@ export function App() {
 
       {/* Widget flutuante de Chat - disponível em todas as páginas */}
       <ChatWidget />
+
+      {/* Widget de próxima etapa da jornada */}
+      <NextStepWidget />
+
+      {/* Modal de conquista 100% */}
+      <CompletionBadge />
     </>
   )
 }
