@@ -28,11 +28,20 @@ export function NextStepWidget() {
 
   const nextStep = getNextRecommendedStep()
   const isWelcomeState = !progress.welcomeShown
+  const [manuallyReopened, setManuallyReopened] = useState(false)
 
   useEffect(() => {
     // Não mostrar se: desabilitado, dispensado, sem próximo step, ou jornada completa
     if (!settings.showNextStepWidget || progress.widgetDismissed || !nextStep || progress.completionPercentage >= 100) {
       setVisible(false)
+      setManuallyReopened(false)
+      return
+    }
+
+    // Se foi reaberto manualmente, mostrar imediatamente
+    if (manuallyReopened) {
+      setVisible(true)
+      setManuallyReopened(false)
       return
     }
 
@@ -51,7 +60,7 @@ export function NextStepWidget() {
       clearTimeout(timer)
       window.removeEventListener('scroll', handleScroll)
     }
-  }, [nextStep, progress.widgetDismissed, progress.completionPercentage, settings.showNextStepWidget])
+  }, [nextStep, progress.widgetDismissed, progress.completionPercentage, settings.showNextStepWidget, manuallyReopened])
 
   // Função para aceitar o tour (garante que widget continua visível)
   const handleStartTour = () => {
@@ -61,26 +70,12 @@ export function NextStepWidget() {
 
   // Função para reabrir o widget quando clicar no botão redondo
   const handleReopenWidget = () => {
-    undismissWidget() // Remove flag de dispensado
-    setVisible(true) // Force visible imediatamente
+    setManuallyReopened(true) // Flag para pular timer
+    undismissWidget() // Remove flag de dispensado (trigga useEffect)
   }
 
   // Construir URL completo (com section se aplicável)
   const targetUrl = nextStep ? (nextStep.section ? `${nextStep.path}#${nextStep.section}` : nextStep.path) : '/'
-
-  // Botão flutuante para reabrir quando dispensado
-  if (progress.widgetDismissed && settings.showNextStepWidget && nextStep && progress.completionPercentage < 100) {
-    return (
-      <button
-        onClick={handleReopenWidget}
-        className="fixed bottom-4 left-4 z-40 w-12 h-12 bg-primary hover:bg-primary/90 text-white rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110"
-        aria-label="Reabrir guia da jornada"
-        title="Reabrir guia da jornada"
-      >
-        <Map className="w-5 h-5" />
-      </button>
-    )
-  }
 
   if (!visible || !nextStep) return null
 
