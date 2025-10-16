@@ -65,6 +65,9 @@ export interface JourneyProgress {
   /** Se usuário dispensou globalmente o widget de próxima etapa */
   widgetDismissed: boolean
 
+  /** Se já mostrou a mensagem de boas-vindas do widget */
+  welcomeShown: boolean
+
   /** Configurações de exibição do usuário */
   settings: {
     /** Mostrar barra de progresso no header */
@@ -97,6 +100,12 @@ export interface JourneyProgressContextType {
 
   /** Dispensa globalmente o widget de próxima etapa */
   dismissWidget: () => void
+
+  /** Reabre o widget após ter sido dispensado */
+  undismissWidget: () => void
+
+  /** Marca que a mensagem de boas-vindas foi exibida */
+  markWelcomeShown: () => void
 
   /** Marca que o modal de conquista já foi exibido */
   markAchievementShown: () => void

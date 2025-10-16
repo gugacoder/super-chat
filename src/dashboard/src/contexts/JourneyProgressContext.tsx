@@ -37,6 +37,7 @@ const getInitialProgress = (): JourneyProgress => ({
   currentPhase: 'fundacao',
   achievementShown: false,
   widgetDismissed: false,
+  welcomeShown: false,
   settings: {
     showProgressBar: true,
     showNextStepWidget: true
@@ -199,6 +200,28 @@ export function JourneyProgressProvider({ children }: Props) {
   }, [])
 
   /**
+   * Reabre o widget após ter sido dispensado
+   */
+  const undismissWidget = useCallback(() => {
+    setProgress(prev => ({
+      ...prev,
+      widgetDismissed: false,
+      timestamp: Date.now()
+    }))
+  }, [])
+
+  /**
+   * Marca que a mensagem de boas-vindas foi exibida
+   */
+  const markWelcomeShown = useCallback(() => {
+    setProgress(prev => ({
+      ...prev,
+      welcomeShown: true,
+      timestamp: Date.now()
+    }))
+  }, [])
+
+  /**
    * Marca que o modal de conquista já foi exibido
    */
   const markAchievementShown = useCallback(() => {
@@ -243,6 +266,8 @@ export function JourneyProgressProvider({ children }: Props) {
       getNextRecommendedStep,
       resetJourney,
       dismissWidget,
+      undismissWidget,
+      markWelcomeShown,
       markAchievementShown,
       updateSettings,
       isJourneyComplete,
@@ -258,6 +283,8 @@ export function JourneyProgressProvider({ children }: Props) {
       getNextRecommendedStep,
       resetJourney,
       dismissWidget,
+      undismissWidget,
+      markWelcomeShown,
       markAchievementShown,
       updateSettings,
       isJourneyComplete
