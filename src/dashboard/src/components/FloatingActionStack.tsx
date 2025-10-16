@@ -154,7 +154,7 @@ export function FloatingActionStack() {
             <List className="w-5 h-5 text-primary dark:text-primary-light" />
 
             {/* Badge de progresso */}
-            <div className="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shadow-md">
+            <div className="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shadow-md z-10">
               {Math.round(progress.completionPercentage)}
             </div>
 
