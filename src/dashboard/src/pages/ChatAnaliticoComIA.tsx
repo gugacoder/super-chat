@@ -2,9 +2,16 @@ import { Hero } from '@/components/Hero'
 import { Section } from '@/components/Section'
 import { ProblemSolutionBlock } from '@/components/ProblemSolutionBlock'
 import { StatsCard } from '@/components/StatsCard'
-import { MessageSquare, Lightbulb, TrendingUp } from 'lucide-react'
+import { MessageSquare, Lightbulb, Sparkles } from 'lucide-react'
+import { useGlobalChatMessage } from '@/hooks/useChatWidget'
 
 export function ChatAnaliticoComIA() {
+  const { sendGlobalMessage } = useGlobalChatMessage()
+
+  const handleTestQuestion = (question: string) => {
+    sendGlobalMessage(question)
+  }
+
   return (
     <div className="min-h-screen bg-white dark:bg-slate-900">
       <Hero
@@ -348,15 +355,23 @@ export function ChatAnaliticoComIA() {
               <span className="text-2xl">🔍</span> Diagnóstico
             </h3>
             <p className="text-gray-600 dark:text-slate-400 mb-3 text-sm">Perguntas sobre o que está acontecendo e por quê.</p>
-            <div className="grid md:grid-cols-2 gap-2">
+            <div className="space-y-2">
               {[
                 "Por que estou contratando menos este mês?",
                 "Qual etapa do funil está mais fraca?",
                 "O que mudou em relação ao mês passado?",
                 "Por que a taxa de no-show subiu?"
               ].map((q, i) => (
-                <div key={i} className="text-sm text-gray-700 dark:text-slate-300 bg-gray-50 dark:bg-slate-900 px-3 py-2 rounded">
-                  • {q}
+                <div key={i} className="flex items-center justify-between gap-3 text-sm text-gray-700 dark:text-slate-300 bg-gray-50 dark:bg-slate-900 px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
+                  <span>• {q}</span>
+                  <button
+                    onClick={() => handleTestQuestion(q)}
+                    className="flex-shrink-0 px-3 py-1 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1"
+                    title="Testar esta pergunta no chat"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    Testar
+                  </button>
                 </div>
               ))}
             </div>
@@ -368,15 +383,23 @@ export function ChatAnaliticoComIA() {
               <span className="text-2xl">⚖️</span> Comparação
             </h3>
             <p className="text-gray-600 dark:text-slate-400 mb-3 text-sm">Perguntas que comparam diferentes opções ou períodos.</p>
-            <div className="grid md:grid-cols-2 gap-2">
+            <div className="space-y-2">
               {[
                 "Instagram vs Facebook - qual compensa mais?",
                 "Manhã vs tarde - quando agendar entrevistas?",
                 "Este ano vs ano passado - estamos melhorando?",
                 "Candidatos da zona sul vs zona norte - qual converte melhor?"
               ].map((q, i) => (
-                <div key={i} className="text-sm text-gray-700 dark:text-slate-300 bg-gray-50 dark:bg-slate-900 px-3 py-2 rounded">
-                  • {q}
+                <div key={i} className="flex items-center justify-between gap-3 text-sm text-gray-700 dark:text-slate-300 bg-gray-50 dark:bg-slate-900 px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
+                  <span>• {q}</span>
+                  <button
+                    onClick={() => handleTestQuestion(q)}
+                    className="flex-shrink-0 px-3 py-1 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1"
+                    title="Testar esta pergunta no chat"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    Testar
+                  </button>
                 </div>
               ))}
             </div>
@@ -388,15 +411,23 @@ export function ChatAnaliticoComIA() {
               <span className="text-2xl">🔎</span> Exploração
             </h3>
             <p className="text-gray-600 dark:text-slate-400 mb-3 text-sm">Perguntas para descobrir padrões nos dados.</p>
-            <div className="grid md:grid-cols-2 gap-2">
+            <div className="space-y-2">
               {[
                 "Qual perfil de candidato tem melhor resultado?",
                 "Existe correlação entre no-show e dia da semana?",
                 "Em qual horário os candidatos mais respondem no WhatsApp?",
                 "Que tipo de experiência anterior indica maior permanência?"
               ].map((q, i) => (
-                <div key={i} className="text-sm text-gray-700 dark:text-slate-300 bg-gray-50 dark:bg-slate-900 px-3 py-2 rounded">
-                  • {q}
+                <div key={i} className="flex items-center justify-between gap-3 text-sm text-gray-700 dark:text-slate-300 bg-gray-50 dark:bg-slate-900 px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
+                  <span>• {q}</span>
+                  <button
+                    onClick={() => handleTestQuestion(q)}
+                    className="flex-shrink-0 px-3 py-1 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1"
+                    title="Testar esta pergunta no chat"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    Testar
+                  </button>
                 </div>
               ))}
             </div>
@@ -408,15 +439,23 @@ export function ChatAnaliticoComIA() {
               <span className="text-2xl">📈</span> Predição
             </h3>
             <p className="text-gray-600 dark:text-slate-400 mb-3 text-sm">Perguntas sobre o futuro e simulações.</p>
-            <div className="grid md:grid-cols-2 gap-2">
+            <div className="space-y-2">
               {[
                 "Quantos candidatos vou precisar no próximo trimestre?",
                 "Se eu investir 30% a mais em Instagram, qual o retorno esperado?",
                 "Qual a probabilidade de cumprir meta de 48h com o funil atual?",
                 "Se mudar horários para manhã, quanto reduz no-show?"
               ].map((q, i) => (
-                <div key={i} className="text-sm text-gray-700 dark:text-slate-300 bg-gray-50 dark:bg-slate-900 px-3 py-2 rounded">
-                  • {q}
+                <div key={i} className="flex items-center justify-between gap-3 text-sm text-gray-700 dark:text-slate-300 bg-gray-50 dark:bg-slate-900 px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
+                  <span>• {q}</span>
+                  <button
+                    onClick={() => handleTestQuestion(q)}
+                    className="flex-shrink-0 px-3 py-1 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1"
+                    title="Testar esta pergunta no chat"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    Testar
+                  </button>
                 </div>
               ))}
             </div>
@@ -428,15 +467,23 @@ export function ChatAnaliticoComIA() {
               <span className="text-2xl">💡</span> Recomendação
             </h3>
             <p className="text-gray-600 dark:text-slate-400 mb-3 text-sm">Perguntas sobre o que fazer para melhorar.</p>
-            <div className="grid md:grid-cols-2 gap-2">
+            <div className="space-y-2">
               {[
                 "Como reduzir tempo de contratação para 3 dias?",
                 "Quais ações têm maior impacto na conversão?",
                 "Vale a pena investir mais em indicações?",
                 "Como aumentar taxa de comparecimento em entrevistas?"
               ].map((q, i) => (
-                <div key={i} className="text-sm text-gray-700 dark:text-slate-300 bg-gray-50 dark:bg-slate-900 px-3 py-2 rounded">
-                  • {q}
+                <div key={i} className="flex items-center justify-between gap-3 text-sm text-gray-700 dark:text-slate-300 bg-gray-50 dark:bg-slate-900 px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
+                  <span>• {q}</span>
+                  <button
+                    onClick={() => handleTestQuestion(q)}
+                    className="flex-shrink-0 px-3 py-1 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1"
+                    title="Testar esta pergunta no chat"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    Testar
+                  </button>
                 </div>
               ))}
             </div>
