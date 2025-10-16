@@ -8,15 +8,22 @@ import { ChatBadge } from './chat/ChatBadge'
 import { AvatarMenu } from './AvatarMenu'
 import { navigateToHomeSection } from '@/utils/smoothScroll'
 
+const fundacaoSections = [
+  { section: 'proposta', label: 'Fundação em 3 Camadas' },
+  { section: 'orquestracao', label: 'Orquestração de Agentes' },
+  { section: 'plataforma', label: 'Plataforma de Trabalho' },
+  { section: 'api', label: 'PrimeCare API' },
+]
+
 const solutions = [
-  { path: '/recrutamento-automatizado', label: 'Recrutamento' },
+  { path: '/recrutamento-automatizado', label: 'Recrutamento Automatizado' },
+  { path: '/humanizacao-de-relatorios', label: 'Humanização de Relatórios' },
+  { path: '/dashboard-analitico', label: 'Dashboard Analítico' },
   { path: '/memoria-de-entrevista', label: 'Memória de Entrevista' },
-  { path: '/dashboard-analitico', label: 'Dashboard' },
-  { path: '/chat-analitico-com-ia', label: 'Chat IA' },
-  { path: '/humanizacao-de-relatorios', label: 'Relatórios' },
-  { path: '/assistente-de-expectativas-inteligente', label: 'Expectativas' },
-  { path: '/matching-inteligente-candidato-assistido', label: 'Matching' },
-  { path: '/plataforma-de-gestao-para-o-ciaprime', label: 'Plataforma' },
+  { path: '/chat-analitico-com-ia', label: 'Chat Analítico com IA' },
+  { path: '/assistente-de-expectativas-inteligente', label: 'Assistente de Expectativas' },
+  { path: '/matching-inteligente-candidato-assistido', label: 'Matching Inteligente' },
+  { path: '/plataforma-de-gestao-para-o-ciaprime', label: 'Plataforma de Gestão' },
 ]
 
 export function Header() {
@@ -48,6 +55,34 @@ export function Header() {
 
             <Menu as="div" className="relative">
               <Menu.Button className="text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light transition-colors font-medium flex items-center gap-1">
+                Fundação
+                <ChevronDown className="w-4 h-4" />
+              </Menu.Button>
+
+              <Menu.Items className="absolute top-full left-0 mt-2 w-64 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-gray-100 dark:border-slate-700 focus:outline-none">
+                <div className="p-2">
+                  {fundacaoSections.map((item) => (
+                    <Menu.Item key={item.section}>
+                      {({ active }) => (
+                        <button
+                          onClick={() => navigateToHomeSection(item.section, navigate)}
+                          className={`w-full text-left block px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
+                            active
+                              ? 'bg-primary/5 dark:bg-primary-light/10 text-primary dark:text-primary-light'
+                              : 'text-gray-700 dark:text-slate-300'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      )}
+                    </Menu.Item>
+                  ))}
+                </div>
+              </Menu.Items>
+            </Menu>
+
+            <Menu as="div" className="relative">
+              <Menu.Button className="text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light transition-colors font-medium flex items-center gap-1">
                 Soluções
                 <ChevronDown className="w-4 h-4" />
               </Menu.Button>
@@ -59,7 +94,7 @@ export function Header() {
                       {({ active }) => (
                         <Link
                           to={solution.path}
-                          className={`block px-4 py-2 rounded-lg transition-colors ${
+                          className={`block px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
                             active
                               ? 'bg-primary/5 dark:bg-primary-light/10 text-primary dark:text-primary-light'
                               : 'text-gray-700 dark:text-slate-300'
@@ -74,19 +109,45 @@ export function Header() {
               </Menu.Items>
             </Menu>
 
-            <button
-              onClick={() => navigateToHomeSection('roadmap', navigate)}
-              className="text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light transition-colors font-medium"
-            >
-              Roadmap
-            </button>
+            <Menu as="div" className="relative">
+              <Menu.Button className="text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light transition-colors font-medium flex items-center gap-1">
+                Roadmap
+                <ChevronDown className="w-4 h-4" />
+              </Menu.Button>
 
-            <Link
-              to="/inventario"
-              className="text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary-light transition-colors font-medium"
-            >
-              Inventário
-            </Link>
+              <Menu.Items className="absolute top-full left-0 mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-gray-100 dark:border-slate-700 focus:outline-none">
+                <div className="p-2">
+                  <Menu.Item>
+                    {({ active }) => (
+                      <button
+                        onClick={() => navigateToHomeSection('roadmap', navigate)}
+                        className={`w-full text-left block px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
+                          active
+                            ? 'bg-primary/5 dark:bg-primary-light/10 text-primary dark:text-primary-light'
+                            : 'text-gray-700 dark:text-slate-300'
+                        }`}
+                      >
+                        Jornada de Transformação
+                      </button>
+                    )}
+                  </Menu.Item>
+                  <Menu.Item>
+                    {({ active }) => (
+                      <Link
+                        to="/inventario"
+                        className={`block px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
+                          active
+                            ? 'bg-primary/5 dark:bg-primary-light/10 text-primary dark:text-primary-light'
+                            : 'text-gray-700 dark:text-slate-300'
+                        }`}
+                      >
+                        Setup: Mapa de Recursos
+                      </Link>
+                    )}
+                  </Menu.Item>
+                </div>
+              </Menu.Items>
+            </Menu>
           </nav>
 
           {/* Actions - Right (absolute) */}
@@ -154,6 +215,23 @@ export function Header() {
               </button>
 
               <div className="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-slate-500 uppercase tracking-wider">
+                Fundação
+              </div>
+
+              {fundacaoSections.map((item) => (
+                <button
+                  key={item.section}
+                  onClick={() => {
+                    setMobileMenuOpen(false)
+                    navigateToHomeSection(item.section, navigate)
+                  }}
+                  className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg pl-8 text-left"
+                >
+                  {item.label}
+                </button>
+              ))}
+
+              <div className="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-slate-500 uppercase tracking-wider">
                 Soluções
               </div>
 
@@ -168,22 +246,26 @@ export function Header() {
                 </Link>
               ))}
 
+              <div className="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-slate-500 uppercase tracking-wider">
+                Roadmap
+              </div>
+
               <button
                 onClick={() => {
                   setMobileMenuOpen(false)
                   navigateToHomeSection('roadmap', navigate)
                 }}
-                className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg text-left"
+                className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg text-left pl-8"
               >
-                Roadmap
+                Jornada de Transformação
               </button>
 
               <Link
                 to="/inventario"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg"
+                className="px-4 py-2 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg pl-8"
               >
-                Inventário
+                Setup: Mapa de Recursos
               </Link>
 
               <Link

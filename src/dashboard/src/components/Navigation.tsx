@@ -7,10 +7,10 @@ import { useState } from 'react'
 const navLinks = [
   { path: '/', label: 'Home' },
   { path: '/recrutamento-automatizado', label: 'Recrutamento Automatizado' },
-  { path: '/memoria-de-entrevista', label: 'Memória de Entrevista' },
-  { path: '/dashboard-analitico', label: 'Dashboard Analítico' },
-  { path: '/chat-analitico-com-ia', label: 'Chat Analítico com IA' },
   { path: '/humanizacao-de-relatorios', label: 'Humanização de Relatórios' },
+  { path: '/dashboard-analitico', label: 'Dashboard Analítico' },
+  { path: '/memoria-de-entrevista', label: 'Memória de Entrevista' },
+  { path: '/chat-analitico-com-ia', label: 'Chat Analítico com IA' },
   { path: '/assistente-de-expectativas-inteligente', label: 'Assistente de Expectativas' },
   { path: '/matching-inteligente-candidato-assistido', label: 'Matching Inteligente' },
   { path: '/plataforma-de-gestao-para-o-ciaprime', label: 'Plataforma de Gestão' },
