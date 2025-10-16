@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { ChatWidgetButton } from './ChatWidgetButton'
 import { ChatWidgetPanel } from './ChatWidgetPanel'
 import { useChat } from '@/hooks/useChat'
-import { useChatWidget } from '@/hooks/useChatWidget'
+import { useChatWidget, useGlobalChatMessage } from '@/hooks/useChatWidget'
 
 /**
  * Widget flutuante de Chat no canto inferior direito
@@ -17,8 +17,9 @@ import { useChatWidget } from '@/hooks/useChatWidget'
  */
 
 export function ChatWidget() {
-  const { messages, isLoading, sendMessage, startNewChat, unreadInsightsCount, markInsightsAsRead } = useChat()
+  const { messages, isLoading, sendMessage, cancelMessage, startNewChat, unreadInsightsCount, markInsightsAsRead } = useChat()
   const { isMinimized, setIsMinimized } = useChatWidget()
+  const { registerListener, unregisterListener } = useGlobalChatMessage()
   const [isMobile, setIsMobile] = useState(false)
   const location = useLocation()
 
@@ -40,6 +41,17 @@ export function ChatWidget() {
       markInsightsAsRead()
     }
   }, [isMinimized, unreadInsightsCount, markInsightsAsRead])
+
+  // Registrar listener para mensagens globais
+  useEffect(() => {
+    const handleGlobalMessage = (message: string) => {
+      setIsMinimized(false) // Expandir widget
+      sendMessage(message) // Enviar mensagem
+    }
+
+    registerListener(handleGlobalMessage)
+    return () => unregisterListener()
+  }, [registerListener, unregisterListener, sendMessage, setIsMinimized])
 
   // Não renderizar em mobile
   if (isMobile) {
@@ -63,6 +75,7 @@ export function ChatWidget() {
           messages={messages}
           isLoading={isLoading}
           onSend={sendMessage}
+          onCancel={cancelMessage}
           onMinimize={() => setIsMinimized(true)}
           onNewChat={startNewChat}
         />

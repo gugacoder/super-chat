@@ -11,7 +11,7 @@ import { SuggestedQuestions } from '@/components/chat/SuggestedQuestions'
 import { SUGGESTED_QUESTIONS } from '@/services/chatService'
 
 export function ChatPage() {
-  const { messages, isLoading, sendMessage, clearHistory } = useChat()
+  const { messages, isLoading, sendMessage, cancelMessage, clearHistory } = useChat()
 
   const handleClearHistory = () => {
     if (confirm('Tem certeza que deseja limpar todo o histórico de conversas? Esta ação não pode ser desfeita.')) {
@@ -65,7 +65,7 @@ export function ChatPage() {
 
           {/* Input - Fixo na base */}
           <div className="flex-shrink-0 border-t border-gray-200 dark:border-slate-700">
-            <ChatInput onSend={sendMessage} isDisabled={isLoading} />
+            <ChatInput onSend={sendMessage} onCancel={cancelMessage} isDisabled={isLoading} />
           </div>
         </div>
 

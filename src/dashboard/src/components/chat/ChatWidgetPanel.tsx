@@ -15,6 +15,7 @@ interface ChatWidgetPanelProps {
   messages: Message[]
   isLoading: boolean
   onSend: (content: string) => Promise<void>
+  onCancel: () => void
   onMinimize: () => void
   onNewChat?: () => void
 }
@@ -23,6 +24,7 @@ export function ChatWidgetPanel({
   messages,
   isLoading,
   onSend,
+  onCancel,
   onMinimize,
   onNewChat
 }: ChatWidgetPanelProps) {
@@ -153,6 +155,7 @@ export function ChatWidgetPanel({
       <div className="border-t border-gray-200 dark:border-gray-700">
         <ChatInput
           onSend={onSend}
+          onCancel={onCancel}
           isDisabled={isLoading}
           compact={true}
         />
