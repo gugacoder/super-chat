@@ -1,5 +1,9 @@
-Melhorias para o chat (@src/dashboard/src/components/chat/)
+vamos criar dois modos para o /dashboard/queue
+o modo atual em lista e o modo kanban com drag and drop suporte
 
-1. Adiciona um ícone para copiar o markdown da mensagem enviada e da resposta com tooltip, da mesma forma que ferramentas como chatgpt permitem
-2. Crie o auto scroll down da mesma forma que o chatgpt faz quando esta recebendo uma reposta.  Sem ser chato. se o chat estiver na base rola pra com a resposta, senao, nao rola, porque o usuario pd estar navegando por conta propria. nesse caso, coloque um botao para rolar pra baixo exatamente como faz o chatgpt
+sao tres colunas:
+- Pendentes
+- Aprovados
+- Rejeitados
 
+planeja a implementacao 
