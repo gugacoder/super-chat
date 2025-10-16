@@ -195,6 +195,20 @@ router.get('/permissions', (req: Request, res: Response) => {
 });
 
 /**
+ * GET /api/query/permissions/all
+ *
+ * Retorna todas as permissões (array completo de actions)
+ */
+router.get('/permissions/all', (req: Request, res: Response) => {
+  const actions = permissionsCache.getAllActions();
+  res.json({
+    success: true,
+    data: actions,
+    total: actions.length
+  });
+});
+
+/**
  * GET /api/query/permissions/:collection
  *
  * Retorna operações permitidas para uma collection específica
@@ -208,9 +222,7 @@ router.get('/permissions/:collection', (req: Request, res: Response) => {
     collection,
     allowedOperations: operations,
     actions: actions.map(a => ({
-      name: a.name,
-      method: a.method,
-      description: a.description
+      method: a.method
     }))
   });
 });
@@ -231,6 +243,78 @@ router.post('/permissions/reload', (req: Request, res: Response) => {
   } catch (error: any) {
     res.status(500).json({
       error: 'Erro ao recarregar permissões',
+      message: error.message
+    });
+  }
+});
+
+/**
+ * POST /api/query/permissions/update
+ *
+ * Atualiza uma permissão específica e salva no actions.json
+ *
+ * Body:
+ * {
+ *   "collection": "audit_logs",
+ *   "method": "UPDATE",
+ *   "granted": true
+ * }
+ */
+router.post('/permissions/update', (req: Request, res: Response) => {
+  try {
+    const { collection, method, granted } = req.body;
+
+    // Validar campos obrigatórios
+    if (!collection || typeof collection !== 'string') {
+      res.status(400).json({
+        error: 'Campo "collection" é obrigatório e deve ser string'
+      });
+      return;
+    }
+
+    if (!method || typeof method !== 'string') {
+      res.status(400).json({
+        error: 'Campo "method" é obrigatório e deve ser string'
+      });
+      return;
+    }
+
+    if (typeof granted !== 'boolean') {
+      res.status(400).json({
+        error: 'Campo "granted" é obrigatório e deve ser boolean'
+      });
+      return;
+    }
+
+    // Validar method
+    const validMethods = ['CREATE', 'READ', 'UPDATE', 'DELETE'];
+    if (!validMethods.includes(method.toUpperCase())) {
+      res.status(400).json({
+        error: `Method inválido. Use: ${validMethods.join(', ')}`
+      });
+      return;
+    }
+
+    // Atualizar permissão
+    permissionsCache.updatePermission(
+      collection,
+      method.toUpperCase() as any,
+      granted
+    );
+
+    res.json({
+      success: true,
+      message: 'Permissão atualizada com sucesso',
+      permission: {
+        collection,
+        method: method.toUpperCase(),
+        granted
+      }
+    });
+  } catch (error: any) {
+    console.error('Erro ao atualizar permissão:', error);
+    res.status(500).json({
+      error: 'Erro ao atualizar permissão',
       message: error.message
     });
   }

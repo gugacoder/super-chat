@@ -2,7 +2,7 @@
  * Sistema de cache e validação de permissões baseado em actions.json
  */
 
-import { readFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import type { MongoOperation } from './operationDetector.js';
@@ -11,11 +11,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 interface Action {
-  name: string;
   collection: string;
   method: MongoOperation;
-  description: string;
-  parameters: string[];
   granted: boolean;
 }
 
@@ -128,6 +125,59 @@ class PermissionsCache {
   reload() {
     console.log('🔄 Recarregando permissões...');
     this.loadActions();
+  }
+
+  /**
+   * Retorna todas as actions (para API pública)
+   */
+  getAllActions(): Action[] {
+    return this.actions;
+  }
+
+  /**
+   * Atualiza permissão de uma collection/method e salva no actions.json
+   */
+  updatePermission(collection: string, method: MongoOperation, granted: boolean): void {
+    // 1. Atualizar array de actions
+    const actionIndex = this.actions.findIndex(
+      a => a.collection === collection && a.method === method
+    );
+
+    if (actionIndex === -1) {
+      // Criar nova action se não existir
+      this.actions.push({ collection, method, granted });
+    } else {
+      // Atualizar action existente
+      this.actions[actionIndex].granted = granted;
+    }
+
+    // 2. Atualizar mapa de permissões em memória
+    const key = this.makeKey(collection, method);
+    if (granted) {
+      this.permissionsMap.set(key, true);
+    } else {
+      this.permissionsMap.delete(key);
+    }
+
+    // 3. Salvar no arquivo actions.json
+    this.saveActions();
+
+    console.log(`✅ Permissão atualizada: ${collection}:${method} = ${granted}`);
+  }
+
+  /**
+   * Salva actions no arquivo actions.json
+   */
+  private saveActions(): void {
+    try {
+      const actionsPath = join(__dirname, '../../../model/actions.json');
+      const jsonContent = JSON.stringify(this.actions, null, 2);
+      writeFileSync(actionsPath, jsonContent, 'utf-8');
+      console.log(`💾 actions.json salvo com ${this.actions.length} actions`);
+    } catch (error: any) {
+      console.error('❌ Erro ao salvar actions.json:', error.message);
+      throw new Error('Falha ao salvar permissões');
+    }
   }
 }
 

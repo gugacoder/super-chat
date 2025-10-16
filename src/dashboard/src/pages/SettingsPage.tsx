@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { Settings, AlertCircle } from 'lucide-react'
-import actionsData from '@/model/actions.json'
 import { useToast } from '@/components/admin/Toast'
 
 /**
@@ -17,40 +16,72 @@ interface Permission {
 
 export function SettingsPage() {
   const [permissions, setPermissions] = useState<Permission[]>([])
+  const [loading, setLoading] = useState(true)
   const { showToast } = useToast()
 
-  // Carregar permissões do JSON
+  // Carregar permissões da API
   useEffect(() => {
-    setPermissions(actionsData.permissions as Permission[])
+    loadPermissions()
   }, [])
+
+  const loadPermissions = async () => {
+    try {
+      setLoading(true)
+      const response = await fetch('/api/query/permissions/all')
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error('Falha ao carregar permissões')
+      }
+
+      // Transformar formato do backend para Permission[]
+      const transformed: Permission[] = result.data.map((action: any) => ({
+        collection: action.collection,
+        action: action.method.toLowerCase() as 'create' | 'read' | 'update' | 'delete',
+        enabled: action.granted
+      }))
+
+      setPermissions(transformed)
+    } catch (error: any) {
+      showToast('error', `Erro ao carregar permissões: ${error.message}`)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   // Salvar permissão individual (optimistic update)
   const handleTogglePermission = async (collection: string, action: string) => {
+    // Obter valor atual
+    const currentPerm = permissions.find(
+      p => p.collection === collection && p.action === action
+    )
+    const newValue = !currentPerm?.enabled
+
     // Update otimista (UI responde imediatamente)
     setPermissions(prev =>
       prev.map(p =>
         p.collection === collection && p.action === action
-          ? { ...p, enabled: !p.enabled }
+          ? { ...p, enabled: newValue }
           : p
       )
     )
 
     try {
-      // Simular chamada API (substituir por chamada real)
-      await savePermissionToAPI(collection, action)
+      // Salvar no backend
+      await savePermissionToAPI(collection, action, newValue)
 
       // Sucesso
       showToast('success', 'Salvo com sucesso!')
-    } catch (error) {
+    } catch (error: any) {
       // Erro: reverter mudança
       setPermissions(prev =>
         prev.map(p =>
           p.collection === collection && p.action === action
-            ? { ...p, enabled: !p.enabled }
+            ? { ...p, enabled: !newValue }
             : p
         )
       )
-      showToast('error', 'Erro ao salvar. Tente novamente.')
+      showToast('error', `Erro ao salvar: ${error.message}`)
     }
   }
 
@@ -65,6 +96,14 @@ export function SettingsPage() {
 
   // Ordenar coleções alfabeticamente
   const sortedCollections = Object.keys(groupedPermissions).sort()
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-slate-900 flex items-center justify-center">
+        <div className="text-gray-600 dark:text-slate-400">Carregando permissões...</div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
@@ -185,17 +224,24 @@ export function SettingsPage() {
   )
 }
 
-// API Helper (substituir por chamada real)
-async function savePermissionToAPI(collection: string, action: string): Promise<void> {
-  // Simular delay de rede
-  await new Promise(resolve => setTimeout(resolve, 500))
+/**
+ * Salva permissão no backend via API
+ */
+async function savePermissionToAPI(collection: string, action: string, granted: boolean): Promise<void> {
+  const response = await fetch('/api/query/permissions/update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      collection,
+      method: action.toUpperCase(),
+      granted
+    })
+  })
 
-  // Simular erro aleatório (5% de chance)
-  if (Math.random() < 0.05) {
-    throw new Error('Network error')
+  if (!response.ok) {
+    const error = await response.json()
+    throw new Error(error.error || 'Falha ao salvar permissão')
   }
 
-  // Aqui você faria:
-  // await api.updatePermission(collection, action, enabled)
-  console.log(`Permissão atualizada: ${collection}.${action}`)
+  console.log(`✅ Permissão salva: ${collection}.${action.toUpperCase()} = ${granted}`)
 }
