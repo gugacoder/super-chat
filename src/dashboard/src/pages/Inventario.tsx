@@ -15,8 +15,8 @@ export function Inventario() {
   return (
     <div className="min-h-screen bg-white dark:bg-slate-900">
       <Hero
-        subtitle="Inventário"
-        title="Mapa de Recursos"
+        subtitle="ROADMAP"
+        title="Setup: Mapa de Recursos"
         description="Todos os componentes a serem construídos: 6 processos, 3 assistentes, 6 agentes e 4 módulos de plataforma"
       />
 
