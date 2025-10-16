@@ -372,27 +372,27 @@ const context = window.__REACT_DEVTOOLS_GLOBAL_HOOK__
 
 ## Checklist de Execução
 
-- [ ] Adicionar método `cancelMessage()` ao ChatContext (expor abort)
-- [ ] Atualizar `ChatContextType` em `types/chat.ts` com `cancelMessage: () => void`
-- [ ] Expor `cancelMessage` no Provider do ChatContext
-- [ ] Adicionar prop `onCancel` ao `ChatInputProps`
-- [ ] Implementar lógica toggle no botão (isLoading ? Parar : Enviar)
-- [ ] Trocar ícone condicionalmente (X vs Send) usando lucide-react
-- [ ] Trocar texto do botão condicionalmente ("Parar" vs "Enviar")
-- [ ] Ajustar `disabled` do botão (false durante loading, !input.trim() em idle)
-- [ ] Passar `onCancel={cancelMessage}` no ChatPage.tsx
-- [ ] Passar `onCancel={cancelMessage}` no ChatWidget (se aplicável)
-- [ ] Adicionar `setIsLoading(false)` no método cancelMessage
-- [ ] Testar se AbortError não mostra mensagem de erro (linha 191 do ChatContext)
+- [x] Adicionar método `cancelMessage()` ao ChatContext (expor abort)
+- [x] Atualizar `ChatContextType` em `types/chat.ts` com `cancelMessage: () => void`
+- [x] Expor `cancelMessage` no Provider do ChatContext
+- [x] Adicionar prop `onCancel` ao `ChatInputProps`
+- [x] Implementar lógica toggle no botão (isLoading ? Parar : Enviar)
+- [x] Trocar ícone condicionalmente (X vs Send) usando lucide-react
+- [x] Trocar texto do botão condicionalmente ("Parar" vs "Enviar")
+- [x] Ajustar `disabled` do botão (false durante loading, !input.trim() em idle)
+- [x] Passar `onCancel={cancelMessage}` no ChatPage.tsx
+- [x] Passar `onCancel={cancelMessage}` no ChatWidget (se aplicável)
+- [x] Adicionar `setIsLoading(false)` no método cancelMessage
+- [x] Testar se AbortError não mostra mensagem de erro (linha 191 do ChatContext)
 - [ ] (Opcional) Adicionar indicador visual "(cancelado)" nas mensagens abortadas
 - [ ] (Opcional) Filtrar mensagens assistant vazias após abort
-- [ ] Testar: Enviar e cancelar durante streaming
-- [ ] Testar: Múltiplos cancelamentos consecutivos
-- [ ] Testar: Widget compacto (apenas ícone)
-- [ ] Testar: Mobile 375px (botão touch-friendly)
-- [ ] Verificar no console: Nenhum erro não tratado ao abortar
-- [ ] Verificar TypeScript: Compilação sem erros
-- [ ] Verificar acessibilidade: aria-label adequado no botão
+- [-] Testar: Enviar e cancelar durante streaming
+- [-] Testar: Múltiplos cancelamentos consecutivos
+- [-] Testar: Widget compacto (apenas ícone)
+- [-] Testar: Mobile 375px (botão touch-friendly)
+- [-] Verificar no console: Nenhum erro não tratado ao abortar
+- [x] Verificar TypeScript: Compilação sem erros
+- [x] Verificar acessibilidade: aria-label adequado no botão
 
 ---
 
