@@ -1,11 +1,13 @@
 // src/pages/Dashboard/QueuePage.tsx
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useQueue } from '@/contexts/QueueContext'
-import { QueueItem, Priority, QueueItemType } from '@/types/queue'
+import { QueueItem, Priority, QueueItemType, ViewMode } from '@/types/queue'
+import { ViewToggle } from '@/components/queue/ViewToggle'
 import { QueueFilters } from '@/components/queue/QueueFilters'
 import { QueueMetrics } from '@/components/queue/QueueMetrics'
 import { QueueList } from '@/components/queue/QueueList'
+import { KanbanBoard } from '@/components/queue/KanbanBoard'
 import { PreviewModal } from '@/components/queue/PreviewModal'
 import { calculateMetrics } from '@/services/mockQueueData'
 import { ListChecks } from 'lucide-react'
@@ -23,6 +25,17 @@ export function QueuePage() {
     retryItem,
     delegateItem,
   } = useQueue()
+
+  // Estado de visualização com persistência
+  const [viewMode, setViewMode] = useState<ViewMode>(() => {
+    const saved = localStorage.getItem('queue-view-mode')
+    return (saved as ViewMode) || 'list'
+  })
+
+  // Persiste preferência de visualização
+  useEffect(() => {
+    localStorage.setItem('queue-view-mode', viewMode)
+  }, [viewMode])
 
   const [selectedPriority, setSelectedPriority] = useState<Priority | 'all'>('all')
   const [selectedType, setSelectedType] = useState<QueueItemType | 'all'>('all')
@@ -83,13 +96,16 @@ export function QueuePage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
+        {/* Header com Toggle */}
         <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <ListChecks className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-slate-100">
-              Fila de Aprovações
-            </h1>
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-3">
+              <ListChecks className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-slate-100">
+                Fila de Aprovações
+              </h1>
+            </div>
+            <ViewToggle viewMode={viewMode} onChange={setViewMode} />
           </div>
           <p className="text-gray-600 dark:text-slate-400">
             Revise e aprove conteúdos gerados pela IA que requerem validação humana
@@ -111,15 +127,19 @@ export function QueuePage() {
           />
         </div>
 
-        {/* Lista de itens */}
+        {/* Lista ou Kanban */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">
-              Itens Pendentes ({filteredItems.length})
+              {viewMode === 'list' ? 'Itens Pendentes' : 'Board Kanban'} ({filteredItems.length})
             </h2>
           </div>
 
-          <QueueList items={filteredItems} onPreview={handlePreview} />
+          {viewMode === 'list' ? (
+            <QueueList items={filteredItems} onPreview={handlePreview} />
+          ) : (
+            <KanbanBoard items={filteredItems} onPreview={handlePreview} />
+          )}
         </div>
 
         {/* Preview Modal */}

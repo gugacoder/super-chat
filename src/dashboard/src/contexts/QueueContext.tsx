@@ -14,6 +14,7 @@ interface QueueContextType {
   retryItem: (itemId: string) => void
   delegateItem: (itemId: string, toUser: string, comment: string) => void
   refreshItems: () => Promise<void>
+  updateItemStatus: (itemId: string, newStatus: QueueItemStatus) => Promise<void>
 }
 
 const QueueContext = createContext<QueueContextType | null>(null)
@@ -213,6 +214,34 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
     await loadItems()
   }, [])
 
+  /**
+   * Atualizar status de um item (para Kanban drag-and-drop)
+   */
+  const updateItemStatus = useCallback(
+    async (itemId: string, newStatus: QueueItemStatus) => {
+      const item = items.find(i => i.id === itemId)
+      if (!item) return
+
+      try {
+        await queueService.updateItemStatus(itemId, newStatus, 'Rachel Christine')
+
+        // Atualizar localmente (optimistic update)
+        setItems(prev =>
+          prev.map(i => (i.id === itemId ? { ...i, status: newStatus } : i))
+        )
+
+        // Registrar no histórico
+        recordAction(itemId, newStatus, `Status alterado para ${newStatus}`)
+
+        await loadItems() // Recarregar para garantir consistência
+      } catch (error) {
+        console.error('Erro ao atualizar status:', error)
+        throw error
+      }
+    },
+    [items, recordAction]
+  )
+
   return (
     <QueueContext.Provider
       value={{
@@ -224,6 +253,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
         retryItem,
         delegateItem,
         refreshItems,
+        updateItemStatus,
       }}
     >
       {children}

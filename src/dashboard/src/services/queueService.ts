@@ -36,24 +36,39 @@ async function executeQuery<T = any>(collection: string, command: any): Promise<
  * Buscar itens da fila de aprovações
  */
 export async function getQueueItems(): Promise<QueueItem[]> {
-  const itens = await executeQuery<any[]>('fila_aprovacoes', {
-    find: {},
-    sort: { deadline: 1 } // Mais urgentes primeiro
-  })
+  try {
+    const itens = await executeQuery<any[]>('fila_aprovacoes', {
+      find: {},
+      sort: { deadline: 1 } // Mais urgentes primeiro
+    })
 
-  return (itens || []).map(mapQueueItem)
+    return (itens || []).map(mapQueueItem)
+  } catch (error) {
+    console.warn('Falha ao buscar itens do MongoDB, usando mock data:', error)
+    // Fallback para mock data durante desenvolvimento
+    const { getQueueItems: getMockItems } = await import('./mockQueueData')
+    return getMockItems()
+  }
 }
 
 /**
  * Buscar itens pendentes da fila
  */
 export async function getPendingQueueItems(): Promise<QueueItem[]> {
-  const itens = await executeQuery<any[]>('fila_aprovacoes', {
-    find: { status: 'pending' },
-    sort: { deadline: 1 }
-  })
+  try {
+    const itens = await executeQuery<any[]>('fila_aprovacoes', {
+      find: { status: 'pending' },
+      sort: { deadline: 1 }
+    })
 
-  return (itens || []).map(mapQueueItem)
+    return (itens || []).map(mapQueueItem)
+  } catch (error) {
+    console.warn('Falha ao buscar itens pendentes do MongoDB, usando mock data:', error)
+    // Fallback para mock data durante desenvolvimento
+    const { getQueueItems: getMockItems } = await import('./mockQueueData')
+    const allItems = getMockItems()
+    return allItems.filter(item => item.status === 'pending')
+  }
 }
 
 /**
@@ -359,6 +374,7 @@ function mapQueueItem(doc: any): QueueItem {
     title: doc.title || 'Item sem título',
     reason: doc.reason || '',
     priority: doc.priority || 'medium',
+    status: doc.status || 'pending',
     deadline: new Date(doc.deadline),
     createdAt: new Date(doc.createdAt || doc.created_at),
     originalContent: doc.originalContent || '',
@@ -387,4 +403,38 @@ export async function checkTimeouts(): Promise<void> {
       }
     }
   })
+}
+
+/**
+ * Atualizar status de um item da fila (para Kanban drag-and-drop)
+ */
+export async function updateItemStatus(
+  itemId: string,
+  newStatus: QueueItemStatus,
+  userId: string
+): Promise<void> {
+  await executeQuery('fila_aprovacoes', {
+    updateOne: {
+      filter: { _id: itemId },
+      update: {
+        $set: {
+          status: newStatus,
+          updatedAt: new Date().toISOString(),
+          updatedBy: userId
+        }
+      }
+    }
+  })
+
+  // Registrar ação no histórico
+  const action: QueueAction = {
+    id: `action-${Date.now()}`,
+    itemId,
+    action: newStatus,
+    timestamp: new Date(),
+    userId,
+    comment: `Status alterado para ${newStatus}`
+  }
+
+  saveActionToHistory(action)
 }

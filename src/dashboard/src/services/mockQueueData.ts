@@ -13,6 +13,7 @@ const MOCK_ITEMS: QueueItem[] = [
     title: 'Relatório - Dona Maria Silva',
     reason: 'Omitiu medicação (2 tentativas IA)',
     priority: 'critical',
+    status: 'pending',
     deadline: new Date(Date.now() + 15 * 60 * 1000), // 15 min
     createdAt: new Date(Date.now() - 5 * 60 * 1000), // 5 min atrás
     originalContent: 'Medicação das 14h não foi administrada.',
@@ -31,6 +32,7 @@ const MOCK_ITEMS: QueueItem[] = [
     title: 'Candidato - Pedro Santos',
     reason: 'Experiência < 1 ano',
     priority: 'medium',
+    status: 'pending',
     deadline: new Date(Date.now() + 2 * 60 * 60 * 1000), // 2h
     createdAt: new Date(Date.now() - 30 * 60 * 1000), // 30 min atrás
     originalContent: 'Candidato: Pedro Santos\nExperiência: 8 meses\nCertificações: Nenhuma',
@@ -49,6 +51,7 @@ const MOCK_ITEMS: QueueItem[] = [
     title: 'Escala - Conflito de alocação',
     reason: 'Guardião em 2 escalas simultâneas',
     priority: 'low',
+    status: 'pending',
     deadline: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24h
     createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2h atrás
     originalContent: 'João Souza alocado em 2 escalas:\n- Dona Maria (14h-22h)\n- Sr. José (18h-02h)',
