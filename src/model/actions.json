@@ -417,7 +417,7 @@
   {
     "collection": "fila_aprovacoes",
     "method": "DELETE",
-    "granted": false
+    "granted": true
   },
   {
     "collection": "audit_logs",
