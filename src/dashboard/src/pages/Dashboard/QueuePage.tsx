@@ -2,14 +2,14 @@
 
 import { useState, useMemo, useEffect } from 'react'
 import { useQueue } from '@/contexts/QueueContext'
-import { QueueItem, Priority, QueueItemType, ViewMode } from '@/types/queue'
+import { QueueItem, Priority, QueueItemType, ViewMode, QueueMetrics as QueueMetricsType } from '@/types/queue'
 import { ViewToggle } from '@/components/queue/ViewToggle'
 import { QueueFilters } from '@/components/queue/QueueFilters'
 import { QueueMetrics } from '@/components/queue/QueueMetrics'
 import { QueueList } from '@/components/queue/QueueList'
 import { KanbanBoard } from '@/components/queue/KanbanBoard'
 import { PreviewModal } from '@/components/queue/PreviewModal'
-import { calculateMetrics } from '@/services/mockQueueData'
+import { calculateMetrics } from '@/services/queueService'
 import { ListChecks } from 'lucide-react'
 
 /**
@@ -43,9 +43,6 @@ export function QueuePage() {
 
   // Filtrar itens
   const filteredItems = useMemo(() => {
-    console.log('🔍 QueuePage - Total de itens do Context:', items.length)
-    console.log('🔍 QueuePage - Itens:', items.map(i => ({ id: i.id, title: i.title, status: i.status })))
-
     let filtered = [...items]
 
     if (selectedPriority !== 'all') {
@@ -70,13 +67,26 @@ export function QueuePage() {
       return a.deadline.getTime() - b.deadline.getTime()
     })
 
-    console.log('🔍 QueuePage - Itens filtrados:', filtered.length)
     return filtered
   }, [items, selectedPriority, selectedType])
 
   // Calcular métricas
-  const metrics = useMemo(() => {
-    return calculateMetrics(items, history)
+  const [metrics, setMetrics] = useState<QueueMetricsType>({
+    totalPending: 0,
+    totalProcessedToday: 0,
+    avgResolutionTime: 0,
+    approvalRate: 0,
+    timeoutCount: 0,
+    byType: { relatorio: 0, candidato: 0, escala: 0, conflito: 0, outro: 0 },
+    byPriority: { critical: 0, medium: 0, low: 0 }
+  })
+
+  useEffect(() => {
+    const loadMetrics = async () => {
+      const metricsData = await calculateMetrics()
+      setMetrics(metricsData)
+    }
+    loadMetrics()
   }, [items, history])
 
   const handlePreview = (item: QueueItem) => {

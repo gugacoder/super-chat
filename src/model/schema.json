@@ -395,22 +395,49 @@
     },
 
     "fila_aprovacoes": {
-      "description": "Itens aguardando aprovação humana (Plataforma de Gestão)",
-      "indexes": ["tipo", "severidade", "status", "prazo_timeout"],
+      "description": "Itens aguardando aprovação humana - conteúdos gerados por IA que requerem validação (Plataforma de Gestão)",
+      "indexes": ["type", "priority", "status", "deadline", "assignedTo", "created_at"],
       "fields": {
         "_id": "string",
-        "tipo": "string",
-        "titulo": "string",
-        "descricao": "string",
-        "severidade": "string",
-        "contexto": "object",
-        "acoes_disponiveis": "array",
-        "prazo_timeout": "string",
-        "minutos_restantes": "number",
-        "fallback_action": "string",
-        "responsavel": "string",
+        "type": "string",
+        "title": "string",
+        "reason": "string",
+        "priority": "string",
         "status": "string",
-        "created_at": "string"
+        "deadline": "string",
+        "createdAt": "string",
+        "originalContent": "string",
+        "proposedContent": "string",
+        "metadata": "object",
+        "assignedTo": "string",
+        "delegatedBy": "string",
+        "delegationComment": "string",
+        "approved_by": "string",
+        "approved_at": "string",
+        "approval_comment": "string",
+        "rejected_by": "string",
+        "rejected_at": "string",
+        "rejection_comment": "string",
+        "updated_at": "string",
+        "updated_by": "string",
+        "retry_by": "string",
+        "retry_at": "string",
+        "delegated_at": "string"
+      },
+      "enum_values": {
+        "type": ["relatorio", "candidato", "escala", "conflito", "outro"],
+        "priority": ["critical", "medium", "low"],
+        "status": ["pending", "approved", "rejected", "delegated", "timeout"]
+      },
+      "metadata_structure": {
+        "guardiao": "string",
+        "assistido": "string",
+        "tentativasIA": "number",
+        "scoreIA": "number",
+        "experienciaAnos": "number",
+        "certificacoes": "number",
+        "conflito": "string",
+        "guardioes": "array"
       }
     },
 

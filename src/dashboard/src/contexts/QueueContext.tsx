@@ -92,7 +92,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
         itemId,
         action,
         timestamp: new Date(),
-        userId: 'Rachel Christine', // Mock - em produção, viria do auth
+        userId: '(Não atribuído)', // Mock - em produção, viria do auth
         comment,
       }
 
@@ -110,7 +110,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
       if (!item) return
 
       try {
-        await queueService.approveItem(itemId, 'Rachel Christine', comment)
+        await queueService.approveItem(itemId, '(Não atribuído)', comment)
         recordAction(itemId, 'approved', comment)
         await loadItems()
         showToast('success', `✅ Item aprovado: ${item.title}`)
@@ -131,7 +131,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
       if (!item) return
 
       try {
-        await queueService.rejectItem(itemId, 'Rachel Christine', comment)
+        await queueService.rejectItem(itemId, '(Não atribuído)', comment)
         recordAction(itemId, 'rejected', comment)
         await loadItems()
         showToast('error', `❌ Item rejeitado: ${item.title}`)
@@ -149,7 +149,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
   const editItem = useCallback(
     async (itemId: string, newContent: string) => {
       try {
-        await queueService.editItem(itemId, newContent, 'Rachel Christine')
+        await queueService.editItem(itemId, newContent, '(Não atribuído)')
         setItems(prev =>
           prev.map(item =>
             item.id === itemId
@@ -175,7 +175,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
       if (!item) return
 
       try {
-        await queueService.retryItem(itemId, 'Rachel Christine')
+        await queueService.retryItem(itemId, '(Não atribuído)')
         await loadItems()
         showToast('info', '🔄 Item reenviado para IA')
       } catch (error) {
@@ -195,7 +195,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
       if (!item) return
 
       try {
-        await queueService.delegateItem(itemId, toUser, 'Rachel Christine', comment)
+        await queueService.delegateItem(itemId, toUser, '(Não atribuído)', comment)
         recordAction(itemId, 'delegated', comment)
         await loadItems()
         showToast('success', `➡️ Item delegado para ${toUser}`)
@@ -223,7 +223,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
       if (!item) return
 
       try {
-        await queueService.updateItemStatus(itemId, newStatus, 'Rachel Christine')
+        await queueService.updateItemStatus(itemId, newStatus, '(Não atribuído)')
 
         // Atualizar localmente (optimistic update)
         setItems(prev =>

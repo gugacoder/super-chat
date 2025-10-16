@@ -36,39 +36,24 @@ async function executeQuery<T = any>(collection: string, command: any): Promise<
  * Buscar itens da fila de aprovações
  */
 export async function getQueueItems(): Promise<QueueItem[]> {
-  try {
-    const itens = await executeQuery<any[]>('fila_aprovacoes', {
-      find: {},
-      sort: { deadline: 1 } // Mais urgentes primeiro
-    })
+  const itens = await executeQuery<any[]>('fila_aprovacoes', {
+    find: {},
+    sort: { deadline: 1 } // Mais urgentes primeiro
+  })
 
-    return (itens || []).map(mapQueueItem)
-  } catch (error) {
-    console.warn('Falha ao buscar itens do MongoDB, usando mock data:', error)
-    // Fallback para mock data durante desenvolvimento
-    const { getQueueItems: getMockItems } = await import('./mockQueueData')
-    return getMockItems()
-  }
+  return (itens || []).map(mapQueueItem)
 }
 
 /**
  * Buscar itens pendentes da fila
  */
 export async function getPendingQueueItems(): Promise<QueueItem[]> {
-  try {
-    const itens = await executeQuery<any[]>('fila_aprovacoes', {
-      find: { status: 'pending' },
-      sort: { deadline: 1 }
-    })
+  const itens = await executeQuery<any[]>('fila_aprovacoes', {
+    find: { status: 'pendente' }, // MongoDB usa português
+    sort: { deadline: 1 }
+  })
 
-    return (itens || []).map(mapQueueItem)
-  } catch (error) {
-    console.warn('Falha ao buscar itens pendentes do MongoDB, usando mock data:', error)
-    // Fallback para mock data durante desenvolvimento
-    const { getQueueItems: getMockItems } = await import('./mockQueueData')
-    const allItems = getMockItems()
-    return allItems.filter(item => item.status === 'pending')
-  }
+  return (itens || []).map(mapQueueItem)
 }
 
 /**
@@ -272,8 +257,10 @@ export async function calculateMetrics(): Promise<QueueMetrics> {
   today.setHours(0, 0, 0, 0)
   const todayTimestamp = today.getTime()
 
-  // Total pendente
-  const totalPending = items.filter(item => item.deadline.getTime() >= now).length
+  // Total pendente (inclui delegated como pendente)
+  const totalPending = items.filter(item =>
+    item.status === 'pending' || item.status === 'delegated'
+  ).length
 
   // Total processado hoje
   const totalProcessedToday = history.filter(action =>
@@ -356,12 +343,32 @@ export async function createQueueItem(data: Partial<QueueItem>): Promise<QueueIt
       originalContent: data.originalContent || '',
       proposedContent: data.proposedContent || '',
       metadata: data.metadata || {},
-      assignedTo: data.assignedTo || 'Rachel Christine',
+      assignedTo: data.assignedTo || '(Não atribuído)',
       status: 'pending'
     }
   })
 
   return mapQueueItem(item)
+}
+
+/**
+ * Mapeia status do MongoDB (português) para tipos TypeScript (inglês)
+ */
+function mapStatus(mongoStatus: string): QueueItemStatus {
+  const statusMap: Record<string, QueueItemStatus> = {
+    'pendente': 'pending',
+    'aprovado': 'approved',
+    'rejeitado': 'rejected',
+    'delegado': 'delegated',
+    'timeout': 'timeout',
+    // Fallback para status em inglês (se já vier correto)
+    'pending': 'pending',
+    'approved': 'approved',
+    'rejected': 'rejected',
+    'delegated': 'delegated',
+  }
+
+  return statusMap[mongoStatus] || 'pending'
 }
 
 /**
@@ -374,7 +381,7 @@ function mapQueueItem(doc: any): QueueItem {
     title: doc.title || 'Item sem título',
     reason: doc.reason || '',
     priority: doc.priority || 'medium',
-    status: doc.status || 'pending',
+    status: mapStatus(doc.status || 'pendente'), // Mapeia status PT→EN
     deadline: new Date(doc.deadline),
     createdAt: new Date(doc.createdAt || doc.created_at),
     originalContent: doc.originalContent || '',
