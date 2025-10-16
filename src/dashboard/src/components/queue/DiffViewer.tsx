@@ -1,17 +1,18 @@
 // src/components/queue/DiffViewer.tsx
 
-import { FileText, Sparkles } from 'lucide-react'
+import { FileText, Sparkles, Loader2 } from 'lucide-react'
 
 interface DiffViewerProps {
   originalContent: string
   proposedContent: string
   onEdit?: (newContent: string) => void
+  isSaving?: boolean
 }
 
 /**
  * Visualizador lado-a-lado de conteúdo original vs. proposto
  */
-export function DiffViewer({ originalContent, proposedContent, onEdit }: DiffViewerProps) {
+export function DiffViewer({ originalContent, proposedContent, onEdit, isSaving }: DiffViewerProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       {/* Conteúdo Original */}
@@ -32,9 +33,17 @@ export function DiffViewer({ originalContent, proposedContent, onEdit }: DiffVie
       {/* Conteúdo Proposto (editável) */}
       <div className="border border-gray-200 dark:border-slate-700 rounded-lg overflow-hidden">
         <div className="bg-green-50 dark:bg-green-900/20 px-4 py-2 border-b border-green-200 dark:border-green-800">
-          <div className="flex items-center gap-2 text-green-700 dark:text-green-400 font-medium text-sm">
-            <Sparkles className="w-4 h-4" />
-            Proposto pela IA
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-green-700 dark:text-green-400 font-medium text-sm">
+              <Sparkles className="w-4 h-4" />
+              Proposto pela IA
+            </div>
+            {isSaving && (
+              <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Salvando...</span>
+              </div>
+            )}
           </div>
         </div>
         <div className="p-4 bg-white dark:bg-slate-800 min-h-[200px]">

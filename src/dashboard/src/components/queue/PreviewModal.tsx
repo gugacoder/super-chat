@@ -1,6 +1,6 @@
 // src/components/queue/PreviewModal.tsx
 
-import { useState } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { QueueItem } from '@/types/queue'
 import { Modal } from '@/components/admin/Modal'
 import { DiffViewer } from './DiffViewer'
@@ -33,13 +33,36 @@ export function PreviewModal({
   onDelegate,
 }: PreviewModalProps) {
   const [editedContent, setEditedContent] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
 
   if (!item) return null
 
-  const handleEdit = (newContent: string) => {
+  // Debounced save com 1 segundo de delay
+  const handleEdit = useCallback((newContent: string) => {
     setEditedContent(newContent)
-    onEdit(item.id, newContent)
-  }
+    setIsSaving(true)
+
+    // Limpar timer anterior
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current)
+    }
+
+    // Criar novo timer para salvar após 1s de inatividade
+    debounceTimerRef.current = setTimeout(() => {
+      onEdit(item.id, newContent)
+      setIsSaving(false)
+    }, 1000) // 1 segundo de delay
+  }, [item.id, onEdit])
+
+  // Cleanup do timer ao desmontar
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current)
+      }
+    }
+  }, [])
 
   const priorityConfig = {
     critical: { label: 'Crítica', color: 'text-red-600 dark:text-red-400' },
@@ -104,6 +127,7 @@ export function PreviewModal({
           originalContent={item.originalContent}
           proposedContent={editedContent || item.proposedContent}
           onEdit={handleEdit}
+          isSaving={isSaving}
         />
 
         {/* Metadata adicional */}

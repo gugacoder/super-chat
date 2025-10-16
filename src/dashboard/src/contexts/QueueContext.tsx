@@ -144,7 +144,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
   )
 
   /**
-   * Editar conteúdo proposto
+   * Editar conteúdo proposto (silencioso - sem toast para não poluir UX)
    */
   const editItem = useCallback(
     async (itemId: string, newContent: string) => {
@@ -157,7 +157,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
               : item
           )
         )
-        showToast('info', '✏️ Conteúdo editado')
+        // Toast removido - indicador visual "Salvando..." no DiffViewer é suficiente
       } catch (error) {
         console.error('Erro ao editar item:', error)
         showToast('error', 'Erro ao editar item')
