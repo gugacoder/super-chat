@@ -43,6 +43,9 @@ export function QueuePage() {
 
   // Filtrar itens
   const filteredItems = useMemo(() => {
+    console.log('🔍 QueuePage - Total de itens do Context:', items.length)
+    console.log('🔍 QueuePage - Itens:', items.map(i => ({ id: i.id, title: i.title, status: i.status })))
+
     let filtered = [...items]
 
     if (selectedPriority !== 'all') {
@@ -67,6 +70,7 @@ export function QueuePage() {
       return a.deadline.getTime() - b.deadline.getTime()
     })
 
+    console.log('🔍 QueuePage - Itens filtrados:', filtered.length)
     return filtered
   }, [items, selectedPriority, selectedType])
 

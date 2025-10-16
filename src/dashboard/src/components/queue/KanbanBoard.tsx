@@ -25,12 +25,22 @@ export function KanbanBoard({ items, onPreview }: KanbanBoardProps) {
     { id: 'rejected' as QueueItemStatus, title: 'Rejeitados' },
   ]
 
+  // DEBUG: Log para verificar itens recebidos
+  console.log('🔍 KanbanBoard - Total de itens recebidos:', items.length)
+  console.log('🔍 KanbanBoard - Itens:', items.map(i => ({ id: i.id, title: i.title, status: i.status })))
+
   // Agrupar itens por status
   const itemsByStatus: Record<'pending' | 'approved' | 'rejected', QueueItem[]> = {
     pending: items.filter((item) => item.status === 'pending' || item.status === 'delegated'),
     approved: items.filter((item) => item.status === 'approved'),
     rejected: items.filter((item) => item.status === 'rejected'),
   }
+
+  console.log('🔍 KanbanBoard - Items por status:', {
+    pending: itemsByStatus.pending.length,
+    approved: itemsByStatus.approved.length,
+    rejected: itemsByStatus.rejected.length
+  })
 
   const handleDragEnd = async (result: DropResult) => {
     const { source, destination, draggableId } = result
