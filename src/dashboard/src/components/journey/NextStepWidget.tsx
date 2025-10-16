@@ -59,6 +59,12 @@ export function NextStepWidget() {
     setVisible(true) // Force visible para garantir continuidade
   }
 
+  // Função para reabrir o widget quando clicar no botão redondo
+  const handleReopenWidget = () => {
+    undismissWidget() // Remove flag de dispensado
+    setVisible(true) // Force visible imediatamente
+  }
+
   // Construir URL completo (com section se aplicável)
   const targetUrl = nextStep ? (nextStep.section ? `${nextStep.path}#${nextStep.section}` : nextStep.path) : '/'
 
@@ -66,7 +72,7 @@ export function NextStepWidget() {
   if (progress.widgetDismissed && settings.showNextStepWidget && nextStep && progress.completionPercentage < 100) {
     return (
       <button
-        onClick={() => undismissWidget()}
+        onClick={handleReopenWidget}
         className="fixed bottom-4 left-4 z-40 w-12 h-12 bg-primary hover:bg-primary/90 text-white rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110"
         aria-label="Reabrir guia da jornada"
         title="Reabrir guia da jornada"

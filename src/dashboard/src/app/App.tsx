@@ -20,6 +20,7 @@ import { QueuePage } from '@/pages/Dashboard/QueuePage'
 import { ChatPage } from '@/pages/Dashboard/ChatPage'
 import { ChatWidget } from '@/components/chat/ChatWidget'
 import { NextStepWidget } from '@/components/journey/NextStepWidget'
+import { JourneyIndexButton } from '@/components/journey/JourneyIndexButton'
 import { CompletionBadge } from '@/components/journey/CompletionBadge'
 import { SettingsPage } from '@/pages/SettingsPage'
 
@@ -69,6 +70,9 @@ export function App() {
 
       {/* Widget de próxima etapa da jornada */}
       <NextStepWidget />
+
+      {/* Botão flutuante do índice da jornada */}
+      <JourneyIndexButton />
 
       {/* Modal de conquista 100% */}
       <CompletionBadge />
