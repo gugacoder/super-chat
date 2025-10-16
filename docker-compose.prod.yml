@@ -1,0 +1,82 @@
+version: '3.8'
+
+# ==========================================
+# Docker Compose - Cia Cuidadores Dashboard
+# Ambiente de PRODUÇÃO (Override)
+#
+# Uso: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# ==========================================
+
+services:
+  # ==========================================
+  # Dashboard - Configuração de Produção
+  # ==========================================
+  dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: production  # Usa o stage otimizado
+      args:
+        NODE_ENV: production
+
+    environment:
+      - NODE_ENV=production
+      - API_PORT=5000
+
+      # MongoDB (produção)
+      - MONGODB_URI=mongodb://mongodb:27017
+      - MONGODB_DB_NAME=ciacuidadores_prod
+
+      # n8n Integration
+      - N8N_CHAT_URL=${N8N_CHAT_URL}
+
+      # CiaPrime API
+      - CIAPRIME_TOKEN=${CIAPRIME_TOKEN}
+
+    volumes:
+      # Em produção, NÃO montamos o código-fonte
+      # Apenas logs e dados persistentes
+      - ./logs:/app/logs:rw
+
+    restart: always
+
+    # Resource limits para produção
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  # ==========================================
+  # MongoDB - Configuração de Produção
+  # ==========================================
+  mongodb:
+    environment:
+      - MONGO_INITDB_DATABASE=ciacuidadores_prod
+
+    restart: always
+
+    # Resource limits para MongoDB
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+
+    # Comando otimizado para produção
+    command:
+      - --wiredTigerCacheSizeGB=1.5
+      - --maxConns=200
+
+  # ==========================================
+  # Mongo Express - DESABILITADO em produção
+  # ==========================================
+  mongo-express:
+    profiles:
+      - debug  # Ativar apenas se necessário: docker-compose --profile debug up

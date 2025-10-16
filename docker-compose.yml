@@ -1,0 +1,143 @@
+version: '3.8'
+
+# ==========================================
+# Docker Compose - Cia Cuidadores Dashboard
+# Ambiente de Desenvolvimento
+# ==========================================
+
+services:
+  # ==========================================
+  # Dashboard (Frontend + Backend API)
+  # ==========================================
+  dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: development
+    container_name: ciacuidadores-dashboard
+    restart: unless-stopped
+
+    ports:
+      - "5173:5173"  # Vite dev server (frontend)
+      - "5000:5000"  # Express API (backend)
+
+    environment:
+      - NODE_ENV=development
+      - API_PORT=5000
+      - VITE_API_URL=http://localhost:5000
+
+      # MongoDB
+      - MONGODB_URI=mongodb://mongodb:27017
+      - MONGODB_DB_NAME=ciacuidadores
+
+      # n8n Integration
+      - N8N_CHAT_URL=${N8N_CHAT_URL:-https://n8n.codrstudio.dev/webhook/ciacuidadores.com.br/v1/chat/completions}
+
+      # CiaPrime API
+      - CIAPRIME_TOKEN=${CIAPRIME_TOKEN}
+
+    volumes:
+      # Hot-reload para desenvolvimento
+      - ./src/dashboard:/app:delegated
+      - /app/node_modules  # Prevent overwriting node_modules
+      - dashboard-vite-cache:/app/.vite
+
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+    networks:
+      - ciacuidadores-network
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # ==========================================
+  # MongoDB Database
+  # ==========================================
+  mongodb:
+    image: mongo:7.0-jammy
+    container_name: ciacuidadores-mongodb
+    restart: unless-stopped
+
+    ports:
+      - "27017:27017"
+
+    environment:
+      # Credenciais do MongoDB (customizáveis via .env)
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USER:-admin}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD:-cia2024secure}
+      - MONGO_INITDB_DATABASE=ciacuidadores
+
+    volumes:
+      # Persistência de dados
+      - mongodb-data:/data/db
+      - mongodb-config:/data/configdb
+
+    networks:
+      - ciacuidadores-network
+
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ==========================================
+  # Mongo Express (Interface Web - Opcional)
+  # ==========================================
+  mongo-express:
+    image: mongo-express:1.0-20-alpine3.19
+    container_name: ciacuidadores-mongo-express
+    restart: unless-stopped
+
+    ports:
+      - "8081:8081"
+
+    environment:
+      - ME_CONFIG_MONGODB_SERVER=mongodb
+      - ME_CONFIG_MONGODB_PORT=27017
+      - ME_CONFIG_MONGODB_ADMINUSERNAME=${MONGO_ROOT_USER:-admin}
+      - ME_CONFIG_MONGODB_ADMINPASSWORD=${MONGO_ROOT_PASSWORD:-cia2024secure}
+      - ME_CONFIG_BASICAUTH_USERNAME=${MONGO_EXPRESS_USER:-admin}
+      - ME_CONFIG_BASICAUTH_PASSWORD=${MONGO_EXPRESS_PASSWORD:-admin}
+      - ME_CONFIG_MONGODB_ENABLE_ADMIN=true
+
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+    networks:
+      - ciacuidadores-network
+
+    profiles:
+      - tools  # Ativar com: docker-compose --profile tools up
+
+# ==========================================
+# Networks
+# ==========================================
+networks:
+  ciacuidadores-network:
+    driver: bridge
+    name: ciacuidadores-network
+
+# ==========================================
+# Volumes (Persistência)
+# ==========================================
+volumes:
+  mongodb-data:
+    name: ciacuidadores-mongodb-data
+    driver: local
+
+  mongodb-config:
+    name: ciacuidadores-mongodb-config
+    driver: local
+
+  dashboard-vite-cache:
+    name: ciacuidadores-vite-cache
+    driver: local

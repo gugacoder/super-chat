@@ -1,0 +1,129 @@
+# ==========================================
+# .dockerignore para Cia Cuidadores
+# Otimiza o build do Docker ignorando arquivos desnecessários
+# ==========================================
+
+# ==========================================
+# Git e Controle de Versão
+# ==========================================
+.git
+.gitignore
+.gitattributes
+.github
+
+# ==========================================
+# Node.js
+# ==========================================
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Vite cache
+src/dashboard/.vite
+src/dashboard/dist
+src/dashboard/dist-ssr
+*.local
+
+# ==========================================
+# Ambientes e Configurações Sensíveis
+# ==========================================
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ==========================================
+# IDEs e Editores
+# ==========================================
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.swp
+*.swo
+
+# ==========================================
+# Docker
+# ==========================================
+Dockerfile
+docker-compose*.yml
+.dockerignore
+docker/
+
+# ==========================================
+# Documentação e Metodologia LYT
+# ==========================================
++/
+atlas/
+calendar/
+effort/
+x/
+README.md
+CLAUDE.md
+*.md
+!src/**/*.md  # Manter documentação do código-fonte
+
+# ==========================================
+# Arquivos Temporários e Cache
+# ==========================================
+.tmp/
+.cache
+*.log
+*.pid
+*.seed
+*.pid.lock
+.npm
+.eslintcache
+.node_repl_history
+
+# ==========================================
+# Testes
+# ==========================================
+coverage
+.nyc_output
+test-*.*
+*.test.js
+*.spec.js
+e2e/
+playwright-report/
+test-results/
+
+# ==========================================
+# Build e Distribuição
+# ==========================================
+dist/
+build/
+out/
+*.tgz
+
+# ==========================================
+# MCP Tools (não necessário em produção)
+# ==========================================
+mcp-tools/
+
+# ==========================================
+# Scripts e População de Dados
+# ==========================================
+src/dashboard/populate-via-api.js
+src/dashboard/test-*.mjs
+src/dashboard/test-*.js
+src/scripts/
+
+# ==========================================
+# Dados Sensíveis (LGPD)
+# ==========================================
+atlas/dots/Acessos.md
+*.pem
+*.key
+*.cert
+credentials*.json
