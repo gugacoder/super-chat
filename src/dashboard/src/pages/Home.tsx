@@ -219,14 +219,6 @@ export function Home() {
                 description="Analisa toda a base de candidatos rapidamente e retorna os melhores perfis com score de compatibilidade e explicação detalhada."
               />
             </Link>
-
-            <Link to="/plataforma-de-gestao-para-o-ciaprime" className="block">
-              <FeatureCard
-                icon={Layers}
-                title="8. Plataforma de Gestão"
-                description="Central unificada com 4 módulos reutilizáveis. Todas as soluções se integram aqui: dashboards, notificações, chat IA e fila de aprovações."
-              />
-            </Link>
           </div>
         </div>
       </Section>
@@ -672,99 +664,165 @@ export function Home() {
       {/* Roadmap Section */}
       <Section
         id="roadmap"
-        title="Roadmap de Implementação"
-        subtitle="3 FASES EM 12 MESES"
+        title="Jornada de Transformação"
+        subtitle="3 FASES DE EVOLUÇÃO"
         background="white"
       >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl p-8 border-2 border-green-200 dark:border-green-800">
-            <div className="inline-block px-4 py-2 bg-green-500 dark:bg-green-600 text-white rounded-full font-bold mb-6">
-              Fase 1: Meses 1-2
-            </div>
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-4">Quick Wins</h3>
-            <ul className="space-y-3 text-gray-700 dark:text-slate-300">
-              <li className="flex items-start gap-2">
-                <span className="text-green-600 dark:text-green-400">✓</span>
-                <span>Recrutamento Automatizado</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-green-600 dark:text-green-400">✓</span>
-                <span>Humanização de Relatórios</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-green-600 dark:text-green-400">✓</span>
-                <span>Dashboard Analítico</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-green-600 dark:text-green-400">✓</span>
-                <span>Plataforma (fundação)</span>
-              </li>
-            </ul>
-            <div className="mt-6 pt-6 border-t border-green-200 dark:border-green-800">
-              <p className="text-sm font-semibold text-green-700 dark:text-green-400">
-                Economia 15-20h/semana
+        <div className="max-w-6xl mx-auto">
+          <p className="text-lg text-gray-700 dark:text-slate-300 mb-12 text-center max-w-4xl mx-auto">
+            A implementação segue uma <strong>progressão natural</strong> — começamos construindo a fundação,
+            depois ativamos a inteligência autônoma e, por fim, transformamos completamente o negócio.
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Fase 1: SETUP */}
+            <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl p-8 border-2 border-green-200 dark:border-green-800">
+              <div className="inline-block px-4 py-2 bg-green-500 dark:bg-green-600 text-white rounded-full font-bold mb-6">
+                2-4 meses
+              </div>
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-4">🏗️ SETUP</h3>
+              <p className="text-gray-600 dark:text-slate-400 text-sm mb-6 italic">
+                Construir a fundação com processos no nível setup
               </p>
+
+              <ul className="space-y-3 text-gray-700 dark:text-slate-300 text-sm">
+                <li className="flex items-start gap-2">
+                  <span className="text-green-600 dark:text-green-400 mt-1">•</span>
+                  <span>Implementar as <strong>3 camadas da fundação</strong></span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-green-600 dark:text-green-400 mt-1">•</span>
+                  <span>Tornar as <strong>ideias em sistemas reais</strong> e operantes</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-green-600 dark:text-green-400 mt-1">•</span>
+                  <span><strong>Foco:</strong> Captação de candidatos + Recrutamento</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-green-600 dark:text-green-400 mt-1">•</span>
+                  <span>Agente analista gerando <strong>insights experimentais</strong></span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-green-600 dark:text-green-400 mt-1">•</span>
+                  <span>Primeiros <strong>processos orquestrados</strong> funcionando</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-green-600 dark:text-green-400 mt-1">•</span>
+                  <span>Time <strong>experimentando e aprendendo</strong></span>
+                </li>
+              </ul>
+
+              <div className="mt-6 pt-6 border-t border-green-200 dark:border-green-800">
+                <p className="text-center text-green-800 dark:text-green-300 font-semibold text-sm">
+                  ✨ Fundação sólida construída
+                </p>
+              </div>
+            </div>
+
+            {/* Fase 2: OPERAÇÃO */}
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-8 border-2 border-blue-200 dark:border-blue-800">
+              <div className="inline-block px-4 py-2 bg-blue-500 dark:bg-blue-600 text-white rounded-full font-bold mb-6">
+                3-6 meses
+              </div>
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-4">🧠 OPERAÇÃO</h3>
+              <p className="text-gray-600 dark:text-slate-400 text-sm mb-6 italic">
+                Ativação do segundo cérebro da empresa
+              </p>
+
+              <ul className="space-y-3 text-gray-700 dark:text-slate-300 text-sm">
+                <li className="flex items-start gap-2">
+                  <span className="text-blue-600 dark:text-blue-400 mt-1">•</span>
+                  <span>Time <strong>no comando</strong>, explorando possibilidades</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-blue-600 dark:text-blue-400 mt-1">•</span>
+                  <span><strong>Calibrar e dar autonomia</strong> aos agentes</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-blue-600 dark:text-blue-400 mt-1">•</span>
+                  <span><strong>Foco:</strong> Agentes estrategistas e analistas</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-blue-600 dark:text-blue-400 mt-1">•</span>
+                  <span>Gerar <strong>insights profundos</strong>, pensar, analisar</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-blue-600 dark:text-blue-400 mt-1">•</span>
+                  <span className="font-bold">Operação no centro do fluxo:</span>
+                </li>
+              </ul>
+
+              <div className="mt-4 bg-white dark:bg-slate-800 rounded-lg p-4 border border-blue-300 dark:border-blue-700">
+                <p className="text-center text-blue-900 dark:text-blue-300 font-mono text-sm">
+                  Candidatos ← <strong>Operação</strong> → Famílias
+                </p>
+              </div>
+
+              <div className="mt-6 pt-6 border-t border-blue-200 dark:border-blue-800">
+                <p className="text-center text-blue-800 dark:text-blue-300 font-semibold text-sm">
+                  🧠 Segundo cérebro ativo e autônomo
+                </p>
+              </div>
+            </div>
+
+            {/* Fase 3: EXPANSÃO */}
+            <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl p-8 border-2 border-purple-200 dark:border-purple-800">
+              <div className="inline-block px-4 py-2 bg-purple-500 dark:bg-purple-600 text-white rounded-full font-bold mb-6">
+                6+ meses
+              </div>
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-4">🚀 EXPANSÃO</h3>
+              <p className="text-gray-600 dark:text-slate-400 text-sm mb-6 italic">
+                Inteligência aplicada ao mercado
+              </p>
+
+              <ul className="space-y-3 text-gray-700 dark:text-slate-300 text-sm">
+                <li className="flex items-start gap-2">
+                  <span className="text-purple-600 dark:text-purple-400 mt-1">•</span>
+                  <span>Negócio <strong>realmente transformado</strong></span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-purple-600 dark:text-purple-400 mt-1">•</span>
+                  <span><strong>Foco:</strong> Inteligência aplicada ao mercado</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-purple-600 dark:text-purple-400 mt-1">•</span>
+                  <span><strong>Captação de famílias</strong> (lado comercial)</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-purple-600 dark:text-purple-400 mt-1">•</span>
+                  <span>Fluxo completo otimizado:</span>
+                </li>
+              </ul>
+
+              <div className="mt-4 bg-white dark:bg-slate-800 rounded-lg p-4 border border-purple-300 dark:border-purple-700">
+                <p className="text-center text-purple-900 dark:text-purple-300 font-mono text-sm">
+                  Candidatos ← <strong>Operação</strong> → Famílias
+                </p>
+              </div>
+
+              <ul className="space-y-3 text-gray-700 dark:text-slate-300 text-sm mt-4">
+                <li className="flex items-start gap-2">
+                  <span className="text-purple-600 dark:text-purple-400 mt-1">•</span>
+                  <span><strong>Marketing e vendas</strong> inteligentes</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-purple-600 dark:text-purple-400 mt-1">•</span>
+                  <span>Automação comercial completa</span>
+                </li>
+              </ul>
+
+              <div className="mt-6 pt-6 border-t border-purple-200 dark:border-purple-800">
+                <p className="text-center text-purple-800 dark:text-purple-300 font-semibold text-sm">
+                  🚀 Transformação digital completa
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-8 border-2 border-blue-200 dark:border-blue-800">
-            <div className="inline-block px-4 py-2 bg-blue-500 dark:bg-blue-600 text-white rounded-full font-bold mb-6">
-              Fase 2: Meses 3-6
-            </div>
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-4">Otimização</h3>
-            <ul className="space-y-3 text-gray-700 dark:text-slate-300">
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 dark:text-blue-400">✓</span>
-                <span>Memória de Entrevista</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 dark:text-blue-400">✓</span>
-                <span>Chat Analítico com IA</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 dark:text-blue-400">✓</span>
-                <span>Assistente de Expectativas</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 dark:text-blue-400">✓</span>
-                <span>Matching Inteligente</span>
-              </li>
-            </ul>
-            <div className="mt-6 pt-6 border-t border-blue-200 dark:border-blue-800">
-              <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">
-                Adesão ponto 70%→95%
-              </p>
-            </div>
-          </div>
-
-          <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl p-8 border-2 border-purple-200 dark:border-purple-800">
-            <div className="inline-block px-4 py-2 bg-purple-500 dark:bg-purple-600 text-white rounded-full font-bold mb-6">
-              Fase 3: Meses 7-12
-            </div>
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-4">Expansão</h3>
-            <ul className="space-y-3 text-gray-700 dark:text-slate-300">
-              <li className="flex items-start gap-2">
-                <span className="text-purple-600 dark:text-purple-400">✓</span>
-                <span>Automação comercial</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-purple-600 dark:text-purple-400">✓</span>
-                <span>Integração social media</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-purple-600 dark:text-purple-400">✓</span>
-                <span>Treinamento equipe</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-purple-600 dark:text-purple-400">✓</span>
-                <span>Otimização contínua</span>
-              </li>
-            </ul>
-            <div className="mt-6 pt-6 border-t border-purple-200 dark:border-purple-800">
-              <p className="text-sm font-semibold text-purple-700 dark:text-purple-400">
-                Consolidação completa
-              </p>
-            </div>
+          <div className="mt-12 text-center">
+            <p className="text-gray-600 dark:text-slate-400 italic text-sm">
+              Cada fase se constrói sobre a anterior. Não há pressa — a transformação é <strong>progressiva</strong> e <strong>sustentável</strong>.
+            </p>
           </div>
         </div>
       </Section>
