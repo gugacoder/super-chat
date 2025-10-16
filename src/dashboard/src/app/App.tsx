@@ -12,6 +12,7 @@ import { MatchingInteligenteCandidatoAssistido } from '@/pages/MatchingInteligen
 import { PlataformaDeGestaoParaOCiaPrime } from '@/pages/PlataformaDeGestaoParaOCiaPrime'
 import { Agentes } from '@/pages/Agentes'
 import { Inventario } from '@/pages/Inventario'
+import { AnaliseDeEntrevista } from '@/pages/AnaliseDeEntrevista'
 import { AdminLayout } from '@/pages/Admin/AdminLayout'
 import { CollectionPage } from '@/pages/Admin/CollectionPage'
 import { NotificationsPage } from '@/pages/Dashboard/NotificationsPage'
@@ -47,6 +48,7 @@ export function App() {
         <Route path="/plataforma-de-gestao-para-o-ciaprime" element={<Layout><PlataformaDeGestaoParaOCiaPrime /></Layout>} />
         <Route path="/agentes" element={<Layout><Agentes /></Layout>} />
         <Route path="/inventario" element={<Layout><Inventario /></Layout>} />
+        <Route path="/analise-de-entrevista" element={<Layout><AnaliseDeEntrevista /></Layout>} />
         <Route path="/dashboard" element={
           <Layout>
             <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><div className="text-lg">Carregando...</div></div>}>
