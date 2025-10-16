@@ -1,8 +1,8 @@
-import { Bot, X, Maximize2, RefreshCw, GripHorizontal, GripVertical } from 'lucide-react'
+import { Bot, X, Maximize2, RefreshCw } from 'lucide-react'
 import { ChatHistory } from './ChatHistory'
 import { ChatInput } from './ChatInput'
 import { Message } from '@/types/chat'
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 /**
@@ -27,14 +27,6 @@ export function ChatWidgetPanel({
   onNewChat
 }: ChatWidgetPanelProps) {
   const [isConfirmingNewChat, setIsConfirmingNewChat] = useState(false)
-  const [height, setHeight] = useState('75vh')
-  const [width, setWidth] = useState('28rem') // 448px
-  const [isDragging, setIsDragging] = useState(false)
-  const [isDraggingWidth, setIsDraggingWidth] = useState(false)
-  const dragStartY = useRef(0)
-  const dragStartHeight = useRef(0)
-  const dragStartX = useRef(0)
-  const dragStartWidth = useRef(0)
   const navigate = useNavigate()
 
   const handleOpenFullScreen = () => {
@@ -57,173 +49,17 @@ export function ChatWidgetPanel({
     }
   }
 
-  // Handlers de redimensionamento
-  const handleMouseDown = (e: React.MouseEvent) => {
-    e.preventDefault()
-    setIsDragging(true)
-    dragStartY.current = e.clientY
-
-    // Converter altura atual para pixels se estiver em vh
-    const currentHeight = height.includes('vh')
-      ? (parseFloat(height) / 100) * window.innerHeight
-      : parseFloat(height)
-
-    dragStartHeight.current = currentHeight
-  }
-
-  const handleMouseMove = (e: MouseEvent) => {
-    if (!isDragging) return
-
-    // Calcular nova altura (invertido porque drag up = aumenta altura)
-    const deltaY = dragStartY.current - e.clientY
-    const newHeight = dragStartHeight.current + deltaY
-
-    // Aplicar constraints: min 400px, max 90vh
-    const maxHeight = window.innerHeight * 0.9
-    const clampedHeight = Math.max(400, Math.min(newHeight, maxHeight))
-
-    setHeight(`${clampedHeight}px`)
-  }
-
-  const handleMouseUp = () => {
-    setIsDragging(false)
-  }
-
-  // Handlers de redimensionamento horizontal (largura)
-  const handleMouseDownWidth = (e: React.MouseEvent) => {
-    e.preventDefault()
-    setIsDraggingWidth(true)
-    dragStartX.current = e.clientX
-
-    // Converter largura atual para pixels se estiver em rem
-    const currentWidth = width.includes('rem')
-      ? parseFloat(width) * 16 // 1rem = 16px
-      : parseFloat(width)
-
-    dragStartWidth.current = currentWidth
-  }
-
-  const handleMouseMoveWidth = (e: MouseEvent) => {
-    if (!isDraggingWidth) return
-
-    // Calcular nova largura (drag left = aumenta largura)
-    const deltaX = dragStartX.current - e.clientX
-    const newWidth = dragStartWidth.current + deltaX
-
-    // Aplicar constraints: min 320px, max 600px
-    const clampedWidth = Math.max(320, Math.min(newWidth, 600))
-
-    setWidth(`${clampedWidth}px`)
-  }
-
-  const handleMouseUpWidth = () => {
-    if (isDraggingWidth) {
-      setIsDraggingWidth(false)
-      // Salvar largura no localStorage
-      localStorage.setItem('chatWidgetWidth', width)
-    }
-  }
-
-  // Event listeners globais para drag vertical (altura)
-  useEffect(() => {
-    if (isDragging) {
-      document.addEventListener('mousemove', handleMouseMove)
-      document.addEventListener('mouseup', handleMouseUp)
-
-      // Prevenir seleção de texto durante drag
-      document.body.style.userSelect = 'none'
-      document.body.style.cursor = 'ns-resize'
-
-      return () => {
-        document.removeEventListener('mousemove', handleMouseMove)
-        document.removeEventListener('mouseup', handleMouseUp)
-        document.body.style.userSelect = ''
-        document.body.style.cursor = ''
-      }
-    }
-  }, [isDragging])
-
-  // Event listeners globais para drag horizontal (largura)
-  useEffect(() => {
-    if (isDraggingWidth) {
-      document.addEventListener('mousemove', handleMouseMoveWidth)
-      document.addEventListener('mouseup', handleMouseUpWidth)
-
-      // Prevenir seleção de texto durante drag
-      document.body.style.userSelect = 'none'
-      document.body.style.cursor = 'ew-resize'
-
-      return () => {
-        document.removeEventListener('mousemove', handleMouseMoveWidth)
-        document.removeEventListener('mouseup', handleMouseUpWidth)
-        document.body.style.userSelect = ''
-        document.body.style.cursor = ''
-      }
-    }
-  }, [isDraggingWidth, width])
-
-  // Carregar largura do localStorage na inicialização
-  useEffect(() => {
-    const savedWidth = localStorage.getItem('chatWidgetWidth')
-    if (savedWidth) {
-      setWidth(savedWidth)
-    }
-  }, [])
-
   return (
     <div
-      style={{ height, width }}
       className="
+        w-96 h-[75vh]
         bg-white dark:bg-gray-800
         rounded-2xl shadow-2xl
         flex flex-col overflow-hidden
         border border-gray-200 dark:border-gray-700
         animate-in slide-in-from-bottom-4 duration-300
-        relative
       "
     >
-      {/* Resize Handle - Vertical (Altura) */}
-      <div
-        onMouseDown={handleMouseDown}
-        className={`
-          absolute top-0 left-0 right-0 h-3
-          cursor-ns-resize
-          flex items-center justify-center
-          transition-colors
-          z-10
-          ${isDragging ? 'bg-blue-400/30' : 'hover:bg-blue-400/20'}
-        `}
-        title="Arraste para redimensionar altura"
-      >
-        <div className={`
-          transition-opacity
-          ${isDragging ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
-        `}>
-          <GripHorizontal className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-        </div>
-      </div>
-
-      {/* Resize Handle - Horizontal (Largura) */}
-      <div
-        onMouseDown={handleMouseDownWidth}
-        className={`
-          absolute top-0 bottom-0 left-0 w-3
-          cursor-ew-resize
-          flex items-center justify-center
-          transition-colors
-          z-10
-          ${isDraggingWidth ? 'bg-blue-400/30' : 'hover:bg-blue-400/20'}
-        `}
-        title="Arraste para redimensionar largura"
-      >
-        <div className={`
-          transition-opacity
-          ${isDraggingWidth ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
-        `}>
-          <GripVertical className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-        </div>
-      </div>
-
       {/* Header */}
       <div
         className="
