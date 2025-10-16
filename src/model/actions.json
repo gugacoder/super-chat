@@ -458,5 +458,25 @@
     "collection": "usuarios",
     "method": "DELETE",
     "granted": false
+  },
+  {
+    "collection": "help_docs",
+    "method": "CREATE",
+    "granted": false
+  },
+  {
+    "collection": "help_docs",
+    "method": "READ",
+    "granted": true
+  },
+  {
+    "collection": "help_docs",
+    "method": "UPDATE",
+    "granted": false
+  },
+  {
+    "collection": "help_docs",
+    "method": "DELETE",
+    "granted": false
   }
 ]

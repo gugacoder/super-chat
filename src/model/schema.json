@@ -471,11 +471,37 @@
         "ultimo_acesso": "string",
         "created_at": "string"
       }
+    },
+
+    "help_docs": {
+      "description": "Documentação de ajuda do sistema - base de conhecimento para busca semântica",
+      "indexes": ["keywords", "categoria", "titulo", "url"],
+      "fields": {
+        "_id": "string",
+        "titulo": "string",
+        "descricao": "string",
+        "conteudo": "string",
+        "keywords": "array",
+        "categoria": "string",
+        "url": "string",
+        "secao": "string",
+        "created_at": "string",
+        "updated_at": "string"
+      },
+      "enum_values": {
+        "categoria": [
+          "funcionalidade",
+          "dashboard",
+          "admin",
+          "configuracao",
+          "tutorial"
+        ]
+      }
     }
   },
 
   "metadata": {
-    "total_collections": 23,
+    "total_collections": 24,
     "purpose": "Schema simplificado para ferramentas de IA MongoDB",
     "notes": [
       "Removidos sample_documents para reduzir tamanho",
