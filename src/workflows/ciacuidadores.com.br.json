@@ -240,6 +240,31 @@
               },
               "renameOutput": true,
               "outputKey": "get_collection"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "help-search-condition-id",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "help_search",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "help_search"
             }
           ]
         },
@@ -1182,6 +1207,81 @@
       ],
       "id": "afe063bf-5ee6-49f1-b90f-871cc7e830de",
       "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "find",
+        "collection": "help_docs",
+        "options": {
+          "limit": "={{ $json.payload.limit || 3 }}",
+          "sort": "{ \"score\": { \"$meta\": \"textScore\" } }",
+          "projection": "{ \"score\": { \"$meta\": \"textScore\" } }"
+        },
+        "query": "={{ JSON.stringify({ $text: { $search: $json.payload.query } }) }}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        304,
+        -500
+      ],
+      "id": "b8a7c3d5-9e1f-4a2d-b5c6-8f9d3e2a1b0c",
+      "name": "Search Help Docs",
+      "credentials": {
+        "mongoDb": {
+          "id": "sqIDymRQE4IZWAHw",
+          "name": "mongo.codrstudio.dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Busca na documentação interna do sistema.\n\nUse esta ferramenta quando o usuário perguntar:\n- Como usar uma funcionalidade\n- O que faz determinado módulo\n- Onde encontrar algo na plataforma\n- Ajuda sobre o sistema\n\nPayload:\n```json\n{\n  \"query\": \"como funciona recrutamento\",\n  \"limit\": 3\n}\n```\n\nExemplos:\n- \"Como funciona o recrutamento automatizado?\"\n- \"O que é a fila de aprovações?\"\n- \"Como usar o chat analítico?\"",
+        "workflowId": {
+          "__rl": true,
+          "value": "232aEO9yov6tYBqq",
+          "mode": "list",
+          "cachedResultName": "ciacuidadores.com.br"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "action": "help_search",
+            "payload": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('payload', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1648,
+        -1552
+      ],
+      "id": "c9d2e4f5-a6b7-4c3d-8e9f-7a8b9c0d1e2f",
+      "name": "help_search_tool"
     }
   ],
   "connections": {
@@ -1270,6 +1370,13 @@
         [
           {
             "node": "Mongo Schema",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search Help Docs",
             "type": "main",
             "index": 0
           }
@@ -1563,6 +1670,17 @@
           {
             "node": "ai_agent",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "help_search_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "ai_agent",
+            "type": "ai_tool",
             "index": 0
           }
         ]
