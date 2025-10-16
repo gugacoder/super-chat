@@ -126,6 +126,16 @@ export function ChatProvider({ children }: ChatProviderProps) {
     // Chat inicia vazio - usuário pode perguntar ou clicar em sugestões
   }
 
+  /**
+   * Cancela a mensagem em streaming atual
+   */
+  const cancelMessage = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      setIsLoading(false)
+    }
+  }
+
   const clearHistory = async () => {
     setMessages([])
     setConversationId(undefined)
@@ -217,6 +227,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
       isLoading,
       sessionId,
       sendMessage,
+      cancelMessage,
       startNewChat,
       clearHistory,
       loadHistory,

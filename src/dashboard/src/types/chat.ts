@@ -23,6 +23,7 @@ export interface ChatContextType {
   isLoading: boolean
   sessionId: string
   sendMessage: (content: string) => Promise<void>
+  cancelMessage: () => void
   startNewChat: () => void
   clearHistory: () => void
   loadHistory: () => void
