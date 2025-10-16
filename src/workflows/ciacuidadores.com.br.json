@@ -61,7 +61,7 @@
       "typeVersion": 1.1,
       "position": [
         -592,
-        -960
+        -900
       ],
       "id": "86e5cc1b-19f2-4f50-ae45-357f792facf2",
       "name": "When Executed by Another Workflow"
@@ -251,7 +251,7 @@
       "typeVersion": 3.2,
       "position": [
         -368,
-        -1040
+        -980
       ],
       "id": "e41959bd-bb61-4a6d-a420-9c852b70bd76",
       "name": "switch"
@@ -270,7 +270,7 @@
       "typeVersion": 2.1,
       "position": [
         -144,
-        -1344
+        -1284
       ],
       "id": "dc045df4-0c8e-4db9-aa73-70a9b1e96c4d",
       "name": "send_email",
@@ -423,7 +423,7 @@
       "typeVersion": 1.8,
       "position": [
         80,
-        -1152
+        -1092
       ],
       "id": "21191dfc-585f-4d13-8b2f-0f31a0fd7a52",
       "name": "Transcribe a recording",
@@ -585,7 +585,7 @@
       "typeVersion": 4.2,
       "position": [
         -144,
-        -1152
+        -1092
       ],
       "id": "2ee33ea8-1583-4135-bf6a-d0254a10620e",
       "name": "HTTP Request"
@@ -603,7 +603,7 @@
       "typeVersion": 1.2,
       "position": [
         600,
-        -928
+        -1120
       ],
       "id": "89564d0d-e13f-40eb-bd92-c8409cec6417",
       "name": "OpenAI Chat Model2",
@@ -626,7 +626,7 @@
       "typeVersion": 2.2,
       "position": [
         528,
-        -1152
+        -1344
       ],
       "id": "2ae35015-511f-47ae-b37c-78811525b309",
       "name": "AI Interviewer Agent"
@@ -660,14 +660,14 @@
       "typeVersion": 2.2,
       "position": [
         304,
-        -1152
+        -1092
       ],
       "id": "827e3eb7-4fa0-4ff6-8cf1-d9c96baab58f",
       "name": "If"
     },
     {
       "parameters": {
-        "description": "Transcreve um áudio de entrevista lido de uma URL e produz uma análise do candidato\nPayload:\n```json\n{ \"audio_url\": \"\" }\n```",
+        "description": "Analisa o perfil de candidato a partir de áudio lido de uma URL.\nPayload:\n```json\n{ \"audio_url\": \"\" }\n```",
         "workflowId": {
           "__rl": true,
           "value": "232aEO9yov6tYBqq",
@@ -884,7 +884,7 @@
       "typeVersion": 2,
       "position": [
         304,
-        -960
+        -900
       ],
       "id": "7fd20480-7a6c-4ff6-8d00-0ab4d6aac669",
       "name": "List Collections"
@@ -897,7 +897,7 @@
       "typeVersion": 2,
       "position": [
         304,
-        -768
+        -708
       ],
       "id": "4d942b85-db4b-48e1-bac1-6dd25e6b901f",
       "name": "Get Collection Schema"
@@ -912,7 +912,7 @@
       "typeVersion": 3.4,
       "position": [
         -144,
-        -864
+        -804
       ],
       "id": "477e56c1-ef6d-4cef-87e3-057d8438b53f",
       "name": "Mongo Schema"
@@ -946,7 +946,7 @@
       "typeVersion": 2.2,
       "position": [
         80,
-        -864
+        -804
       ],
       "id": "6d1748d3-2365-4fbd-b116-9f08472ac385",
       "name": "If1"
@@ -1037,7 +1037,7 @@
       "typeVersion": 3.2,
       "position": [
         -144,
-        -496
+        -436
       ],
       "id": "1897b8c1-cee1-4f78-a0cd-ea173f313dc7",
       "name": "Switch"
@@ -1056,7 +1056,7 @@
       "typeVersion": 1.2,
       "position": [
         80,
-        -480
+        -420
       ],
       "id": "e94ca528-79f6-4f9d-b4db-dbdb5ea3bfab",
       "name": "Find",
@@ -1077,7 +1077,7 @@
       "typeVersion": 1.2,
       "position": [
         80,
-        -672
+        -612
       ],
       "id": "935b0625-4bdf-4813-a179-af36250efab5",
       "name": "Aggregate",
@@ -1097,7 +1097,7 @@
       "typeVersion": 1.2,
       "position": [
         80,
-        -288
+        -228
       ],
       "id": "f2a0cf24-f6b6-485f-86be-bb33f471988b",
       "name": "Count",
@@ -1159,6 +1159,29 @@
       ],
       "id": "26a23959-d0b1-4f64-9c42-998dbfc7f86e",
       "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "13737d2c-651f-442d-8b74-f035288ce076",
+              "name": "output",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        -944
+      ],
+      "id": "afe063bf-5ee6-49f1-b90f-871cc7e830de",
+      "name": "Edit Fields"
     }
   ],
   "connections": {
@@ -1401,6 +1424,13 @@
         [
           {
             "node": "AI Interviewer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
             "type": "main",
             "index": 0
           }
