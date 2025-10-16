@@ -1,18 +1,20 @@
 /**
  * ChatInput - Input de mensagens com textarea expansível
  * Suporta Enter para enviar e Shift+Enter para quebra de linha
+ * Botão toggle: "Enviar" vira "Parar" durante streaming
  */
 
 import { useState, KeyboardEvent } from 'react'
-import { Send } from 'lucide-react'
+import { Send, X } from 'lucide-react'
 
 interface ChatInputProps {
   onSend: (message: string) => void
+  onCancel: () => void
   isDisabled: boolean
   compact?: boolean
 }
 
-export function ChatInput({ onSend, isDisabled, compact = false }: ChatInputProps) {
+export function ChatInput({ onSend, onCancel, isDisabled, compact = false }: ChatInputProps) {
   const [input, setInput] = useState('')
 
   const handleSend = () => {
@@ -20,6 +22,10 @@ export function ChatInput({ onSend, isDisabled, compact = false }: ChatInputProp
       onSend(input)
       setInput('')
     }
+  }
+
+  const handleCancel = () => {
+    onCancel()
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -53,16 +59,21 @@ export function ChatInput({ onSend, isDisabled, compact = false }: ChatInputProp
           }}
         />
         <button
-          onClick={handleSend}
-          disabled={!input.trim() || isDisabled}
+          onClick={isDisabled ? handleCancel : handleSend}
+          disabled={!isDisabled && !input.trim()}
           className={`bg-primary hover:bg-primary/90 dark:bg-primary-light dark:hover:bg-primary-light/90
                      text-white rounded-xl disabled:opacity-50 disabled:cursor-not-allowed
                      flex items-center gap-2 font-semibold transition-all
                      shadow-sm hover:shadow-md disabled:hover:shadow-sm
                      ${compact ? 'px-3 py-2' : 'px-5 py-3'}`}
+          aria-label={isDisabled ? 'Parar resposta' : 'Enviar mensagem'}
         >
-          <Send className={compact ? 'w-4 h-4' : 'w-5 h-5'} />
-          {!compact && <span className="hidden sm:inline">Enviar</span>}
+          {isDisabled ? (
+            <X className={compact ? 'w-4 h-4' : 'w-5 h-5'} />
+          ) : (
+            <Send className={compact ? 'w-4 h-4' : 'w-5 h-5'} />
+          )}
+          {!compact && <span className="hidden sm:inline">{isDisabled ? 'Parar' : 'Enviar'}</span>}
         </button>
       </div>
       {!compact && (
