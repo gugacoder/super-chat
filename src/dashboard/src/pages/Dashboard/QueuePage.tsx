@@ -141,6 +141,16 @@ export function QueuePage() {
           />
         </div>
 
+        {/* Dica sobre Drag & Drop - apenas no modo Kanban */}
+        {viewMode === 'kanban' && (
+          <div className="mb-6 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-6 border border-green-200 dark:border-green-800">
+            <p className="text-center text-gray-700 dark:text-slate-300">
+              💡 <strong>Como funciona:</strong> Arraste os cards entre as colunas para mudar seu status.
+              Pendente → Em Revisão → Concluído. As mudanças são salvas automaticamente.
+            </p>
+          </div>
+        )}
+
         {/* Lista ou Kanban */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
