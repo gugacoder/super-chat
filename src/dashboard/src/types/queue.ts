@@ -3,6 +3,7 @@
 export type Priority = 'critical' | 'medium' | 'low'
 export type QueueItemType = 'relatorio' | 'candidato' | 'escala' | 'conflito' | 'outro'
 export type QueueItemStatus = 'pending' | 'approved' | 'rejected' | 'delegated' | 'timeout'
+export type ViewMode = 'list' | 'kanban'
 
 export interface QueueItem {
   id: string
@@ -10,6 +11,7 @@ export interface QueueItem {
   title: string // ex: "Relatório - Dona Maria Silva"
   reason: string // ex: "Omitiu medicação (2 tentativas IA)"
   priority: Priority
+  status: QueueItemStatus // Status atual do item
   deadline: Date // timestamp de quando expira
   createdAt: Date
   originalContent: string
