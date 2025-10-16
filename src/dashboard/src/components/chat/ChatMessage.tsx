@@ -63,8 +63,8 @@ export function ChatMessage({ message, compact = false }: ChatMessageProps) {
       )}
 
       {/* Message Bubble */}
-      <div className={`min-w-0 max-w-[75%] ${isUser ? 'text-right' : 'text-left'}`}>
-        <div className={`inline-block rounded-2xl px-4 py-3 ${
+      <div className={`min-w-0 max-w-[75%] break-words ${isUser ? 'text-right' : 'text-left'}`}>
+        <div className={`inline-block rounded-2xl px-4 py-3 break-words ${
           isUser
             ? 'bg-primary dark:bg-primary-light text-white rounded-tr-sm'
             : 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-tl-sm'
