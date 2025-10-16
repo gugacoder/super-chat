@@ -39,3 +39,36 @@ export function useChatWidget() {
     expand
   }
 }
+
+// Estado global para comunicação entre componentes
+// Permite que componentes externos enviem mensagens para o chat
+let globalMessageQueue: string[] = []
+let globalMessageListener: ((message: string) => void) | null = null
+
+export function useGlobalChatMessage() {
+  const registerListener = (listener: (message: string) => void) => {
+    globalMessageListener = listener
+    // Processar mensagens enfileiradas
+    globalMessageQueue.forEach(msg => listener(msg))
+    globalMessageQueue = []
+  }
+
+  const unregisterListener = () => {
+    globalMessageListener = null
+  }
+
+  const sendGlobalMessage = (message: string) => {
+    if (globalMessageListener) {
+      globalMessageListener(message)
+    } else {
+      // Enfileirar se listener ainda não registrado
+      globalMessageQueue.push(message)
+    }
+  }
+
+  return {
+    registerListener,
+    unregisterListener,
+    sendGlobalMessage
+  }
+}
