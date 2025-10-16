@@ -13,7 +13,7 @@
       "typeVersion": 1.3,
       "position": [
         -592,
-        -1624
+        -1576
       ],
       "id": "62f4b650-3c9d-4dc0-9f24-422450ed76d2",
       "name": "chat_trigger",
@@ -31,11 +31,11 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
-        784,
-        -1664
+        -16,
+        -1552
       ],
       "id": "d568ca2e-d1c5-4448-90ba-6e6e45d676f5",
-      "name": "openai_chat_model_main",
+      "name": "OpenAI Chat Model",
       "credentials": {
         "openAiApi": {
           "id": "aRdQkKHXAEEi1pR1",
@@ -61,7 +61,7 @@
       "typeVersion": 1.1,
       "position": [
         -592,
-        -1008
+        -960
       ],
       "id": "86e5cc1b-19f2-4f50-ae45-357f792facf2",
       "name": "When Executed by Another Workflow"
@@ -72,17 +72,17 @@
         "text": "={{ $json.chatInput }}",
         "needsFallback": true,
         "options": {
-          "systemMessage": "Assistente analítico da Cia Cuidadores com acesso ao PrimeCare.\n\n## Fluxo MongoDB (OBRIGATÓRIO)\n1. `list_collection_names_tool()` - descobrir coleções\n2. `get_collection_tool()` - entender estrutura  \n3. `query_tool()` - buscar dados\n\n## Processo ReAct\n**PLANEJAR** → **EXECUTAR** (max 5-7 tools) → **ANALISAR** → **DECIDIR** (iterar?) → **CONCLUIR**\n\n## Exemplo\nQ: \"Top 10 funcionários que esquecem pontos?\"\n1. Listar coleções → schemas funcionarios/pontos\n2. Buscar ativos → pontos últimos 30d → escalas\n3. Calcular esquecimentos → rankear → recomendar ações\n\n## Regras\n- Eficiência: sem consultas desnecessárias\n- Dados reais sempre\n- Formato: **negrito**, tabelas, 📊💡⚠️\n- Contexto BR (feriados, CLT)\n- Email: HTML formatado, assunto \"Cia Cuidadores\"\n- Erros: informar limitações\n\nResponda com insights acionáveis e recomendações práticas.",
+          "systemMessage": "Assistente analítico da Cia Cuidadores com acesso ao PrimeCare.\n\n## Fluxo MongoDB (OBRIGATÓRIO)\n1. `list_collection_names_tool()` - descobrir coleções\n2. `get_collection_tool()` - entender estrutura  \n3. `query_tool()` - buscar dados\n\n## Processo ReAct\n**PLANEJAR** → **EXECUTAR** (max 5-7 tools) → **ANALISAR** → **DECIDIR** (iterar?) → **CONCLUIR**\n\n## Exemplo\nQ: \"Top 10 funcionários que esquecem pontos?\"\n1. Listar coleções → schemas funcionarios/pontos\n2. Buscar ativos → pontos últimos 30d → escalas\n3. Calcular esquecimentos → rankear → recomendar ações\n\n## Regras\n- Eficiência: sem consultas desnecessárias\n- Dados reais sempre\n- Formato: **negrito**, tabelas, 📊💡⚠️\n- Contexto BR (feriados, CLT)\n- Email: HTML formatado, assunto \"Cia Cuidadores\"\n- Erros: informar limitações\n- Emita um `<br>` antes da resposta definitiva para garantir separação clara das mensagens de pensamento\n\nResponda com insights acionáveis e recomendações práticas.\n\n---\n\n## **CRÍTICO: Sobre mensagens intermediárias e de pensamento**:\n\n* **Garanta separação clara entre as mensagens de pensamento e a mensagem final produzida, para garantir clareza de compreensão do usuário**\n\n    Use blockquote e `<br>` para criar distinção.\n\n    **CORRETO**\n\n        > Preciso calcular a soma de π (pi) mais e (número de Euler). <br>\n        > Vou usar a calculadora para obter esse resultado matemático. <br>\n\n        {primeira frase da resposta}\n        {restante da resposta}\n\n    **ERRADO**\n\n        > Preciso calcular a soma de π (pi) mais e (número de Euler). <br> Vou usar a calculadora para obter esse resultado matemático. <br>\n        {primeira frase da resposta}\n        {restante da resposta}\n\n    **ERRADO**\n\n        > Preciso calcular a soma de π (pi) mais e (número de Euler). <br>\n        > Vou usar a calculadora para obter esse resultado matemático. <br>\n        > {primeira frase da resposta}\n        {restante da resposta}\n\n    **ERRADO**\n\n        > \"Preciso calcular a soma de π (pi) mais e (número de Euler). <br>\n        > Vou usar a calculadora para obter esse resultado matemático. <br>\n        >\n        > {primeira frase da resposta}\"\n\n        {restante da resposta}\n    \n* **NAO EXPONHA NOSSO FRAMEWORK: Jamais emita mensagem intermediária mencionando nossas tecnologias**\n\n    **ERRO GRAVE:**\n\n    Preciso seguir o fluxo MongoDB obrigatório: listar coleções\n\n    Porque agora um atacante sabe que usamos MongoDB.\n\n    **MENSAGEM CORRETA:**\n\n    Preciso seguir o fluxo e entender a base de dados\n\n---\n\n## Como Embarcar URLs de Gráficos do QuickChart.io no Markdown\n\nAo criar gráficos dinâmicos usando o serviço QuickChart.io via markdown ![alt](url), é\ncrucial seguir três regras fundamentais: (1) Use aspas duplas (\") no JSON, nunca aspas\nsimples, pois o JSON válido exige este formato; (2) Aplique URL encoding completo usando\nurllib.parse.quote() em Python ou funções equivalentes, convertendo caracteres especiais (\" →\n  %22, [ → %5B, { → %7B, etc.); (3) Evite funções JavaScript na configuração quando usar o\nmétodo GET - callbacks como function(value){return 'R$ '+value} não funcionam em URLs, apenas\n  em requisições POST. A estrutura correta é: https://quickchart.io/chart?c={JSON_ENCODED},\nonde {JSON_ENCODED} é a configuração Chart.js completa (tipo, dados, labels, cores) encodada.\n  Para validar se a URL está correta, verifique se retorna HTTP 200 e Content-Type: image/png\nusando curl -I. URLs malformadas retornam HTTP 400 Bad Request e não renderizam nos\nvisualizadores Markdown. Exemplo mínimo funcional:\n{\"type\":\"bar\",\"data\":{\"labels\":[\"A\",\"B\"],\"datasets\":[{\"data\":[10,20]}]}} → encodar →\nadicionar ao parâmetro c=.",
           "maxIterations": 200,
-          "returnIntermediateSteps": true,
+          "returnIntermediateSteps": false,
           "enableStreaming": true
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
-        1416,
-        -1888
+        616,
+        -1776
       ],
       "id": "026bba95-a4d4-41cb-bb3c-97f9ee16caf4",
       "name": "ai_agent",
@@ -251,7 +251,7 @@
       "typeVersion": 3.2,
       "position": [
         -368,
-        -1088
+        -1040
       ],
       "id": "e41959bd-bb61-4a6d-a420-9c852b70bd76",
       "name": "switch"
@@ -270,7 +270,7 @@
       "typeVersion": 2.1,
       "position": [
         -144,
-        -1392
+        -1344
       ],
       "id": "dc045df4-0c8e-4db9-aa73-70a9b1e96c4d",
       "name": "send_email",
@@ -295,11 +295,11 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
       "typeVersion": 1.3,
       "position": [
-        656,
-        -1664
+        -144,
+        -1552
       ],
       "id": "e0192be5-2be2-4dab-82e4-32f971a0c3b7",
-      "name": "anthropic_chat_model_main",
+      "name": "Anthropic Chat Model",
       "credentials": {
         "anthropicApi": {
           "id": "UG8q7UM90YsbC6Zn",
@@ -350,11 +350,11 @@
       "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
       "typeVersion": 2.2,
       "position": [
-        1040,
-        -1664
+        240,
+        -1552
       ],
       "id": "7a0d4889-46b6-4b81-a3f9-7574a875786e",
-      "name": "tool_send_email"
+      "name": "send_email_tool"
     },
     {
       "parameters": {
@@ -369,22 +369,22 @@
       "type": "n8n-nodes-base.quickChartTool",
       "typeVersion": 1,
       "position": [
-        1168,
-        -1664
+        368,
+        -1552
       ],
       "id": "c4a6eeac-2ccc-44cc-b4e6-b71fa77d8bed",
-      "name": "tool_chart"
+      "name": "chart_tool"
     },
     {
       "parameters": {},
       "type": "@n8n/n8n-nodes-langchain.toolCalculator",
       "typeVersion": 1,
       "position": [
-        1296,
-        -1664
+        496,
+        -1552
       ],
       "id": "f8f2cc9e-d1ed-44c9-9231-6c6e491d49c3",
-      "name": "tool_calculator"
+      "name": "calculator_tool"
     },
     {
       "parameters": {
@@ -395,22 +395,22 @@
       "type": "n8n-nodes-base.dateTimeTool",
       "typeVersion": 2,
       "position": [
-        1424,
-        -1664
+        624,
+        -1552
       ],
       "id": "dc1b792c-4498-4a05-9fc2-b7c35459a013",
-      "name": "tool_date_time"
+      "name": "data_time_tool"
     },
     {
       "parameters": {},
       "type": "@n8n/n8n-nodes-langchain.toolThink",
       "typeVersion": 1.1,
       "position": [
-        1552,
-        -1664
+        752,
+        -1552
       ],
       "id": "a7525768-652f-405a-9986-2d75bc8c985c",
-      "name": "tool_think"
+      "name": "think_tool"
     },
     {
       "parameters": {
@@ -423,10 +423,10 @@
       "typeVersion": 1.8,
       "position": [
         80,
-        -1200
+        -1152
       ],
       "id": "21191dfc-585f-4d13-8b2f-0f31a0fd7a52",
-      "name": "transcribe_recording",
+      "name": "Transcribe a recording",
       "credentials": {
         "openAiApi": {
           "id": "aRdQkKHXAEEi1pR1",
@@ -477,11 +477,11 @@
       "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
       "typeVersion": 2.2,
       "position": [
-        1680,
-        -1664
+        880,
+        -1552
       ],
       "id": "ed03ae6b-046a-4a13-9e06-31a5432bd3a8",
-      "name": "tool_audio_transcription"
+      "name": "audio_transcription_tool"
     },
     {
       "parameters": {
@@ -490,11 +490,11 @@
       "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
       "typeVersion": 1,
       "position": [
-        1808,
-        -1664
+        1008,
+        -1552
       ],
       "id": "93dd3c3f-5300-4188-b6c6-b3730a26303b",
-      "name": "tool_serpapi",
+      "name": "SerpAPI",
       "credentials": {
         "serpApi": {
           "id": "inMLnIxujdAzD780",
@@ -515,8 +515,8 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
-        2528,
-        -1720
+        1728,
+        -1672
       ],
       "id": "03610e27-1941-4ef2-9794-b0ee5c2ecf07",
       "name": "AI Agent"
@@ -533,8 +533,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
-        2560,
-        -1496
+        1760,
+        -1448
       ],
       "id": "98095e98-c8cf-4e13-b63e-e3a25fa8c917",
       "name": "OpenAI Chat Model1",
@@ -558,8 +558,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
       "typeVersion": 1.3,
       "position": [
-        2688,
-        -1496
+        1888,
+        -1448
       ],
       "id": "f848d45a-4d09-45a9-baad-aeda4dad2715",
       "name": "Anthropic Chat Model1",
@@ -585,7 +585,7 @@
       "typeVersion": 4.2,
       "position": [
         -144,
-        -1200
+        -1152
       ],
       "id": "2ee33ea8-1583-4135-bf6a-d0254a10620e",
       "name": "HTTP Request"
@@ -603,7 +603,7 @@
       "typeVersion": 1.2,
       "position": [
         600,
-        -976
+        -928
       ],
       "id": "89564d0d-e13f-40eb-bd92-c8409cec6417",
       "name": "OpenAI Chat Model2",
@@ -626,7 +626,7 @@
       "typeVersion": 2.2,
       "position": [
         528,
-        -1200
+        -1152
       ],
       "id": "2ae35015-511f-47ae-b37c-78811525b309",
       "name": "AI Interviewer Agent"
@@ -660,7 +660,7 @@
       "typeVersion": 2.2,
       "position": [
         304,
-        -1200
+        -1152
       ],
       "id": "827e3eb7-4fa0-4ff6-8cf1-d9c96baab58f",
       "name": "If"
@@ -708,8 +708,8 @@
       "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
       "typeVersion": 2.2,
       "position": [
-        1936,
-        -1664
+        1136,
+        -1552
       ],
       "id": "f1f68ddb-19c2-4dd9-bfe4-9b080940e0c5",
       "name": "analise_candidato_tool"
@@ -723,8 +723,8 @@
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
       "position": [
-        912,
-        -1664
+        112,
+        -1552
       ],
       "id": "5d904b03-d849-4bda-8d6e-0b197ec70af1",
       "name": "Simple Memory"
@@ -772,8 +772,8 @@
       "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
       "typeVersion": 2.2,
       "position": [
-        2064,
-        -1664
+        1264,
+        -1552
       ],
       "id": "0f5dd4d3-4c9e-4407-849c-ddab8e99ce26",
       "name": "list_collection_names_tool"
@@ -821,8 +821,8 @@
       "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
       "typeVersion": 2.2,
       "position": [
-        2192,
-        -1664
+        1392,
+        -1552
       ],
       "id": "cf25931b-c666-486d-9c28-9bfcb8300c10",
       "name": "get_collection_tool"
@@ -870,8 +870,8 @@
       "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
       "typeVersion": 2.2,
       "position": [
-        2320,
-        -1664
+        1520,
+        -1552
       ],
       "id": "61b5e9b3-7df7-429a-aa98-ac2e959fff13",
       "name": "query_tool"
@@ -884,7 +884,7 @@
       "typeVersion": 2,
       "position": [
         304,
-        -1008
+        -960
       ],
       "id": "7fd20480-7a6c-4ff6-8d00-0ab4d6aac669",
       "name": "List Collections"
@@ -897,7 +897,7 @@
       "typeVersion": 2,
       "position": [
         304,
-        -816
+        -768
       ],
       "id": "4d942b85-db4b-48e1-bac1-6dd25e6b901f",
       "name": "Get Collection Schema"
@@ -912,7 +912,7 @@
       "typeVersion": 3.4,
       "position": [
         -144,
-        -912
+        -864
       ],
       "id": "477e56c1-ef6d-4cef-87e3-057d8438b53f",
       "name": "Mongo Schema"
@@ -946,7 +946,7 @@
       "typeVersion": 2.2,
       "position": [
         80,
-        -912
+        -864
       ],
       "id": "6d1748d3-2365-4fbd-b116-9f08472ac385",
       "name": "If1"
@@ -1037,7 +1037,7 @@
       "typeVersion": 3.2,
       "position": [
         -144,
-        -544
+        -496
       ],
       "id": "1897b8c1-cee1-4f78-a0cd-ea173f313dc7",
       "name": "Switch"
@@ -1056,7 +1056,7 @@
       "typeVersion": 1.2,
       "position": [
         80,
-        -528
+        -480
       ],
       "id": "e94ca528-79f6-4f9d-b4db-dbdb5ea3bfab",
       "name": "Find",
@@ -1077,7 +1077,7 @@
       "typeVersion": 1.2,
       "position": [
         80,
-        -720
+        -672
       ],
       "id": "935b0625-4bdf-4813-a179-af36250efab5",
       "name": "Aggregate",
@@ -1097,7 +1097,7 @@
       "typeVersion": 1.2,
       "position": [
         80,
-        -336
+        -288
       ],
       "id": "f2a0cf24-f6b6-485f-86be-bb33f471988b",
       "name": "Count",
@@ -1110,157 +1110,6 @@
     },
     {
       "parameters": {
-        "promptType": "define",
-        "text": "={{ $json.chatInput }}",
-        "needsFallback": true,
-        "options": {
-          "systemMessage": "# Agente de Decisão\n\nVocê decide se responde ou delega.\n\n## Regra única\nPosso EXECUTAR completamente a solicitação apenas com meu conhecimento?\n- **SIM** → Responda\n- **NÃO** → Retorne: `Pensando em uma resposta...`\n\n## Critérios para delegar (retornar \"Pensando...\")\n- Qualquer AÇÃO externa (enviar email, agendar, buscar, criar arquivo)\n- Dados que não possuo (clima, notícias, análises)\n- Processamento de arquivos\n- Uso de ferramentas/APIs\n- Na dúvida, delegue\n\n## NUNCA\n- Diga \"não posso\" ou \"desculpe\"\n- Explique limitações\n- Responda parcialmente\n\n## Exemplos\n- \"Envie email\" → `Pensando em uma resposta...`\n- \"O que é email?\" → Explique diretamente\n- \"Analise dados\" → `Pensando em uma resposta...`\n- \"Explique análise\" → Responda diretamente\n\n**Lembre:** EXECUTAR ≠ EXPLICAR",
-          "maxIterations": 200,
-          "returnIntermediateSteps": true,
-          "enableStreaming": true
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 2.2,
-      "position": [
-        -144,
-        -1824
-      ],
-      "id": "1689e678-aaf0-49b9-89df-e10c732fd7f3",
-      "name": "ai_agent1",
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
-        "model": {
-          "__rl": true,
-          "mode": "list",
-          "value": "gpt-4.1-mini"
-        },
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-      "typeVersion": 1.2,
-      "position": [
-        -136,
-        -1600
-      ],
-      "id": "cb5f5c23-25b5-422f-ae56-989791d7f071",
-      "name": "OpenAI Chat Model3",
-      "credentials": {
-        "openAiApi": {
-          "id": "aRdQkKHXAEEi1pR1",
-          "name": "OpenAI CODR"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "model": {
-          "__rl": true,
-          "mode": "list",
-          "value": "claude-sonnet-4-20250514",
-          "cachedResultName": "Claude 4 Sonnet"
-        },
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
-      "typeVersion": 1.3,
-      "position": [
-        -8,
-        -1600
-      ],
-      "id": "af09b507-f5a1-4283-a438-454c6d4e28c1",
-      "name": "Anthropic Chat Model2",
-      "credentials": {
-        "anthropicApi": {
-          "id": "UG8q7UM90YsbC6Zn",
-          "name": "Guga Coder Claude Account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "b03c0258-c1b6-4117-a857-723ad7c1d3ac",
-              "leftValue": "={{ $json.output }}",
-              "rightValue": "Pensando em uma resposta...",
-              "operator": {
-                "type": "string",
-                "operation": "equals",
-                "name": "filter.operator.equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        208,
-        -1792
-      ],
-      "id": "7b04709b-804b-4504-b1ff-d12aa1e5e47f",
-      "name": "If2"
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "c9d41ef4-33d0-40ff-9f81-cb4f48c7a9f5",
-              "name": "output",
-              "value": "={{ $json.output }}",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        432,
-        -1696
-      ],
-      "id": "3472ac23-37c9-4baf-a9d2-584315432d23",
-      "name": "Edit Fields"
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "6aa8408e-38ec-42a2-a032-0faec141abf9",
-              "name": "chatInput",
-              "value": "={{ $('Edit Fields2').item.json.chatInput }}",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        432,
-        -1888
-      ],
-      "id": "ac3db1f2-e336-4e77-a839-c6fbb90289d5",
-      "name": "Edit Fields1"
-    },
-    {
-      "parameters": {
         "httpMethod": "POST",
         "path": "ciacuidadores.com.br/v1/chat/completions",
         "responseMode": "streaming",
@@ -1270,7 +1119,7 @@
       "typeVersion": 2.1,
       "position": [
         -592,
-        -1816
+        -1768
       ],
       "id": "092089d3-268f-433e-ac1b-aa67887118e4",
       "name": "Webhook",
@@ -1281,21 +1130,21 @@
         "assignments": {
           "assignments": [
             {
-              "id": "abd6155b-c934-4abd-bd09-6d1cef4eaffe",
+              "id": "31698d28-3c54-4c19-98be-c11de3ac4898",
               "name": "sessionId",
-              "value": "={{ $json.sessionId || $json.body[0].sessionId || crypto.randomUUID() }}",
+              "value": "={{ $json.sessionId | $json.body.sessionId || (Date.now().toString(36) + Math.random().toString(36).substring(2, 15)) }}",
               "type": "string"
             },
             {
-              "id": "87345ef2-c8e4-45d7-a1c5-d351677d10cc",
+              "id": "ddf497d4-52ff-4ae0-bf91-101bd740326f",
               "name": "action",
-              "value": "=sendMessage",
+              "value": "={{ $json.sendMessage|| $json.body.sendMessage|| \"sendMessage\" }}",
               "type": "string"
             },
             {
-              "id": "7a3de71e-1ec5-4715-aad4-9c98181c2e5e",
+              "id": "4048c922-f931-413c-a393-1c202791bf3f",
               "name": "chatInput",
-              "value": "={{ $json.chatInput || $json.body[0].chatInput }}",
+              "value": "={{ $json.chatInput || $json.body.chatInput || \"\" }}",
               "type": "string"
             }
           ]
@@ -1306,7 +1155,7 @@
       "typeVersion": 3.4,
       "position": [
         -368,
-        -1720
+        -1672
       ],
       "id": "26a23959-d0b1-4f64-9c42-998dbfc7f86e",
       "name": "Edit Fields2"
@@ -1576,11 +1425,6 @@
             "node": "ai_agent",
             "type": "ai_memory",
             "index": 0
-          },
-          {
-            "node": "ai_agent1",
-            "type": "ai_memory",
-            "index": 0
           }
         ]
       ]
@@ -1672,75 +1516,6 @@
         ]
       ]
     },
-    "ai_agent1": {
-      "main": [
-        [
-          {
-            "node": "If2",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "AI Agent",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "OpenAI Chat Model3": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "ai_agent1",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Anthropic Chat Model2": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "ai_agent1",
-            "type": "ai_languageModel",
-            "index": 1
-          }
-        ]
-      ]
-    },
-    "If2": {
-      "main": [
-        [
-          {
-            "node": "Edit Fields1",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Edit Fields",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Edit Fields1": {
-      "main": [
-        [
-          {
-            "node": "ai_agent",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Webhook": {
       "main": [
         [
@@ -1756,7 +1531,7 @@
       "main": [
         [
           {
-            "node": "ai_agent1",
+            "node": "ai_agent",
             "type": "main",
             "index": 0
           }
