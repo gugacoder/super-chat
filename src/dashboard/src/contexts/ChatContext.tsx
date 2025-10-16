@@ -8,6 +8,7 @@ import { createContext, useState, useEffect, ReactNode, useRef } from 'react'
 import { Message, ChatContextType, MessageRole } from '@/types/chat'
 import * as chatService from '@/services/chatService'
 import * as n8nChatService from '@/services/n8nChatService'
+import { useToast } from '@/components/admin/Toast'
 
 export const ChatContext = createContext<ChatContextType | undefined>(undefined)
 
@@ -29,6 +30,7 @@ function generateSessionId(): string {
 }
 
 export function ChatProvider({ children }: ChatProviderProps) {
+  const { showToast } = useToast()
   const [messages, setMessages] = useState<Message[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [conversationId, setConversationId] = useState<string | undefined>()
@@ -155,6 +157,12 @@ export function ChatProvider({ children }: ChatProviderProps) {
 
   const sendMessage = async (content: string) => {
     if (!content.trim()) return
+
+    // Verificar se já está processando
+    if (isLoading) {
+      showToast('warning', 'Chat ocupado. Aguarde a resposta ou cancele')
+      return
+    }
 
     // Abortar streaming anterior se houver
     if (abortControllerRef.current) {

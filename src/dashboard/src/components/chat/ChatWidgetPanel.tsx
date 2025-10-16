@@ -1,4 +1,4 @@
-import { Bot, X, Maximize2, RefreshCw } from 'lucide-react'
+import { Bot, X, Maximize2, Eraser } from 'lucide-react'
 import { ChatHistory } from './ChatHistory'
 import { ChatInput } from './ChatInput'
 import { Message } from '@/types/chat'
@@ -54,7 +54,7 @@ export function ChatWidgetPanel({
   return (
     <div
       className="
-        w-96 h-[75vh]
+        w-[30rem] h-[75vh]
         bg-white dark:bg-gray-800
         rounded-2xl shadow-2xl
         flex flex-col overflow-hidden
@@ -98,7 +98,7 @@ export function ChatWidgetPanel({
               title={isConfirmingNewChat ? 'Clique novamente para confirmar' : 'Novo Chat'}
               aria-label="Iniciar novo chat"
             >
-              <RefreshCw className={`w-4 h-4 ${isConfirmingNewChat ? 'animate-spin' : ''}`} />
+              <Eraser className="w-4 h-4" />
             </button>
           )}
 
@@ -147,7 +147,7 @@ export function ChatWidgetPanel({
             </p>
           </div>
         ) : (
-          <ChatHistory messages={messages} isLoading={isLoading} />
+          <ChatHistory messages={messages} isLoading={isLoading} compact={true} />
         )}
       </div>
 

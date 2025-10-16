@@ -3,7 +3,7 @@
  * Interface conversacional para análise de dados em linguagem natural
  */
 
-import { Trash2, MessageSquare } from 'lucide-react'
+import { Eraser, MessageSquare } from 'lucide-react'
 import { useChat } from '@/hooks/useChat'
 import { ChatHistory } from '@/components/chat/ChatHistory'
 import { ChatInput } from '@/components/chat/ChatInput'
@@ -48,7 +48,7 @@ export function ChatPage() {
                        rounded-lg border border-red-200 dark:border-red-800 transition-colors
                        flex items-center gap-2 font-medium"
           >
-            <Trash2 className="w-4 h-4" />
+            <Eraser className="w-4 h-4" />
             <span className="hidden sm:inline">Limpar Conversa</span>
           </button>
         </div>

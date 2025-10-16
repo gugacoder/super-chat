@@ -22,9 +22,10 @@ function MermaidBlock({ code }: { code: string }) {
 
 interface ChatMessageProps {
   message: Message
+  compact?: boolean // Modo compacto para chat flutuante (oculta avatar do usuário)
 }
 
-export function ChatMessage({ message }: ChatMessageProps) {
+export function ChatMessage({ message, compact = false }: ChatMessageProps) {
   const isUser = message.role === 'user'
   const [copied, setCopied] = useState(false)
 
@@ -50,17 +51,19 @@ export function ChatMessage({ message }: ChatMessageProps) {
 
   return (
     <div className={`flex gap-3 mb-4 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
-      {/* Avatar */}
-      <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-        isUser
-          ? 'bg-primary dark:bg-primary-light text-white'
-          : 'bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-slate-300'
-      }`}>
-        {isUser ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
-      </div>
+      {/* Avatar - ocultar avatar do usuário no modo compacto */}
+      {!(isUser && compact) && (
+        <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
+          isUser
+            ? 'bg-primary dark:bg-primary-light text-white'
+            : 'bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-slate-300'
+        }`}>
+          {isUser ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
+        </div>
+      )}
 
       {/* Message Bubble */}
-      <div className={`flex-1 max-w-[75%] ${isUser ? 'text-right' : 'text-left'}`}>
+      <div className={`min-w-0 max-w-[75%] ${isUser ? 'text-right' : 'text-left'}`}>
         <div className={`inline-block rounded-2xl px-4 py-3 ${
           isUser
             ? 'bg-primary dark:bg-primary-light text-white rounded-tr-sm'
