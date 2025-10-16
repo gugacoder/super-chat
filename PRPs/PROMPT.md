@@ -1,9 +1,4 @@
-vamos criar dois modos para o /dashboard/queue
-o modo atual em lista e o modo kanban com drag and drop suporte
+é preciso ter uma opcao de cancelar a resposta de ia do chat
+vamos tornar o botao enviar um botao parar
+se clicado ele aborta a requisicao
 
-sao tres colunas:
-- Pendentes
-- Aprovados
-- Rejeitados
-
-planeja a implementacao 
