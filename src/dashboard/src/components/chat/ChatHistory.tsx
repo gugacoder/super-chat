@@ -12,9 +12,10 @@ import { useMemo } from 'react'
 interface ChatHistoryProps {
   messages: Message[]
   isLoading: boolean
+  compact?: boolean // Modo compacto para chat flutuante
 }
 
-export function ChatHistory({ messages, isLoading }: ChatHistoryProps) {
+export function ChatHistory({ messages, isLoading, compact = false }: ChatHistoryProps) {
   // Dependência que muda durante o streaming (conteúdo da última mensagem)
   const scrollDependency = useMemo(() => {
     const lastMessage = messages[messages.length - 1]
@@ -44,7 +45,7 @@ export function ChatHistory({ messages, isLoading }: ChatHistoryProps) {
       )}
 
       {messages.map(message => (
-        <ChatMessage key={message.id} message={message} />
+        <ChatMessage key={message.id} message={message} compact={compact} />
       ))}
 
       {isLoading && (
