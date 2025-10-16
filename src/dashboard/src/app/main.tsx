@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider } from '@/contexts/ThemeContext'
 import { ToastProvider } from '@/components/admin/Toast'
 import { JourneyProgressProvider } from '@/contexts/JourneyProgressContext'
+import { NextStepWidgetProvider } from '@/contexts/NextStepWidgetContext'
 import { NotificationProvider } from '@/contexts/NotificationContext'
 import { QueueProvider } from '@/contexts/QueueContext'
 import { ChatProvider } from '@/contexts/ChatContext'
@@ -19,16 +20,18 @@ createRoot(document.getElementById('root')!).render(
     <ThemeProvider>
       <ToastProvider>
         <JourneyProgressProvider>
-          <NotificationProvider>
-            <QueueProvider>
-              <ChatProvider>
-                <BrowserRouter>
-                  <ScrollToTop />
-                  <App />
-                </BrowserRouter>
-              </ChatProvider>
-            </QueueProvider>
-          </NotificationProvider>
+          <NextStepWidgetProvider>
+            <NotificationProvider>
+              <QueueProvider>
+                <ChatProvider>
+                  <BrowserRouter>
+                    <ScrollToTop />
+                    <App />
+                  </BrowserRouter>
+                </ChatProvider>
+              </QueueProvider>
+            </NotificationProvider>
+          </NextStepWidgetProvider>
         </JourneyProgressProvider>
       </ToastProvider>
     </ThemeProvider>

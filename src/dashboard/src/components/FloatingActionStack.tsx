@@ -14,6 +14,7 @@ import { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { MessageSquare, List, Map } from 'lucide-react'
 import { useJourneyProgress } from '@/hooks/useJourneyProgress'
+import { useNextStepWidget } from '@/contexts/NextStepWidgetContext'
 import { JourneyIndexModal } from './journey/JourneyIndexModal'
 import { ChatWidgetPanel } from './chat/ChatWidgetPanel'
 import { useChat } from '@/hooks/useChat'
@@ -24,7 +25,8 @@ export function FloatingActionStack() {
   const [showIndexModal, setShowIndexModal] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
 
-  const { progress, undismissWidget, settings } = useJourneyProgress()
+  const { progress, settings } = useJourneyProgress()
+  const { toggle: toggleWidget } = useNextStepWidget()
   const { messages, isLoading, sendMessage, cancelMessage, startNewChat, unreadInsightsCount, markInsightsAsRead } = useChat()
   const { isMinimized, setIsMinimized, toggleMinimize } = useChatWidget()
   const { registerListener, unregisterListener } = useGlobalChatMessage()
@@ -72,18 +74,17 @@ export function FloatingActionStack() {
     return null
   }
 
-  // Verificar se deve mostrar botão de reabrir guia
-  const showReopenButton = progress.widgetDismissed &&
-    settings.showNextStepWidget &&
-    progress.completionPercentage < 100
-
   // Verificar se deve mostrar botão de índice
   const showIndexButton = settings.showProgressBar &&
     progress.completionPercentage < 100
 
-  // Handler para reabrir guia
-  const handleReopenGuide = () => {
-    undismissWidget()
+  // Verificar se deve mostrar botão de toggle do guia
+  const showGuideToggle = settings.showNextStepWidget &&
+    progress.completionPercentage < 100
+
+  // Handler para toggle do guia
+  const handleToggleGuide = () => {
+    toggleWidget()
     setIsExpanded(false)
   }
 
@@ -165,19 +166,19 @@ export function FloatingActionStack() {
           </button>
         )}
 
-        {/* FAB Secundário 2 - Reabrir Guia */}
-        {showReopenButton && isExpanded && (
+        {/* FAB Secundário 2 - Toggle Guia */}
+        {showGuideToggle && isExpanded && (
           <button
-            onClick={handleReopenGuide}
+            onClick={handleToggleGuide}
             className="w-12 h-12 rounded-full bg-white dark:bg-slate-800 shadow-lg flex items-center justify-center hover:scale-110 transition-all duration-200 animate-in zoom-in-50 slide-in-from-bottom-2"
             style={{ animationDelay: '100ms' }}
-            aria-label="Reabrir guia"
+            aria-label="Toggle guia"
           >
             <Map className="w-5 h-5 text-primary dark:text-primary-light" />
 
             {/* Label */}
             <div className="absolute right-14 bg-gray-900 dark:bg-slate-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg shadow-lg whitespace-nowrap">
-              Reabrir Guia
+              Guia da Jornada
               <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1 w-0 h-0 border-t-4 border-b-4 border-l-4 border-transparent border-l-gray-900 dark:border-l-slate-700" />
             </div>
           </button>
