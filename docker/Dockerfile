@@ -70,6 +70,9 @@ FROM node:20-alpine AS production
 
 WORKDIR /app
 
+# Instalar wget para healthcheck
+RUN apk add --no-cache wget
+
 # Copiar apenas as dependências de produção
 COPY src/dashboard/package*.json ./
 RUN npm ci --only=production && npm cache clean --force
@@ -84,6 +87,16 @@ COPY src/dashboard/tsconfig.json ./tsconfig.json
 # Instalar tsx globalmente para executar TypeScript
 RUN npm install -g tsx
 
+# Criar usuário não-root
+RUN addgroup --system --gid 1001 dashgroup && \
+    adduser --system --uid 1001 --ingroup dashgroup dashuser
+
+# Ajustar permissões
+RUN chown -R dashuser:dashgroup /app
+
+# Mudar para usuário não-root
+USER dashuser
+
 # Expor porta da API
 EXPOSE 5000
 
@@ -93,7 +106,7 @@ ENV API_PORT=5000
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
-  CMD curl -f http://localhost:5000/health || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://localhost:5000/api/health || exit 1
 
 # Comando para produção (apenas API, frontend já está em dist/)
 CMD ["tsx", "api/server.ts"]
