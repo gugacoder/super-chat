@@ -1,392 +1,12 @@
 [
   {
-    "collection": "candidatos",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "candidatos",
+    "collection": "notificacoes",
     "method": "READ",
     "granted": true
-  },
-  {
-    "collection": "candidatos",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "candidatos",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "entrevistas",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "entrevistas",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "entrevistas",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "entrevistas",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "interacoes_whatsapp",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "interacoes_whatsapp",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "interacoes_whatsapp",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "interacoes_whatsapp",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "funcionarios",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "funcionarios",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "funcionarios",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "funcionarios",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "assistidos",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "assistidos",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "assistidos",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "assistidos",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "relatorios",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "relatorios",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "relatorios",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "relatorios",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "expectativas",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "expectativas",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "expectativas",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "expectativas",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "registros_expectativas",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "registros_expectativas",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "registros_expectativas",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "registros_expectativas",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "comportamento_guardiao",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "comportamento_guardiao",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "comportamento_guardiao",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "comportamento_guardiao",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "analises_matching",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "analises_matching",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "analises_matching",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "analises_matching",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "metricas_dashboard",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "metricas_dashboard",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "metricas_dashboard",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "metricas_dashboard",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "contratos",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "contratos",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "contratos",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "contratos",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "recebimentos",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "recebimentos",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "recebimentos",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "recebimentos",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "pagamentos",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "pagamentos",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "pagamentos",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "pagamentos",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "cancelamentos",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "cancelamentos",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "cancelamentos",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "cancelamentos",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "alertas_financeiros",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "alertas_financeiros",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "alertas_financeiros",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "alertas_financeiros",
-    "method": "DELETE",
-    "granted": true
-  },
-  {
-    "collection": "oportunidades",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "oportunidades",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "oportunidades",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "oportunidades",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "insights_ia",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "insights_ia",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "insights_ia",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "insights_ia",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "conversas_chat",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "conversas_chat",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "conversas_chat",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "conversas_chat",
-    "method": "DELETE",
-    "granted": false
   },
   {
     "collection": "notificacoes",
     "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "notificacoes",
-    "method": "READ",
     "granted": true
   },
   {
@@ -397,16 +17,16 @@
   {
     "collection": "notificacoes",
     "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "fila_aprovacoes",
-    "method": "CREATE",
     "granted": true
   },
   {
     "collection": "fila_aprovacoes",
     "method": "READ",
+    "granted": true
+  },
+  {
+    "collection": "fila_aprovacoes",
+    "method": "CREATE",
     "granted": true
   },
   {
@@ -420,63 +40,23 @@
     "granted": true
   },
   {
-    "collection": "audit_logs",
-    "method": "CREATE",
-    "granted": true
-  },
-  {
-    "collection": "audit_logs",
+    "collection": "conversas_chat",
     "method": "READ",
     "granted": true
   },
   {
-    "collection": "audit_logs",
-    "method": "UPDATE",
-    "granted": true
-  },
-  {
-    "collection": "audit_logs",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "usuarios",
+    "collection": "conversas_chat",
     "method": "CREATE",
     "granted": true
   },
   {
-    "collection": "usuarios",
-    "method": "READ",
-    "granted": true
-  },
-  {
-    "collection": "usuarios",
+    "collection": "conversas_chat",
     "method": "UPDATE",
     "granted": true
   },
   {
-    "collection": "usuarios",
-    "method": "DELETE",
-    "granted": false
-  },
-  {
-    "collection": "help_docs",
-    "method": "CREATE",
-    "granted": false
-  },
-  {
-    "collection": "help_docs",
+    "collection": "metricas_dashboard",
     "method": "READ",
     "granted": true
-  },
-  {
-    "collection": "help_docs",
-    "method": "UPDATE",
-    "granted": false
-  },
-  {
-    "collection": "help_docs",
-    "method": "DELETE",
-    "granted": false
   }
 ]
