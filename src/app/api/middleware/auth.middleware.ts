@@ -74,3 +74,37 @@ export function validateLoginAuthorization(
 
   next();
 }
+
+/**
+ * Middleware to extract authentication token from cookies or Authorization header
+ * Adds the token to req object for use in protected routes
+ */
+export function extractAuthToken(
+  req: Request & { token?: string },
+  res: Response,
+  next: NextFunction
+): void {
+  // Priority: Cookie > Authorization header
+  const tokenFromCookie = req.cookies?.access_token;
+  const tokenFromHeader = req.headers.authorization?.replace('Bearer ', '');
+
+  const token = tokenFromCookie || tokenFromHeader;
+
+  if (!token) {
+    return res.status(401).json({
+      code: 401,
+      message: 'Token de autenticação não encontrado',
+      error: 'missing_auth_token',
+    });
+  }
+
+  // Attach token to request for downstream use
+  req.token = token;
+
+  console.log('Auth: Token extracted', {
+    source: tokenFromCookie ? 'cookie' : 'header',
+    ip: req.ip,
+  });
+
+  next();
+}

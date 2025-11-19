@@ -7,6 +7,7 @@ import collectionsRouter from './routes/collections.js';
 import queryRouter from './routes/query.js';
 import authRouter from './routes/auth.routes.js';
 import { generalRateLimiter } from './middleware/rateLimit.middleware.js';
+import { extractAuthToken } from './middleware/auth.middleware.js';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -24,6 +25,26 @@ app.use(cookieParser()); // Parse cookies from requests
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(generalRateLimiter);
+
+// Global authentication middleware - protects all routes except public ones
+const publicPaths = [
+  '/api/health',
+  '/api/schema',
+  '/api/1/auth/login',
+  '/api/1/auth/refresh',
+  '/api/1/auth/logout',
+  '/api/1/auth/logout-all',
+];
+
+app.use((req: any, res, next) => {
+  // Skip authentication for public paths
+  if (publicPaths.some(path => req.path.startsWith(path))) {
+    return next();
+  }
+
+  // Apply authentication to all protected routes
+  return extractAuthToken(req, res, next);
+});
 
 // Health check endpoint
 app.get('/api/health', async (req, res) => {
@@ -72,8 +93,10 @@ app.use('/api/collections', collectionsRouter);
 app.use('/api/query', queryRouter);
 
 // Chat Streaming Proxy - relay n8n streaming to frontend
-app.post('/api/chat/stream', async (req, res) => {
+// Authentication is handled by global middleware
+app.post('/api/chat/stream', async (req: any, res) => {
   const { sessionId, chatInput } = req.body;
+  const token = req.token; // Extracted by extractAuthToken middleware
 
   // Validação
   if (!sessionId || !chatInput) {
@@ -82,9 +105,13 @@ app.post('/api/chat/stream', async (req, res) => {
 
   try {
     // Faz fetch para n8n (IMPORTANTE: incluir action: 'sendMessage')
+    // Repassa token de autenticação para n8n
     const n8nResponse = await fetch(N8N_CHAT_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`, // Repassa token para n8n
+      },
       body: JSON.stringify({
         sessionId,
         action: 'sendMessage',  // OBRIGATÓRIO para n8n

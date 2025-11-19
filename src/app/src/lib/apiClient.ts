@@ -1,36 +1,21 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig, type AxiosError } from 'axios';
-import { tokenManager } from './tokenManager';
 
 // Frontend já tem proxy configurado para /api -> http://localhost:5000
 const API_BASE_URL = '';
 
-// Create axios instance
+// Create axios instance with credentials for HTTP-only cookies
 export const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true, // CRITICAL: Send HTTP-only cookies with every request
 });
 
-// Request interceptor - Add access token to all requests
-apiClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    const accessToken = tokenManager.getAccessToken();
+// No need for request interceptor - cookies are sent automatically by browser
 
-    if (accessToken && config.headers) {
-      // SPEC-AU-ST-004: Include in Authorization: Bearer <token> header
-      config.headers.Authorization = `Bearer ${accessToken}`;
-    }
-
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
-
-// Response interceptor - Handle errors and token refresh
+// Response interceptor - Handle 401 errors
 apiClient.interceptors.response.use(
   (response) => {
     return response;
@@ -45,36 +30,18 @@ apiClient.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        // Try to refresh token
-        const refreshToken = tokenManager.getRefreshToken();
+        // Try to refresh token using HTTP-only cookie
+        await axios.post(
+          `${API_BASE_URL}/api/1/auth/refresh`,
+          {}, // Empty body, backend uses refresh_token cookie
+          { withCredentials: true }
+        );
 
-        if (!refreshToken) {
-          // No refresh token, redirect to login
-          tokenManager.clearAll();
-          window.location.href = '/login';
-          return Promise.reject(error);
-        }
-
-        // Call refresh endpoint
-        const response = await axios.post(`${API_BASE_URL}/api/1/auth/refresh`, {
-          refresh_token: refreshToken,
-        });
-
-        const { access_token, refresh_token } = response.data.data;
-
-        // Update tokens
-        tokenManager.setAccessToken(access_token);
-        tokenManager.setRefreshToken(refresh_token);
-
-        // Retry original request with new token
-        if (originalRequest.headers) {
-          originalRequest.headers.Authorization = `Bearer ${access_token}`;
-        }
-
+        // Cookies were updated by backend, retry original request
         return apiClient(originalRequest);
       } catch (refreshError) {
-        // Refresh failed, clear tokens and redirect to login
-        tokenManager.clearAll();
+        // Refresh failed, clear user data and redirect to login
+        localStorage.removeItem('user');
         window.location.href = '/login';
         return Promise.reject(refreshError);
       }

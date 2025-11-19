@@ -37,41 +37,31 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
   }, []);
 
-  // Initialize auth state from tokens
+  // Initialize auth state from localStorage (fallback for user data only)
+  // Tokens are now in HTTP-only cookies, managed by backend
   useEffect(() => {
     const initializeAuth = () => {
-      const accessToken = tokenManager.getAccessToken();
-      const refreshToken = tokenManager.getRefreshToken();
+      // Try to restore user data from localStorage (not tokens!)
+      const savedUser = localStorage.getItem('user');
 
-      if (accessToken && refreshToken) {
-        // Check if access token is expired
-        if (tokenManager.isTokenExpired(accessToken)) {
-          // Try to refresh
-          handleRefresh();
-        } else {
-          // Extract user from token
-          try {
-            const payload: TokenPayload = JSON.parse(
-              atob(accessToken.split('.')[1])
-            );
-            const user = extractUser(payload);
-
-            setState({
-              user,
-              isAuthenticated: true,
-              isLoading: false,
-              error: null,
-            });
-          } catch (error) {
-            console.error('Failed to parse token:', error);
-            tokenManager.clearAll();
-            setState({
-              user: null,
-              isAuthenticated: false,
-              isLoading: false,
-              error: 'Sessão inválida',
-            });
-          }
+      if (savedUser) {
+        try {
+          const user = JSON.parse(savedUser);
+          setState({
+            user,
+            isAuthenticated: true,
+            isLoading: false,
+            error: null,
+          });
+        } catch (error) {
+          console.error('Failed to parse saved user:', error);
+          localStorage.removeItem('user');
+          setState({
+            user: null,
+            isAuthenticated: false,
+            isLoading: false,
+            error: null,
+          });
         }
       } else {
         setState({
@@ -84,26 +74,27 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
 
     initializeAuth();
-  }, [extractUser]);
+  }, []);
 
-  // Auto-refresh token before expiration (SPEC-AU-ST-009 to 012)
+  // Proactive token refresh - renew token before it expires
+  // This provides better UX by avoiding unexpected 401 errors
   useEffect(() => {
     if (!state.isAuthenticated) return;
 
-    const checkTokenExpiration = () => {
-      const accessToken = tokenManager.getAccessToken();
-      if (!accessToken) return;
-
-      // Refresh 1 minute before expiration (SPEC-AU-ST-010)
-      if (tokenManager.willExpireSoon(accessToken, 60000)) {
-        handleRefresh();
+    // Refresh token every 10 minutes (before 15 min expiration)
+    const intervalId = setInterval(async () => {
+      try {
+        console.log('AuthContext: Proactive token refresh attempt');
+        await handleRefresh();
+        console.log('AuthContext: Proactive refresh successful');
+      } catch (error) {
+        console.error('AuthContext: Proactive refresh failed', error);
+        // If proactive refresh fails, logout (token expired or invalid)
+        await handleLogout();
       }
-    };
+    }, 10 * 60 * 1000); // 10 minutes
 
-    // Check every 30 seconds
-    const interval = setInterval(checkTokenExpiration, 30000);
-
-    return () => clearInterval(interval);
+    return () => clearInterval(intervalId);
   }, [state.isAuthenticated]);
 
   const handleLogin = async (credentials: LoginCredentials) => {
@@ -111,14 +102,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setState((prev) => ({ ...prev, isLoading: true, error: null }));
 
       const response = await authService.login(credentials);
-      const { access_token, refresh_token, payload } = response.data;
+      const { payload } = response.data;
 
-      // Save tokens
-      tokenManager.setAccessToken(access_token);
-      tokenManager.setRefreshToken(refresh_token);
-
-      // Extract user
+      // Tokens are now in HTTP-only cookies (set by backend)
+      // We only save user data in localStorage for UI persistence
       const user = extractUser(payload);
+      localStorage.setItem('user', JSON.stringify(user));
 
       setState({
         user,
@@ -147,15 +136,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const handleLogout = async () => {
     try {
-      const refreshToken = tokenManager.getRefreshToken();
-      if (refreshToken) {
-        await authService.logout(refreshToken);
-      }
+      // Backend will use refresh_token from HTTP-only cookie
+      await authService.logout(''); // Empty string, backend uses cookie
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
-      // Always clear local state
-      tokenManager.clearAll();
+      // Clear local user data (cookies are cleared by backend)
+      localStorage.removeItem('user');
       setState({
         user: null,
         isAuthenticated: false,
@@ -168,15 +155,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const handleLogoutAll = async () => {
     try {
-      const accessToken = tokenManager.getAccessToken();
-      if (accessToken) {
-        await authService.logoutAll(accessToken);
-      }
+      // Backend will use access_token from HTTP-only cookie
+      await authService.logoutAll(''); // Empty string, backend uses cookie
     } catch (error) {
       console.error('Logout all error:', error);
     } finally {
-      // Always clear local state
-      tokenManager.clearAll();
+      // Clear local user data (cookies are cleared by backend)
+      localStorage.removeItem('user');
       setState({
         user: null,
         isAuthenticated: false,
@@ -189,25 +174,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const handleRefresh = async () => {
     try {
-      const refreshToken = tokenManager.getRefreshToken();
-      if (!refreshToken) {
-        throw new Error('No refresh token');
-      }
+      // Backend will use refresh_token from HTTP-only cookie
+      const response = await authService.refresh(''); // Empty string, backend uses cookie
+      const { payload } = response.data;
 
-      const response = await authService.refresh(refreshToken);
-      const { access_token, refresh_token, payload } = response.data;
-
-      // Update tokens
-      tokenManager.setAccessToken(access_token);
-      tokenManager.setRefreshToken(refresh_token);
-
-      // Update user
+      // Tokens are updated in HTTP-only cookies by backend
+      // We only update user data
       const user = extractUser(payload);
+      localStorage.setItem('user', JSON.stringify(user));
       setState((prev) => ({ ...prev, user, isAuthenticated: true }));
     } catch (error) {
       console.error('Token refresh failed:', error);
-      // SPEC-AU-ST-012: If refresh fails, redirect to login
-      tokenManager.clearAll();
+      // If refresh fails, redirect to login
+      localStorage.removeItem('user');
       setState({
         user: null,
         isAuthenticated: false,
