@@ -13,6 +13,19 @@ import { useMermaid } from '@/hooks/useMermaid'
 import { useState } from 'react'
 
 /**
+ * Remove tags XML que não são reconhecidas pelo React
+ * (ex: <result>, <think> vindas de respostas de APIs de IA)
+ */
+function sanitizeMessageContent(content: string): string {
+  // Remove tags XML específicas preservando seu conteúdo interno
+  return content
+    .replace(/<result>/gi, '')
+    .replace(/<\/result>/gi, '')
+    .replace(/<think>/gi, '')
+    .replace(/<\/think>/gi, '')
+}
+
+/**
  * Componente para renderizar blocos Mermaid
  */
 function MermaidBlock({ code }: { code: string }) {
@@ -138,7 +151,7 @@ export function ChatMessage({ message, compact = false }: ChatMessageProps) {
               )
             }}
           >
-            {message.content}
+            {sanitizeMessageContent(message.content)}
           </ReactMarkdown>
         </div>
 
