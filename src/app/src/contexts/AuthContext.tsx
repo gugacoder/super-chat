@@ -76,8 +76,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     initializeAuth();
   }, []);
 
-  // Proactive token refresh - renew token before it expires
-  // This provides better UX by avoiding unexpected 401 errors
+  // FIXME: Proactive token refresh disabled due to premature session expiration issue
+  // This interval was causing automatic logout every 10 minutes when refresh failed with 401
+  // The JWT token has 7 days validity, but this refresh mechanism was forcing logout prematurely
+  // Root cause: Cookie maxAge was hardcoded to 15 minutes, now synced with JWT exp
+  // TODO: Re-enable this after verifying cookie/JWT synchronization is working correctly
+  /*
   useEffect(() => {
     if (!state.isAuthenticated) return;
 
@@ -87,15 +91,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
         console.log('AuthContext: Proactive token refresh attempt');
         await handleRefresh();
         console.log('AuthContext: Proactive refresh successful');
-      } catch (error) {
+      } catch (error: any) {
         console.error('AuthContext: Proactive refresh failed', error);
-        // If proactive refresh fails, logout (token expired or invalid)
-        await handleLogout();
+
+        // Only logout if it's a 401 (token truly expired)
+        // Network errors, timeouts, etc. should not force logout
+        if (error.response?.status === 401) {
+          console.warn('AuthContext: Token expired (401), logging out');
+          await handleLogout();
+        } else {
+          // Temporary error (network, server down, etc.) - just log and retry next cycle
+          console.warn('AuthContext: Temporary refresh error, will retry in next cycle');
+        }
       }
     }, 10 * 60 * 1000); // 10 minutes
 
     return () => clearInterval(intervalId);
   }, [state.isAuthenticated]);
+  */
 
   const handleLogin = async (credentials: LoginCredentials) => {
     try {
