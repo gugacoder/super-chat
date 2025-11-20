@@ -3,6 +3,7 @@ import { BackboneService } from '../services/backbone.service';
 import { loginRateLimiter } from '../middleware/rateLimit.middleware';
 import { validateLoginAuthorization } from '../middleware/auth.middleware';
 import { validateLoginRequest, validateRefreshRequest, handleError } from '../utils/errors';
+import { extractMaxAge } from '../utils/jwt.utils';
 import type {
   LoginRequest,
 } from '../types/auth.types';
@@ -41,7 +42,7 @@ router.post('/login', loginRateLimiter, validateLoginAuthorization, async (req: 
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
-        maxAge: 15 * 60 * 1000, // 15 minutes
+        maxAge: extractMaxAge(result.data.access_token), // Synced with JWT exp
       });
     }
 
@@ -50,7 +51,7 @@ router.post('/login', loginRateLimiter, validateLoginAuthorization, async (req: 
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
-        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        maxAge: extractMaxAge(result.data.refresh_token), // Synced with JWT exp
       });
     }
 
@@ -82,7 +83,7 @@ router.post('/refresh', async (req: Request, res: Response) => {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
-        maxAge: 15 * 60 * 1000, // 15 minutes
+        maxAge: extractMaxAge(result.data.access_token), // Synced with JWT exp
       });
     }
 
@@ -91,7 +92,7 @@ router.post('/refresh', async (req: Request, res: Response) => {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
-        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        maxAge: extractMaxAge(result.data.refresh_token), // Synced with JWT exp
       });
     }
 
