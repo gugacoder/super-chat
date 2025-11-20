@@ -28,7 +28,7 @@ WORKDIR /app
 FROM base AS dependencies
 
 # Copiar package files
-COPY src/dashboard/package*.json ./
+COPY src/app/package*.json ./
 
 # Instalar todas as dependências (dev + prod)
 RUN npm ci
@@ -39,7 +39,7 @@ RUN npm ci
 FROM dependencies AS builder
 
 # Copiar código fonte
-COPY src/dashboard/ .
+COPY src/app/ .
 
 # Build do frontend
 RUN npm run build
@@ -50,7 +50,10 @@ RUN npm run build
 FROM dependencies AS development
 
 # Copiar código fonte
-COPY src/dashboard/ .
+COPY src/app/ .
+
+# Criar symlink /model -> /app/model para compatibilidade
+RUN ln -s /app/model /model
 
 # Expor portas (Vite dev server e API)
 EXPOSE 5173 5000
@@ -74,15 +77,19 @@ WORKDIR /app
 RUN apk add --no-cache wget
 
 # Copiar apenas as dependências de produção
-COPY src/dashboard/package*.json ./
+COPY src/app/package*.json ./
 RUN npm ci --only=production && npm cache clean --force
 
 # Copiar build do frontend do stage builder
 COPY --from=builder /app/dist ./dist
 
 # Copiar código do backend/API
-COPY src/dashboard/api ./api
-COPY src/dashboard/tsconfig.json ./tsconfig.json
+COPY src/app/api ./api
+COPY src/app/model ./model
+COPY src/app/tsconfig.json ./tsconfig.json
+
+# Criar symlink /model -> /app/model para compatibilidade
+RUN ln -s /app/model /model
 
 # Instalar tsx globalmente para executar TypeScript
 RUN npm install -g tsx

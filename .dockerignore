@@ -22,9 +22,9 @@ pnpm-debug.log*
 lerna-debug.log*
 
 # Vite cache
-src/dashboard/.vite
-src/dashboard/dist
-src/dashboard/dist-ssr
+src/app/.vite
+src/app/dist
+src/app/dist-ssr
 *.local
 
 # ==========================================
@@ -114,9 +114,9 @@ mcp-tools/
 # ==========================================
 # Scripts e População de Dados
 # ==========================================
-src/dashboard/populate-via-api.js
-src/dashboard/test-*.mjs
-src/dashboard/test-*.js
+src/app/populate-via-api.js
+src/app/test-*.mjs
+src/app/test-*.js
 src/scripts/
 
 # ==========================================
