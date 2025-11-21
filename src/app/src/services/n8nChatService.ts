@@ -9,6 +9,7 @@ const BACKEND_STREAM_URL = '/api/chat/stream'
 
 /**
  * Stream de mensagens do chat usando fetch + ReadableStream
+ * Retorna StreamEvent (envelope) que contém o conteúdo no campo 'content'
  * Implementa AsyncGenerator para consumo via for await
  */
 export async function* streamChatCompletion(
@@ -51,6 +52,7 @@ export async function* streamChatCompletion(
       for (const line of lines) {
         if (line.trim()) {
           try {
+            // Parse do envelope StreamEvent
             const event = JSON.parse(line) as StreamEvent
             yield event
           } catch (e) {
@@ -74,4 +76,21 @@ export async function* streamChatCompletion(
  */
 export function isValidContent(content: string | undefined): boolean {
   return content !== undefined && content !== 'undefined' && content.trim() !== ''
+}
+
+/**
+ * Extrai StreamChunk do content de um StreamEvent
+ * O content é uma string JSON que precisa ser parseada
+ */
+export function extractStreamChunk(content: string): any {
+  try {
+    return JSON.parse(content)
+  } catch (e) {
+    console.warn('Failed to parse stream chunk from content:', content, e)
+    // Fallback: retorna como block de texto plano
+    return {
+      type: 'block',
+      text: content
+    }
+  }
 }
