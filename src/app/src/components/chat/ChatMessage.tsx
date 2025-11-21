@@ -1,16 +1,20 @@
 /**
  * ChatMessage - Componente de mensagem individual do chat
  * Renderiza mensagens do usuário (direita) e assistente (esquerda)
- * Suporte a Markdown, Mermaid diagrams e imagens inline
+ * Suporte a Markdown, Mermaid diagrams, thinking widget, events e embeds
  */
 
 import { Message } from '@/types/chat'
+import { MessageContent } from '@/types/streaming'
 import { User, Bot, Copy, Check } from 'lucide-react'
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
 import { useMermaid } from '@/hooks/useMermaid'
 import { useState } from 'react'
+import { ThinkingWidget } from './ThinkingWidget'
+import { EventBlock } from './EventBlock'
+import { EmbedBlock } from './EmbedBlock'
 
 /**
  * Remove tags XML que não são reconhecidas pelo React
@@ -23,6 +27,28 @@ function sanitizeMessageContent(content: string): string {
     .replace(/<\/result>/gi, '')
     .replace(/<think>/gi, '')
     .replace(/<\/think>/gi, '')
+}
+
+/**
+ * Verifica se content é MessageContent (novo formato) ou string (legacy)
+ */
+function isMessageContent(content: MessageContent | string): content is MessageContent {
+  return typeof content === 'object' && 'blocks' in content
+}
+
+/**
+ * Converte MessageContent para string plana (para copiar)
+ */
+function messageContentToString(content: MessageContent): string {
+  let result = ''
+
+  if (content.thinking) {
+    result += `[Pensamento: ${content.thinking}]\n\n`
+  }
+
+  result += content.blocks.map(block => block.text).join('\n\n')
+
+  return result
 }
 
 /**
@@ -42,15 +68,20 @@ export function ChatMessage({ message, compact = false }: ChatMessageProps) {
   const isUser = message.role === 'user'
   const [copied, setCopied] = useState(false)
 
+  // Determinar se usa novo formato ou legacy
+  const content = message.content
+  const isNewFormat = isMessageContent(content)
+  const textToCopy = isNewFormat ? messageContentToString(content) : content
+
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(message.content)
+      await navigator.clipboard.writeText(textToCopy)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch (err) {
       // Fallback para navegadores antigos
       const textarea = document.createElement('textarea')
-      textarea.value = message.content
+      textarea.value = textToCopy
       textarea.style.position = 'fixed'
       textarea.style.opacity = '0'
       document.body.appendChild(textarea)
@@ -77,82 +108,167 @@ export function ChatMessage({ message, compact = false }: ChatMessageProps) {
 
       {/* Message Bubble */}
       <div className={`min-w-0 max-w-[75%] break-words ${isUser ? 'text-right' : 'text-left'}`}>
+        {/* Thinking Widget (apenas para assistant com novo formato) */}
+        {!isUser && isNewFormat && content.thinking && (
+          <ThinkingWidget text={content.thinking} isActive={false} />
+        )}
+
         <div className={`inline-block rounded-2xl px-4 py-3 break-words ${
           isUser
             ? 'bg-primary dark:bg-primary-light text-white rounded-tr-sm'
             : 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-tl-sm'
         }`}>
-          <ReactMarkdown
-            className="prose prose-sm dark:prose-invert max-w-none
-                       prose-p:my-1 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
-                       prose-strong:font-bold prose-headings:my-2
-                       [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
-            remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeRaw]}
-            urlTransform={(url) => {
-              // Permitir data: URIs para imagens base64
-              if (url.startsWith('data:')) return url
-              return defaultUrlTransform(url)
-            }}
-            components={{
-              // Code blocks - detectar language-mermaid
-              code(props) {
-                const { node, className, children, ...rest } = props
-                const match = /language-(\w+)/.exec(className || '')
-                const language = match ? match[1] : ''
-                const inline = !className
+          {/* Renderizar conteúdo baseado no formato */}
+          {isNewFormat ? (
+            // Novo formato: iterar sobre blocks
+            content.blocks.length > 0 ? (
+              content.blocks.map((block, index) => {
+                if (block.type === 'block') {
+                  // Renderizar markdown normal
+                  return (
+                    <ReactMarkdown
+                      key={index}
+                      className="prose prose-sm dark:prose-invert max-w-none
+                                 prose-p:my-1 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
+                                 prose-strong:font-bold prose-headings:my-2
+                                 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+                      remarkPlugins={[remarkGfm]}
+                      rehypePlugins={[rehypeRaw]}
+                      urlTransform={(url) => {
+                        if (url.startsWith('data:')) return url
+                        return defaultUrlTransform(url)
+                      }}
+                      components={{
+                        code(props) {
+                          const { node, className, children, ...rest } = props
+                          const match = /language-(\w+)/.exec(className || '')
+                          const language = match ? match[1] : ''
+                          const inline = !className
 
-                // Renderizar Mermaid se for code block com language-mermaid
-                if (!inline && language === 'mermaid') {
-                  return <MermaidBlock code={String(children).trim()} />
+                          if (!inline && language === 'mermaid') {
+                            return <MermaidBlock code={String(children).trim()} />
+                          }
+
+                          return (
+                            <code
+                              className={`${className || ''} ${isUser ? 'text-white bg-white/20' : 'bg-gray-200 dark:bg-slate-700'} px-1 rounded`}
+                              {...rest}
+                            >
+                              {children}
+                            </code>
+                          )
+                        },
+                        img({ src, alt, ...props }) {
+                          return (
+                            <img
+                              src={src}
+                              alt={alt || 'Chat image'}
+                              className="inline-block max-w-full my-2 rounded shadow-sm"
+                              loading="lazy"
+                              {...props}
+                            />
+                          )
+                        },
+                        p: ({ children }) => (
+                          <p className={isUser ? 'text-white' : ''}>{children}</p>
+                        ),
+                        strong: ({ children }) => (
+                          <strong className={isUser ? 'text-white font-bold' : 'font-bold'}>{children}</strong>
+                        ),
+                        li: ({ children }) => (
+                          <li className={isUser ? 'text-white' : ''}>{children}</li>
+                        ),
+                        h1: ({ children }) => (
+                          <h1 className={isUser ? 'text-white font-bold text-lg' : 'font-bold text-lg'}>{children}</h1>
+                        ),
+                        h2: ({ children }) => (
+                          <h2 className={isUser ? 'text-white font-bold text-base' : 'font-bold text-base'}>{children}</h2>
+                        ),
+                        h3: ({ children }) => (
+                          <h3 className={isUser ? 'text-white font-semibold text-sm' : 'font-semibold text-sm'}>{children}</h3>
+                        )
+                      }}
+                    >
+                      {sanitizeMessageContent(block.text)}
+                    </ReactMarkdown>
+                  )
+                } else if (block.type === 'event') {
+                  return <EventBlock key={index} text={block.text} severity={block.severity} />
+                } else if (block.type === 'embed') {
+                  return <EmbedBlock key={index} text={block.text} />
                 }
+                return null
+              })
+            ) : (
+              <p className="text-gray-400 dark:text-slate-500 italic">Aguardando resposta...</p>
+            )
+          ) : (
+            // Formato legacy: renderizar string diretamente
+            <ReactMarkdown
+              className="prose prose-sm dark:prose-invert max-w-none
+                         prose-p:my-1 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
+                         prose-strong:font-bold prose-headings:my-2
+                         [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeRaw]}
+              urlTransform={(url) => {
+                if (url.startsWith('data:')) return url
+                return defaultUrlTransform(url)
+              }}
+              components={{
+                code(props) {
+                  const { node, className, children, ...rest } = props
+                  const match = /language-(\w+)/.exec(className || '')
+                  const language = match ? match[1] : ''
+                  const inline = !className
 
-                // Code inline ou outros languages
-                return (
-                  <code
-                    className={`${className || ''} ${isUser ? 'text-white bg-white/20' : 'bg-gray-200 dark:bg-slate-700'} px-1 rounded`}
-                    {...rest}
-                  >
-                    {children}
-                  </code>
+                  if (!inline && language === 'mermaid') {
+                    return <MermaidBlock code={String(children).trim()} />
+                  }
+
+                  return (
+                    <code
+                      className={`${className || ''} ${isUser ? 'text-white bg-white/20' : 'bg-gray-200 dark:bg-slate-700'} px-1 rounded`}
+                      {...rest}
+                    >
+                      {children}
+                    </code>
+                  )
+                },
+                img({ src, alt, ...props }) {
+                  return (
+                    <img
+                      src={src}
+                      alt={alt || 'Chat image'}
+                      className="inline-block max-w-full my-2 rounded shadow-sm"
+                      loading="lazy"
+                      {...props}
+                    />
+                  )
+                },
+                p: ({ children }) => (
+                  <p className={isUser ? 'text-white' : ''}>{children}</p>
+                ),
+                strong: ({ children }) => (
+                  <strong className={isUser ? 'text-white font-bold' : 'font-bold'}>{children}</strong>
+                ),
+                li: ({ children }) => (
+                  <li className={isUser ? 'text-white' : ''}>{children}</li>
+                ),
+                h1: ({ children }) => (
+                  <h1 className={isUser ? 'text-white font-bold text-lg' : 'font-bold text-lg'}>{children}</h1>
+                ),
+                h2: ({ children }) => (
+                  <h2 className={isUser ? 'text-white font-bold text-base' : 'font-bold text-base'}>{children}</h2>
+                ),
+                h3: ({ children }) => (
+                  <h3 className={isUser ? 'text-white font-semibold text-sm' : 'font-semibold text-sm'}>{children}</h3>
                 )
-              },
-              // Imagens inline (URLs, base64, quickchart.io, etc)
-              img({ src, alt, ...props }) {
-                return (
-                  <img
-                    src={src}
-                    alt={alt || 'Chat image'}
-                    className="inline-block max-w-full my-2 rounded shadow-sm"
-                    loading="lazy"
-                    {...props}
-                  />
-                )
-              },
-              // Customizar cores para dark mode quando é mensagem do user
-              p: ({ children }) => (
-                <p className={isUser ? 'text-white' : ''}>{children}</p>
-              ),
-              strong: ({ children }) => (
-                <strong className={isUser ? 'text-white font-bold' : 'font-bold'}>{children}</strong>
-              ),
-              li: ({ children }) => (
-                <li className={isUser ? 'text-white' : ''}>{children}</li>
-              ),
-              // Headings
-              h1: ({ children }) => (
-                <h1 className={isUser ? 'text-white font-bold text-lg' : 'font-bold text-lg'}>{children}</h1>
-              ),
-              h2: ({ children }) => (
-                <h2 className={isUser ? 'text-white font-bold text-base' : 'font-bold text-base'}>{children}</h2>
-              ),
-              h3: ({ children }) => (
-                <h3 className={isUser ? 'text-white font-semibold text-sm' : 'font-semibold text-sm'}>{children}</h3>
-              )
-            }}
-          >
-            {sanitizeMessageContent(message.content)}
-          </ReactMarkdown>
+              }}
+            >
+              {sanitizeMessageContent(content)}
+            </ReactMarkdown>
+          )}
         </div>
 
         {/* Action Bar: Timestamp + Copy Button */}
