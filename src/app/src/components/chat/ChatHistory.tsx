@@ -4,6 +4,7 @@
  */
 
 import { Message } from '@/types/chat'
+import { MessageContent } from '@/types/streaming'
 import { ChatMessage } from './ChatMessage'
 import { useAutoScroll } from '@/hooks/useAutoScroll'
 import { ArrowDown } from 'lucide-react'
@@ -15,11 +16,25 @@ interface ChatHistoryProps {
   compact?: boolean // Modo compacto para chat flutuante
 }
 
+/**
+ * Helper para calcular "tamanho" do conteúdo (para detectar mudanças durante streaming)
+ */
+function getContentSize(content: MessageContent | string | undefined): number {
+  if (!content) return 0
+  if (typeof content === 'string') return content.length
+
+  // MessageContent: soma tamanho de thinking + todos os blocks
+  const thinkingSize = content.thinking?.length || 0
+  const blocksSize = content.blocks.reduce((sum, block) => sum + block.text.length, 0)
+  return thinkingSize + blocksSize
+}
+
 export function ChatHistory({ messages, isLoading, compact = false }: ChatHistoryProps) {
   // Dependência que muda durante o streaming (conteúdo da última mensagem)
   const scrollDependency = useMemo(() => {
     const lastMessage = messages[messages.length - 1]
-    return `${messages.length}-${lastMessage?.content.length || 0}-${isLoading ? 1 : 0}`
+    const contentSize = getContentSize(lastMessage?.content)
+    return `${messages.length}-${contentSize}-${isLoading ? 1 : 0}`
   }, [messages, isLoading])
 
   const { ref: scrollRef, isAtBottom, scrollToBottom } = useAutoScroll(scrollDependency)
