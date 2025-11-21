@@ -69,7 +69,7 @@ Você faz parte do pipeline de produção de respostas para o usuário com base 
        * - artifact - indica ao cliente que o conteúdo refere-se a um artefato alheio ao markdown
        */
       { type: "block", text: "texto markdown", status: "pending|sent" },
-      { type: "event", text: "texto markdown sobre um evento ocorrido", status: "pending|sent" },
+      { type: "event", text: "texto markdown sobre um evento ocorrido", severity: "trace|default|information|highlight|success|warning|error|critical", status: "pending|sent" },
       { type: "embed", text: "![title](url)", status: "pending|sent" },
       { type: "artifact", text: "...", status: "pending|sent" }
     ]
@@ -120,7 +120,7 @@ Decida o melhor pipeline para construir a resposta e monte o plano de ação par
    - Exemplo de alteração no contexto:
     ```json
     // add to result_chunks:
-    { type: "event", text: "> ⚠️ **Notificação:** Um e-mail foi enviado com sucesso." },
+    { type: "event", text: "> ⚠️ **Notificação:** Um e-mail foi enviado com sucesso.", severity: "trace|default|information|highlight|success|warning|error|critical" },
     ```
 
 - **CreateChart** — Cria gráficos para serem embarcados no Markdown
@@ -129,7 +129,7 @@ Decida o melhor pipeline para construir a resposta e monte o plano de ação par
    - Exemplo de alteração no contexto:
     ```json
     // add to result_chunks:
-    { type: "event", text: "![](https://quickchart.io/chart?c={type:'bar',data:{labels:['Jan','Feb','Mar'],datasets:[{label:'Vendas',data:[10,20,15]}]}})" },
+    { type: "embed", text: "![](https://quickchart.io/chart?c={type:'bar',data:{labels:['Jan','Feb','Mar'],datasets:[{label:'Vendas',data:[10,20,15]}]}})" },
     ```
 
 - **WriteMarkdown** — Escreve markdown bem formatado
