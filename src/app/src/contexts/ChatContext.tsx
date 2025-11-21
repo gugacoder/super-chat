@@ -6,6 +6,7 @@
 
 import { createContext, useState, useEffect, ReactNode, useRef } from 'react'
 import { Message, ChatContextType, MessageRole } from '@/types/chat'
+import { MessageContent, StreamChunk } from '@/types/streaming'
 import * as chatService from '@/services/chatService'
 import * as n8nChatService from '@/services/n8nChatService'
 import { useToast } from '@/components/admin/Toast'
@@ -13,6 +14,50 @@ import { useToast } from '@/components/admin/Toast'
 export const ChatContext = createContext<ChatContextType | undefined>(undefined)
 
 const LAST_READ_KEY = 'chatLastRead'
+
+/**
+ * Helper para criar MessageContent vazio
+ */
+function createEmptyMessageContent(): MessageContent {
+  return {
+    thinking: null,
+    blocks: []
+  }
+}
+
+/**
+ * Helper para converter string para MessageContent (migração de mensagens antigas)
+ */
+function migrateStringToMessageContent(content: string): MessageContent {
+  return {
+    thinking: null,
+    blocks: [{ type: 'block', text: content }]
+  }
+}
+
+/**
+ * Helper para processar StreamChunk e atualizar MessageContent
+ */
+function processStreamChunk(currentContent: MessageContent, chunk: StreamChunk): MessageContent {
+  const newContent = { ...currentContent }
+
+  if (chunk.type === 'thinking') {
+    // Substitui thinking anterior
+    newContent.thinking = chunk.text
+  } else {
+    // Adiciona block/event/embed ao array (inclui severity se houver)
+    newContent.blocks = [
+      ...newContent.blocks,
+      {
+        type: chunk.type,
+        text: chunk.text,
+        ...(chunk.severity && { severity: chunk.severity })
+      }
+    ]
+  }
+
+  return newContent
+}
 
 interface ChatProviderProps {
   children: ReactNode
@@ -80,7 +125,14 @@ export function ChatProvider({ children }: ChatProviderProps) {
       const history = await chatService.loadConversation(conversationId)
 
       if (history && history.length > 0) {
-        setMessages(history)
+        // Migrar mensagens antigas (string → MessageContent)
+        const migratedHistory = history.map(msg => ({
+          ...msg,
+          content: typeof msg.content === 'string'
+            ? migrateStringToMessageContent(msg.content)
+            : msg.content
+        }))
+        setMessages(migratedHistory)
       }
       // Chat inicia vazio - usuário pode perguntar ou clicar em sugestões
     } catch (error) {
@@ -145,11 +197,11 @@ export function ChatProvider({ children }: ChatProviderProps) {
     // Chat inicia vazio - usuário pode perguntar ou clicar em sugestões
   }
 
-  const addMessage = (role: MessageRole, content: string) => {
+  const addMessage = (role: MessageRole, content: string | MessageContent) => {
     const newMessage: Message = {
       id: `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       role,
-      content,
+      content: typeof content === 'string' ? migrateStringToMessageContent(content) : content,
       timestamp: new Date()
     }
     setMessages(prev => [...prev, newMessage])
@@ -179,7 +231,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
     const tempMessage: Message = {
       id: assistantMsgId,
       role: 'assistant',
-      content: '',
+      content: createEmptyMessageContent(),
       timestamp: new Date()
     }
     setMessages(prev => [...prev, tempMessage])
@@ -191,14 +243,23 @@ export function ChatProvider({ children }: ChatProviderProps) {
         content,
         abortControllerRef.current.signal
       )) {
-        // Filtrar conteúdos "undefined" e vazios
+        // Processar apenas eventos 'item' com conteúdo válido
         if (event.type === 'item' && n8nChatService.isValidContent(event.content)) {
+          // Extrair StreamChunk do content (JSON aninhado)
+          const chunk = n8nChatService.extractStreamChunk(event.content)
+
+          // Processar chunk (thinking, block, event, embed)
           setMessages(prev =>
-            prev.map(msg =>
-              msg.id === assistantMsgId
-                ? { ...msg, content: msg.content + event.content }
-                : msg
-            )
+            prev.map(msg => {
+              if (msg.id === assistantMsgId) {
+                const currentContent = msg.content as MessageContent
+                return {
+                  ...msg,
+                  content: processStreamChunk(currentContent, chunk)
+                }
+              }
+              return msg
+            })
           )
         }
       }
@@ -208,11 +269,25 @@ export function ChatProvider({ children }: ChatProviderProps) {
       // Se não foi abortado pelo usuário, mostrar erro
       if (error.name !== 'AbortError') {
         setMessages(prev =>
-          prev.map(msg =>
-            msg.id === assistantMsgId
-              ? { ...msg, content: msg.content + '\n\n⚠️ Erro ao receber resposta. Por favor, tente novamente.' }
-              : msg
-          )
+          prev.map(msg => {
+            if (msg.id === assistantMsgId) {
+              const currentContent = msg.content as MessageContent
+              return {
+                ...msg,
+                content: {
+                  ...currentContent,
+                  blocks: [
+                    ...currentContent.blocks,
+                    {
+                      type: 'block',
+                      text: '\n\n⚠️ Erro ao receber resposta. Por favor, tente novamente.'
+                    }
+                  ]
+                }
+              }
+            }
+            return msg
+          })
         )
       }
     }
