@@ -2,12 +2,14 @@
  * Tipos TypeScript para o módulo Chat com IA
  */
 
+import { MessageContent } from './streaming'
+
 export type MessageRole = 'user' | 'assistant'
 
 export interface Message {
   id: string
   role: MessageRole
-  content: string
+  content: MessageContent | string // Suporta ambos (novo e legacy)
   timestamp: Date
 }
 
