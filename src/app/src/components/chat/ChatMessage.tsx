@@ -62,9 +62,10 @@ function MermaidBlock({ code }: { code: string }) {
 interface ChatMessageProps {
   message: Message
   compact?: boolean // Modo compacto para chat flutuante (oculta avatar do usuário)
+  isStreaming?: boolean // Se a mensagem está em streaming (para ThinkingWidget)
 }
 
-export function ChatMessage({ message, compact = false }: ChatMessageProps) {
+export function ChatMessage({ message, compact = false, isStreaming = false }: ChatMessageProps) {
   const isUser = message.role === 'user'
   const [copied, setCopied] = useState(false)
 
@@ -110,19 +111,20 @@ export function ChatMessage({ message, compact = false }: ChatMessageProps) {
       <div className={`min-w-0 max-w-[75%] break-words ${isUser ? 'text-right' : 'text-left'}`}>
         {/* Thinking Widget (apenas para assistant com novo formato) */}
         {!isUser && isNewFormat && content.thinking && (
-          <ThinkingWidget text={content.thinking} isActive={false} />
+          <ThinkingWidget text={content.thinking} isActive={isStreaming} />
         )}
 
-        <div className={`inline-block rounded-2xl px-4 py-3 break-words ${
-          isUser
-            ? 'bg-primary dark:bg-primary-light text-white rounded-tr-sm'
-            : 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-tl-sm'
-        }`}>
+        {/* Renderizar balão apenas se houver conteúdo */}
+        {((isNewFormat && content.blocks.length > 0) || (!isNewFormat && content)) && (
+          <div className={`inline-block rounded-2xl px-4 py-3 break-words ${
+            isUser
+              ? 'bg-primary dark:bg-primary-light text-white rounded-tr-sm'
+              : 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-tl-sm'
+          }`}>
           {/* Renderizar conteúdo baseado no formato */}
           {isNewFormat ? (
             // Novo formato: iterar sobre blocks
-            content.blocks.length > 0 ? (
-              content.blocks.map((block, index) => {
+            content.blocks.map((block, index) => {
                 if (block.type === 'block') {
                   // Renderizar markdown normal
                   return (
@@ -199,9 +201,6 @@ export function ChatMessage({ message, compact = false }: ChatMessageProps) {
                 }
                 return null
               })
-            ) : (
-              <p className="text-gray-400 dark:text-slate-500 italic">Aguardando resposta...</p>
-            )
           ) : (
             // Formato legacy: renderizar string diretamente
             <ReactMarkdown
@@ -269,12 +268,14 @@ export function ChatMessage({ message, compact = false }: ChatMessageProps) {
               {sanitizeMessageContent(content)}
             </ReactMarkdown>
           )}
-        </div>
+          </div>
+        )}
 
-        {/* Action Bar: Timestamp + Copy Button */}
-        <div className={`flex items-center gap-2 mt-1 px-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
-          {/* Para mensagens da IA: botão à esquerda */}
-          {!isUser && (
+        {/* Action Bar: Timestamp + Copy Button (apenas quando não está em streaming) */}
+        {!isStreaming && (
+          <div className={`flex items-center gap-2 mt-1 px-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
+            {/* Para mensagens da IA: botão à esquerda */}
+            {!isUser && (
             <button
               onClick={handleCopy}
               title={copied ? 'Copiado!' : 'Copiar'}
@@ -311,8 +312,9 @@ export function ChatMessage({ message, compact = false }: ChatMessageProps) {
             >
               {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
             </button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

@@ -246,7 +246,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
         // Processar apenas eventos 'item' com conteúdo válido
         if (event.type === 'item' && n8nChatService.isValidContent(event.content)) {
           // Extrair StreamChunk do content (JSON aninhado)
-          const chunk = n8nChatService.extractStreamChunk(event.content)
+          const chunk = n8nChatService.extractStreamChunk(event.content!)
 
           // Processar chunk (thinking, block, event, embed)
           setMessages(prev =>

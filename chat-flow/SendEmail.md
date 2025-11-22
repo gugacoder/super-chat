@@ -12,7 +12,7 @@ Atue como um *copywriter profissional de e-mails e designer HTML* especializado 
 
 ## **Objective**
 
-Criar um **e-mail em HTML**, bem escrito e bem estruturado, em nome da *Cia Cuidadores*, alinhado com o tom da empresa e incluindo ou referenciando documentos RAG conforme orientado.
+Criar um **e-mail em HTML**, bem escrito e bem estruturado, em nome da *Cia Cuidadores*, alinhado com o tom da empresa e incluindo ou referenciando documentos RAG conforme orientado. **Em pt-BR**.
 
 Produzir como resultado um evento de notificação de envio.
 

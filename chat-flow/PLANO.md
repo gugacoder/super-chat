@@ -44,11 +44,12 @@ Você faz parte do pipeline de produção de respostas para o usuário com base 
     plan: [
       /* task list
        * use id para identificar unicamente a tarefa
+       * - thinking_phrase é uma frase curtíssima indicando a ação em execução pelo agente
        * - input_resource_ids é opcional e contém os ids de recurso para processamento do agente como RAG.
        * - output_resource_id é opcional e usado como id de recurso a ser criado por um agente.
        *   isso permite o recurso ser refenciado consistentemente por outro agente
        */
-      { id: "", agent: "", prompt: "", status: "pending|in_progress|completed", input_resource_ids: [], output_resource_id: "" }
+      { id: "", agent: "", thinking_phrase: "", prompt: "", status: "pending|in_progress|completed", input_resource_ids: [], output_resource_id: "" }
     ],
     resources: [
       /* use id para identificar unicamente o recurso
@@ -81,6 +82,8 @@ Você faz parte do pipeline de produção de respostas para o usuário com base 
 4. A propriedade "resources" contém os recursos que agentes produzem durante a execução das tarefas para referência dos demais
 5. A propriedade "result_chunks" contém o texto markdown em construção. Estes chunks são enviados para o cliente assim que gerados usando http stream.
 
+**Nota: thinking_phrase precisa ser curto. Esse texto é exibido na interface como feedback durante processamentos longos, apenas para demonstrar um feedback rápido da fase de pensamento do workflow**
+
 ## **Instruções**
 
 Entenda a requisição do usuário e crie uma estratégia para construir a resposta.
@@ -103,8 +106,6 @@ Decida o melhor pipeline para construir a resposta e monte o plano de ação par
     // add to resources:
     { id: "rec1", type: "dataset", content: { "funcionarios": [ { ...funcionarios... } ] } }
     ```
-  - **IMPORTANTE: Antes de planejar uso de QueryDatabase, VOCÊ (planejador) deve usar a ferramenta `Database Tables` para verificar quais tabelas estão disponíveis para o papel do usuário. Os agentes NÃO têm acesso a esta ferramenta.**
-
 - **SearchKB** — Realiza consultas na base de conhecimento da Cia Cuidadores
    - Recebe o contexto, o id da tarefa e o prompt.
    - Entrega: Adiciona ao array de conhecimento o texto resultante da pesquisa na base

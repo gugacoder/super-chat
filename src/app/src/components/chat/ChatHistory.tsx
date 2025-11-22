@@ -59,9 +59,18 @@ export function ChatHistory({ messages, isLoading, compact = false }: ChatHistor
         </div>
       )}
 
-      {messages.map(message => (
-        <ChatMessage key={message.id} message={message} compact={compact} />
-      ))}
+      {messages.map((message, index) => {
+        // Detectar se esta mensagem está em streaming (última mensagem + isLoading)
+        const isStreaming = isLoading && index === messages.length - 1
+        return (
+          <ChatMessage
+            key={message.id}
+            message={message}
+            compact={compact}
+            isStreaming={isStreaming}
+          />
+        )
+      })}
 
       {isLoading && (
         <div className="flex gap-3 mb-4">
