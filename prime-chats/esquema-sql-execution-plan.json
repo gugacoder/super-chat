@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "sqlQuery": {
+      "type": "string",
+      "description": "A consulta SQL SELECT gerada, utilizando parâmetros posicionais: $1, $2, $3, etc. NUNCA use aspas ou ponto de interrogação.",
+      "example": "SELECT nome FROM funcionarios WHERE tenant_id = $1 AND status = $2"
+    },
+    "sqlQueryArgs": {
+      "type": "array",
+      "description": "Um array de valores literais para preencher os parâmetros $1, $2, etc. na ordem correta.",
+      "items": {
+        "type": [
+          "string",
+          "number"
+        ]
+      }
+    }
+  },
+  "required": [
+    "sqlQuery",
+    "sqlQueryArgs"
+  ]
+}
