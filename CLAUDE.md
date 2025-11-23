@@ -204,6 +204,74 @@ When starting work, consult these resources based on task type:
 - **Vector Search**: Qdrant (for RAG implementations)
 - **Hosting**: Hostinger
 
+### UI/UX Standards
+
+**User Notifications:**
+- ❌ **NEVER use `alert()`, `confirm()`, or `prompt()`** - these are unprofessional and break the user experience
+- ✅ **USE `AlertDialog` component** (`src/app/src/components/ui/AlertDialog.tsx`) for all user notifications and confirmations
+- Based on Catalyst UI + Headless UI for professional, accessible dialogs
+- Supports variants: `info`, `warning`, `error`
+- Fully responsive with dark mode support
+- Supports both simple notifications and confirmation dialogs with custom actions
+
+**Example 1 - Simple notification (replacing `alert()`):**
+```tsx
+import { AlertDialog } from '@/components/ui/AlertDialog'
+
+const [showAlert, setShowAlert] = useState(false)
+const [alertMessage, setAlertMessage] = useState('')
+
+// ❌ WRONG: alert('Please fill all fields')
+// ✅ CORRECT:
+setAlertMessage('Please fill all fields')
+setShowAlert(true)
+
+<AlertDialog
+  isOpen={showAlert}
+  onClose={() => setShowAlert(false)}
+  message={alertMessage}
+  variant="warning"
+/>
+```
+
+**Example 2 - Confirmation dialog (replacing `confirm()`):**
+```tsx
+import { AlertDialog } from '@/components/ui/AlertDialog'
+
+const [showConfirm, setShowConfirm] = useState(false)
+const [pendingAction, setPendingAction] = useState<() => void>()
+
+// ❌ WRONG:
+// if (confirm('Deseja iniciar uma nova conversa? O histórico atual será limpo.')) {
+//   clearHistory()
+// }
+
+// ✅ CORRECT:
+const handleNewChat = () => {
+  setPendingAction(() => clearHistory)
+  setShowConfirm(true)
+}
+
+const handleConfirm = () => {
+  if (pendingAction) {
+    pendingAction()
+  }
+  setShowConfirm(false)
+  setPendingAction(undefined)
+}
+
+<AlertDialog
+  isOpen={showConfirm}
+  onClose={() => setShowConfirm(false)}
+  title="Nova Conversa"
+  message="Deseja iniciar uma nova conversa? O histórico atual será limpo."
+  variant="warning"
+  confirmText="Sim, iniciar nova conversa"
+  cancelText="Cancelar"
+  onConfirm={handleConfirm}
+/>
+```
+
 ### Integration Points
 - PrimeCare API/webhooks (primary system)
 - WhatsApp Business API
@@ -275,6 +343,7 @@ node server.js
 3. **Don't ignore LGPD**: Brazilian data protection law is critical in healthcare
 4. **Don't overlook WhatsApp**: It's the primary channel, not email/SMS
 5. **Don't hardcode Portuguese strings**: Keep them configurable for future improvements
+6. **Don't use JavaScript alerts**: Never use `alert()`, `confirm()`, or `prompt()` - use `AlertDialog` component instead (see UI/UX Standards section)
 
 ## PrimeCare API Integration
 
@@ -410,5 +479,5 @@ with open('file.md', 'w', encoding='utf-8') as f:
 
 ---
 
-**Last updated**: 2025-10-12 (Enhanced with MCP tools, implementation roadmap, and deliverables structure)
+**Last updated**: 2025-11-23 (Added UI/UX standards with AlertDialog component guidelines)
 **Repository maintained by**: CODR Studio for Cia Cuidadores digital transformation project
