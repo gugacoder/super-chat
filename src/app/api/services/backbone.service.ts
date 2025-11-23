@@ -1,5 +1,6 @@
 import axios, { AxiosError } from 'axios';
 import { AppError, BackboneError } from '../utils/errors';
+import { joinUrl } from '../utils/url.js';
 import type {
   LoginRequest,
   LoginResponse,
@@ -11,10 +12,11 @@ import type {
   BackboneErrorResponse,
 } from '../types/auth.types';
 
-const BACKBONE_URL = process.env.BACKBONE_URL || 'https://n8n.cia.codr.studio/webhook';
+// Usa o novo BACKBONE_N8N_PREFIX que já inclui /api/1
+const BACKBONE_PREFIX = process.env.BACKBONE_N8N_PREFIX || 'https://n8n.cia.codr.studio/webhook/api/1';
 
 const backboneClient = axios.create({
-  baseURL: BACKBONE_URL,
+  baseURL: BACKBONE_PREFIX,
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
@@ -33,7 +35,7 @@ export class BackboneService {
       });
 
       const response = await backboneClient.post<LoginResponse>(
-        '/api/1/auth/login',
+        '/auth/login',
         data
       );
 
@@ -53,7 +55,7 @@ export class BackboneService {
       console.log('Backbone: Refresh token request');
 
       const response = await backboneClient.post<RefreshResponse>(
-        '/api/1/auth/refresh',
+        '/auth/refresh',
         data
       );
 
@@ -71,7 +73,7 @@ export class BackboneService {
       console.log('Backbone: Logout request');
 
       const response = await backboneClient.post<LogoutResponse>(
-        '/api/1/auth/logout',
+        '/auth/logout',
         data
       );
 
@@ -89,7 +91,7 @@ export class BackboneService {
       console.log('Backbone: Logout all request');
 
       const response = await backboneClient.post<LogoutAllResponse>(
-        '/api/1/auth/logout-all',
+        '/auth/logout-all',
         {},
         {
           headers: {

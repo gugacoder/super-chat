@@ -37,8 +37,8 @@ CIAPRIME_TOKEN=seu_token_aqui
 MONGO_ROOT_USER=admin
 MONGO_ROOT_PASSWORD=cia2024secure
 
-# n8n (opcional)
-N8N_CHAT_URL=https://n8n.codrstudio.dev/webhook/ciacuidadores.com.br/v1/chat/completions
+# n8n Backbone (opcional)
+BACKBONE_N8N_PREFIX=https://n8n.cia.codr.studio/webhook/api/1
 ```
 
 ### 2. Executar em Desenvolvimento

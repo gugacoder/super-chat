@@ -7,6 +7,7 @@ import queryRouter from './routes/query.js';
 import authRouter from './routes/auth.routes.js';
 import { generalRateLimiter } from './middleware/rateLimit.middleware.js';
 import { extractAuthToken } from './middleware/auth.middleware.js';
+import { joinUrl } from './utils/url.js';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
@@ -19,6 +20,11 @@ const __dirname = dirname(__filename);
 const envPath = resolve(__dirname, '../../../.env');
 config({ path: envPath });
 
+// Configuração do Backbone (n8n)
+const BACKBONE_PREFIX = process.env.BACKBONE_N8N_PREFIX || 'https://n8n.cia.codr.studio/webhook/api/1';
+const N8N_CHAT_URL = joinUrl(BACKBONE_PREFIX, '/chat/completions');
+const N8N_MODELS_URL = joinUrl(BACKBONE_PREFIX, '/models');
+
 // Log de debug para confirmar carregamento
 console.log('='.repeat(50));
 console.log('🔧 ENV Configuration');
@@ -27,12 +33,13 @@ console.log(`📁 Loading .env from: ${envPath}`);
 console.log(`🌍 NODE_ENV: ${process.env.NODE_ENV || 'not set'}`);
 console.log(`🚪 API_PORT: ${process.env.API_PORT || 'not set (using default 5005)'}`);
 console.log(`🗄️  MONGO_URI: ${process.env.MONGO_URI ? '***configured***' : 'not set'}`);
-console.log(`🤖 N8N_CHAT_URL: ${process.env.N8N_CHAT_URL ? '***configured***' : 'not set'}`);
+console.log(`🤖 BACKBONE_PREFIX: ${BACKBONE_PREFIX}`);
+console.log(`   └─ Chat URL: ${N8N_CHAT_URL}`);
+console.log(`   └─ Models URL: ${N8N_MODELS_URL}`);
 console.log('='.repeat(50) + '\n');
 
 const app: Express = express();
 const PORT = process.env.API_PORT || 5005;
-const N8N_CHAT_URL = process.env.N8N_CHAT_URL || 'https://n8n.codrstudio.dev/webhook/ciacuidadores.com.br/v1/chat/completions';
 
 // Middleware básico
 app.use(cookieParser()); // Parse cookies from requests
@@ -92,6 +99,71 @@ app.get('/api/schema', (req, res) => {
   } catch (error: any) {
     res.status(500).json({
       error: 'Error loading schema',
+      message: error.message
+    });
+  }
+});
+
+// Models endpoint - proxy para n8n Backbone (autenticado)
+app.get('/api/1/models', async (req: any, res) => {
+  try {
+    const token = req.token; // Extraído pelo middleware extractAuthToken
+
+    if (!token) {
+      return res.status(401).json({
+        error: 'Token de autenticação não encontrado'
+      });
+    }
+
+    const response = await fetch(N8N_MODELS_URL, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: 'Erro ao buscar modelos do Backbone',
+        status: response.status
+      });
+    }
+
+    const data = await response.json();
+
+    // Adapta formato n8n para formato esperado pelo frontend
+    // n8n retorna: { object: "list", data: [{id, object, created, owned_by}] }
+    // Frontend espera: { models: [{id, name, description}], default: "id" }
+
+    // Mapeia descrições amigáveis para cada modelo
+    const modelDescriptions: Record<string, { name: string; description: string }> = {
+      'assistente': {
+        name: 'Assistente',
+        description: 'Assistente interativo para tarefas gerais'
+      },
+      'analista': {
+        name: 'Analista',
+        description: 'Análise profunda de dados e relatórios'
+      },
+    };
+
+    const models = (data.data || []).map((model: any) => ({
+      id: model.id,
+      name: modelDescriptions[model.id]?.name || model.id.charAt(0).toUpperCase() + model.id.slice(1),
+      description: modelDescriptions[model.id]?.description || `Modelo ${model.id}`,
+      provider: model.owned_by || 'ciacuidadores.com.br',
+      created: model.created,
+    }));
+
+    res.json({
+      models,
+      default: models[0]?.id || 'assistente'
+    });
+  } catch (error: any) {
+    console.error('Erro ao conectar com n8n models endpoint:', error);
+    res.status(503).json({
+      error: 'Serviço temporariamente indisponível',
       message: error.message
     });
   }
