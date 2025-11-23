@@ -9,7 +9,7 @@ FROM node:20-alpine AS base
 
 # Metadados
 LABEL maintainer="CODR Studio"
-LABEL project="ciacuidadores.com.br"
+LABEL project="cia.codr.studio"
 LABEL description="Dashboard analítico para Cia Cuidadores"
 
 # Instalar dependências do sistema
@@ -56,15 +56,15 @@ COPY src/app/ .
 RUN ln -s /app/model /model
 
 # Expor portas (Vite dev server e API)
-EXPOSE 5173 5000
+EXPOSE 5173 5005
 
 # Variáveis de ambiente padrão
 ENV NODE_ENV=development
-ENV API_PORT=5000
-ENV VITE_API_URL=http://localhost:5000
+# API_PORT vem do .env via docker-compose
+ENV VITE_API_URL=http://localhost:5005
 
 # Comando para desenvolvimento (hot-reload)
-CMD ["sh", "-c", "npm run api:dev & npm run dev -- --host 0.0.0.0"]
+CMD ["sh", "-c", "npm run dev:api & npm run dev:vite -- --host 0.0.0.0"]
 
 # ==========================================
 # Stage 5: Produção (otimizado)
@@ -105,15 +105,15 @@ RUN chown -R dashuser:dashgroup /app
 USER dashuser
 
 # Expor porta da API
-EXPOSE 5000
+EXPOSE 5005
 
 # Variáveis de ambiente padrão
 ENV NODE_ENV=production
-ENV API_PORT=5000
+# API_PORT vem do .env via docker-compose
 
-# Health check
+# Health check (usar variável de ambiente para porta)
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:5000/api/health || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://localhost:${API_PORT:-5005}/api/health || exit 1
 
 # Comando para produção (apenas API, frontend já está em dist/)
 CMD ["tsx", "api/server.ts"]

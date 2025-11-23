@@ -20,7 +20,7 @@ services:
 
     environment:
       - NODE_ENV=production
-      - API_PORT=5000
+      # API_PORT vem do .env (5005)
 
     volumes:
       # Logs persistentes
@@ -30,20 +30,20 @@ services:
       - "traefik.enable=true"
 
       # ciacuidadores.codr.studio
-      - "traefik.http.routers.ciacuidadores.rule=Host(`ciacuidadores.codr.studio`)"
+      - "traefik.http.routers.ciacuidadores.rule=Host(`cia.codr.studio`)"
       - "traefik.http.routers.ciacuidadores.entrypoints=websecure"
       - "traefik.http.routers.ciacuidadores.tls=true"
       - "traefik.http.routers.ciacuidadores.tls.certresolver=letsencrypt"
       - "traefik.http.routers.ciacuidadores.service=ciacuidadores"
 
-      # Service (API porta 5000)
-      - "traefik.http.services.ciacuidadores.loadbalancer.server.port=5000"
+      # Service (API porta 5005)
+      - "traefik.http.services.ciacuidadores.loadbalancer.server.port=5005"
 
     networks:
       - codr-net
 
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/api/health"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5005/api/health"]
       interval: 30s
       timeout: 5s
       retries: 3
