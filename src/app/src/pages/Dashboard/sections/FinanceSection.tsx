@@ -131,17 +131,19 @@ export function FinanceSection({ metrics }: FinanceSectionProps) {
       <ChartCard title="🤖 Alertas Inteligentes - Ações Prioritárias">
         <div className="space-y-3">
           {smartAlerts.slice(0, 5).map((alert) => {
-            const bgColor = {
+            const colorMap: Record<string, string> = {
               critical: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
               warning: 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800',
               opportunity: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-            }[alert.type]
+            }
+            const bgColor = colorMap[alert.type] || colorMap['warning']
 
-            const icon = {
+            const iconMap: Record<string, string> = {
               critical: '🔴',
               warning: '🟡',
               opportunity: '🟢'
-            }[alert.type]
+            }
+            const icon = iconMap[alert.type] || iconMap['warning']
 
             return (
               <div key={alert.id} className={`p-4 rounded-lg border ${bgColor}`}>
