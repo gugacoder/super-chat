@@ -1,7 +1,6 @@
 import express, { Express } from 'express';
 import cookieParser from 'cookie-parser';
 import { getMockDatabase, closeMockDatabase } from './config/mockDatabase.js';
-import { corsMiddleware } from './middleware/cors.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import collectionsRouter from './routes/collections.js';
 import queryRouter from './routes/query.js';
@@ -10,17 +9,32 @@ import { generalRateLimiter } from './middleware/rateLimit.middleware.js';
 import { extractAuthToken } from './middleware/auth.middleware.js';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { dirname, join, resolve } from 'path';
+import { config } from 'dotenv';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+// Carrega .env da raiz do projeto (3 níveis acima: api/ -> app/ -> src/ -> raiz)
+const envPath = resolve(__dirname, '../../../.env');
+config({ path: envPath });
+
+// Log de debug para confirmar carregamento
+console.log('='.repeat(50));
+console.log('🔧 ENV Configuration');
+console.log('='.repeat(50));
+console.log(`📁 Loading .env from: ${envPath}`);
+console.log(`🌍 NODE_ENV: ${process.env.NODE_ENV || 'not set'}`);
+console.log(`🚪 API_PORT: ${process.env.API_PORT || 'not set (using default 5005)'}`);
+console.log(`🗄️  MONGO_URI: ${process.env.MONGO_URI ? '***configured***' : 'not set'}`);
+console.log(`🤖 N8N_CHAT_URL: ${process.env.N8N_CHAT_URL ? '***configured***' : 'not set'}`);
+console.log('='.repeat(50) + '\n');
+
 const app: Express = express();
-const PORT = process.env.API_PORT || 5000;
+const PORT = process.env.API_PORT || 5005;
 const N8N_CHAT_URL = process.env.N8N_CHAT_URL || 'https://n8n.codrstudio.dev/webhook/ciacuidadores.com.br/v1/chat/completions';
 
-// Middleware
-app.use(corsMiddleware);
+// Middleware básico
 app.use(cookieParser()); // Parse cookies from requests
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

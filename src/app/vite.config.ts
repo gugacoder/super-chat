@@ -6,15 +6,19 @@ import path from 'path'
 export default defineConfig({
   plugins: [react()],
   server: {
-    port: 4000,
+    port: 5000,
     host: '0.0.0.0',
     allowedHosts: ['code.codrstudio.dev'],
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        target: 'http://localhost:5005',
         changeOrigin: true,
       }
     }
+  },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
   },
   resolve: {
     alias: {
