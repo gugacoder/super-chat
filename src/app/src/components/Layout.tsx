@@ -1,6 +1,7 @@
-import { ReactNode } from 'react'
+import { ReactNode, useState } from 'react'
 // import { useEffect } from 'react'
 // import { useLocation } from 'react-router-dom'
+import { Sidebar } from './Sidebar'
 import { Header } from './Header'
 import { Footer } from './Footer'
 // import { useJourneyProgress } from '@/hooks/useJourneyProgress'
@@ -11,11 +12,14 @@ interface LayoutProps {
 }
 
 /**
- * Layout principal do site de apresentação
- * Header fixo + Conteúdo fullwidth + Footer CODR
+ * Layout principal com Sidebar
+ * Desktop: Sidebar colapsável à esquerda
+ * Mobile: Header com hamburger menu que abre sidebar overlay
  * NOTA: Sistema de tracking de jornada desativado temporariamente
  */
 export function Layout({ children }: LayoutProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
   // Sistema de jornada desativado temporariamente
   // const location = useLocation()
   // const { markPageVisited } = useJourneyProgress()
@@ -31,15 +35,28 @@ export function Layout({ children }: LayoutProps) {
   // }, [location.pathname, location.hash, markPageVisited])
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-900">
-      <Header />
+    <div className="min-h-screen bg-white dark:bg-slate-900 flex">
+      {/* Sidebar - Desktop always visible, Mobile overlay */}
+      <Sidebar
+        mobileMenuOpen={mobileMenuOpen}
+        onMobileMenuClose={() => setMobileMenuOpen(false)}
+      />
 
-      {/* Main content - fullwidth, sem sidebar */}
-      <main>
-        {children}
-      </main>
+      {/* Main container */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Header - Mobile only */}
+        <Header
+          mobileMenuOpen={mobileMenuOpen}
+          onMobileMenuToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
+        />
 
-      <Footer />
+        {/* Main content */}
+        <main className="flex-1">
+          {children}
+        </main>
+
+        <Footer />
+      </div>
     </div>
   )
 }
