@@ -6,15 +6,54 @@
 
 import { Message } from '@/types/chat'
 import { MessageContent } from '@/types/streaming'
-import { User, Bot, Copy, Check } from 'lucide-react'
+import { User, Bot, Copy, Check, AlertTriangle } from 'lucide-react'
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
 import { useMermaid } from '@/hooks/useMermaid'
-import { useState } from 'react'
+import { useState, Component, ReactNode } from 'react'
 import { ThinkingWidget } from './ThinkingWidget'
 import { EventBlock } from './EventBlock'
 import { EmbedBlock } from './EmbedBlock'
+import { QuickChartImage } from './QuickChartImage'
+
+/**
+ * Error Boundary para capturar erros de renderização de blocos individuais
+ * Evita que um bloco com erro quebre toda a mensagem
+ */
+class BlockErrorBoundary extends Component<
+  { children: ReactNode; blockIndex: number },
+  { hasError: boolean; error: Error | null }
+> {
+  constructor(props: { children: ReactNode; blockIndex: number }) {
+    super(props)
+    this.state = { hasError: false, error: null }
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error }
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error(`Erro ao renderizar bloco ${this.props.blockIndex}:`, error, errorInfo)
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex items-center gap-2 p-3 my-2 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-yellow-800 dark:text-yellow-200">
+          <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+          <div className="text-sm">
+            <strong>Erro ao renderizar conteúdo:</strong>
+            <p className="text-xs mt-1 opacity-80">{this.state.error?.message || 'Erro desconhecido'}</p>
+          </div>
+        </div>
+      )
+    }
+
+    return this.props.children
+  }
+}
 
 /**
  * Remove tags XML que não são reconhecidas pelo React
@@ -59,6 +98,87 @@ function MermaidBlock({ code }: { code: string }) {
   return <div ref={ref} className="mermaid-diagram my-4 p-2 bg-white dark:bg-slate-900 rounded border border-gray-200 dark:border-slate-700" />
 }
 
+/**
+ * Detecta se uma URL é do QuickChart.io
+ */
+function isQuickChartUrl(url?: string): boolean {
+  if (!url) return false
+  try {
+    const urlObj = new URL(url)
+    return urlObj.hostname === 'quickchart.io' && urlObj.pathname.startsWith('/chart')
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Componente de imagem com tratamento de erro de carregamento
+ * Detecta automaticamente URLs do QuickChart.io e usa componente especializado
+ */
+function SafeImage({ src, alt, ...props }: React.ImgHTMLAttributes<HTMLImageElement>) {
+  // Se for QuickChart.io, usar componente especializado
+  if (isQuickChartUrl(src)) {
+    return <QuickChartImage src={src!} alt={alt} />
+  }
+
+  // Para outras imagens, usar fallback genérico
+  const [hasError, setHasError] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+
+  if (hasError) {
+    return (
+      <div className="flex items-start gap-2 p-3 my-2 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-yellow-800 dark:text-yellow-200">
+        <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+        <div className="text-sm flex-1">
+          <strong>Erro ao carregar imagem</strong>
+          <p className="text-xs mt-1 opacity-80 break-all">{alt || 'Sem descrição'}</p>
+          {src && (
+            <a
+              href={src}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs underline mt-1 inline-block hover:opacity-80 max-w-full overflow-hidden text-ellipsis"
+              title={src}
+            >
+              Tentar abrir em nova aba
+            </a>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="relative inline-block my-2">
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-slate-800 rounded min-h-[100px]">
+          <div className="w-6 h-6 border-2 border-gray-300 dark:border-slate-600 border-t-gray-600 dark:border-t-slate-300 rounded-full animate-spin" />
+        </div>
+      )}
+      <img
+        src={src}
+        alt={alt || 'Chat image'}
+        className="inline-block max-w-full rounded shadow-sm"
+        loading="lazy"
+        onLoad={() => {
+          console.log('✅ Imagem carregada:', src?.substring(0, 100) + '...')
+          setIsLoading(false)
+        }}
+        onError={(e) => {
+          console.error('❌ Erro ao carregar imagem:', {
+            src: src?.substring(0, 200),
+            error: e,
+            alt
+          })
+          setHasError(true)
+          setIsLoading(false)
+        }}
+        {...props}
+      />
+    </div>
+  )
+}
+
 interface ChatMessageProps {
   message: Message
   compact?: boolean // Modo compacto para chat flutuante (oculta avatar do usuário)
@@ -98,17 +218,16 @@ export function ChatMessage({ message, compact = false, isStreaming = false }: C
     <div className={`flex gap-3 mb-4 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
       {/* Avatar - ocultar avatar do usuário no modo compacto */}
       {!(isUser && compact) && (
-        <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-          isUser
-            ? 'bg-primary dark:bg-primary-light text-white'
-            : 'bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-slate-300'
-        }`}>
+        <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${isUser
+          ? 'bg-primary dark:bg-primary-light text-white'
+          : 'bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-slate-300'
+          }`}>
           {isUser ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
         </div>
       )}
 
       {/* Message Bubble */}
-      <div className={`min-w-0 max-w-[75%] break-words ${isUser ? 'text-right' : 'text-left'}`}>
+      <div className={`flex-1 min-w-0 max-w-[100%] break-words ${isUser ? 'text-right' : 'text-left'}`}>
         {/* Thinking Widget (apenas para assistant com novo formato) */}
         {!isUser && isNewFormat && content.thinking && (
           <ThinkingWidget text={content.thinking} isActive={isStreaming} />
@@ -116,158 +235,174 @@ export function ChatMessage({ message, compact = false, isStreaming = false }: C
 
         {/* Renderizar balão apenas se houver conteúdo */}
         {((isNewFormat && content.blocks.length > 0) || (!isNewFormat && content)) && (
-          <div className={`inline-block rounded-2xl px-4 py-3 break-words ${
-            isUser
-              ? 'bg-primary dark:bg-primary-light text-white rounded-tr-sm'
-              : 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-tl-sm'
-          }`}>
-          {/* Renderizar conteúdo baseado no formato */}
-          {isNewFormat ? (
-            // Novo formato: iterar sobre blocks
-            content.blocks.map((block, index) => {
+          <div className={`rounded-2xl px-4 py-3 break-words ${isUser
+            ? 'bg-primary dark:bg-primary-light text-white rounded-tr-sm inline-block ml-auto'
+            : 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-tl-sm'
+            }`}>
+            {/* Renderizar conteúdo baseado no formato */}
+            {isNewFormat ? (
+              // Novo formato: iterar sobre blocks
+              content.blocks.map((block, index) => {
                 if (block.type === 'block') {
-                  // Renderizar markdown normal
+                  // Renderizar markdown normal com Error Boundary
                   return (
-                    <ReactMarkdown
-                      key={index}
-                      className="prose prose-sm dark:prose-invert max-w-none
-                                 prose-p:my-1 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
-                                 prose-strong:font-bold prose-headings:my-2
-                                 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
-                      remarkPlugins={[remarkGfm]}
-                      rehypePlugins={[rehypeRaw]}
-                      urlTransform={(url) => {
-                        if (url.startsWith('data:')) return url
-                        return defaultUrlTransform(url)
-                      }}
-                      components={{
-                        code(props) {
-                          const { node, className, children, ...rest } = props
-                          const match = /language-(\w+)/.exec(className || '')
-                          const language = match ? match[1] : ''
-                          const inline = !className
+                    <BlockErrorBoundary key={index} blockIndex={index}>
+                      <ReactMarkdown
+                        className="prose prose-sm dark:prose-invert max-w-none
+                                   prose-p:mt-1 prose-p:mb-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
+                                   prose-strong:font-bold prose-headings:my-2
+                                   [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+                        remarkPlugins={[remarkGfm]}
+                        rehypePlugins={[rehypeRaw]}
+                        urlTransform={(url) => {
+                          if (url.startsWith('data:')) return url
+                          return defaultUrlTransform(url)
+                        }}
+                        components={{
+                          pre(props) {
+                            const { children, ...rest } = props
+                            return (
+                              <pre
+                                className={`${isUser ? 'bg-white/10 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-slate-100'} p-3 rounded-lg overflow-x-auto`}
+                                {...rest}
+                              >
+                                {children}
+                              </pre>
+                            )
+                          },
+                          code(props) {
+                            const { node, className, children, ...rest } = props
+                            const match = /language-(\w+)/.exec(className || '')
+                            const language = match ? match[1] : ''
+                            const inline = !className
 
-                          if (!inline && language === 'mermaid') {
-                            return <MermaidBlock code={String(children).trim()} />
-                          }
+                            if (!inline && language === 'mermaid') {
+                              return <MermaidBlock code={String(children).trim()} />
+                            }
 
-                          return (
-                            <code
-                              className={`${className || ''} ${isUser ? 'text-white bg-white/20' : 'bg-gray-200 dark:bg-slate-700'} px-1 rounded`}
-                              {...rest}
-                            >
-                              {children}
-                            </code>
+                            return (
+                              <code
+                                className={`${className || ''} ${isUser ? 'bg-white/20 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-slate-100'} px-1 rounded`}
+                                {...rest}
+                              >
+                                {children}
+                              </code>
+                            )
+                          },
+                          img({ src, alt, ...props }) {
+                            return <SafeImage src={src} alt={alt} {...props} />
+                          },
+                          p: ({ children }) => (
+                            <p className={isUser ? 'text-white' : ''}>{children}</p>
+                          ),
+                          strong: ({ children }) => (
+                            <strong className={isUser ? 'text-white font-bold' : 'font-bold'}>{children}</strong>
+                          ),
+                          li: ({ children }) => (
+                            <li className={isUser ? 'text-white' : ''}>{children}</li>
+                          ),
+                          h1: ({ children }) => (
+                            <h1 className={isUser ? 'text-white font-bold text-lg' : 'font-bold text-lg'}>{children}</h1>
+                          ),
+                          h2: ({ children }) => (
+                            <h2 className={isUser ? 'text-white font-bold text-base' : 'font-bold text-base'}>{children}</h2>
+                          ),
+                          h3: ({ children }) => (
+                            <h3 className={isUser ? 'text-white font-semibold text-sm' : 'font-semibold text-sm'}>{children}</h3>
                           )
-                        },
-                        img({ src, alt, ...props }) {
-                          return (
-                            <img
-                              src={src}
-                              alt={alt || 'Chat image'}
-                              className="inline-block max-w-full my-2 rounded shadow-sm"
-                              loading="lazy"
-                              {...props}
-                            />
-                          )
-                        },
-                        p: ({ children }) => (
-                          <p className={isUser ? 'text-white' : ''}>{children}</p>
-                        ),
-                        strong: ({ children }) => (
-                          <strong className={isUser ? 'text-white font-bold' : 'font-bold'}>{children}</strong>
-                        ),
-                        li: ({ children }) => (
-                          <li className={isUser ? 'text-white' : ''}>{children}</li>
-                        ),
-                        h1: ({ children }) => (
-                          <h1 className={isUser ? 'text-white font-bold text-lg' : 'font-bold text-lg'}>{children}</h1>
-                        ),
-                        h2: ({ children }) => (
-                          <h2 className={isUser ? 'text-white font-bold text-base' : 'font-bold text-base'}>{children}</h2>
-                        ),
-                        h3: ({ children }) => (
-                          <h3 className={isUser ? 'text-white font-semibold text-sm' : 'font-semibold text-sm'}>{children}</h3>
-                        )
-                      }}
-                    >
-                      {sanitizeMessageContent(block.text)}
-                    </ReactMarkdown>
+                        }}
+                      >
+                        {sanitizeMessageContent(block.text)}
+                      </ReactMarkdown>
+                    </BlockErrorBoundary>
                   )
                 } else if (block.type === 'event') {
-                  return <EventBlock key={index} text={block.text} severity={block.severity} />
-                } else if (block.type === 'embed') {
-                  return <EmbedBlock key={index} text={block.text} />
+                  return (
+                    <BlockErrorBoundary key={index} blockIndex={index}>
+                      <EventBlock text={block.text} severity={block.severity} />
+                    </BlockErrorBoundary>
+                  )
+                } else if (block.type === 'embed' || block.type === 'artifact') {
+                  return (
+                    <BlockErrorBoundary key={index} blockIndex={index}>
+                      <EmbedBlock text={block.text} />
+                    </BlockErrorBoundary>
+                  )
                 }
                 return null
               })
-          ) : (
-            // Formato legacy: renderizar string diretamente
-            <ReactMarkdown
-              className="prose prose-sm dark:prose-invert max-w-none
-                         prose-p:my-1 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
-                         prose-strong:font-bold prose-headings:my-2
-                         [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
-              remarkPlugins={[remarkGfm]}
-              rehypePlugins={[rehypeRaw]}
-              urlTransform={(url) => {
-                if (url.startsWith('data:')) return url
-                return defaultUrlTransform(url)
-              }}
-              components={{
-                code(props) {
-                  const { node, className, children, ...rest } = props
-                  const match = /language-(\w+)/.exec(className || '')
-                  const language = match ? match[1] : ''
-                  const inline = !className
+            ) : (
+              // Formato legacy: renderizar string diretamente com Error Boundary
+              <BlockErrorBoundary blockIndex={0}>
+                <ReactMarkdown
+                  className="prose prose-sm dark:prose-invert max-w-none
+                           prose-p:mt-1 prose-p:mb-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
+                           prose-strong:font-bold prose-headings:my-2
+                           [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+                  remarkPlugins={[remarkGfm]}
+                  rehypePlugins={[rehypeRaw]}
+                  urlTransform={(url) => {
+                    if (url.startsWith('data:')) return url
+                    return defaultUrlTransform(url)
+                  }}
+                  components={{
+                    pre(props) {
+                      const { children, ...rest } = props
+                      return (
+                        <pre
+                          className={`${isUser ? 'bg-white/10 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-slate-100'} p-3 rounded-lg overflow-x-auto`}
+                          {...rest}
+                        >
+                          {children}
+                        </pre>
+                      )
+                    },
+                    code(props) {
+                      const { node, className, children, ...rest } = props
+                      const match = /language-(\w+)/.exec(className || '')
+                      const language = match ? match[1] : ''
+                      const inline = !className
 
-                  if (!inline && language === 'mermaid') {
-                    return <MermaidBlock code={String(children).trim()} />
-                  }
+                      if (!inline && language === 'mermaid') {
+                        return <MermaidBlock code={String(children).trim()} />
+                      }
 
-                  return (
-                    <code
-                      className={`${className || ''} ${isUser ? 'text-white bg-white/20' : 'bg-gray-200 dark:bg-slate-700'} px-1 rounded`}
-                      {...rest}
-                    >
-                      {children}
-                    </code>
-                  )
-                },
-                img({ src, alt, ...props }) {
-                  return (
-                    <img
-                      src={src}
-                      alt={alt || 'Chat image'}
-                      className="inline-block max-w-full my-2 rounded shadow-sm"
-                      loading="lazy"
-                      {...props}
-                    />
-                  )
-                },
-                p: ({ children }) => (
-                  <p className={isUser ? 'text-white' : ''}>{children}</p>
-                ),
-                strong: ({ children }) => (
-                  <strong className={isUser ? 'text-white font-bold' : 'font-bold'}>{children}</strong>
-                ),
-                li: ({ children }) => (
-                  <li className={isUser ? 'text-white' : ''}>{children}</li>
-                ),
-                h1: ({ children }) => (
-                  <h1 className={isUser ? 'text-white font-bold text-lg' : 'font-bold text-lg'}>{children}</h1>
-                ),
-                h2: ({ children }) => (
-                  <h2 className={isUser ? 'text-white font-bold text-base' : 'font-bold text-base'}>{children}</h2>
-                ),
-                h3: ({ children }) => (
-                  <h3 className={isUser ? 'text-white font-semibold text-sm' : 'font-semibold text-sm'}>{children}</h3>
-                )
-              }}
-            >
-              {sanitizeMessageContent(content)}
-            </ReactMarkdown>
-          )}
+                      return (
+                        <code
+                          className={`${className || ''} ${isUser ? 'bg-white/20 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-slate-100'} px-1 rounded`}
+                          {...rest}
+                        >
+                          {children}
+                        </code>
+                      )
+                    },
+                    img({ src, alt, ...props }) {
+                      return <SafeImage src={src} alt={alt} {...props} />
+                    },
+                    p: ({ children }) => (
+                      <p className={isUser ? 'text-white' : ''}>{children}</p>
+                    ),
+                    strong: ({ children }) => (
+                      <strong className={isUser ? 'text-white font-bold' : 'font-bold'}>{children}</strong>
+                    ),
+                    li: ({ children }) => (
+                      <li className={isUser ? 'text-white' : ''}>{children}</li>
+                    ),
+                    h1: ({ children }) => (
+                      <h1 className={isUser ? 'text-white font-bold text-lg' : 'font-bold text-lg'}>{children}</h1>
+                    ),
+                    h2: ({ children }) => (
+                      <h2 className={isUser ? 'text-white font-bold text-base' : 'font-bold text-base'}>{children}</h2>
+                    ),
+                    h3: ({ children }) => (
+                      <h3 className={isUser ? 'text-white font-semibold text-sm' : 'font-semibold text-sm'}>{children}</h3>
+                    )
+                  }}
+                >
+                  {sanitizeMessageContent(content)}
+                </ReactMarkdown>
+              </BlockErrorBoundary>
+            )}
           </div>
         )}
 
@@ -276,42 +411,42 @@ export function ChatMessage({ message, compact = false, isStreaming = false }: C
           <div className={`flex items-center gap-2 mt-1 px-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
             {/* Para mensagens da IA: botão à esquerda */}
             {!isUser && (
-            <button
-              onClick={handleCopy}
-              title={copied ? 'Copiado!' : 'Copiar'}
-              aria-label={copied ? 'Copiado' : 'Copiar mensagem'}
-              className="
+              <button
+                onClick={handleCopy}
+                title={copied ? 'Copiado!' : 'Copiar'}
+                aria-label={copied ? 'Copiado' : 'Copiar mensagem'}
+                className="
                 p-1 rounded
                 text-gray-400 dark:text-slate-500
                 hover:text-gray-600 dark:hover:text-slate-300
                 hover:bg-gray-100 dark:hover:bg-slate-800
                 transition-colors duration-200
               "
-            >
-              {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-            </button>
-          )}
+              >
+                {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+              </button>
+            )}
 
-          <span className="text-xs text-gray-500 dark:text-slate-400">
-            {formatTimestamp(message.timestamp)}
-          </span>
+            <span className="text-xs text-gray-500 dark:text-slate-400">
+              {formatTimestamp(message.timestamp)}
+            </span>
 
-          {/* Para mensagens do usuário: botão à direita */}
-          {isUser && (
-            <button
-              onClick={handleCopy}
-              title={copied ? 'Copiado!' : 'Copiar'}
-              aria-label={copied ? 'Copiado' : 'Copiar mensagem'}
-              className="
+            {/* Para mensagens do usuário: botão à direita */}
+            {isUser && (
+              <button
+                onClick={handleCopy}
+                title={copied ? 'Copiado!' : 'Copiar'}
+                aria-label={copied ? 'Copiado' : 'Copiar mensagem'}
+                className="
                 p-1 rounded
                 text-gray-400 dark:text-slate-500
                 hover:text-gray-600 dark:hover:text-slate-300
                 hover:bg-gray-100 dark:hover:bg-slate-800
                 transition-colors duration-200
               "
-            >
-              {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-            </button>
+              >
+                {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+              </button>
             )}
           </div>
         )}

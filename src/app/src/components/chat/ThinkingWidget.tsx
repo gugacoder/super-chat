@@ -82,11 +82,9 @@ export function ThinkingWidget({ text, isActive = true }: ThinkingWidgetProps) {
     <div className="mb-3 animate-in fade-in slide-in-from-top-2 duration-300">
       <button
         onClick={handleToggle}
-        className="w-full flex items-start gap-2 px-4 py-2.5
-                   bg-purple-50 dark:bg-purple-950/30
-                   border border-purple-200 dark:border-purple-800
-                   rounded-lg shadow-sm
-                   hover:bg-purple-100 dark:hover:bg-purple-900/40
+        className="w-full flex items-start gap-2 px-2 py-1.5
+                   rounded-lg
+                   hover:bg-purple-50/50 dark:hover:bg-purple-950/20
                    transition-colors duration-200
                    cursor-pointer"
         title="Colapsar pensamento"
@@ -103,7 +101,7 @@ export function ThinkingWidget({ text, isActive = true }: ThinkingWidgetProps) {
         {/* Texto com transição */}
         <div className="flex-1 min-w-0 text-left">
           <p
-            className={`text-sm text-purple-700 dark:text-purple-300 transition-opacity duration-150 ${
+            className={`text-xs text-purple-700 dark:text-purple-300 transition-opacity duration-150 ${
               isTransitioning ? 'opacity-50' : 'opacity-100'
             }`}
           >
