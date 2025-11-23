@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { CheckCircle, XCircle, RefreshCw, UserPlus } from 'lucide-react'
 import { DelegateModal } from './DelegateModal'
+import { AlertDialog } from '@/components/ui/AlertDialog'
 
 interface ActionButtonsProps {
   itemId: string
@@ -25,6 +26,7 @@ export function ActionButtons({
   const [showRejectInput, setShowRejectInput] = useState(false)
   const [rejectComment, setRejectComment] = useState('')
   const [showDelegateModal, setShowDelegateModal] = useState(false)
+  const [showAlert, setShowAlert] = useState(false)
 
   const handleApprove = () => {
     onApprove(itemId)
@@ -32,7 +34,7 @@ export function ActionButtons({
 
   const handleReject = () => {
     if (!rejectComment.trim()) {
-      alert('Por favor, informe o motivo da rejeição')
+      setShowAlert(true)
       return
     }
     onReject(itemId, rejectComment)
@@ -50,7 +52,15 @@ export function ActionButtons({
   }
 
   return (
-    <div className="space-y-3">
+    <>
+      <AlertDialog
+        isOpen={showAlert}
+        onClose={() => setShowAlert(false)}
+        message="Por favor, informe o motivo da rejeição"
+        variant="error"
+      />
+
+      <div className="space-y-3">
       {/* Botões principais */}
       <div className="flex flex-wrap gap-3">
         <button
@@ -127,6 +137,7 @@ export function ActionButtons({
         onClose={() => setShowDelegateModal(false)}
         onDelegate={handleDelegate}
       />
-    </div>
+      </div>
+    </>
   )
 }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Modal } from '@/components/admin/Modal'
+import { AlertDialog } from '@/components/ui/AlertDialog'
 
 interface DelegateModalProps {
   isOpen: boolean
@@ -15,6 +16,8 @@ interface DelegateModalProps {
 export function DelegateModal({ isOpen, onClose, onDelegate }: DelegateModalProps) {
   const [selectedUser, setSelectedUser] = useState('')
   const [comment, setComment] = useState('')
+  const [alertMessage, setAlertMessage] = useState('')
+  const [showAlert, setShowAlert] = useState(false)
 
   // Mock de usuários disponíveis
   const availableUsers = [
@@ -26,12 +29,14 @@ export function DelegateModal({ isOpen, onClose, onDelegate }: DelegateModalProp
 
   const handleSubmit = () => {
     if (!selectedUser) {
-      alert('Por favor, selecione um usuário')
+      setAlertMessage('Por favor, selecione um usuário')
+      setShowAlert(true)
       return
     }
 
     if (!comment.trim()) {
-      alert('Por favor, adicione um comentário')
+      setAlertMessage('Por favor, adicione um comentário')
+      setShowAlert(true)
       return
     }
 
@@ -49,8 +54,15 @@ export function DelegateModal({ isOpen, onClose, onDelegate }: DelegateModalProp
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleCancel} title="Delegar Item" size="md">
-      <div className="space-y-4">
+    <>
+      <AlertDialog
+        isOpen={showAlert}
+        onClose={() => setShowAlert(false)}
+        message={alertMessage}
+      />
+
+      <Modal isOpen={isOpen} onClose={handleCancel} title="Delegar Item" size="md">
+        <div className="space-y-4">
         {/* Seletor de usuário */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">
@@ -101,5 +113,6 @@ export function DelegateModal({ isOpen, onClose, onDelegate }: DelegateModalProp
         </div>
       </div>
     </Modal>
+    </>
   )
 }
