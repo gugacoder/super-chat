@@ -15,6 +15,7 @@ const BACKEND_STREAM_URL = '/api/chat/stream'
 export async function* streamChatCompletion(
   sessionId: string,
   chatInput: string,
+  model: string,
   signal?: AbortSignal
 ): AsyncGenerator<StreamEvent, void, unknown> {
   try {
@@ -24,7 +25,8 @@ export async function* streamChatCompletion(
       credentials: 'include', // Envia cookies automaticamente (incluindo token de auth)
       body: JSON.stringify({
         sessionId,
-        chatInput
+        chatInput,
+        model
       }),
       signal
     })

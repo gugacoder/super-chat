@@ -2,6 +2,7 @@
  * ChatContext - Gerenciamento de estado global do chat
  * Implementa Context API para mensagens, loading state, streaming e ações
  * Suporta streaming SSE via n8n e sessões isoladas por sessionId
+ * Atualização: blocos separados sem concatenação automática
  */
 
 import { createContext, useState, useEffect, ReactNode, useRef } from 'react'
@@ -37,6 +38,8 @@ function migrateStringToMessageContent(content: string): MessageContent {
 
 /**
  * Helper para processar StreamChunk e atualizar MessageContent
+ * Cada chunk do backend é renderizado como um bloco separado (sem concatenação)
+ * Isso permite que o backend controle a estrutura de blocos explicitamente
  */
 function processStreamChunk(currentContent: MessageContent, chunk: StreamChunk): MessageContent {
   const newContent = { ...currentContent }
@@ -45,7 +48,8 @@ function processStreamChunk(currentContent: MessageContent, chunk: StreamChunk):
     // Substitui thinking anterior
     newContent.thinking = chunk.text
   } else {
-    // Adiciona block/event/embed ao array (inclui severity se houver)
+    // Sempre criar novo bloco (sem concatenação)
+    // Blocos são renderizados separadamente mas visualmente contínuos
     newContent.blocks = [
       ...newContent.blocks,
       {
@@ -80,6 +84,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [conversationId, setConversationId] = useState<string | undefined>()
   const [sessionId, setSessionId] = useState<string>(() => generateSessionId())
+  const [selectedModel, setSelectedModel] = useState<string>('assistente') // Default model
   const abortControllerRef = useRef<AbortController | null>(null)
   const [lastReadTimestamp, setLastReadTimestamp] = useState<Date>(() => {
     try {
@@ -241,6 +246,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
       for await (const event of n8nChatService.streamChatCompletion(
         sessionId,
         content,
+        selectedModel,
         abortControllerRef.current.signal
       )) {
         // Processar apenas eventos 'item' com conteúdo válido
@@ -309,6 +315,8 @@ export function ChatProvider({ children }: ChatProviderProps) {
       messages,
       isLoading,
       sessionId,
+      selectedModel,
+      setSelectedModel,
       sendMessage,
       cancelMessage,
       startNewChat,

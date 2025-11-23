@@ -24,6 +24,8 @@ export interface ChatContextType {
   messages: Message[]
   isLoading: boolean
   sessionId: string
+  selectedModel: string
+  setSelectedModel: (model: string) => void
   sendMessage: (content: string) => Promise<void>
   cancelMessage: () => void
   startNewChat: () => void
