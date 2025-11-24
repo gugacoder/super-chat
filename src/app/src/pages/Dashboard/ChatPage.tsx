@@ -271,11 +271,7 @@ export function ChatPage() {
             <div className="flex-shrink-0 px-3 py-2 bg-gray-50/50 dark:bg-slate-800/30">
               <div className="flex items-center justify-between gap-3">
                 {/* Agent Selector - Esquerda */}
-                {modelsLoading ? (
-                  <div className="px-3 py-1.5 text-sm text-gray-500 dark:text-slate-400">
-                    Carregando modelos...
-                  </div>
-                ) : models.length > 0 && localModel ? (
+                {models.length > 0 && localModel ? (
                   <div className="flex items-center gap-2">
                     {/* Alerta de cache (se aplicável) */}
                     {modelsError && (
