@@ -171,9 +171,16 @@ export function ChatInput({ onSend, onCancel, isDisabled, compact = false }: Cha
         </button>
       </div>
       {!compact && (
-        <p className="text-xs text-gray-500 dark:text-slate-400 mt-2 px-1">
-          💡 <strong>Enter</strong> para enviar • <strong>Shift+Enter</strong> para nova linha
-        </p>
+        <div className="mt-2 px-1 flex items-center justify-between">
+          <p className="text-xs text-gray-500 dark:text-slate-400">
+            💡 <strong>Enter</strong> para enviar • <strong>Shift+Enter</strong> para nova linha • <strong>↑↓</strong> para histórico
+          </p>
+          {isNavigating && currentIndex !== null && (
+            <p className="text-xs text-primary dark:text-primary-light font-medium animate-in fade-in duration-200">
+              Histórico: {currentIndex + 1}/{totalUserMessages}
+            </p>
+          )}
+        </div>
       )}
     </div>
   )
