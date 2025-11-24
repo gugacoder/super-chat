@@ -13,6 +13,7 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:5005',
         changeOrigin: true,
+        timeout: 0, // Sem timeout - permite requisições longas para agentes de IA
       }
     }
   },

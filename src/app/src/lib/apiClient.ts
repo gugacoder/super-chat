@@ -6,7 +6,7 @@ const API_BASE_URL = '';
 // Create axios instance with credentials for HTTP-only cookies
 export const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 10000,
+  // Sem timeout - permite requisições longas para agentes de IA
   headers: {
     'Content-Type': 'application/json',
   },

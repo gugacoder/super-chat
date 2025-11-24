@@ -17,7 +17,7 @@ const BACKBONE_PREFIX = process.env.BACKBONE_N8N_PREFIX || 'https://n8n.cia.codr
 
 const backboneClient = axios.create({
   baseURL: BACKBONE_PREFIX,
-  timeout: 10000,
+  // Sem timeout - permite requisições longas para agentes de IA
   headers: {
     'Content-Type': 'application/json',
   },
