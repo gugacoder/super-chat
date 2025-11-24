@@ -11,12 +11,19 @@ const CACHE_KEY = 'ciaprime:models:cache'
 const SELECTED_MODEL_KEY = 'ciaprime:models:selected'
 const CACHE_TTL = 1000 * 60 * 60 * 24 // 24 horas
 
+export interface ModelMetadata {
+  icon?: string[]  // Array de fallbacks: ["base", "fa-*", "mdi-*", "luc-*", "emoji-*", "🎨"]
+  title?: string   // Nome amigável para UI
+  description?: string  // Descrição curta do modelo
+}
+
 export interface Model {
   id: string
   name: string
   description: string
   provider?: string
   capabilities?: string[]
+  metadata?: ModelMetadata  // Metadados opcionais do padrão CODR Studio
 }
 
 interface ModelsCache {

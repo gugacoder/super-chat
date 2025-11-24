@@ -133,28 +133,54 @@ app.get('/api/1/models', async (req: any, res) => {
     const data = await response.json();
 
     // Adapta formato n8n para formato esperado pelo frontend
-    // n8n retorna: { object: "list", data: [{id, object, created, owned_by}] }
-    // Frontend espera: { models: [{id, name, description}], default: "id" }
+    // n8n pode retornar: { object: "list", data: [{id, object, created, owned_by, metadata?}] }
+    // Frontend espera: { models: [{id, name, description, metadata?}], default: "id" }
 
-    // Mapeia descrições amigáveis para cada modelo
-    const modelDescriptions: Record<string, { name: string; description: string }> = {
+    // Fallback padrão para models sem metadata (seguindo padrão CODR Studio)
+    const defaultMetadata: Record<string, { icon: string[]; title: string; description: string }> = {
+      'chat': {
+        icon: ['message-circle', 'fa-comment', 'mdi-message', 'luc-message-circle', 'emoji-message', '💬'],
+        title: 'Chat',
+        description: 'Conversa livre e interação direta com o assistente de IA.'
+      },
       'assistente': {
-        name: 'Assistente',
-        description: 'Assistente interativo para tarefas gerais'
+        icon: ['sparkles', 'fa-magic', 'mdi-creation', 'luc-sparkles', 'emoji-sparkles', '✨'],
+        title: 'Assistente',
+        description: 'Assistente virtual para atendimento e suporte geral ao usuário.'
       },
       'analista': {
-        name: 'Analista',
-        description: 'Análise profunda de dados e relatórios'
+        icon: ['chart-bar', 'fa-chart-bar', 'mdi-chart-bar', 'luc-chart-bar', 'emoji-chart', '📊'],
+        title: 'Analista de Dados',
+        description: 'Especialista em consultas, métricas e análise de dados operacionais.'
+      },
+      'simulador': {
+        icon: ['flask', 'fa-flask', 'mdi-flask', 'luc-flask-conical', 'emoji-flask', '🧪'],
+        title: 'Simulador',
+        description: 'Ferramenta para simulação de cenários e projeções operacionais.'
       },
     };
 
-    const models = (data.data || []).map((model: any) => ({
-      id: model.id,
-      name: modelDescriptions[model.id]?.name || model.id.charAt(0).toUpperCase() + model.id.slice(1),
-      description: modelDescriptions[model.id]?.description || `Modelo ${model.id}`,
-      provider: model.owned_by || 'ciacuidadores.com.br',
-      created: model.created,
-    }));
+    const models = (data.data || []).map((model: any) => {
+      // Usa metadata do n8n se disponível, senão usa fallback padrão
+      const metadata = model.metadata || defaultMetadata[model.id] || {
+        icon: ['help-circle', 'fa-question-circle', 'mdi-help-circle', 'luc-help-circle', 'emoji-question', '❓'],
+        title: model.id.charAt(0).toUpperCase() + model.id.slice(1),
+        description: `Modelo ${model.id}`
+      };
+
+      return {
+        id: model.id,
+        name: metadata.title || model.id.charAt(0).toUpperCase() + model.id.slice(1),
+        description: metadata.description || `Modelo ${model.id}`,
+        provider: model.owned_by || 'ciacuidadores.com.br',
+        created: model.created,
+        metadata: {
+          icon: metadata.icon,
+          title: metadata.title,
+          description: metadata.description
+        }
+      };
+    });
 
     res.json({
       models,
@@ -181,7 +207,7 @@ app.use('/api/query', queryRouter);
 // Chat Streaming Proxy - relay n8n streaming to frontend
 // Authentication is handled by global middleware
 app.post('/api/chat/stream', async (req: any, res) => {
-  const { sessionId, chatInput } = req.body;
+  const { sessionId, chatInput, model } = req.body;
   const token = req.token; // Extracted by extractAuthToken middleware
 
   // Validação
@@ -201,7 +227,8 @@ app.post('/api/chat/stream', async (req: any, res) => {
       body: JSON.stringify({
         sessionId,
         action: 'sendMessage',  // OBRIGATÓRIO para n8n
-        chatInput
+        chatInput,
+        ...(model && { model })  // Inclui o model se foi fornecido
       })
     });
 
