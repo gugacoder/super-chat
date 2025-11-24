@@ -2,10 +2,13 @@
  * ChatInput - Input de mensagens com textarea expansível
  * Suporta Enter para enviar e Shift+Enter para quebra de linha
  * Botão toggle: "Enviar" vira "Parar" durante streaming
+ * Navegação no histórico com setas ↑/↓
  */
 
 import { useState, useRef, useEffect, KeyboardEvent } from 'react'
 import { Send, X } from 'lucide-react'
+import { useChat } from '@/hooks/useChat'
+import { useMessageHistory } from '@/hooks/useMessageHistory'
 
 interface ChatInputProps {
   onSend: (message: string) => void
@@ -18,10 +21,17 @@ export function ChatInput({ onSend, onCancel, isDisabled, compact = false }: Cha
   const [input, setInput] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
+  // Hook do contexto de chat para acessar mensagens
+  const { messages } = useChat()
+
+  // Hook de navegação no histórico
+  const { currentIndex, totalUserMessages, navigateHistory, resetHistory, isNavigating } = useMessageHistory(messages)
+
   const handleSend = () => {
     if (input.trim() && !isDisabled) {
       onSend(input)
       setInput('')
+      resetHistory() // Reset navegação no histórico após enviar
     }
   }
 
@@ -30,9 +40,61 @@ export function ChatInput({ onSend, onCancel, isDisabled, compact = false }: Cha
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    // Navegação com ArrowUp (mensagem anterior)
+    if (e.key === 'ArrowUp') {
+      // Verificar se o cursor está no início do texto (para suportar multiline)
+      const cursorAtStart = e.currentTarget.selectionStart === 0 && e.currentTarget.selectionEnd === 0
+
+      // Se cursor no início ou usando Ctrl/Cmd, navegar no histórico
+      if (cursorAtStart || e.ctrlKey || e.metaKey) {
+        e.preventDefault()
+        const historicalMessage = navigateHistory('up', input)
+        if (historicalMessage !== null) {
+          setInput(historicalMessage)
+          // Posicionar cursor no final do texto
+          setTimeout(() => {
+            if (textareaRef.current) {
+              const len = historicalMessage.length
+              textareaRef.current.setSelectionRange(len, len)
+            }
+          }, 0)
+        }
+      }
+    }
+
+    // Navegação com ArrowDown (próxima mensagem)
+    if (e.key === 'ArrowDown') {
+      // Verificar se o cursor está no final do texto
+      const cursorAtEnd = e.currentTarget.selectionStart === input.length && e.currentTarget.selectionEnd === input.length
+
+      // Se cursor no final ou usando Ctrl/Cmd, navegar no histórico
+      if (cursorAtEnd || e.ctrlKey || e.metaKey) {
+        e.preventDefault()
+        const nextMessage = navigateHistory('down', input)
+        if (nextMessage !== null) {
+          setInput(nextMessage)
+          // Posicionar cursor no final do texto
+          setTimeout(() => {
+            if (textareaRef.current) {
+              const len = nextMessage.length
+              textareaRef.current.setSelectionRange(len, len)
+            }
+          }, 0)
+        }
+      }
+    }
+
+    // Enviar mensagem com Enter
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       handleSend()
+    }
+
+    // Limpar navegação com ESC
+    if (e.key === 'Escape' && isNavigating) {
+      e.preventDefault()
+      setInput('')
+      resetHistory()
     }
   }
 
