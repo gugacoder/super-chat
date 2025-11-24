@@ -33,6 +33,7 @@ export interface ChatContextType {
   loadHistory: () => void
   unreadInsightsCount: number
   markInsightsAsRead: () => void
+  getUserMessages: () => Message[] // Retorna apenas mensagens do usuário
 }
 
 export interface ProactiveInsight {

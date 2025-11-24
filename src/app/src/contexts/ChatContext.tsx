@@ -246,6 +246,13 @@ export function ChatProvider({ children }: ChatProviderProps) {
     // Chat inicia vazio - usuário pode perguntar ou clicar em sugestões
   }
 
+  /**
+   * Retorna apenas as mensagens do usuário
+   */
+  const getUserMessages = (): Message[] => {
+    return messages.filter(msg => msg.role === 'user')
+  }
+
   const addMessage = (role: MessageRole, content: string | MessageContent) => {
     const newMessage: Message = {
       id: `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
@@ -367,7 +374,8 @@ export function ChatProvider({ children }: ChatProviderProps) {
       clearHistory,
       loadHistory,
       unreadInsightsCount,
-      markInsightsAsRead
+      markInsightsAsRead,
+      getUserMessages
     }}>
       {children}
     </ChatContext.Provider>
