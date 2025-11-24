@@ -46,7 +46,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
       setItems(data)
     } catch (error) {
       console.error('Erro ao carregar itens da fila:', error)
-      showToast('error', 'Erro ao carregar fila de aprovações')
+      // showToast('error', 'Erro ao carregar fila de aprovações')
     } finally {
       setLoading(false)
     }

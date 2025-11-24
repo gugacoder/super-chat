@@ -44,7 +44,7 @@ export function NotificationProvider({ children }: Props) {
       setNotifications(data)
     } catch (error) {
       console.error('Erro ao carregar notificações:', error)
-      showToast('error', 'Erro ao carregar notificações')
+      // showToast('error', 'Erro ao carregar notificações')
     } finally {
       setLoading(false)
     }

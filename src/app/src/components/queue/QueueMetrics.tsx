@@ -44,7 +44,7 @@ export function QueueMetrics({ metrics }: QueueMetricsProps) {
   ], [metrics])
 
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-6">
+    <div className="bg-white dark:bg-slate-800 rounded-lg p-6">
       <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-4">
         Métricas da Fila
       </h3>
@@ -73,7 +73,7 @@ export function QueueMetrics({ metrics }: QueueMetricsProps) {
       </div>
 
       {/* Taxa de aprovação */}
-      <div className="pt-4 border-t border-gray-200 dark:border-slate-700">
+      <div className="pt-4 dark:border-slate-700">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-gray-700 dark:text-slate-300">
             Taxa de Aprovação

@@ -52,7 +52,7 @@ export function FunnelChart() {
         </div>
       ))}
 
-      <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-2 border-blue-200 dark:border-blue-800">
+      <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-2 dark:border-blue-800">
         <p className="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-1">
           Taxa de Conversão Final: 3.7%
         </p>

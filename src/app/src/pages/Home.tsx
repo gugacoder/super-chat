@@ -5,11 +5,11 @@ export function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
       {/* Hero Section */}
-      <div className="container mx-auto px-4 py-20">
+      <div className="container mx-auto px-4 py-4">
         <div className="max-w-4xl mx-auto text-center">
           {/* Logo/Ícone */}
-          <div className="flex justify-center mb-8">
-            <div className="relative w-48 h-48">
+          <div className="flex justify-center mb-4">
+            <div className="relative w-52 h-52">
               {/* Logo light - visível apenas no tema claro */}
               <img
                 src="/logo-light.png"
@@ -72,7 +72,7 @@ export function Home() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Feature 1 */}
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-slate-700">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg dark:border-slate-700">
               <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 dark:from-blue-400 dark:to-blue-500 rounded-xl flex items-center justify-center mb-4">
                 <MessageSquare className="w-7 h-7 text-white" />
               </div>
@@ -85,7 +85,7 @@ export function Home() {
             </div>
 
             {/* Feature 2 */}
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-slate-700">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg dark:border-slate-700">
               <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-purple-600 dark:from-purple-400 dark:to-purple-500 rounded-xl flex items-center justify-center mb-4">
                 <Brain className="w-7 h-7 text-white" />
               </div>
@@ -98,7 +98,7 @@ export function Home() {
             </div>
 
             {/* Feature 3 */}
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-slate-700">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg dark:border-slate-700">
               <div className="w-14 h-14 bg-gradient-to-br from-green-500 to-green-600 dark:from-green-400 dark:to-green-500 rounded-xl flex items-center justify-center mb-4">
                 <Zap className="w-7 h-7 text-white" />
               </div>
@@ -129,7 +129,7 @@ export function Home() {
             ].map((question, idx) => (
               <div
                 key={idx}
-                className="bg-white dark:bg-slate-800 rounded-xl p-4 shadow-md border border-gray-100 dark:border-slate-700 hover:border-primary dark:hover:border-primary-light transition-colors"
+                className="bg-white dark:bg-slate-800 rounded-xl p-4 shadow-md hover:border-primary dark:hover:border-primary-light transition-colors"
               >
                 <div className="flex items-start gap-3">
                   <MessageSquare className="w-5 h-5 text-primary dark:text-primary-light flex-shrink-0 mt-0.5" />

@@ -31,8 +31,7 @@ export function SuggestedQuestions({ questions, onSelect, isDisabled = false }: 
             key={index}
             onClick={() => !isDisabled && onSelect(question)}
             disabled={isDisabled}
-            className="w-full text-left p-3 rounded-lg border border-gray-200 dark:border-slate-700
-                       hover:border-primary dark:hover:border-primary-light
+            className="w-full text-left p-3 rounded-lg                        hover:border-primary dark:hover:border-primary-light
                        hover:bg-primary/5 dark:hover:bg-primary-light/5
                        transition-all group
                        disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-gray-200 dark:disabled:hover:border-slate-700"
@@ -47,7 +46,7 @@ export function SuggestedQuestions({ questions, onSelect, isDisabled = false }: 
         ))}
       </div>
 
-      <div className="mt-6 p-4 bg-gradient-to-br from-primary/10 to-primary/5 dark:from-primary-light/10 dark:to-primary-light/5 rounded-lg border border-primary/20 dark:border-primary-light/20">
+      <div className="mt-6 p-4 bg-gradient-to-br from-primary/10 to-primary/5 dark:from-primary-light/10 dark:to-primary-light/5 rounded-lg border-primary/20 dark:border-primary-light/20">
         <p className="text-xs text-gray-600 dark:text-slate-400">
           💡 <strong>Dica:</strong> Você também pode digitar suas próprias perguntas sobre candidatos, relatórios, guardiões e métricas operacionais.
         </p>

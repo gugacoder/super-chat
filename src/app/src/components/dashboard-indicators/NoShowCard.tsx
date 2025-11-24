@@ -25,7 +25,7 @@ export function NoShowCard() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 rounded-xl p-8 border-2 border-yellow-300 dark:border-yellow-800">
+      <div className="bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 rounded-xl p-8 border-2 dark:border-yellow-800">
         <div className="flex items-center gap-3 mb-6">
           <AlertCircle className="w-8 h-8 text-yellow-600 dark:text-yellow-400" />
           <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100">TAXA DE NO-SHOW</h3>
@@ -37,11 +37,11 @@ export function NoShowCard() {
         </div>
 
         <div className="space-y-3 mb-6">
-          <div className="flex justify-between items-center py-2 border-b border-gray-300 dark:border-slate-700">
+          <div className="flex justify-between items-center py-2 dark:border-slate-700">
             <span className="text-gray-700 dark:text-slate-300">Entrevistas agendadas:</span>
             <span className="font-bold text-gray-900 dark:text-slate-100">{data.total}</span>
           </div>
-          <div className="flex justify-between items-center py-2 border-b border-gray-300 dark:border-slate-700">
+          <div className="flex justify-between items-center py-2 dark:border-slate-700">
             <span className="text-gray-700 dark:text-slate-300">Faltas:</span>
             <span className="font-bold text-red-600 dark:text-red-400">{data.noShows}</span>
           </div>
@@ -65,7 +65,7 @@ export function NoShowCard() {
         </div>
       </div>
 
-      <div className="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border-2 border-gray-200 dark:border-slate-700">
+      <div className="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border-2 dark:border-slate-700">
         <p className="text-sm text-gray-700 dark:text-slate-300">
           Medidor claro da taxa de faltas. Permite medir impacto de ações como lembretes automáticos.
           Se implementar lembretes e a taxa cair de 28% para 15%, é possível confirmar que funcionou.

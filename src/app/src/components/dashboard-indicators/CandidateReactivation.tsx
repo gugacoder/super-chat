@@ -25,7 +25,7 @@ export function CandidateReactivation() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 rounded-xl p-8 border-2 border-indigo-300 dark:border-indigo-800">
+      <div className="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 rounded-xl p-8 border-2 dark:border-indigo-800">
         <div className="flex items-center gap-3 mb-6">
           <Users className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
           <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100">CANDIDATOS PARA REATIVAR</h3>
@@ -41,7 +41,7 @@ export function CandidateReactivation() {
           {candidates.map((candidate, index) => (
             <div
               key={index}
-              className="bg-white dark:bg-slate-800 rounded-xl p-6 border-2 border-gray-200 dark:border-slate-700 hover:shadow-lg transition-shadow"
+              className="bg-white dark:bg-slate-800 rounded-xl p-6 border-2 hover:shadow-lg transition-shadow"
             >
               <div className="flex items-start justify-between mb-3">
                 <h4 className="text-lg font-bold text-gray-900 dark:text-slate-100">{candidate.name}</h4>
@@ -70,7 +70,7 @@ export function CandidateReactivation() {
             </div>
           ))}
 
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border-2 border-dashed border-gray-300 dark:border-slate-700 text-center">
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border-2 border-dashed text-center">
             <p className="text-gray-600 dark:text-slate-400">... mais 13 candidatos</p>
           </div>
         </div>
@@ -87,7 +87,7 @@ export function CandidateReactivation() {
         </div>
       </div>
 
-      <div className="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border-2 border-gray-200 dark:border-slate-700">
+      <div className="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border-2 dark:border-slate-700">
         <p className="text-sm text-gray-700 dark:text-slate-300">
           Mostra candidatos que já passaram pela triagem e entrevista mas não foram contratados ainda.
           Cada candidato aparece com data de aprovação, qualificação e contato direto.

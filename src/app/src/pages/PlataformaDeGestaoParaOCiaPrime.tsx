@@ -41,13 +41,13 @@ export function PlataformaDeGestaoParaOCiaPrime() {
               Visualização de métricas e KPIs, gráficos, filtros, exportação, atualização em tempo real.
             </p>
 
-            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800 mb-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 mb-4">
               <p className="font-semibold text-blue-900 dark:text-blue-300 mb-2">Usado por:</p>
               <p className="text-sm text-blue-700 dark:text-blue-400">Todas as soluções para suas métricas específicas</p>
             </div>
 
             {/* Dashboard Geral Mockup */}
-            <div className="bg-white dark:bg-slate-950 rounded-lg p-6 border-2 border-blue-300 dark:border-blue-700">
+            <div className="bg-white dark:bg-slate-950 rounded-lg p-6 border-2 dark:border-blue-700">
               <h4 className="text-lg font-bold text-blue-900 dark:text-blue-300 mb-4">📊 DASHBOARD GERAL - 13 DE OUTUBRO DE 2025</h4>
 
               <div className="space-y-4 text-gray-700 dark:text-slate-300">
@@ -100,7 +100,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
             {/* Exemplos de Notificações */}
             <div className="space-y-3">
               {/* Crítica */}
-              <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 border-2 border-red-300 dark:border-red-700">
+              <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 border-2 dark:border-red-700">
                 <p className="font-bold text-red-900 dark:text-red-300 mb-2">🔴 CRÍTICA (ação imediata):</p>
                 <ul className="text-sm text-red-800 dark:text-red-400 space-y-1 ml-4">
                   <li>• Candidato score alto aguardando aprovação há 2h</li>
@@ -110,11 +110,11 @@ export function PlataformaDeGestaoParaOCiaPrime() {
               </div>
 
               {/* Média */}
-              <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-4 border border-yellow-300 dark:border-yellow-700">
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-4 dark:border-yellow-700">
                 <p className="font-bold text-yellow-900 dark:text-yellow-300 mb-2">🟡 MÉDIA (ação em até 30min):</p>
                 <div className="text-sm text-yellow-800 dark:text-yellow-400 space-y-2">
                   <p className="font-semibold">Exemplo via WhatsApp:</p>
-                  <div className="bg-white dark:bg-slate-900 rounded p-3 border border-yellow-200 dark:border-yellow-800">
+                  <div className="bg-white dark:bg-slate-900 rounded p-3 dark:border-yellow-800">
                     <p className="font-bold mb-1">⚠️ ALERTA MÉDIO - Relatório</p>
                     <p>Relatório de Dona Maria Silva precisa de atenção urgente.</p>
                     <p className="mt-2 text-xs">Motivo: Omitiu administração de medicação</p>
@@ -126,7 +126,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
               </div>
 
               {/* Baixa */}
-              <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-300 dark:border-green-700">
+              <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 dark:border-green-700">
                 <p className="font-bold text-green-900 dark:text-green-300 mb-2">🟢 BAIXA (informativa):</p>
                 <ul className="text-sm text-green-800 dark:text-green-400 space-y-1 ml-4">
                   <li>• Novo candidato cadastrado</li>
@@ -155,26 +155,26 @@ export function PlataformaDeGestaoParaOCiaPrime() {
             {/* Exemplos de Conversas */}
             <div className="space-y-4">
               {/* Pergunta Simples */}
-              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-800">
+              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 dark:border-purple-800">
                 <p className="font-semibold text-purple-900 dark:text-purple-300 mb-3">Pergunta simples:</p>
                 <div className="space-y-2 text-sm">
-                  <div className="bg-white dark:bg-slate-900 rounded p-3 border-l-4 border-blue-500">
-                    <p className="text-blue-700 dark:text-blue-400">👤 "Quantos candidatos se inscreveram esta semana?"</p>
+                  <div className="bg-white dark:bg-slate-900 rounded p-3 border-blue-500">
+                    <p className="text-blue-700 dark:text-blue-400">👤"Quantos candidatos se inscreveram esta semana?"</p>
                   </div>
-                  <div className="bg-white dark:bg-slate-900 rounded p-3 border-l-4 border-purple-500">
-                    <p className="text-purple-700 dark:text-purple-400">🤖 "Foram 142 candidatos de segunda a hoje (sexta). Isso representa um aumento de 23% em relação à semana passada (115 candidatos)."</p>
+                  <div className="bg-white dark:bg-slate-900 rounded p-3 border-purple-500">
+                    <p className="text-purple-700 dark:text-purple-400">🤖"Foram 142 candidatos de segunda a hoje (sexta). Isso representa um aumento de 23% em relação à semana passada (115 candidatos)."</p>
                   </div>
                 </div>
               </div>
 
               {/* Pergunta Complexa */}
-              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-800">
+              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 dark:border-purple-800">
                 <p className="font-semibold text-purple-900 dark:text-purple-300 mb-3">Pergunta complexa:</p>
                 <div className="space-y-2 text-sm">
-                  <div className="bg-white dark:bg-slate-900 rounded p-3 border-l-4 border-blue-500">
-                    <p className="text-blue-700 dark:text-blue-400">👤 "Qual guardião tem melhor taxa de satisfação das famílias nos últimos 3 meses?"</p>
+                  <div className="bg-white dark:bg-slate-900 rounded p-3 border-blue-500">
+                    <p className="text-blue-700 dark:text-blue-400">👤"Qual guardião tem melhor taxa de satisfação das famílias nos últimos 3 meses?"</p>
                   </div>
-                  <div className="bg-white dark:bg-slate-900 rounded p-3 border-l-4 border-purple-500">
+                  <div className="bg-white dark:bg-slate-900 rounded p-3 border-purple-500">
                     <div className="text-purple-700 dark:text-purple-400 space-y-2">
                       <p>🤖 "Analisando os relatórios dos últimos 3 meses:</p>
                       <div className="ml-4">
@@ -194,11 +194,11 @@ export function PlataformaDeGestaoParaOCiaPrime() {
               </div>
 
               {/* Insight Proativo */}
-              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-800">
+              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 dark:border-purple-800">
                 <p className="font-semibold text-purple-900 dark:text-purple-300 mb-3">Insights proativos (notificação matinal):</p>
-                <div className="bg-white dark:bg-slate-900 rounded p-3 border-l-4 border-purple-500">
+                <div className="bg-white dark:bg-slate-900 rounded p-3 border-purple-500">
                   <div className="text-purple-700 dark:text-purple-400 text-sm space-y-2">
-                    <p className="font-bold">🤖 "Bom dia! Alguns insights de hoje:</p>
+                    <p className="font-bold">🤖"Bom dia! Alguns insights de hoje:</p>
                     <div className="ml-4 space-y-1">
                       <p>📈 Recrutamento está 30% acima da média mensal</p>
                       <p>⚠️ Taxa de no-show subiu de 25% para 32% esta semana</p>
@@ -227,13 +227,13 @@ export function PlataformaDeGestaoParaOCiaPrime() {
             </p>
 
             {/* Fila de Aprovações Mockup */}
-            <div className="bg-white dark:bg-slate-950 rounded-lg p-6 border-2 border-green-300 dark:border-green-700">
+            <div className="bg-white dark:bg-slate-950 rounded-lg p-6 border-2 dark:border-green-700">
               <h4 className="text-lg font-bold text-green-900 dark:text-green-300 mb-2">✅ FILA DE APROVAÇÕES</h4>
               <p className="text-sm text-gray-600 dark:text-slate-400 mb-4">⚠️ 3 ITENS AGUARDANDO REVISÃO</p>
 
               <div className="space-y-4">
                 {/* Item 1: Urgente */}
-                <div className="border-2 border-red-300 dark:border-red-700 rounded-lg p-4 bg-red-50 dark:bg-red-900/20">
+                <div className="border-2 rounded-lg p-4 bg-red-50 dark:bg-red-900/20">
                   <div className="flex items-center justify-between mb-3">
                     <h5 className="font-bold text-red-900 dark:text-red-300">🔴 URGENTE - 15 min restantes</h5>
                   </div>
@@ -253,7 +253,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
                 </div>
 
                 {/* Item 2: Médio */}
-                <div className="border-2 border-yellow-300 dark:border-yellow-700 rounded-lg p-4 bg-yellow-50 dark:bg-yellow-900/20">
+                <div className="border-2 rounded-lg p-4 bg-yellow-50 dark:bg-yellow-900/20">
                   <div className="flex items-center justify-between mb-3">
                     <h5 className="font-bold text-yellow-900 dark:text-yellow-300">🟡 MÉDIO - 2h restantes</h5>
                   </div>
@@ -271,7 +271,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
                 </div>
 
                 {/* Item 3: Baixo */}
-                <div className="border border-gray-300 dark:border-slate-600 rounded-lg p-4 bg-gray-50 dark:bg-slate-800/50">
+                <div className="border rounded-lg p-4 bg-gray-50 dark:bg-slate-800/50">
                   <div className="flex items-center justify-between mb-3">
                     <h5 className="font-bold text-gray-900 dark:text-slate-300">🟢 BAIXO - 24h restantes</h5>
                   </div>
@@ -308,32 +308,32 @@ export function PlataformaDeGestaoParaOCiaPrime() {
             </thead>
             <tbody className="bg-white dark:bg-slate-800">
               <tr className="hover:bg-gray-50 dark:hover:bg-slate-700">
-                <td className="border border-gray-200 dark:border-slate-700 p-4 font-semibold text-gray-900 dark:text-slate-100">Recrutamento</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">Funil, no-show</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">Candidato não confirmou</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">"Taxa no-show?"</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">Score &lt;80%</td>
+                <td className="border p-4 font-semibold text-gray-900 dark:text-slate-100">Recrutamento</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">Funil, no-show</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">Candidato não confirmou</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">"Taxa no-show?"</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">Score &lt;80%</td>
               </tr>
               <tr className="hover:bg-gray-50 dark:hover:bg-slate-700">
-                <td className="border border-gray-200 dark:border-slate-700 p-4 font-semibold text-gray-900 dark:text-slate-100">Relatórios</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">Enviados/aprovados</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">Precisa revisão</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">"Guardiões melhor NPS?"</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">Reprovado 2x</td>
+                <td className="border p-4 font-semibold text-gray-900 dark:text-slate-100">Relatórios</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">Enviados/aprovados</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">Precisa revisão</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">"Guardiões melhor NPS?"</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">Reprovado 2x</td>
               </tr>
               <tr className="hover:bg-gray-50 dark:hover:bg-slate-700">
-                <td className="border border-gray-200 dark:border-slate-700 p-4 font-semibold text-gray-900 dark:text-slate-100">Expectativas</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">Adesão ao ponto</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">Guardião em risco</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">"Por que Ana falha?"</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">Exceções</td>
+                <td className="border p-4 font-semibold text-gray-900 dark:text-slate-100">Expectativas</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">Adesão ao ponto</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">Guardião em risco</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">"Por que Ana falha?"</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">Exceções</td>
               </tr>
               <tr className="hover:bg-gray-50 dark:hover:bg-slate-700">
-                <td className="border border-gray-200 dark:border-slate-700 p-4 font-semibold text-gray-900 dark:text-slate-100">Matching</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">Análises solicitadas</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">Match pronto</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">"Por que 94%?"</td>
-                <td className="border border-gray-200 dark:border-slate-700 p-4 text-center text-sm text-gray-700 dark:text-slate-300">-</td>
+                <td className="border p-4 font-semibold text-gray-900 dark:text-slate-100">Matching</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">Análises solicitadas</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">Match pronto</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">"Por que 94%?"</td>
+                <td className="border p-4 text-center text-sm text-gray-700 dark:text-slate-300">-</td>
               </tr>
             </tbody>
           </table>
@@ -352,7 +352,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
 
             <div className="space-y-6">
               {/* Manhã */}
-              <div className="border-l-4 border-blue-500 pl-4">
+              <div className="border-l-4 pl-4">
                 <h4 className="font-bold text-lg text-gray-900 dark:text-slate-100 mb-3">Manhã (08h):</h4>
                 <ol className="space-y-2 text-gray-700 dark:text-slate-300 text-sm">
                   <li>1. Abre Dashboard → Vê resumo do dia</li>
@@ -363,7 +363,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
               </div>
 
               {/* Tarde */}
-              <div className="border-l-4 border-orange-500 pl-4">
+              <div className="border-l-4 pl-4">
                 <h4 className="font-bold text-lg text-gray-900 dark:text-slate-100 mb-3">Tarde (14h):</h4>
                 <ol className="space-y-2 text-gray-700 dark:text-slate-300 text-sm">
                   <li>1. Recebe Notificação WhatsApp: "Relatório de Dona Maria precisa de revisão"</li>
@@ -374,7 +374,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
               </div>
 
               {/* Noite */}
-              <div className="border-l-4 border-purple-500 pl-4">
+              <div className="border-l-4 pl-4">
                 <h4 className="font-bold text-lg text-gray-900 dark:text-slate-100 mb-3">Noite (19h):</h4>
                 <ol className="space-y-2 text-gray-700 dark:text-slate-300 text-sm">
                   <li>1. Insight proativo chega: "Taxa de satisfação com relatórios bateu recorde"</li>
@@ -389,7 +389,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border-2 border-primary/20 dark:border-primary-light/30">
             <h3 className="text-2xl font-bold text-primary dark:text-primary-light mb-6">Supervisora de Campo</h3>
 
-            <div className="border-l-4 border-green-500 pl-4">
+            <div className="border-l-4 pl-4">
               <h4 className="font-bold text-lg text-gray-900 dark:text-slate-100 mb-3">Durante o dia:</h4>
               <ol className="space-y-2 text-gray-700 dark:text-slate-300 text-sm">
                 <li>1. Usa Dashboard mobile → Monitora guardiões em campo</li>
@@ -405,7 +405,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border-2 border-primary/20 dark:border-primary-light/30">
             <h3 className="text-2xl font-bold text-primary dark:text-primary-light mb-6">Analista Financeiro</h3>
 
-            <div className="border-l-4 border-indigo-500 pl-4">
+            <div className="border-l-4 pl-4">
               <h4 className="font-bold text-lg text-gray-900 dark:text-slate-100 mb-3">Final do mês:</h4>
               <ol className="space-y-2 text-gray-700 dark:text-slate-300 text-sm">
                 <li>1. Abre Dashboard Financeiro → KPIs de faturamento</li>
@@ -475,7 +475,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
               </div>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-gray-200 dark:border-slate-700">
+            <div className="mt-8 pt-6 dark:border-slate-700">
               <p className="text-center text-sm text-gray-600 dark:text-slate-400">
                 💡 <span className="font-semibold">Dica:</span> Supervisores de campo podem usar a versão mobile para monitorar operações em tempo real de qualquer lugar
               </p>
@@ -567,7 +567,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
               </div>
             </div>
 
-            <div className="mt-8 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+            <div className="mt-8 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg dark:border-blue-800">
               <p className="text-sm text-gray-700 dark:text-slate-300 text-center">
                 <span className="font-bold">Fluxo:</span> Fontes de dados → 4 módulos da plataforma unificada → 7+ soluções integradas
               </p>
@@ -583,7 +583,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
       >
         <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {/* Para a Equipe */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-lg border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-lg dark:border-slate-700">
             <h3 className="text-2xl font-bold text-primary dark:text-primary-light mb-4">Para a Equipe</h3>
             <ul className="space-y-3 text-gray-700 dark:text-slate-300">
               <li className="flex items-start gap-2">
@@ -602,7 +602,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
           </div>
 
           {/* Para a Gestão */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-lg border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-lg dark:border-slate-700">
             <h3 className="text-2xl font-bold text-primary dark:text-primary-light mb-4">Para a Gestão</h3>
             <ul className="space-y-3 text-gray-700 dark:text-slate-300">
               <li className="flex items-start gap-2">
@@ -621,7 +621,7 @@ export function PlataformaDeGestaoParaOCiaPrime() {
           </div>
 
           {/* Para Tecnologia */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-lg border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-lg dark:border-slate-700">
             <h3 className="text-2xl font-bold text-primary dark:text-primary-light mb-4">Para Tecnologia</h3>
             <ul className="space-y-3 text-gray-700 dark:text-slate-300">
               <li className="flex items-start gap-2">

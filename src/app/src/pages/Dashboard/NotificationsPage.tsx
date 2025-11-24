@@ -95,7 +95,7 @@ export function NotificationsPage() {
         />
 
         {/* Lista de notificações */}
-        <div className="bg-white dark:bg-slate-800 rounded-lg p-4 md:p-6 border border-gray-200 dark:border-slate-700">
+        <div className="bg-white dark:bg-slate-800 rounded-lg p-4 md:p-6 dark:border-slate-700">
           <NotificationList
             notifications={filteredNotifications}
             emptyMessage={

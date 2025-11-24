@@ -63,15 +63,14 @@ export function ThinkingWidget({ text, isActive = true }: ThinkingWidgetProps) {
           onClick={handleToggle}
           className="inline-flex items-center gap-1.5 px-2.5 py-1
                      bg-purple-100 dark:bg-purple-900/30
-                     border border-purple-300 dark:border-purple-700
-                     rounded-full
+                      rounded-full
                      hover:bg-purple-200 dark:hover:bg-purple-900/50
                      transition-all duration-200
                      text-purple-700 dark:text-purple-300
                      shadow-sm hover:shadow-md"
         >
-          <Brain className="w-3.5 h-3.5" />
-          <span className="text-xs font-medium">Pensamento</span>
+          <Brain className={`w-3.5 h-3.5 ${isActive ? 'animate-pulse' : ''}`} />
+          <span className={`text-xs font-medium ${isActive ? 'animate-pulse' : ''}`}>Pensamento</span>
         </button>
       </div>
     )
@@ -82,7 +81,7 @@ export function ThinkingWidget({ text, isActive = true }: ThinkingWidgetProps) {
     <div className="mb-3 animate-in fade-in slide-in-from-top-2 duration-300">
       <button
         onClick={handleToggle}
-        className="w-full flex items-start gap-2 px-2 py-1.5
+        className="w-full flex items-center gap-2 px-2 py-1.5
                    rounded-lg
                    hover:bg-purple-50/50 dark:hover:bg-purple-950/20
                    transition-colors duration-200
@@ -90,7 +89,7 @@ export function ThinkingWidget({ text, isActive = true }: ThinkingWidgetProps) {
         title="Colapsar pensamento"
       >
         {/* Ícone animado */}
-        <div className="flex-shrink-0 mt-0.5">
+        <div className="flex-shrink-0">
           <Brain
             className={`w-4 h-4 text-purple-600 dark:text-purple-400 ${
               isActive ? 'animate-pulse' : ''
@@ -103,7 +102,7 @@ export function ThinkingWidget({ text, isActive = true }: ThinkingWidgetProps) {
           <p
             className={`text-xs text-purple-700 dark:text-purple-300 transition-opacity duration-150 ${
               isTransitioning ? 'opacity-50' : 'opacity-100'
-            }`}
+            } ${isActive ? 'animate-pulse' : ''}`}
           >
             {displayText || 'Pensando...'}
           </p>
@@ -113,15 +112,6 @@ export function ThinkingWidget({ text, isActive = true }: ThinkingWidgetProps) {
         <div className="flex-shrink-0">
           <ChevronUp className="w-4 h-4 text-purple-600 dark:text-purple-400" />
         </div>
-
-        {/* Indicador de "typing" animado (apenas quando ativo) */}
-        {isActive && (
-          <div className="flex items-center gap-1 flex-shrink-0">
-            <span className="w-1.5 h-1.5 bg-purple-400 dark:bg-purple-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-            <span className="w-1.5 h-1.5 bg-purple-400 dark:bg-purple-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-            <span className="w-1.5 h-1.5 bg-purple-400 dark:bg-purple-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-          </div>
-        )}
       </button>
     </div>
   )

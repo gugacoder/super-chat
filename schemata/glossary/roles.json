@@ -1,0 +1,69 @@
+{
+  "roles": [
+    {
+      "id": 1,
+      "name": "ADMINISTRADOR",
+      "label": "Administrador"
+    },
+    {
+      "id": 2,
+      "name": "ADMINISTRADOR_DA_FRANQUIA",
+      "label": "Administrador da Franquia"
+    },
+    {
+      "id": 3,
+      "name": "GUARDIAO",
+      "label": "Guardião"
+    },
+    {
+      "id": 4,
+      "name": "ASSISTIDO",
+      "label": "Assistido"
+    },
+    {
+      "id": 5,
+      "name": "FAMILIAR",
+      "label": "Familiar"
+    },
+    {
+      "id": 6,
+      "name": "FINANCEIRO",
+      "label": "Financeiro"
+    },
+    {
+      "id": 7,
+      "name": "RECURSOS_HUMANOS",
+      "label": "Recursos Humanos"
+    },
+    {
+      "id": 8,
+      "name": "DONO_DA_FRANQUIA",
+      "label": "Dono de Franquia"
+    },
+    {
+      "id": 9,
+      "name": "MARKETING",
+      "label": "Marketing"
+    },
+    {
+      "id": 10,
+      "name": "SUPERVISOR",
+      "label": "Supervisor"
+    },
+    {
+      "id": 11,
+      "name": "ADMINISTRADOR_DE_CURSO",
+      "label": "Administrador de Curso"
+    },
+    {
+      "id": 12,
+      "name": "ASSISTENTE_ADMINISTRATIVO",
+      "label": "Assistente Administrativo"
+    },
+    {
+      "id": 13,
+      "name": "FINANCEIRO_MATRIZ",
+      "label": "Financeiro Matriz"
+    }
+  ]
+}

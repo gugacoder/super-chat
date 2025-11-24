@@ -11,6 +11,9 @@ import { MessageContent, StreamChunk } from '@/types/streaming'
 import * as chatService from '@/services/chatService'
 import * as n8nChatService from '@/services/n8nChatService'
 import { useToast } from '@/components/admin/Toast'
+import { normalizeMessageContent, normalizeStreamChunk, normalizeArtifactMetadata } from '@/utils/normalizeData'
+import { isValidStreamChunk } from '@/utils/typeGuards'
+import { logWarning } from '@/utils/errorLogger'
 
 export const ChatContext = createContext<ChatContextType | undefined>(undefined)
 
@@ -42,20 +45,61 @@ function migrateStringToMessageContent(content: string): MessageContent {
  * Isso permite que o backend controle a estrutura de blocos explicitamente
  */
 function processStreamChunk(currentContent: MessageContent, chunk: StreamChunk): MessageContent {
-  const newContent = { ...currentContent }
+  // Validar e normalizar chunk antes de processar
+  if (!isValidStreamChunk(chunk)) {
+    logWarning('StreamChunk inválido recebido, normalizando', {
+      context: 'processStreamChunk',
+      additionalData: { chunk }
+    })
+    chunk = normalizeStreamChunk(chunk)
+  }
+
+  // Garantir que currentContent seja válido
+  const safeContent = currentContent.blocks ? currentContent : createEmptyMessageContent()
+  const newContent = { ...safeContent }
 
   if (chunk.type === 'thinking') {
-    // Substitui thinking anterior
     newContent.thinking = chunk.text
   } else {
-    // Sempre criar novo bloco (sem concatenação)
-    // Blocos são renderizados separadamente mas visualmente contínuos
+    let metadata = chunk.metadata
+
+    if (chunk.type === 'artifact') {
+      if (!metadata) {
+        const titleMatch = chunk.text.match(/^#\s+(.+?)(?:\n|$)/)
+        const title = titleMatch ? titleMatch[1].trim() : 'Artifact sem título'
+
+        metadata = {
+          id: `artifact-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+          title,
+          filename: `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`,
+          mimetype: 'text/plain',
+          createdAt: new Date().toISOString()
+        }
+      } else {
+        // Normalizar metadata existente para garantir campos obrigatórios
+        metadata = normalizeArtifactMetadata(metadata)
+
+        if (!metadata.id) {
+          const generatedId = `artifact-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+          console.log('🔧 Gerando ID para artifact:', { title: metadata.title, id: generatedId })
+          metadata = {
+            ...metadata,
+            id: generatedId
+          }
+        } else {
+          console.log('✅ Artifact já tem ID:', { title: metadata.title, id: metadata.id })
+        }
+      }
+    }
+
     newContent.blocks = [
       ...newContent.blocks,
       {
         type: chunk.type,
-        text: chunk.text,
-        ...(chunk.severity && { severity: chunk.severity })
+        text: chunk.text || '', // Garantir que text nunca seja undefined
+        ...(chunk.severity && { severity: chunk.severity }),
+        ...(chunk.href && { href: chunk.href }),
+        ...(metadata && { metadata })
       }
     ]
   }

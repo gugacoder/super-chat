@@ -69,7 +69,7 @@ export function DelegateModal({ isOpen, onClose, onDelegate }: DelegateModalProp
             Delegar para *
           </label>
           <select
-            className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100"
+            className="w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100"
             value={selectedUser}
             onChange={(e) => setSelectedUser(e.target.value)}
           >
@@ -88,7 +88,7 @@ export function DelegateModal({ isOpen, onClose, onDelegate }: DelegateModalProp
             Comentário *
           </label>
           <textarea
-            className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100"
+            className="w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100"
             rows={4}
             value={comment}
             onChange={(e) => setComment(e.target.value)}

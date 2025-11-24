@@ -119,7 +119,7 @@ export function NextStepWidget() {
       {/* Widget - Estado 2: Próxima etapa (normal) */}
       {isVisible && !isWelcomeState && (
         <div className="fixed bottom-4 left-4 z-40 max-w-sm animate-in slide-in-from-bottom-5 duration-500">
-          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-gray-200 dark:border-slate-700 p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl p-4">
             <div className="flex items-start justify-between mb-2">
               <h3 className="font-semibold text-gray-900 dark:text-slate-100 text-sm">
                 📍 Próxima Etapa Recomendada

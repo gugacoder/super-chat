@@ -146,8 +146,7 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
         className={`
           fixed left-0 top-0 bottom-0 z-50
           bg-white dark:bg-slate-900
-          border-r border-gray-200 dark:border-slate-700
-          transition-all duration-200 ease-in-out
+           transition-all duration-200 ease-in-out
           flex flex-col
 
           /* Desktop: always visible, collapsible width */
@@ -160,7 +159,7 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
         `}
       >
         {/* Header - Brand + Toggle */}
-        <div className="p-4 border-b border-gray-200 dark:border-slate-700">
+        <div className="p-4 dark:border-slate-700">
           <div className="flex items-center gap-3">
             {/* Brand Icon - Toggle Button */}
             <button
@@ -272,7 +271,7 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
         </nav>
 
         {/* Footer - Badges + User Menu */}
-        <div className="border-t border-gray-200 dark:border-slate-700 p-3">
+        <div className="border-t p-3">
           {/* Badges Row */}
           {!isCollapsed && (
             <div className="flex items-center gap-2 mb-3 px-1">
@@ -340,13 +339,12 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
                   absolute bottom-full mb-2
                   ${isCollapsed ? 'left-full ml-2' : 'left-0'}
                   w-72 bg-white dark:bg-slate-800
-                  rounded-xl shadow-2xl border border-gray-200 dark:border-slate-700
-                  py-2 z-50
+                  rounded-xl shadow-2xl                   py-2 z-50
                   animate-in slide-in-from-bottom-2 duration-200
                 `}
               >
                 {/* User Info Header */}
-                <div className="px-4 py-3 flex flex-col gap-0.5 border-b border-gray-200 dark:border-slate-700 mb-2">
+                <div className="px-4 py-3 flex flex-col gap-0.5 mb-2">
                   <span className="text-sm font-semibold text-gray-900 dark:text-slate-100">
                     {displayName}
                   </span>
@@ -391,7 +389,7 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
                 </div>
 
                 {/* Logout */}
-                <div className="border-t border-gray-200 dark:border-slate-700 pt-2 mt-2">
+                <div className="border-t pt-2 mt-2">
                   <button
                     onClick={handleLogout}
                     className="w-full px-4 py-3 flex items-center gap-3 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors text-red-600 dark:text-red-400"

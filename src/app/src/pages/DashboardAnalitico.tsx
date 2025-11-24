@@ -155,7 +155,7 @@ export function DashboardAnalitico() {
         background="white"
       >
         <div className="max-w-4xl mx-auto space-y-6">
-          <div className="bg-gradient-to-r from-red-50 to-green-50 dark:from-red-900/20 dark:to-green-900/20 rounded-xl p-6 border-2 border-gray-200 dark:border-slate-700">
+          <div className="bg-gradient-to-r from-red-50 to-green-50 dark:from-red-900/20 dark:to-green-900/20 rounded-xl p-6 border-2 dark:border-slate-700">
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <p className="text-sm font-semibold text-red-700 dark:text-red-400 mb-2">ANTES:</p>
@@ -168,7 +168,7 @@ export function DashboardAnalitico() {
             </div>
           </div>
 
-          <div className="bg-gradient-to-r from-red-50 to-green-50 dark:from-red-900/20 dark:to-green-900/20 rounded-xl p-6 border-2 border-gray-200 dark:border-slate-700">
+          <div className="bg-gradient-to-r from-red-50 to-green-50 dark:from-red-900/20 dark:to-green-900/20 rounded-xl p-6 border-2 dark:border-slate-700">
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <p className="text-sm font-semibold text-red-700 dark:text-red-400 mb-2">ANTES:</p>
@@ -181,7 +181,7 @@ export function DashboardAnalitico() {
             </div>
           </div>
 
-          <div className="bg-gradient-to-r from-red-50 to-green-50 dark:from-red-900/20 dark:to-green-900/20 rounded-xl p-6 border-2 border-gray-200 dark:border-slate-700">
+          <div className="bg-gradient-to-r from-red-50 to-green-50 dark:from-red-900/20 dark:to-green-900/20 rounded-xl p-6 border-2 dark:border-slate-700">
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <p className="text-sm font-semibold text-red-700 dark:text-red-400 mb-2">ANTES:</p>
@@ -221,7 +221,7 @@ export function DashboardAnalitico() {
         background="white"
       >
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-8 border-2 border-blue-200 dark:border-blue-800">
+          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-8 border-2 dark:border-blue-800">
             <div className="flex items-start gap-4 mb-6">
               <div className="bg-primary rounded-lg p-3">
                 <RefreshCw className="w-8 h-8 text-white" />
@@ -256,7 +256,7 @@ export function DashboardAnalitico() {
               </div>
             </div>
 
-            <div className="mt-6 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border-2 border-green-200 dark:border-green-800">
+            <div className="mt-6 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border-2 dark:border-green-800">
               <p className="text-center text-green-900 dark:text-green-300 font-semibold">
                 A equipe apenas abre o navegador e vê os números atualizados. Nenhuma ação manual necessária.
               </p>
@@ -271,7 +271,7 @@ export function DashboardAnalitico() {
         background="gray"
       >
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl p-8 border-2 border-purple-200 dark:border-purple-800">
+          <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl p-8 border-2 dark:border-purple-800">
             <div className="flex items-start gap-4 mb-6">
               <div className="bg-primary rounded-lg p-3">
                 <Lock className="w-8 h-8 text-white" />

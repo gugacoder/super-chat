@@ -43,7 +43,7 @@ export function DashboardFilters({
         <select
           value={selectedDashboard}
           onChange={(e) => onDashboardChange(e.target.value as DashboardFilter)}
-          className="w-full px-4 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 border border-gray-300 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+          className="w-full px-4 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
         >
           {dashboards.map((dashboard) => (
             <option key={dashboard.value} value={dashboard.value}>
@@ -67,7 +67,7 @@ export function DashboardFilters({
               className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 selectedPeriod === period.value
                   ? 'bg-primary text-white'
-                  : 'bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 border border-gray-300 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
+                  : 'bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700'
               }`}
             >
               {period.label}

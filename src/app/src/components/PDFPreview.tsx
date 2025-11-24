@@ -8,9 +8,9 @@ interface PDFPreviewProps {
 
 export function PDFPreview({ title, children }: PDFPreviewProps) {
   return (
-    <div className="bg-white rounded-lg shadow-2xl border border-gray-300 overflow-hidden max-w-4xl mx-auto">
+    <div className="bg-white rounded-lg shadow-2xl overflow-hidden max-w-4xl mx-auto">
       {/* PDF Header - simula barra de ferramentas de PDF */}
-      <div className="bg-gray-100 border-b border-gray-300 px-6 py-3 flex items-center gap-3">
+      <div className="bg-gray-100 px-6 py-3 flex items-center gap-3">
         <FileText className="w-5 h-5 text-red-600" />
         <span className="font-semibold text-gray-700 text-sm">
           {title || 'Documento PDF'}
@@ -39,7 +39,7 @@ export function PDFPreview({ title, children }: PDFPreviewProps) {
       </div>
 
       {/* PDF Footer - simula rodapé de visualizador */}
-      <div className="bg-gray-100 border-t border-gray-300 px-6 py-2 text-center text-xs text-gray-600">
+      <div className="bg-gray-100 px-6 py-2 text-center text-xs text-gray-600">
         Visualização de documento
       </div>
     </div>

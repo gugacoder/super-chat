@@ -24,7 +24,7 @@ export const MetricCard = memo(function MetricCard({
   colorClass = 'text-primary'
 }: MetricCardProps) {
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border border-gray-200 dark:border-slate-700 hover:shadow-xl transition-shadow duration-300">
+    <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow duration-300">
       <div className="flex items-center justify-between mb-4">
         <Icon className={`w-8 h-8 ${colorClass}`} />
         {change !== undefined && (

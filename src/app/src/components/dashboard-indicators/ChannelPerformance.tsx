@@ -52,7 +52,7 @@ export function ChannelPerformance() {
         {channels.map((channel, index) => (
           <div
             key={index}
-            className="bg-white dark:bg-slate-800 rounded-xl p-6 border-2 border-gray-200 dark:border-slate-700 hover:shadow-lg transition-shadow"
+            className="bg-white dark:bg-slate-800 rounded-xl p-6 border-2 hover:shadow-lg transition-shadow"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -92,7 +92,7 @@ export function ChannelPerformance() {
         ))}
       </div>
 
-      <div className="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border-2 border-gray-200 dark:border-slate-700">
+      <div className="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border-2 dark:border-slate-700">
         <p className="text-sm text-gray-700 dark:text-slate-300">
           Mostra qual canal traz mais candidatos e qual tem melhor taxa de conversão.
           Inclui custo estimado por candidato quando aplicável.

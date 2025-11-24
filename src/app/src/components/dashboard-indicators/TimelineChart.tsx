@@ -28,14 +28,14 @@ export function TimelineChart() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-slate-800 rounded-xl p-6 border-2 border-gray-200 dark:border-slate-700">
+      <div className="bg-white dark:bg-slate-800 rounded-xl p-6 border-2 dark:border-slate-700">
         <div className="relative h-64">
           {/* Grid lines */}
           <div className="absolute inset-0 flex flex-col justify-between">
             {[200, 150, 100, 50, 0].map((value) => (
               <div key={value} className="flex items-center">
                 <span className="text-xs text-gray-500 dark:text-slate-400 w-8">{value}</span>
-                <div className="flex-1 border-t border-gray-200 dark:border-slate-700"></div>
+                <div className="flex-1 dark:border-slate-700"></div>
               </div>
             ))}
           </div>
@@ -75,7 +75,7 @@ export function TimelineChart() {
           </div>
         </div>
 
-        <div className="flex justify-center gap-6 mt-4 pt-4 border-t border-gray-200 dark:border-slate-700">
+        <div className="flex justify-center gap-6 mt-4 pt-4 dark:border-slate-700">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 bg-blue-500 rounded"></div>
             <span className="text-sm text-gray-700 dark:text-slate-300">Currículos</span>
@@ -91,7 +91,7 @@ export function TimelineChart() {
         </div>
       </div>
 
-      <div className="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border-2 border-gray-200 dark:border-slate-700">
+      <div className="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border-2 dark:border-slate-700">
         <p className="text-sm text-gray-700 dark:text-slate-300">
           Permite identificar padrões sazonais. Se sempre cai em julho, é possível planejar com antecedência.
           Mostra se investimentos em marketing estão gerando resultado ao longo do tempo.

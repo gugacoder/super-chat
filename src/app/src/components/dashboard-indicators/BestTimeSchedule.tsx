@@ -30,7 +30,7 @@ export function BestTimeSchedule() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl p-8 border-2 border-purple-300 dark:border-purple-800">
+      <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl p-8 border-2 dark:border-purple-800">
         <div className="flex items-center gap-3 mb-6">
           <Clock className="w-8 h-8 text-purple-600 dark:text-purple-400" />
           <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100">TAXA DE NO-SHOW POR HORÁRIO</h3>
@@ -73,7 +73,7 @@ export function BestTimeSchedule() {
           </p>
         </div>
 
-        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border-2 border-blue-200 dark:border-blue-800">
+        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border-2 dark:border-blue-800">
           <p className="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-1">
             Recomendação:
           </p>
@@ -83,7 +83,7 @@ export function BestTimeSchedule() {
         </div>
       </div>
 
-      <div className="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border-2 border-gray-200 dark:border-slate-700">
+      <div className="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border-2 dark:border-slate-700">
         <p className="text-sm text-gray-700 dark:text-slate-300">
           Mostra claramente que entrevistas da manhã têm taxa de falta muito menor.
           Permite priorizar horários com melhor resultado.

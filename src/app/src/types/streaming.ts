@@ -28,7 +28,7 @@ export interface StreamingMessage {
 /**
  * Tipos de conteúdo que podem chegar no streaming
  */
-export type StreamContentType = 'thinking' | 'block' | 'event' | 'embed'
+export type StreamContentType = 'thinking' | 'block' | 'event' | 'embed' | 'artifact'
 
 /**
  * Níveis de severidade para eventos
@@ -44,22 +44,54 @@ export type EventSeverity =
   | 'critical'
 
 /**
+ * Tipos MIME suportados para artifacts
+ */
+export type ArtifactMimeType =
+  | 'text/plain'
+  | 'text/markdown'
+  | 'text/csv'
+  | 'text/html'
+  | 'application/pdf'
+  | 'image/svg+xml'
+  | 'image/png'
+  | 'image/jpeg'
+  | 'image/webp'
+  | 'image/gif'
+
+/**
+ * Metadata de um artifact
+ */
+export interface ArtifactMetadata {
+  id?: string // UUID único do artifact (gerado automaticamente se não fornecido)
+  title: string // Título/nome do artifact (ex: "Relatório Mensal.pdf")
+  description?: string // Descrição opcional
+  filename: string // Nome do arquivo (ex: "relatorio-mensal.pdf")
+  mimetype: ArtifactMimeType // Tipo MIME do conteúdo
+  size?: number // Tamanho em bytes (opcional)
+  createdAt: string // ISO timestamp
+}
+
+/**
  * Chunk individual recebido no streaming (formato JSON)
  */
 export interface StreamChunk {
   type: StreamContentType
   text: string
+  href?: string // URL para artifacts com referência externa
   status?: 'sent' | 'pending' // status opcional que pode vir do servidor
   severity?: EventSeverity // severity para events (opcional)
+  metadata?: ArtifactMetadata // metadata para artifacts (opcional)
 }
 
 /**
- * Bloco de conteúdo renderizável (block, event, embed)
+ * Bloco de conteúdo renderizável (block, event, embed, artifact)
  */
 export interface ContentBlock {
-  type: 'block' | 'event' | 'embed'
+  type: 'block' | 'event' | 'embed' | 'artifact'
   text: string
+  href?: string // URL para artifacts com referência externa
   severity?: EventSeverity // severity para events
+  metadata?: ArtifactMetadata // metadata para artifacts
 }
 
 /**

@@ -11,11 +11,11 @@ export function Sidebar() {
   const navigate = useNavigate();
 
   return (
-    <div className="w-64 h-screen bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 flex flex-col border-r border-gray-200 dark:border-slate-700 shadow-sm">
+    <div className="w-64 h-screen bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 flex flex-col shadow-sm">
       {/* Header */}
       <button
         onClick={() => navigateToHomeSection('home', navigate)}
-        className="block p-6 border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors text-left w-full"
+        className="block p-6 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors text-left w-full"
       >
         <div className="flex items-center gap-3">
           <Database className="w-8 h-8 text-primary dark:text-primary-light" />
@@ -67,7 +67,7 @@ export function Sidebar() {
         })}
 
         {/* Separador */}
-        <div className="border-t border-gray-200 dark:border-slate-700 my-2"></div>
+        <div className="border-t my-2"></div>
 
         {/* Botão de Tema */}
         <button
@@ -86,7 +86,7 @@ export function Sidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+      <div className="p-4 bg-white dark:bg-slate-900">
         <a
           href="https://codr.studio"
           target="_blank"

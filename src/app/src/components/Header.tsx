@@ -10,7 +10,7 @@ interface HeaderProps {
 export function Header({ mobileMenuOpen, onMobileMenuToggle }: HeaderProps) {
   return (
     <>
-      <header className="lg:hidden bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-700 sticky top-0 z-30 shadow-sm">
+      <header className="lg:hidden bg-white dark:bg-slate-900 sticky top-0 z-30 shadow-sm">
         <div className="px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Brand - Left */}

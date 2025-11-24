@@ -4,7 +4,7 @@
  * Botão toggle: "Enviar" vira "Parar" durante streaming
  */
 
-import { useState, KeyboardEvent } from 'react'
+import { useState, useRef, useEffect, KeyboardEvent } from 'react'
 import { Send, X } from 'lucide-react'
 
 interface ChatInputProps {
@@ -16,6 +16,7 @@ interface ChatInputProps {
 
 export function ChatInput({ onSend, onCancel, isDisabled, compact = false }: ChatInputProps) {
   const [input, setInput] = useState('')
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const handleSend = () => {
     if (input.trim() && !isDisabled) {
@@ -35,45 +36,76 @@ export function ChatInput({ onSend, onCancel, isDisabled, compact = false }: Cha
     }
   }
 
+  // Auto-resize textarea baseado no conteúdo (até 11 linhas como ChatGPT)
+  useEffect(() => {
+    const textarea = textareaRef.current
+    if (!textarea) return
+
+    // Define altura mínima e máxima
+    const minHeight = compact ? 40 : 48  // 1 linha
+    const maxHeight = compact ? 220 : 264 // 11 linhas (~24px por linha)
+
+    // Se não há input, usa altura mínima
+    if (!input) {
+      textarea.style.height = `${minHeight}px`
+      return
+    }
+
+    // Reset height para calcular scrollHeight corretamente
+    textarea.style.height = `${minHeight}px`
+    const scrollHeight = textarea.scrollHeight
+
+    // Aplica altura com limites
+    const newHeight = Math.min(Math.max(scrollHeight, minHeight), maxHeight)
+    textarea.style.height = `${newHeight}px`
+  }, [input, compact])
+
   return (
-    <div className={`border-t border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 ${compact ? 'p-3' : 'p-4'}`}>
-      <div className={`flex ${compact ? 'gap-2' : 'gap-3'}`}>
+    <div className={`border-t bg-white dark:bg-slate-900 ${compact ? 'p-3' : 'p-4'}`}>
+      <div className="relative">
         <textarea
+          ref={textareaRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={compact ? "Digite sua pergunta..." : "Digite sua pergunta... (Enter para enviar, Shift+Enter para nova linha)"}
           disabled={isDisabled}
-          className={`flex-1 resize-none border border-gray-300 dark:border-slate-600 rounded-xl
-                     focus:ring-2 focus:ring-primary dark:focus:ring-primary-light focus:border-primary dark:focus:border-primary-light
-                     bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100
-                     placeholder:text-gray-400 dark:placeholder:text-slate-500
-                     disabled:opacity-50 disabled:cursor-not-allowed
-                     transition-colors
-                     ${compact ? 'px-3 py-2 text-sm' : 'px-4 py-3'}`}
-          rows={1}
           style={{
-            minHeight: compact ? '40px' : '48px',
-            maxHeight: compact ? '80px' : '120px',
-            overflow: 'auto'
+            paddingRight: compact ? '56px' : '68px' // Espaço para botão + scrollbar
           }}
+          className={`w-full resize-none rounded-3xl
+                     border border-zinc-950/10 hover:border-zinc-950/20
+                     dark:border-white/10 dark:hover:border-white/20
+                     focus:outline-none focus:border-primary dark:focus:border-primary-light
+                     focus:ring-2 focus:ring-primary/20 dark:focus:ring-primary-light/20
+                     bg-transparent dark:bg-white/5
+                     text-zinc-950 dark:text-white
+                     placeholder:text-zinc-500 dark:placeholder:text-zinc-400
+                     disabled:border-zinc-950/20 dark:disabled:border-white/15
+                     disabled:bg-zinc-950/5 dark:disabled:bg-white/2.5
+                     disabled:cursor-not-allowed
+                     transition-all duration-200
+                     overflow-auto
+                     [&::-webkit-scrollbar]:hidden
+                     [-ms-overflow-style:none]
+                     [scrollbar-width:none]
+                     ${compact ? 'pl-3 py-2 text-sm' : 'pl-5 py-2.5'}`}
         />
         <button
           onClick={isDisabled ? handleCancel : handleSend}
           disabled={!isDisabled && !input.trim()}
-          className={`bg-primary hover:bg-primary/90 dark:bg-primary-light dark:hover:bg-primary-light/90
-                     text-white rounded-xl disabled:opacity-50 disabled:cursor-not-allowed
-                     flex items-center gap-2 font-semibold transition-all
-                     shadow-sm hover:shadow-md disabled:hover:shadow-sm
-                     ${compact ? 'px-3 py-2' : 'px-5 py-3'}`}
+          className={`absolute ${compact ? 'bottom-1.5 right-1.5 w-8 h-8' : 'bottom-2.5 right-1.5 w-10 h-10'}
+                     bg-primary hover:bg-primary/90 dark:bg-primary-light dark:hover:bg-primary-light/90
+                     text-white rounded-full disabled:opacity-50 disabled:cursor-not-allowed
+                     flex items-center justify-center transition-all
+                     shadow-sm hover:shadow-md disabled:hover:shadow-sm`}
           aria-label={isDisabled ? 'Parar resposta' : 'Enviar mensagem'}
         >
           {isDisabled ? (
             <X className={compact ? 'w-4 h-4' : 'w-5 h-5'} />
           ) : (
-            <Send className={compact ? 'w-4 h-4' : 'w-5 h-5'} />
+            <Send className={compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
           )}
-          {!compact && <span className="hidden sm:inline">{isDisabled ? 'Parar' : 'Enviar'}</span>}
         </button>
       </div>
       {!compact && (

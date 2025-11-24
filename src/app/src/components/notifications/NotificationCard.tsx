@@ -54,7 +54,7 @@ export function NotificationCard({ notification }: Props) {
 
   return (
     <div
-      className={`${config.bg} ${config.border} border-l-4 rounded-lg p-4 mb-3 transition-opacity ${
+      className={`${config.bg} ${config.border} rounded-lg p-4 mb-3 transition-opacity ${
         notification.read ? 'opacity-60' : ''
       }`}
     >
@@ -86,7 +86,7 @@ export function NotificationCard({ notification }: Props) {
             {!notification.read && (
               <button
                 onClick={() => markAsRead(notification.id)}
-                className="text-xs px-3 py-1 bg-white dark:bg-slate-700 border border-gray-300 dark:border-slate-600 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-600 flex items-center gap-1 transition-colors"
+                className="text-xs px-3 py-1 bg-white dark:bg-slate-700 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-600 flex items-center gap-1 transition-colors"
               >
                 <Check className="w-3 h-3" />
                 Marcar como lida
@@ -96,7 +96,7 @@ export function NotificationCard({ notification }: Props) {
             {notification.actionLabel && (
               <button
                 onClick={handleAction}
-                className={`text-xs px-3 py-1 ${config.color} bg-white dark:bg-slate-700 border ${config.border} rounded-lg hover:opacity-80 font-semibold flex items-center gap-1 transition-opacity`}
+                className={`text-xs px-3 py-1 ${config.color} bg-white dark:bg-slate-700 ${config.border} rounded-lg hover:opacity-80 font-semibold flex items-center gap-1 transition-opacity`}
               >
                 <ExternalLink className="w-3 h-3" />
                 {notification.actionLabel}

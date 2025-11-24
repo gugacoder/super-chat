@@ -25,7 +25,7 @@ export function TimeToHireCard() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-xl p-8 border-2 border-red-300 dark:border-red-800">
+      <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-xl p-8 border-2 dark:border-red-800">
         <div className="flex items-center gap-3 mb-6">
           <Clock className="w-8 h-8 text-red-600 dark:text-red-400" />
           <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100">TEMPO MÉDIO DE CONTRATAÇÃO</h3>
@@ -92,7 +92,7 @@ export function TimeToHireCard() {
         </div>
       </div>
 
-      <div className="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border-2 border-gray-200 dark:border-slate-700">
+      <div className="p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border-2 dark:border-slate-700">
         <p className="text-sm text-gray-700 dark:text-slate-300">
           Mostra se a meta crítica de 48 horas está sendo cumprida. Lista as últimas contratações
           para identificar quais demoraram muito. Permite tomar ações específicas quando o tempo está muito acima da meta.

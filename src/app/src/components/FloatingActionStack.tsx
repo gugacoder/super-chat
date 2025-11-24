@@ -130,7 +130,7 @@ export function FloatingActionStack() {
               <div className="absolute right-16 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
                 <div className="bg-gray-900 dark:bg-slate-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg shadow-lg">
                   Chat Analítico
-                  <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1 w-0 h-0 border-t-4 border-b-4 border-l-4 border-transparent border-l-gray-900 dark:border-l-slate-700" />
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1 w-0 h-0 border-b-4 border-transparent border-l-gray-900 dark:border-l-slate-700" />
                 </div>
               </div>
             )}

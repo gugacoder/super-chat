@@ -17,7 +17,7 @@ export const ChartCard = memo(function ChartCard({
   actions
 }: ChartCardProps) {
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border border-gray-200 dark:border-slate-700">
+    <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg dark:border-slate-700">
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-bold text-gray-900 dark:text-slate-100">{title}</h3>
         {actions && <div className="flex items-center gap-2">{actions}</div>}

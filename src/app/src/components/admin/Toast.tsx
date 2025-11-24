@@ -66,15 +66,15 @@ function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
   };
 
   const bgColors = {
-    success: 'bg-green-100 border-green-300 dark:bg-green-900 dark:border-green-700',
-    error: 'bg-red-100 border-red-300 dark:bg-red-900 dark:border-red-700',
-    info: 'bg-blue-100 border-blue-300 dark:bg-blue-900 dark:border-blue-700',
-    warning: 'bg-yellow-100 border-yellow-300 dark:bg-yellow-900 dark:border-yellow-700',
+    success: 'bg-green-100 dark:bg-green-900 dark:border-green-700',
+    error: 'bg-red-100 dark:bg-red-900 dark:border-red-700',
+    info: 'bg-blue-100 dark:bg-blue-900 dark:border-blue-700',
+    warning: 'bg-yellow-100 dark:bg-yellow-900 dark:border-yellow-700',
   };
 
   return (
     <div
-      className={`flex items-center gap-3 px-4 py-3 rounded-lg border shadow-lg ${bgColors[toast.type]} animate-in slide-in-from-right`}
+      className={`flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg ${bgColors[toast.type]} animate-in slide-in-from-right`}
     >
       {icons[toast.type]}
       <p className="text-sm font-medium text-gray-900 dark:text-white">{toast.message}</p>

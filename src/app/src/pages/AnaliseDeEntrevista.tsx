@@ -36,7 +36,7 @@ ${audioUrl}`
       {/* Contexto */}
       <Section background="white">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-2xl p-8 border-2 border-purple-200 dark:border-purple-800">
+          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-2xl p-8 border-2 dark:border-purple-800">
             <div className="flex items-center gap-3 mb-4">
               <Brain className="w-8 h-8 text-purple-600 dark:text-purple-400" />
               <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100">
@@ -63,7 +63,7 @@ ${audioUrl}`
         background="gradient"
       >
         <div className="max-w-3xl mx-auto">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border-2 border-purple-200 dark:border-purple-700">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border-2 dark:border-purple-700">
             <div className="flex items-center gap-4 mb-6">
               <div className="w-16 h-16 bg-purple-500 dark:bg-purple-600 rounded-full flex items-center justify-center">
                 <Mic className="w-8 h-8 text-white" />
@@ -78,7 +78,7 @@ ${audioUrl}`
               </div>
             </div>
 
-            <div className="bg-gradient-to-r from-purple-100 to-indigo-100 dark:from-purple-900/30 dark:to-indigo-900/30 rounded-xl p-6 border border-purple-200 dark:border-purple-800">
+            <div className="bg-gradient-to-r from-purple-100 to-indigo-100 dark:from-purple-900/30 dark:to-indigo-900/30 rounded-xl p-6 dark:border-purple-800">
               <audio
                 controls
                 className="w-full"
@@ -98,7 +98,7 @@ ${audioUrl}`
               </div>
             </div>
 
-            <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
+            <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 dark:border-blue-800">
               <p className="text-sm text-blue-900 dark:text-blue-300">
                 💡 <strong>Dica:</strong> Ouça o áudio antes de executar as ações abaixo para
                 entender o contexto da entrevista e o tipo de informação que a IA consegue extrair.
@@ -117,7 +117,7 @@ ${audioUrl}`
         <div className="max-w-5xl mx-auto">
           <div className="grid md:grid-cols-2 gap-8">
             {/* Ação 1: Transcrever */}
-            <div className="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-2xl p-8 border-2 border-blue-200 dark:border-blue-800 shadow-lg">
+            <div className="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-2xl p-8 border-2 shadow-lg">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-12 h-12 bg-blue-500 dark:bg-blue-600 rounded-xl flex items-center justify-center">
                   <FileText className="w-6 h-6 text-white" />
@@ -161,7 +161,7 @@ ${audioUrl}`
             </div>
 
             {/* Ação 2: Analisar */}
-            <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl p-8 border-2 border-purple-200 dark:border-purple-800 shadow-lg">
+            <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl p-8 border-2 shadow-lg">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-12 h-12 bg-purple-500 dark:bg-purple-600 rounded-xl flex items-center justify-center">
                   <Brain className="w-6 h-6 text-white" />
@@ -205,7 +205,7 @@ ${audioUrl}`
             </div>
           </div>
 
-          <div className="mt-12 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-6 border border-green-200 dark:border-green-800">
+          <div className="mt-12 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-6 dark:border-green-800">
             <p className="text-center text-gray-700 dark:text-slate-300">
               💡 <strong>Como funciona:</strong> Ao clicar nos botões acima, o chat flutuante será aberto
               automaticamente com o prompt já configurado. A IA processará o áudio e retornará
@@ -222,7 +222,7 @@ ${audioUrl}`
         background="gradient"
       >
         <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-6">
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm dark:border-slate-700">
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3">
               ✅ Para o Entrevistador
             </h3>
@@ -234,7 +234,7 @@ ${audioUrl}`
             </ul>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm dark:border-slate-700">
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3">
               ✅ Para a Empresa
             </h3>
@@ -246,7 +246,7 @@ ${audioUrl}`
             </ul>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm dark:border-slate-700">
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3">
               ✅ Para o Candidato
             </h3>
@@ -258,7 +258,7 @@ ${audioUrl}`
             </ul>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm dark:border-slate-700">
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3">
               🔐 Privacidade e Segurança
             </h3>

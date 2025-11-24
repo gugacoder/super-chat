@@ -43,7 +43,7 @@ export function ChatAnaliticoComIA() {
               Todo dia às 8h, a IA analisa todas as métricas e identifica anomalias.
               Envia 3-5 perguntas estratégicas ranqueadas por urgência.
             </p>
-            <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-xl p-6 border border-red-200 dark:border-red-800">
+            <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-xl p-6 dark:border-red-800">
               <p className="text-sm font-semibold text-red-700 dark:text-red-400 mb-2">🔴 URGENTE</p>
               <p className="text-gray-800 dark:text-slate-200 font-medium mb-3">"Por que a taxa de no-show subiu 30% esta semana?"</p>
               <button className="px-4 py-2 bg-red-600 dark:bg-red-700 text-white rounded-lg text-sm font-semibold hover:bg-red-700 dark:hover:bg-red-800 transition">
@@ -61,7 +61,7 @@ export function ChatAnaliticoComIA() {
               Você digita qualquer pergunta em português. A IA consulta o banco de dados,
               calcula estatísticas e responde com dados + recomendações.
             </p>
-            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-xl p-6 border border-purple-200 dark:border-purple-800">
+            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-xl p-6 dark:border-purple-800">
               <p className="text-gray-800 dark:text-slate-200 mb-3">
                 💬 <strong>Você:</strong> "Qual canal tem melhor custo-benefício?"
               </p>
@@ -80,7 +80,7 @@ export function ChatAnaliticoComIA() {
       >
         <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
           {/* Agente 1 */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border-2 border-purple-200 dark:border-purple-800">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border-2 dark:border-purple-800">
             <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-4">
               Agente 1: Especialista Estrategista
             </h3>
@@ -100,7 +100,7 @@ export function ChatAnaliticoComIA() {
               </ol>
             </div>
 
-            <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-800">
+            <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 dark:border-purple-800">
               <p className="text-xs font-semibold text-purple-700 dark:text-purple-400 mb-2">Exemplo de perguntas que formula:</p>
               <ul className="space-y-1 text-sm text-gray-700 dark:text-slate-300">
                 <li>• "Por que a taxa de no-show subiu 30% esta semana?"</li>
@@ -111,7 +111,7 @@ export function ChatAnaliticoComIA() {
           </div>
 
           {/* Agente 2 */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border-2 border-blue-200 dark:border-blue-800">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border-2 dark:border-blue-800">
             <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-4">
               Agente 2: Analista Assistente
             </h3>
@@ -133,7 +133,7 @@ export function ChatAnaliticoComIA() {
               </ol>
             </div>
 
-            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
+            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 dark:border-blue-800">
               <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 mb-2">Ferramentas disponíveis:</p>
               <ul className="space-y-1 text-sm text-gray-700 dark:text-slate-300">
                 <li>• Consultar banco de dados</li>
@@ -154,14 +154,14 @@ export function ChatAnaliticoComIA() {
         background="gradient"
       >
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-br from-gray-50 to-slate-50 dark:from-slate-800 dark:to-slate-900 rounded-2xl p-8 border-2 border-gray-200 dark:border-slate-700 shadow-xl">
+          <div className="bg-gradient-to-br from-gray-50 to-slate-50 dark:from-slate-800 dark:to-slate-900 rounded-2xl p-8 border-2 shadow-xl">
             <div className="mb-6">
               <p className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-2">
                 👤 "Por que a taxa de no-show subiu 30% esta semana?"
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 border border-gray-200 dark:border-slate-700">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 dark:border-slate-700">
               <p className="font-semibold text-primary dark:text-primary-light mb-4">🤖 Identifiquei 3 fatores principais:</p>
 
               <div className="space-y-4 text-gray-700 dark:text-slate-300">
@@ -183,7 +183,7 @@ export function ChatAnaliticoComIA() {
                 </div>
               </div>
 
-              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-slate-700">
+              <div className="mt-6 pt-6 dark:border-slate-700">
                 <p className="font-semibold text-green-700 dark:text-green-400 mb-3">💡 RECOMENDAÇÕES:</p>
                 <ul className="space-y-2 text-gray-700 dark:text-slate-300">
                   <li>• Verificar sistema de lembretes (urgente)</li>
@@ -203,14 +203,14 @@ export function ChatAnaliticoComIA() {
       >
         <div className="max-w-4xl mx-auto space-y-8">
           {/* Exemplo 2: Comparação */}
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-8 border-2 border-blue-200 dark:border-blue-800 shadow-xl">
+          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-8 border-2 shadow-xl">
             <div className="mb-6">
               <p className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-2">
                 👤 "Instagram vs Facebook - qual compensa mais?"
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 border border-blue-200 dark:border-blue-700">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 dark:border-blue-700">
               <p className="font-semibold text-blue-600 dark:text-blue-400 mb-4">🤖 Comparação últimos 3 meses:</p>
 
               <div className="grid md:grid-cols-2 gap-6 mb-6">
@@ -237,7 +237,7 @@ export function ChatAnaliticoComIA() {
                 </div>
               </div>
 
-              <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
+              <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 dark:border-green-800">
                 <p className="font-bold text-green-700 dark:text-green-400 mb-2">VENCEDOR: Instagram</p>
                 <ul className="text-sm text-gray-700 dark:text-slate-300 space-y-1">
                   <li>• 27% mais conversão</li>
@@ -249,14 +249,14 @@ export function ChatAnaliticoComIA() {
           </div>
 
           {/* Exemplo 3: Exploração */}
-          <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl p-8 border-2 border-purple-200 dark:border-purple-800 shadow-xl">
+          <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl p-8 border-2 shadow-xl">
             <div className="mb-6">
               <p className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-2">
                 👤 "Existe correlação entre no-show e dia da semana?"
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 border border-purple-200 dark:border-purple-700">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 dark:border-purple-700">
               <p className="font-semibold text-purple-600 dark:text-purple-400 mb-4">🤖 Análise de 240 entrevistas nos últimos 2 meses:</p>
 
               <div className="space-y-3 mb-6">
@@ -285,7 +285,7 @@ export function ChatAnaliticoComIA() {
                 </div>
               </div>
 
-              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-800">
+              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 dark:border-purple-800">
                 <p className="font-bold text-purple-700 dark:text-purple-400 mb-2">PADRÃO IDENTIFICADO:</p>
                 <p className="text-sm text-gray-700 dark:text-slate-300 mb-3">Quanto mais próximo do fim de semana, maior o no-show.</p>
                 <p className="font-bold text-purple-700 dark:text-purple-400 mb-2">RECOMENDAÇÃO:</p>
@@ -298,14 +298,14 @@ export function ChatAnaliticoComIA() {
           </div>
 
           {/* Exemplo 4: Predição */}
-          <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl p-8 border-2 border-green-200 dark:border-green-800 shadow-xl">
+          <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl p-8 border-2 shadow-xl">
             <div className="mb-6">
               <p className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-2">
                 👤 "Se eu investir 30% a mais em Instagram, qual o retorno esperado?"
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 border border-green-200 dark:border-green-700">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 dark:border-green-700">
               <p className="font-semibold text-green-600 dark:text-green-400 mb-4">🤖 Baseado no histórico dos últimos 6 meses:</p>
 
               <div className="grid md:grid-cols-2 gap-6 mb-6">
@@ -328,7 +328,7 @@ export function ChatAnaliticoComIA() {
                 </div>
               </div>
 
-              <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
+              <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 dark:border-green-800">
                 <p className="font-bold text-green-700 dark:text-green-400 mb-2">RETORNO:</p>
                 <ul className="text-sm text-gray-700 dark:text-slate-300 space-y-1 mb-3">
                   <li>• +2 contratações por mês</li>
@@ -350,7 +350,7 @@ export function ChatAnaliticoComIA() {
       >
         <div className="max-w-5xl mx-auto space-y-6">
           {/* Diagnóstico */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg dark:border-slate-700">
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3 flex items-center gap-2">
               <span className="text-2xl">🔍</span> Diagnóstico
             </h3>
@@ -378,7 +378,7 @@ export function ChatAnaliticoComIA() {
           </div>
 
           {/* Comparação */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg dark:border-slate-700">
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3 flex items-center gap-2">
               <span className="text-2xl">⚖️</span> Comparação
             </h3>
@@ -406,7 +406,7 @@ export function ChatAnaliticoComIA() {
           </div>
 
           {/* Exploração */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg dark:border-slate-700">
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3 flex items-center gap-2">
               <span className="text-2xl">🔎</span> Exploração
             </h3>
@@ -434,7 +434,7 @@ export function ChatAnaliticoComIA() {
           </div>
 
           {/* Predição */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg dark:border-slate-700">
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3 flex items-center gap-2">
               <span className="text-2xl">📈</span> Predição
             </h3>
@@ -462,7 +462,7 @@ export function ChatAnaliticoComIA() {
           </div>
 
           {/* Recomendação */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg dark:border-slate-700">
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3 flex items-center gap-2">
               <span className="text-2xl">💡</span> Recomendação
             </h3>
@@ -497,7 +497,7 @@ export function ChatAnaliticoComIA() {
         background="gradient"
       >
         <div className="max-w-4xl mx-auto">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl dark:border-slate-700">
             <ol className="space-y-4">
               {[
                 "Você faz uma pergunta em português simples",
@@ -535,19 +535,19 @@ export function ChatAnaliticoComIA() {
             Depois de receber uma resposta, você pode continuar a conversa. O chat mantém contexto da conversa.
           </p>
 
-          <div className="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-2xl p-8 border-2 border-indigo-200 dark:border-indigo-800 shadow-xl">
+          <div className="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-2xl p-8 border-2 shadow-xl">
             <div className="space-y-4">
-              <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-gray-200 dark:border-slate-700">
+              <div className="bg-white dark:bg-slate-800 rounded-lg p-4 dark:border-slate-700">
                 <p className="text-sm font-semibold text-gray-600 dark:text-slate-400 mb-1">Pergunta inicial:</p>
                 <p className="text-gray-900 dark:text-slate-100">"Por que no-show subiu?"</p>
               </div>
 
-              <div className="bg-white dark:bg-slate-800 rounded-lg p-4 border border-gray-200 dark:border-slate-700">
+              <div className="bg-white dark:bg-slate-800 rounded-lg p-4 dark:border-slate-700">
                 <p className="text-sm font-semibold text-primary dark:text-primary-light mb-2">🤖 Resposta:</p>
                 <p className="text-sm text-gray-700 dark:text-slate-300">(análise completa com 3 fatores identificados...)</p>
               </div>
 
-              <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
+              <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg p-4 dark:border-purple-700">
                 <p className="text-sm font-semibold text-purple-600 dark:text-purple-400 mb-2">💬 Follow-up possível:</p>
                 <ul className="space-y-2 text-sm text-gray-700 dark:text-slate-300">
                   <li>• "Mostre dados de no-show dos últimos 6 meses"</li>
@@ -572,7 +572,7 @@ export function ChatAnaliticoComIA() {
       >
         <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-8">
           {/* Frequência */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl dark:border-slate-700">
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-4 flex items-center gap-2">
               <span className="text-2xl">⏰</span> Modo Proativo
             </h3>
@@ -589,7 +589,7 @@ export function ChatAnaliticoComIA() {
                 <span>Sempre que uma métrica ultrapassa threshold crítico</span>
               </li>
             </ul>
-            <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
+            <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 dark:border-blue-800">
               <p className="text-sm text-gray-700 dark:text-slate-300">
                 Você abre o dashboard e vê os insights detectados nas últimas 24 horas.
               </p>
@@ -597,7 +597,7 @@ export function ChatAnaliticoComIA() {
           </div>
 
           {/* Acesso */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl dark:border-slate-700">
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-4 flex items-center gap-2">
               <span className="text-2xl">💬</span> Como Acessar
             </h3>
@@ -622,7 +622,7 @@ export function ChatAnaliticoComIA() {
                 <span>Exportar análises em PDF ou texto</span>
               </li>
             </ul>
-            <div className="mt-6 bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
+            <div className="mt-6 bg-green-50 dark:bg-green-900/20 rounded-lg p-4 dark:border-green-800">
               <p className="text-sm text-gray-700 dark:text-slate-300">
                 <strong className="text-green-700 dark:text-green-400">Disponível 24/7</strong> - Sempre pronto para responder suas perguntas.
               </p>

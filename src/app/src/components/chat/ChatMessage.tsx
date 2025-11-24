@@ -16,6 +16,7 @@ import { ThinkingWidget } from './ThinkingWidget'
 import { EventBlock } from './EventBlock'
 import { EmbedBlock } from './EmbedBlock'
 import { QuickChartImage } from './QuickChartImage'
+import { ArtifactBadge } from './artifacts/ArtifactBadge'
 
 /**
  * Error Boundary para capturar erros de renderização de blocos individuais
@@ -41,7 +42,7 @@ class BlockErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex items-center gap-2 p-3 my-2 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-yellow-800 dark:text-yellow-200">
+        <div className="flex items-center gap-2 p-3 my-2 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg text-yellow-800 dark:text-yellow-200">
           <AlertTriangle className="w-4 h-4 flex-shrink-0" />
           <div className="text-sm">
             <strong>Erro ao renderizar conteúdo:</strong>
@@ -85,9 +86,12 @@ function messageContentToString(content: MessageContent): string {
     result += `[Pensamento: ${content.thinking}]\n\n`
   }
 
-  result += content.blocks.map(block => block.text).join('\n\n')
+  // Validar se blocks existe e é um array antes de processar
+  if (content.blocks && Array.isArray(content.blocks)) {
+    result += content.blocks.map(block => block.text || '').join('\n\n')
+  }
 
-  return result
+  return result || '[Conteúdo vazio]'
 }
 
 /**
@@ -95,7 +99,7 @@ function messageContentToString(content: MessageContent): string {
  */
 function MermaidBlock({ code }: { code: string }) {
   const ref = useMermaid(code, 'light') // TODO: detectar tema dark/light do sistema
-  return <div ref={ref} className="mermaid-diagram my-4 p-2 bg-white dark:bg-slate-900 rounded border border-gray-200 dark:border-slate-700" />
+  return <div ref={ref} className="mermaid-diagram my-4 p-2 bg-white dark:bg-slate-900 rounded dark:border-slate-700" />
 }
 
 /**
@@ -127,7 +131,7 @@ function SafeImage({ src, alt, ...props }: React.ImgHTMLAttributes<HTMLImageElem
 
   if (hasError) {
     return (
-      <div className="flex items-start gap-2 p-3 my-2 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-yellow-800 dark:text-yellow-200">
+      <div className="flex items-start gap-2 p-3 my-2 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg text-yellow-800 dark:text-yellow-200">
         <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
         <div className="text-sm flex-1">
           <strong>Erro ao carregar imagem</strong>
@@ -152,7 +156,7 @@ function SafeImage({ src, alt, ...props }: React.ImgHTMLAttributes<HTMLImageElem
     <div className="relative inline-block my-2">
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-slate-800 rounded min-h-[100px]">
-          <div className="w-6 h-6 border-2 border-gray-300 dark:border-slate-600 border-t-gray-600 dark:border-t-slate-300 rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-t-gray-600 dark:border-t-slate-300 rounded-full animate-spin" />
         </div>
       )}
       <img
@@ -183,9 +187,10 @@ interface ChatMessageProps {
   message: Message
   compact?: boolean // Modo compacto para chat flutuante (oculta avatar do usuário)
   isStreaming?: boolean // Se a mensagem está em streaming (para ThinkingWidget)
+  onOpenArtifact?: (artifactId: string) => void // Callback para abrir artifact no painel
 }
 
-export function ChatMessage({ message, compact = false, isStreaming = false }: ChatMessageProps) {
+export function ChatMessage({ message, compact = false, isStreaming = false, onOpenArtifact }: ChatMessageProps) {
   const isUser = message.role === 'user'
   const [copied, setCopied] = useState(false)
 
@@ -247,73 +252,75 @@ export function ChatMessage({ message, compact = false, isStreaming = false }: C
                   // Renderizar markdown normal com Error Boundary
                   return (
                     <BlockErrorBoundary key={index} blockIndex={index}>
-                      <ReactMarkdown
-                        className="prose prose-sm dark:prose-invert max-w-none
-                                   prose-p:mt-1 prose-p:mb-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
-                                   prose-strong:font-bold prose-headings:my-2
-                                   [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
-                        remarkPlugins={[remarkGfm]}
-                        rehypePlugins={[rehypeRaw]}
-                        urlTransform={(url) => {
-                          if (url.startsWith('data:')) return url
-                          return defaultUrlTransform(url)
-                        }}
-                        components={{
-                          pre(props) {
-                            const { children, ...rest } = props
-                            return (
-                              <pre
-                                className={`${isUser ? 'bg-white/10 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-slate-100'} p-3 rounded-lg overflow-x-auto`}
-                                {...rest}
-                              >
-                                {children}
-                              </pre>
-                            )
-                          },
-                          code(props) {
-                            const { node, className, children, ...rest } = props
-                            const match = /language-(\w+)/.exec(className || '')
-                            const language = match ? match[1] : ''
-                            const inline = !className
+                      <div className="my-3">
+                        <ReactMarkdown
+                          className="prose prose-sm dark:prose-invert max-w-none
+                                     prose-p:mt-1 prose-p:mb-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
+                                     prose-strong:font-bold prose-headings:my-2
+                                     [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+                          remarkPlugins={[remarkGfm]}
+                          rehypePlugins={[rehypeRaw]}
+                          urlTransform={(url) => {
+                            if (url.startsWith('data:')) return url
+                            return defaultUrlTransform(url)
+                          }}
+                          components={{
+                            pre(props) {
+                              const { children, ...rest } = props
+                              return (
+                                <pre
+                                  className={`${isUser ? 'bg-white/10 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-slate-100'} p-3 rounded-lg overflow-x-auto`}
+                                  {...rest}
+                                >
+                                  {children}
+                                </pre>
+                              )
+                            },
+                            code(props) {
+                              const { node, className, children, ...rest } = props
+                              const match = /language-(\w+)/.exec(className || '')
+                              const language = match ? match[1] : ''
+                              const inline = !className
 
-                            if (!inline && language === 'mermaid') {
-                              return <MermaidBlock code={String(children).trim()} />
-                            }
+                              if (!inline && language === 'mermaid') {
+                                return <MermaidBlock code={String(children).trim()} />
+                              }
 
-                            return (
-                              <code
-                                className={`${className || ''} ${isUser ? 'bg-white/20 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-slate-100'} px-1 rounded`}
-                                {...rest}
-                              >
-                                {children}
-                              </code>
+                              return (
+                                <code
+                                  className={`${className || ''} ${isUser ? 'bg-white/20 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-slate-100'} px-1 rounded`}
+                                  {...rest}
+                                >
+                                  {children}
+                                </code>
+                              )
+                            },
+                            img({ src, alt, ...props }) {
+                              return <SafeImage src={src} alt={alt} {...props} />
+                            },
+                            p: ({ children }) => (
+                              <p className={isUser ? 'text-white' : ''}>{children}</p>
+                            ),
+                            strong: ({ children }) => (
+                              <strong className={isUser ? 'text-white font-bold' : 'font-bold'}>{children}</strong>
+                            ),
+                            li: ({ children }) => (
+                              <li className={isUser ? 'text-white' : ''}>{children}</li>
+                            ),
+                            h1: ({ children }) => (
+                              <h1 className={isUser ? 'text-white font-bold text-lg' : 'font-bold text-lg'}>{children}</h1>
+                            ),
+                            h2: ({ children }) => (
+                              <h2 className={isUser ? 'text-white font-bold text-base' : 'font-bold text-base'}>{children}</h2>
+                            ),
+                            h3: ({ children }) => (
+                              <h3 className={isUser ? 'text-white font-semibold text-sm' : 'font-semibold text-sm'}>{children}</h3>
                             )
-                          },
-                          img({ src, alt, ...props }) {
-                            return <SafeImage src={src} alt={alt} {...props} />
-                          },
-                          p: ({ children }) => (
-                            <p className={isUser ? 'text-white' : ''}>{children}</p>
-                          ),
-                          strong: ({ children }) => (
-                            <strong className={isUser ? 'text-white font-bold' : 'font-bold'}>{children}</strong>
-                          ),
-                          li: ({ children }) => (
-                            <li className={isUser ? 'text-white' : ''}>{children}</li>
-                          ),
-                          h1: ({ children }) => (
-                            <h1 className={isUser ? 'text-white font-bold text-lg' : 'font-bold text-lg'}>{children}</h1>
-                          ),
-                          h2: ({ children }) => (
-                            <h2 className={isUser ? 'text-white font-bold text-base' : 'font-bold text-base'}>{children}</h2>
-                          ),
-                          h3: ({ children }) => (
-                            <h3 className={isUser ? 'text-white font-semibold text-sm' : 'font-semibold text-sm'}>{children}</h3>
-                          )
-                        }}
-                      >
-                        {sanitizeMessageContent(block.text)}
-                      </ReactMarkdown>
+                          }}
+                        >
+                          {sanitizeMessageContent(block.text)}
+                        </ReactMarkdown>
+                      </div>
                     </BlockErrorBoundary>
                   )
                 } else if (block.type === 'event') {
@@ -322,7 +329,16 @@ export function ChatMessage({ message, compact = false, isStreaming = false }: C
                       <EventBlock text={block.text} severity={block.severity} />
                     </BlockErrorBoundary>
                   )
-                } else if (block.type === 'embed' || block.type === 'artifact') {
+                } else if (block.type === 'artifact') {
+                  // Renderizar badge de artifact (clicável para abrir painel)
+                  return (
+                    <BlockErrorBoundary key={index} blockIndex={index}>
+                      {onOpenArtifact && (
+                        <ArtifactBadge artifact={block} onClick={onOpenArtifact} />
+                      )}
+                    </BlockErrorBoundary>
+                  )
+                } else if (block.type === 'embed') {
                   return (
                     <BlockErrorBoundary key={index} blockIndex={index}>
                       <EmbedBlock text={block.text} />
@@ -334,73 +350,75 @@ export function ChatMessage({ message, compact = false, isStreaming = false }: C
             ) : (
               // Formato legacy: renderizar string diretamente com Error Boundary
               <BlockErrorBoundary blockIndex={0}>
-                <ReactMarkdown
-                  className="prose prose-sm dark:prose-invert max-w-none
-                           prose-p:mt-1 prose-p:mb-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
-                           prose-strong:font-bold prose-headings:my-2
-                           [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
-                  remarkPlugins={[remarkGfm]}
-                  rehypePlugins={[rehypeRaw]}
-                  urlTransform={(url) => {
-                    if (url.startsWith('data:')) return url
-                    return defaultUrlTransform(url)
-                  }}
-                  components={{
-                    pre(props) {
-                      const { children, ...rest } = props
-                      return (
-                        <pre
-                          className={`${isUser ? 'bg-white/10 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-slate-100'} p-3 rounded-lg overflow-x-auto`}
-                          {...rest}
-                        >
-                          {children}
-                        </pre>
-                      )
-                    },
-                    code(props) {
-                      const { node, className, children, ...rest } = props
-                      const match = /language-(\w+)/.exec(className || '')
-                      const language = match ? match[1] : ''
-                      const inline = !className
+                <div className="my-3">
+                  <ReactMarkdown
+                    className="prose prose-sm dark:prose-invert max-w-none
+                             prose-p:mt-1 prose-p:mb-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
+                             prose-strong:font-bold prose-headings:my-2
+                             [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+                    remarkPlugins={[remarkGfm]}
+                    rehypePlugins={[rehypeRaw]}
+                    urlTransform={(url) => {
+                      if (url.startsWith('data:')) return url
+                      return defaultUrlTransform(url)
+                    }}
+                    components={{
+                      pre(props) {
+                        const { children, ...rest } = props
+                        return (
+                          <pre
+                            className={`${isUser ? 'bg-white/10 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-slate-100'} p-3 rounded-lg overflow-x-auto`}
+                            {...rest}
+                          >
+                            {children}
+                          </pre>
+                        )
+                      },
+                      code(props) {
+                        const { node, className, children, ...rest } = props
+                        const match = /language-(\w+)/.exec(className || '')
+                        const language = match ? match[1] : ''
+                        const inline = !className
 
-                      if (!inline && language === 'mermaid') {
-                        return <MermaidBlock code={String(children).trim()} />
-                      }
+                        if (!inline && language === 'mermaid') {
+                          return <MermaidBlock code={String(children).trim()} />
+                        }
 
-                      return (
-                        <code
-                          className={`${className || ''} ${isUser ? 'bg-white/20 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-slate-100'} px-1 rounded`}
-                          {...rest}
-                        >
-                          {children}
-                        </code>
+                        return (
+                          <code
+                            className={`${className || ''} ${isUser ? 'bg-white/20 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-slate-100'} px-1 rounded`}
+                            {...rest}
+                          >
+                            {children}
+                          </code>
+                        )
+                      },
+                      img({ src, alt, ...props }) {
+                        return <SafeImage src={src} alt={alt} {...props} />
+                      },
+                      p: ({ children }) => (
+                        <p className={isUser ? 'text-white' : ''}>{children}</p>
+                      ),
+                      strong: ({ children }) => (
+                        <strong className={isUser ? 'text-white font-bold' : 'font-bold'}>{children}</strong>
+                      ),
+                      li: ({ children }) => (
+                        <li className={isUser ? 'text-white' : ''}>{children}</li>
+                      ),
+                      h1: ({ children }) => (
+                        <h1 className={isUser ? 'text-white font-bold text-lg' : 'font-bold text-lg'}>{children}</h1>
+                      ),
+                      h2: ({ children }) => (
+                        <h2 className={isUser ? 'text-white font-bold text-base' : 'font-bold text-base'}>{children}</h2>
+                      ),
+                      h3: ({ children }) => (
+                        <h3 className={isUser ? 'text-white font-semibold text-sm' : 'font-semibold text-sm'}>{children}</h3>
                       )
-                    },
-                    img({ src, alt, ...props }) {
-                      return <SafeImage src={src} alt={alt} {...props} />
-                    },
-                    p: ({ children }) => (
-                      <p className={isUser ? 'text-white' : ''}>{children}</p>
-                    ),
-                    strong: ({ children }) => (
-                      <strong className={isUser ? 'text-white font-bold' : 'font-bold'}>{children}</strong>
-                    ),
-                    li: ({ children }) => (
-                      <li className={isUser ? 'text-white' : ''}>{children}</li>
-                    ),
-                    h1: ({ children }) => (
-                      <h1 className={isUser ? 'text-white font-bold text-lg' : 'font-bold text-lg'}>{children}</h1>
-                    ),
-                    h2: ({ children }) => (
-                      <h2 className={isUser ? 'text-white font-bold text-base' : 'font-bold text-base'}>{children}</h2>
-                    ),
-                    h3: ({ children }) => (
-                      <h3 className={isUser ? 'text-white font-semibold text-sm' : 'font-semibold text-sm'}>{children}</h3>
-                    )
-                  }}
-                >
-                  {sanitizeMessageContent(content)}
-                </ReactMarkdown>
+                    }}
+                  >
+                    {sanitizeMessageContent(content)}
+                  </ReactMarkdown>
+                </div>
               </BlockErrorBoundary>
             )}
           </div>
@@ -415,8 +433,7 @@ export function ChatMessage({ message, compact = false, isStreaming = false }: C
                 onClick={handleCopy}
                 title={copied ? 'Copiado!' : 'Copiar'}
                 aria-label={copied ? 'Copiado' : 'Copiar mensagem'}
-                className="
-                p-1 rounded
+                className="                p-1 rounded
                 text-gray-400 dark:text-slate-500
                 hover:text-gray-600 dark:hover:text-slate-300
                 hover:bg-gray-100 dark:hover:bg-slate-800
@@ -437,8 +454,7 @@ export function ChatMessage({ message, compact = false, isStreaming = false }: C
                 onClick={handleCopy}
                 title={copied ? 'Copiado!' : 'Copiar'}
                 aria-label={copied ? 'Copiado' : 'Copiar mensagem'}
-                className="
-                p-1 rounded
+                className="                p-1 rounded
                 text-gray-400 dark:text-slate-500
                 hover:text-gray-600 dark:hover:text-slate-300
                 hover:bg-gray-100 dark:hover:bg-slate-800

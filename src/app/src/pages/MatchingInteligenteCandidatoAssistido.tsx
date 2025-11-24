@@ -34,7 +34,7 @@ export function MatchingInteligenteCandidatoAssistido() {
             title="Solicitação (5 minutos)"
             description="Responsável preenche formulário simples com dados do assistido e clica [Buscar Candidatos]"
           >
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 border border-gray-200 dark:border-slate-700 shadow-sm">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm">
               <p className="font-semibold text-gray-900 dark:text-slate-100 mb-3">Formulário:</p>
               <ul className="space-y-2 text-gray-700 dark:text-slate-300">
                 <li>• Nome do assistido</li>
@@ -43,7 +43,7 @@ export function MatchingInteligenteCandidatoAssistido() {
                 <li>• Necessidades (medicação, curativos, sondas)</li>
                 <li>• Horário (diurno/noturno/12h/24h)</li>
               </ul>
-              <div className="mt-4 bg-primary/10 dark:bg-primary-light/10 rounded-lg p-4 border border-primary/20 dark:border-primary-light/20">
+              <div className="mt-4 bg-primary/10 dark:bg-primary-light/10 rounded-lg p-4 border-primary/20 dark:border-primary-light/20">
                 <p className="text-gray-700 dark:text-slate-300 italic">
                   "Estamos analisando 4.487 candidatos. Isso leva 2-5 minutos. Te avisamos quando estiver pronto! 📱"
                 </p>
@@ -57,7 +57,7 @@ export function MatchingInteligenteCandidatoAssistido() {
             title="Processamento (2-5 min, background)"
             description="Sistema trabalha em background: filtra por critérios eliminatórios → calcula score com 6 critérios → gera explicação humanizada → rankeia top 5"
           >
-            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-xl p-6 border border-purple-200 dark:border-purple-800">
+            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-xl p-6 dark:border-purple-800">
               <h4 className="font-bold text-gray-900 dark:text-slate-100 mb-4">Score (0-100%):</h4>
               <div className="space-y-2 text-gray-700 dark:text-slate-300">
                 <p><strong>30%</strong> Experiência relevante (anos com a condição, NPS)</p>
@@ -76,7 +76,7 @@ export function MatchingInteligenteCandidatoAssistido() {
             title="Notificação"
             description="WhatsApp + Dashboard notificam quando análise está pronta"
           >
-            <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-6 border-2 border-green-200 dark:border-green-800">
+            <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-6 border-2 dark:border-green-800">
               <p className="text-gray-800 dark:text-slate-200">
                 📱 "✅ Match pronto!<br/><br/>
                 Encontramos os melhores candidatos para Dona Maria Silva (Alzheimer, Centro, 24h)<br/><br/>
@@ -95,7 +95,7 @@ export function MatchingInteligenteCandidatoAssistido() {
           >
             <div className="space-y-6">
               {/* Candidato #1 */}
-              <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 border-green-200 dark:border-green-800 shadow-lg">
+              <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 shadow-lg">
                 <div className="flex items-start justify-between mb-4">
                   <div>
                     <h4 className="text-2xl font-bold text-gray-900 dark:text-slate-100">#1 Maria Santos</h4>
@@ -135,7 +135,7 @@ export function MatchingInteligenteCandidatoAssistido() {
               </div>
 
               {/* Candidato #2 */}
-              <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 border-blue-200 dark:border-blue-800 shadow-lg">
+              <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 shadow-lg">
                 <div className="flex items-start justify-between mb-4">
                   <div>
                     <h4 className="text-2xl font-bold text-gray-900 dark:text-slate-100">#2 João Oliveira</h4>
@@ -186,19 +186,19 @@ export function MatchingInteligenteCandidatoAssistido() {
         background="white"
       >
         <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-6 border-2 border-red-200 dark:border-red-800">
+          <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-6 border-2 dark:border-red-800">
             <p className="font-bold text-red-900 dark:text-red-300 mb-3">Caso 1 - Urgente</p>
             <p className="text-gray-700 dark:text-slate-300 text-sm">
               Cliente liga às 9h → Match pronto às 9h08 → Candidato acionado às 9h12 → No local às 10h30
             </p>
           </div>
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-6 border-2 border-blue-200 dark:border-blue-800">
+          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-6 border-2 dark:border-blue-800">
             <p className="font-bold text-blue-900 dark:text-blue-300 mb-3">Caso 2 - Múltiplos</p>
             <p className="text-gray-700 dark:text-slate-300 text-sm">
               3 matches solicitados de uma vez → Todos prontos em 5-6 minutos
             </p>
           </div>
-          <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-6 border-2 border-green-200 dark:border-green-800">
+          <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-6 border-2 dark:border-green-800">
             <p className="font-bold text-green-900 dark:text-green-300 mb-3">Caso 3 - Preventivo</p>
             <p className="text-gray-700 dark:text-slate-300 text-sm">
               Solicita na sexta para segunda → Segunda o match já está pronto

@@ -17,9 +17,9 @@ interface KanbanColumnProps {
 export function KanbanColumn({ id, title, items, onPreview }: KanbanColumnProps) {
   // Cores por coluna
   const columnColors = {
-    pending: 'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/10',
-    approved: 'border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/10',
-    rejected: 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/10',
+    pending: 'border-blue-300 bg-blue-50 dark:bg-blue-900/10',
+    approved: 'border-green-300 bg-green-50 dark:bg-green-900/10',
+    rejected: 'border-red-300 bg-red-50 dark:bg-red-900/10',
   }
 
   const badgeColors = {
@@ -49,7 +49,7 @@ export function KanbanColumn({ id, title, items, onPreview }: KanbanColumnProps)
             ref={provided.innerRef}
             {...provided.droppableProps}
             className={`flex-1 min-h-[200px] space-y-3 ${
-              snapshot.isDraggingOver ? 'border-2 border-dashed border-blue-500 bg-blue-100/50 dark:bg-blue-900/20 rounded-lg' : ''
+              snapshot.isDraggingOver ? 'border-2 border-dashed bg-blue-100/50 dark:bg-blue-900/20 rounded-lg' : ''
             }`}
           >
             {items.length === 0 ? (

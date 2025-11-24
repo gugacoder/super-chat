@@ -33,7 +33,7 @@ export function Agentes() {
               { title: 'Explicações Humanizadas', desc: 'Comunica decisões claramente' },
               { title: 'Autonomia', desc: 'Age sem intervenção humana' }
             ].map((item, i) => (
-              <div key={i} className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-6 border border-blue-200 dark:border-blue-800">
+              <div key={i} className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-6 dark:border-blue-800">
                 <h4 className="font-bold text-gray-900 dark:text-slate-100 mb-2">{item.title}</h4>
                 <p className="text-sm text-gray-700 dark:text-slate-300">{item.desc}</p>
               </div>
@@ -56,7 +56,7 @@ export function Agentes() {
             { icon: CheckCircle, emoji: '✅', title: 'VALIDADOR', desc: 'Garante qualidade antes do envio' },
             { icon: Mic, emoji: '🎙️', title: 'ANALISADOR', desc: 'Extrai insights de transcrições' }
           ].map((agent, i) => (
-            <div key={i} className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-xl border-2 border-purple-200 dark:border-purple-800 hover:scale-105 transition-transform">
+            <div key={i} className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-xl border-2 hover:scale-105 transition-transform">
               <div className="flex items-center gap-3 mb-4">
                 <agent.icon className="w-8 h-8 text-purple-600 dark:text-purple-400" />
                 <span className="text-2xl">{agent.emoji}</span>
@@ -98,7 +98,7 @@ export function Agentes() {
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl p-8 border-2 border-purple-200 dark:border-purple-800">
+          <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl p-8 border-2 dark:border-purple-800">
             <h4 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-4">Como funciona</h4>
             <ol className="space-y-3 text-gray-700 dark:text-slate-300 mb-6">
               <li>1. Consulta métricas do dashboard</li>
@@ -126,7 +126,7 @@ export function Agentes() {
             </div>
           </div>
 
-          <div className="mt-8 bg-green-50 dark:bg-green-900/20 rounded-xl p-6 border border-green-200 dark:border-green-800">
+          <div className="mt-8 bg-green-50 dark:bg-green-900/20 rounded-xl p-6 dark:border-green-800">
             <h4 className="font-bold text-green-700 dark:text-green-400 mb-3">Resultado para o usuário</h4>
             <p className="text-gray-700 dark:text-slate-300">
               Ao abrir o dashboard pela manhã, Raquel vê um card com <strong>3 insights urgentes</strong> detectados automaticamente.
@@ -173,12 +173,12 @@ export function Agentes() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 border-blue-200 dark:border-blue-800 shadow-xl">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 shadow-xl">
             <h4 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-4">Exemplo prático</h4>
 
             <div className="mb-6">
               <p className="text-sm text-gray-500 dark:text-slate-400 mb-2">Pergunta:</p>
-              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
+              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 dark:border-blue-800">
                 <p className="text-gray-800 dark:text-slate-200 italic">
                   "Por que a taxa de no-show subiu 30% esta semana?"
                 </p>
@@ -187,7 +187,7 @@ export function Agentes() {
 
             <div className="mb-6">
               <p className="text-sm text-gray-500 dark:text-slate-400 mb-2">Resposta do agente:</p>
-              <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg p-6 border border-green-200 dark:border-green-800">
+              <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg p-6 dark:border-green-800">
                 <p className="text-gray-800 dark:text-slate-200 font-semibold mb-4">Identifiquei 3 fatores principais:</p>
                 <div className="space-y-4 text-sm text-gray-700 dark:text-slate-300">
                   <div>
@@ -204,7 +204,7 @@ export function Agentes() {
                     <p className="ml-4">→ Esse horário sempre tem +25% de falta</p>
                     <p className="ml-4">→ Melhor horário: 9h-11h (12% falta)</p>
                   </div>
-                  <div className="bg-blue-50 dark:bg-blue-900/20 rounded p-4 border-l-4 border-blue-500 mt-4">
+                  <div className="bg-blue-50 dark:bg-blue-900/20 rounded p-4 mt-4">
                     <p className="font-semibold text-blue-700 dark:text-blue-400 mb-2">RECOMENDAÇÕES:</p>
                     <ul className="space-y-1">
                       <li>• Verificar sistema de lembretes (urgente)</li>
@@ -260,7 +260,7 @@ export function Agentes() {
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl p-8 border-2 border-green-200 dark:border-green-800 shadow-xl">
+          <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl p-8 border-2 shadow-xl">
             <h4 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-4">Exemplo de recomendação</h4>
 
             <div className="bg-white dark:bg-slate-800 rounded-lg p-6">
@@ -303,7 +303,7 @@ export function Agentes() {
               </div>
             </div>
 
-            <div className="mt-6 bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
+            <div className="mt-6 bg-green-50 dark:bg-green-900/20 rounded-lg p-4 dark:border-green-800">
               <p className="text-sm text-green-700 dark:text-green-400">
                 <strong>Resultado:</strong> Em 2-5 minutos, Raquel recebe notificação: "Match pronto! Top score: 94%"
               </p>
@@ -339,7 +339,7 @@ export function Agentes() {
           </div>
 
           <div className="space-y-6">
-            <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-6 border-2 border-red-200 dark:border-red-800">
+            <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-6 border-2 dark:border-red-800">
               <h4 className="text-xl font-bold text-red-700 dark:text-red-400 mb-3 flex items-center gap-2">
                 <span>❌</span> ANTES: Texto mecânico
               </h4>
@@ -348,7 +348,7 @@ export function Agentes() {
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-8 border-2 border-green-200 dark:border-green-800 shadow-xl">
+            <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-8 border-2 shadow-xl">
               <h4 className="text-xl font-bold text-green-700 dark:text-green-400 mb-4 flex items-center gap-2">
                 <span>✅</span> DEPOIS: Mensagem humanizada
               </h4>
@@ -398,15 +398,15 @@ export function Agentes() {
             <div>
               <h4 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-4">Estratégia Híbrida</h4>
               <div className="space-y-4">
-                <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
+                <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 dark:border-green-800">
                   <p className="font-semibold text-green-700 dark:text-green-400 mb-1">Fase 1: Retry Automático</p>
                   <p className="text-sm text-gray-700 dark:text-slate-300">Resolve 94% dos casos</p>
                 </div>
-                <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-4 border border-yellow-200 dark:border-yellow-800">
+                <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-4 dark:border-yellow-800">
                   <p className="font-semibold text-yellow-700 dark:text-yellow-400 mb-1">Fase 2: Intervenção Humana</p>
                   <p className="text-sm text-gray-700 dark:text-slate-300">Notifica responsável (30 min)</p>
                 </div>
-                <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
+                <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 dark:border-blue-800">
                   <p className="font-semibold text-blue-700 dark:text-blue-400 mb-1">Fase 3: Fallback</p>
                   <p className="text-sm text-gray-700 dark:text-slate-300">Envia PDF técnico + mensagem padrão</p>
                 </div>
@@ -414,7 +414,7 @@ export function Agentes() {
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-2xl p-8 border-2 border-red-200 dark:border-red-800">
+          <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-2xl p-8 border-2 dark:border-red-800">
             <h4 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-4">Exemplo de feedback ao Reescritor</h4>
             <div className="bg-white dark:bg-slate-800 rounded-lg p-6 font-mono text-sm">
               <pre className="text-gray-800 dark:text-slate-200">
@@ -462,11 +462,11 @@ export function Agentes() {
             <div>
               <h4 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-4">Antes vs Depois</h4>
               <div className="space-y-4">
-                <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 border border-red-200 dark:border-red-800">
+                <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 dark:border-red-800">
                   <p className="font-semibold text-red-700 dark:text-red-400 mb-1">ANTES (manual)</p>
                   <p className="text-sm text-gray-700 dark:text-slate-300">Raquel assiste 45 min de gravação e toma notas. Tempo: 1-2 horas</p>
                 </div>
-                <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
+                <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 dark:border-green-800">
                   <p className="font-semibold text-green-700 dark:text-green-400 mb-1">DEPOIS (com agente)</p>
                   <p className="text-sm text-gray-700 dark:text-slate-300">Recebe resumo estruturado completo. Tempo: 2 minutos para revisar</p>
                 </div>
@@ -474,7 +474,7 @@ export function Agentes() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 border-purple-200 dark:border-purple-800 shadow-xl">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 shadow-xl">
             <h4 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-6">Exemplo de análise estruturada</h4>
 
             <div className="grid md:grid-cols-2 gap-6">
@@ -528,7 +528,7 @@ export function Agentes() {
               </div>
             </div>
 
-            <div className="mt-6 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-800">
+            <div className="mt-6 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg p-4 dark:border-purple-800">
               <p className="font-semibold text-purple-700 dark:text-purple-400 mb-2">Resumo Executivo</p>
               <p className="text-sm text-gray-700 dark:text-slate-300">
                 Candidata com 8 anos de experiência total, especializada em Alzheimer e demência. Alta empatia e paciência comprovadas
@@ -568,17 +568,17 @@ export function Agentes() {
               after: { text: 'Resumo estruturado pronto', subtext: 'Tempo: 2 minutos' }
             }
           ].map((item, i) => (
-            <div key={i} className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-slate-700">
+            <div key={i} className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl dark:border-slate-700">
               <h4 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-6">{item.title}</h4>
 
               <div className="space-y-4">
-                <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 border-l-4 border-red-500">
+                <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 border-red-500">
                   <p className="text-sm text-red-700 dark:text-red-400 font-semibold mb-1">❌ ANTES</p>
                   <p className="text-gray-800 dark:text-slate-200 font-medium">{item.before.text}</p>
                   <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">{item.before.subtext}</p>
                 </div>
 
-                <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border-l-4 border-green-500">
+                <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border-green-500">
                   <p className="text-sm text-green-700 dark:text-green-400 font-semibold mb-1">✅ DEPOIS</p>
                   <p className="text-gray-800 dark:text-slate-200 font-medium">{item.after.text}</p>
                   <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">{item.after.subtext}</p>
@@ -664,7 +664,7 @@ export function Agentes() {
         background="white"
       >
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-8">
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-8 border-2 border-blue-200 dark:border-blue-800">
+          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-8 border-2 dark:border-blue-800">
             <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-6">LLMs Utilizados</h3>
 
             <div className="space-y-6">
@@ -687,7 +687,7 @@ export function Agentes() {
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl p-8 border-2 border-purple-200 dark:border-purple-800">
+          <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl p-8 border-2 dark:border-purple-800">
             <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-6">Framework & Infraestrutura</h3>
 
             <div className="space-y-4">
@@ -722,7 +722,7 @@ export function Agentes() {
         background="gradient"
       >
         <div className="max-w-5xl mx-auto space-y-6">
-          <div className="bg-green-50 dark:bg-green-900/20 rounded-2xl p-8 border-2 border-green-200 dark:border-green-800">
+          <div className="bg-green-50 dark:bg-green-900/20 rounded-2xl p-8 border-2 dark:border-green-800">
             <div className="flex items-center gap-3 mb-4">
               <div className="px-4 py-2 bg-green-600 dark:bg-green-700 text-white rounded-full font-bold">Fase 1</div>
               <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Implementação Base (4 semanas)</h3>
@@ -739,7 +739,7 @@ export function Agentes() {
             </ul>
           </div>
 
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-8 border-2 border-blue-200 dark:border-blue-800">
+          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-8 border-2 dark:border-blue-800">
             <div className="flex items-center gap-3 mb-4">
               <div className="px-4 py-2 bg-blue-600 dark:bg-blue-700 text-white rounded-full font-bold">Fase 2</div>
               <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Inteligência Avançada (4 semanas)</h3>
@@ -756,7 +756,7 @@ export function Agentes() {
             </ul>
           </div>
 
-          <div className="bg-purple-50 dark:bg-purple-900/20 rounded-2xl p-8 border-2 border-purple-200 dark:border-purple-800">
+          <div className="bg-purple-50 dark:bg-purple-900/20 rounded-2xl p-8 border-2 dark:border-purple-800">
             <div className="flex items-center gap-3 mb-4">
               <div className="px-4 py-2 bg-purple-600 dark:bg-purple-700 text-white rounded-full font-bold">Fase 3</div>
               <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Otimização (2 semanas)</h3>

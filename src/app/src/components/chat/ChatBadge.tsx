@@ -12,8 +12,7 @@ export function ChatBadge() {
 
   return (
     <span
-      className="
-        absolute -top-1 -right-1
+      className="        absolute -top-1 -right-1
         min-w-[20px] h-5 px-1.5
         bg-blue-500 dark:bg-blue-600
         text-white text-xs font-semibold

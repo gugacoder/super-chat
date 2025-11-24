@@ -7,13 +7,15 @@ import { Message } from '@/types/chat'
 import { MessageContent } from '@/types/streaming'
 import { ChatMessage } from './ChatMessage'
 import { useAutoScroll } from '@/hooks/useAutoScroll'
-import { ArrowDown } from 'lucide-react'
+import { ArrowDown, AlertTriangle } from 'lucide-react'
 import { useMemo } from 'react'
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 
 interface ChatHistoryProps {
   messages: Message[]
   isLoading: boolean
   compact?: boolean // Modo compacto para chat flutuante
+  onOpenArtifact?: (artifactId: string) => void // Callback para abrir artifact no painel
 }
 
 /**
@@ -25,11 +27,21 @@ function getContentSize(content: MessageContent | string | undefined): number {
 
   // MessageContent: soma tamanho de thinking + todos os blocks
   const thinkingSize = content.thinking?.length || 0
-  const blocksSize = content.blocks.reduce((sum, block) => sum + block.text.length, 0)
+
+  // Validar se blocks existe e é um array antes de usar reduce
+  if (!content.blocks || !Array.isArray(content.blocks)) {
+    return thinkingSize
+  }
+
+  const blocksSize = content.blocks.reduce((sum, block) => {
+    const textLength = block.text?.length || 0
+    return sum + textLength
+  }, 0)
+
   return thinkingSize + blocksSize
 }
 
-export function ChatHistory({ messages, isLoading, compact = false }: ChatHistoryProps) {
+export function ChatHistory({ messages, isLoading, compact = false, onOpenArtifact }: ChatHistoryProps) {
   // Dependência que muda durante o streaming (conteúdo da última mensagem)
   const scrollDependency = useMemo(() => {
     const lastMessage = messages[messages.length - 1]
@@ -63,12 +75,31 @@ export function ChatHistory({ messages, isLoading, compact = false }: ChatHistor
         // Detectar se esta mensagem está em streaming (última mensagem + isLoading)
         const isStreaming = isLoading && index === messages.length - 1
         return (
-          <ChatMessage
+          <ErrorBoundary
             key={message.id}
-            message={message}
-            compact={compact}
-            isStreaming={isStreaming}
-          />
+            context={`ChatMessage-${message.id}`}
+            resetKeys={[message.id]}
+            fallback={
+              <div className="flex items-center gap-2 p-4 my-2 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                <AlertTriangle className="w-5 h-5 text-yellow-600 dark:text-yellow-400 flex-shrink-0" />
+                <div className="flex-1 text-sm">
+                  <strong className="text-yellow-800 dark:text-yellow-200">
+                    Erro ao renderizar mensagem
+                  </strong>
+                  <p className="text-yellow-700 dark:text-yellow-300 text-xs mt-1">
+                    Esta mensagem não pôde ser exibida corretamente.
+                  </p>
+                </div>
+              </div>
+            }
+          >
+            <ChatMessage
+              message={message}
+              compact={compact}
+              isStreaming={isStreaming}
+              onOpenArtifact={onOpenArtifact}
+            />
+          </ErrorBoundary>
         )
       })}
 
@@ -97,8 +128,7 @@ export function ChatHistory({ messages, isLoading, compact = false }: ChatHistor
         <button
           onClick={scrollToBottom}
           aria-label="Rolar para o final"
-          className="
-            absolute bottom-4 right-4
+          className="            absolute bottom-4 right-4
             p-2.5 rounded-full
             bg-primary dark:bg-primary-light text-white
             shadow-lg hover:shadow-xl

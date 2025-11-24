@@ -29,7 +29,7 @@
         "id": "",
         "type": "dataset",
         "content": {
-          "entity_name": { /* dataset obtido da base de dados */}
+          "dataset": { /* dataset obtido da base de dados */}
         }
       },
       {
@@ -74,11 +74,19 @@
       {
         "type": "embed",
         "text": "![title](url)",
+        "mimetype": "",
         "status": "pending|sent"
       },
       {
         "type": "artifact",
         "text": "...",
+        "href": "url",
+        "metadata": {
+          "title": "",
+          "filename": "",
+          "mimetype": "",
+          "createdAt": "yyyy-mm-ddThh:mm:ssZ"
+        },
         "status": "pending|sent"
       }
     ]

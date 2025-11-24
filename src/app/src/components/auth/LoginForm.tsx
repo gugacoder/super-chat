@@ -39,7 +39,7 @@ export function LoginForm() {
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Error Alert */}
       {displayError && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+        <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4">
           <p className="text-sm text-red-800 dark:text-red-200">{displayError}</p>
         </div>
       )}
@@ -62,7 +62,7 @@ export function LoginForm() {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           disabled={isLoading}
-          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
+          className="w-full px-4 py-2 rounded-lg
                      bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100
                      focus:ring-2 focus:ring-primary focus:border-transparent
                      disabled:opacity-50 disabled:cursor-not-allowed
@@ -89,7 +89,7 @@ export function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             disabled={isLoading}
-            className="w-full px-4 py-2 pr-12 border border-gray-300 dark:border-gray-600 rounded-lg
+            className="w-full px-4 py-2 pr-12 rounded-lg
                        bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100
                        focus:ring-2 focus:ring-primary focus:border-transparent
                        disabled:opacity-50 disabled:cursor-not-allowed

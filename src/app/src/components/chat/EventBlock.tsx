@@ -100,7 +100,7 @@ export function EventBlock({ text, severity = 'default' }: EventBlockProps) {
 
   return (
     <div className="my-3 animate-in fade-in slide-in-from-left-2 duration-300">
-      <div className={`flex items-start gap-3 px-4 py-3 ${config.bg} border-l-4 ${config.border} rounded-r-lg shadow-sm`}>
+      <div className={`flex items-start gap-3 px-4 py-3 ${config.bg} ${config.border} rounded-r-lg shadow-sm`}>
         {/* Ícone baseado em severity */}
         <div className="flex-shrink-0 mt-0.5">
           <Icon className={`w-5 h-5 ${config.iconColor}`} />

@@ -55,7 +55,7 @@ export function JourneyIndexModal({ isOpen, onClose }: Props) {
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
         <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] overflow-hidden pointer-events-auto animate-in zoom-in-95 duration-200">
           {/* Header */}
-          <div className="sticky top-0 bg-gradient-to-r from-primary to-primary-dark text-white px-6 py-4 flex items-center justify-between border-b border-white/10">
+          <div className="sticky top-0 bg-gradient-to-r from-primary to-primary-dark text-white px-6 py-4 flex items-center justify-between border-white/10">
             <div>
               <h2 className="text-xl font-bold">🗺️ Índice da Jornada</h2>
               <p className="text-sm text-white/80 mt-1">
@@ -89,9 +89,9 @@ export function JourneyIndexModal({ isOpen, onClose }: Props) {
                 const phaseProgress = (visitedCount / steps.length) * 100
 
                 return (
-                  <div key={phase} className="border border-gray-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                  <div key={phase} className="border rounded-xl overflow-hidden">
                     {/* Phase Header */}
-                    <div className="bg-gray-50 dark:bg-slate-700/50 px-4 py-3 border-b border-gray-200 dark:border-slate-700">
+                    <div className="bg-gray-50 dark:bg-slate-700/50 px-4 py-3 dark:border-slate-700">
                       <div className="flex items-center justify-between mb-2">
                         <h3 className="font-bold text-gray-900 dark:text-slate-100 flex items-center gap-2">
                           <div className={`w-3 h-3 rounded-full ${phaseColors[phase as keyof typeof phaseColors]}`} />
@@ -156,7 +156,7 @@ export function JourneyIndexModal({ isOpen, onClose }: Props) {
           </div>
 
           {/* Footer */}
-          <div className="sticky bottom-0 bg-gray-50 dark:bg-slate-700/50 px-6 py-3 border-t border-gray-200 dark:border-slate-700">
+          <div className="sticky bottom-0 bg-gray-50 dark:bg-slate-700/50 px-6 py-3 dark:border-slate-700">
             <p className="text-xs text-gray-600 dark:text-slate-400 text-center">
               💡 Dica: Clique em qualquer etapa para navegar diretamente
             </p>

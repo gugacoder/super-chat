@@ -20,7 +20,7 @@ export function QueueFilters({
   onTypeChange,
 }: QueueFiltersProps) {
   return (
-    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-4">
+    <div className="bg-white dark:bg-slate-800 rounded-lg p-4">
       <div className="flex items-center gap-2 mb-4">
         <Filter className="w-5 h-5 text-gray-600 dark:text-slate-400" />
         <h3 className="font-semibold text-gray-900 dark:text-slate-100">Filtros</h3>
@@ -33,7 +33,7 @@ export function QueueFilters({
             Prioridade
           </label>
           <select
-            className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100"
+            className="w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100"
             value={selectedPriority}
             onChange={(e) => onPriorityChange(e.target.value as Priority | 'all')}
           >
@@ -50,7 +50,7 @@ export function QueueFilters({
             Tipo
           </label>
           <select
-            className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100"
+            className="w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100"
             value={selectedType}
             onChange={(e) => onTypeChange(e.target.value as QueueItemType | 'all')}
           >

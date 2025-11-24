@@ -9,7 +9,7 @@ export function ProblemSolutionBlock({ problem, solution }: ProblemSolutionBlock
   return (
     <div className="grid md:grid-cols-2 gap-8 my-16">
       {/* Problem */}
-      <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-2xl p-8 border-2 border-red-100 dark:border-red-800">
+      <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-2xl p-8 border-2 dark:border-red-800">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-3 bg-red-500/10 dark:bg-red-500/20 rounded-xl">
             <AlertCircle className="w-8 h-8 text-red-600 dark:text-red-400" />
@@ -22,7 +22,7 @@ export function ProblemSolutionBlock({ problem, solution }: ProblemSolutionBlock
       </div>
 
       {/* Solution */}
-      <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl p-8 border-2 border-green-100 dark:border-green-800">
+      <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl p-8 border-2 dark:border-green-800">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-3 bg-green-500/10 dark:bg-green-500/20 rounded-xl">
             <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />

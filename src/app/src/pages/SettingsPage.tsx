@@ -134,7 +134,7 @@ export function SettingsPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+                <tr className="bg-gray-50 dark:bg-slate-700 dark:border-slate-600">
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-slate-100">
                     Coleção
                   </th>
@@ -163,7 +163,7 @@ export function SettingsPage() {
                   return (
                     <tr
                       key={collection}
-                      className={`border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors ${
+                      className={`border-b hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors ${
                         idx % 2 === 0 ? 'bg-white dark:bg-slate-800' : 'bg-gray-50/50 dark:bg-slate-800/50'
                       }`}
                     >
@@ -175,7 +175,7 @@ export function SettingsPage() {
                           type="checkbox"
                           checked={createPerm?.enabled ?? false}
                           onChange={() => handleTogglePermission(collection, 'create')}
-                          className="w-5 h-5 rounded border-gray-300 dark:border-slate-600 text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                          className="w-5 h-5 rounded text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"
                         />
                       </td>
                       <td className="px-6 py-4 text-center">
@@ -183,7 +183,7 @@ export function SettingsPage() {
                           type="checkbox"
                           checked={readPerm?.enabled ?? false}
                           onChange={() => handleTogglePermission(collection, 'read')}
-                          className="w-5 h-5 rounded border-gray-300 dark:border-slate-600 text-green-600 focus:ring-2 focus:ring-green-500 cursor-pointer"
+                          className="w-5 h-5 rounded text-green-600 focus:ring-2 focus:ring-green-500 cursor-pointer"
                         />
                       </td>
                       <td className="px-6 py-4 text-center">
@@ -191,7 +191,7 @@ export function SettingsPage() {
                           type="checkbox"
                           checked={updatePerm?.enabled ?? false}
                           onChange={() => handleTogglePermission(collection, 'update')}
-                          className="w-5 h-5 rounded border-gray-300 dark:border-slate-600 text-yellow-600 focus:ring-2 focus:ring-yellow-500 cursor-pointer"
+                          className="w-5 h-5 rounded text-yellow-600 focus:ring-2 focus:ring-yellow-500 cursor-pointer"
                         />
                       </td>
                       <td className="px-6 py-4 text-center">
@@ -199,7 +199,7 @@ export function SettingsPage() {
                           type="checkbox"
                           checked={deletePerm?.enabled ?? false}
                           onChange={() => handleTogglePermission(collection, 'delete')}
-                          className="w-5 h-5 rounded border-gray-300 dark:border-slate-600 text-red-600 focus:ring-2 focus:ring-red-500 cursor-pointer"
+                          className="w-5 h-5 rounded text-red-600 focus:ring-2 focus:ring-red-500 cursor-pointer"
                         />
                       </td>
                     </tr>
@@ -211,7 +211,7 @@ export function SettingsPage() {
         </div>
 
         {/* Info */}
-        <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+        <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg dark:border-blue-800">
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
             <div className="text-sm text-blue-700 dark:text-blue-300">
@@ -267,7 +267,7 @@ export function SettingsPage() {
                 type="checkbox"
                 checked={journeyProgress.settings.showProgressBar}
                 onChange={(e) => journeyProgress.updateSettings({ showProgressBar: e.target.checked })}
-                className="w-5 h-5 rounded border-gray-300 dark:border-slate-600 text-primary focus:ring-2 focus:ring-primary cursor-pointer"
+                className="w-5 h-5 rounded text-primary focus:ring-2 focus:ring-primary cursor-pointer"
               />
             </label>
 
@@ -277,7 +277,7 @@ export function SettingsPage() {
                 type="checkbox"
                 checked={journeyProgress.settings.showNextStepWidget}
                 onChange={(e) => journeyProgress.updateSettings({ showNextStepWidget: e.target.checked })}
-                className="w-5 h-5 rounded border-gray-300 dark:border-slate-600 text-primary focus:ring-2 focus:ring-primary cursor-pointer"
+                className="w-5 h-5 rounded text-primary focus:ring-2 focus:ring-primary cursor-pointer"
               />
             </label>
 

@@ -132,9 +132,9 @@ export function FinanceSection({ metrics }: FinanceSectionProps) {
         <div className="space-y-3">
           {smartAlerts.slice(0, 5).map((alert) => {
             const colorMap: Record<string, string> = {
-              critical: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
-              warning: 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800',
-              opportunity: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+              critical: 'bg-red-50 dark:bg-red-900/20 dark:border-red-800',
+              warning: 'bg-yellow-50 dark:bg-yellow-900/20 dark:border-yellow-800',
+              opportunity: 'bg-green-50 dark:bg-green-900/20 dark:border-green-800'
             }
             const bgColor = colorMap[alert.type] || colorMap['warning']
 
@@ -146,7 +146,7 @@ export function FinanceSection({ metrics }: FinanceSectionProps) {
             const icon = iconMap[alert.type] || iconMap['warning']
 
             return (
-              <div key={alert.id} className={`p-4 rounded-lg border ${bgColor}`}>
+              <div key={alert.id} className={`p-4 rounded-lg ${bgColor}`}>
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
@@ -278,7 +278,7 @@ export function FinanceSection({ metrics }: FinanceSectionProps) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-2 border-blue-200 dark:border-blue-800">
+            <div className="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-2 dark:border-blue-800">
               <div className="flex items-center gap-3">
                 <Target className="w-8 h-8 text-blue-600 dark:text-blue-400" />
                 <div>
@@ -297,7 +297,7 @@ export function FinanceSection({ metrics }: FinanceSectionProps) {
       <ChartCard title="Rentabilidade por Contrato - Top 10">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="border-b-2 border-gray-200 dark:border-slate-700">
+            <thead className="border-b-2 dark:border-slate-700">
               <tr className="text-left">
                 <th className="pb-3 font-semibold text-gray-700 dark:text-gray-300">Cliente</th>
                 <th className="pb-3 font-semibold text-gray-700 dark:text-gray-300 text-right">Receita</th>
@@ -309,7 +309,7 @@ export function FinanceSection({ metrics }: FinanceSectionProps) {
             </thead>
             <tbody>
               {contractRentability.map((contract) => (
-                <tr key={contract.id} className="border-b border-gray-100 dark:border-slate-800">
+                <tr key={contract.id} className="border-b dark:border-slate-800">
                   <td className="py-3 text-gray-900 dark:text-slate-100">{contract.clientName}</td>
                   <td className="py-3 text-right text-gray-700 dark:text-gray-300">
                     {formatCurrency(contract.revenue)}

@@ -53,24 +53,20 @@ export function ChatWidgetPanel({
 
   return (
     <div
-      className="
-        w-96 h-[75vh]
+      className="        w-96 h-[75vh]
         bg-white dark:bg-gray-800
         rounded-2xl shadow-2xl
         flex flex-col overflow-hidden
-        border border-gray-200 dark:border-gray-700
-        animate-in slide-in-from-bottom-4 duration-300
+         animate-in slide-in-from-bottom-4 duration-300
       "
     >
       {/* Header */}
       <div
-        className="
-          flex items-center justify-between
+        className="          flex items-center justify-between
           px-4 py-3
           bg-blue-600 dark:bg-blue-700
           text-white
-          border-b border-blue-700 dark:border-blue-800
-        "
+         "
       >
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
@@ -105,8 +101,7 @@ export function ChatWidgetPanel({
           {/* Botão para abrir em tela cheia */}
           <button
             onClick={handleOpenFullScreen}
-            className="
-              p-2 hover:bg-blue-700 dark:hover:bg-blue-600
+            className="              p-2 hover:bg-blue-700 dark:hover:bg-blue-600
               rounded transition-colors
               focus:outline-none focus:ring-2 focus:ring-white/50
             "
@@ -119,8 +114,7 @@ export function ChatWidgetPanel({
           {/* Botão fechar */}
           <button
             onClick={onMinimize}
-            className="
-              p-2 hover:bg-blue-700 dark:hover:bg-blue-600
+            className="              p-2 hover:bg-blue-700 dark:hover:bg-blue-600
               rounded transition-colors
               focus:outline-none focus:ring-2 focus:ring-white/50
             "
@@ -152,7 +146,7 @@ export function ChatWidgetPanel({
       </div>
 
       {/* Input */}
-      <div className="border-t border-gray-200 dark:border-gray-700">
+      <div className="border-t dark:border-gray-700">
         <ChatInput
           onSend={onSend}
           onCancel={onCancel}

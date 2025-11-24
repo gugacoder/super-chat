@@ -25,7 +25,7 @@ export function ProcessStep({ number, icon: Icon, title, description, children, 
             <div className="w-16 h-16 bg-gradient-to-br from-primary to-purple-600 dark:from-primary-dark dark:to-purple-800 rounded-2xl flex items-center justify-center shadow-lg">
               <Icon className="w-8 h-8 text-white dark:text-slate-100" />
             </div>
-            <div className="absolute -top-2 -right-2 w-8 h-8 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center text-primary dark:text-primary-light font-bold text-sm border-2 border-primary dark:border-primary-light shadow-md">
+            <div className="absolute -top-2 -right-2 w-8 h-8 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center text-primary dark:text-primary-light font-bold text-sm border-2 shadow-md">
               {number}
             </div>
           </div>

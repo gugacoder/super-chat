@@ -86,7 +86,7 @@ export function QuickChartImage({ src, alt, width, height }: QuickChartImageProp
   if (hasError) {
     return (
       <div
-        className="flex flex-col items-center gap-3 p-4 my-2 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-yellow-800 dark:text-yellow-200"
+        className="flex flex-col items-center gap-3 p-4 my-2 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg text-yellow-800 dark:text-yellow-200"
         style={{ width: finalWidth, maxWidth: '100%' }}
       >
         <div className="flex items-start gap-2 w-full">
@@ -107,7 +107,7 @@ export function QuickChartImage({ src, alt, width, height }: QuickChartImageProp
         <div className="flex gap-2 w-full">
           <button
             onClick={handleRetry}
-            className="flex items-center gap-1 px-3 py-1.5 text-xs bg-yellow-100 dark:bg-yellow-900/40 hover:bg-yellow-200 dark:hover:bg-yellow-900/60 rounded border border-yellow-300 dark:border-yellow-700 transition-colors"
+            className="flex items-center gap-1 px-3 py-1.5 text-xs bg-yellow-100 dark:bg-yellow-900/40 hover:bg-yellow-200 dark:hover:bg-yellow-900/60 rounded transition-colors"
           >
             <RefreshCw className="w-3 h-3" />
             Tentar novamente
@@ -117,7 +117,7 @@ export function QuickChartImage({ src, alt, width, height }: QuickChartImageProp
             href={src}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 px-3 py-1.5 text-xs bg-yellow-100 dark:bg-yellow-900/40 hover:bg-yellow-200 dark:hover:bg-yellow-900/60 rounded border border-yellow-300 dark:border-yellow-700 transition-colors"
+            className="flex items-center gap-1 px-3 py-1.5 text-xs bg-yellow-100 dark:bg-yellow-900/40 hover:bg-yellow-200 dark:hover:bg-yellow-900/60 rounded transition-colors"
           >
             Abrir em nova aba
           </a>
@@ -137,7 +137,7 @@ export function QuickChartImage({ src, alt, width, height }: QuickChartImageProp
           className="absolute inset-0 flex flex-col items-center justify-center bg-gray-100 dark:bg-slate-800 rounded"
           style={{ width: finalWidth, height: finalHeight }}
         >
-          <div className="w-8 h-8 border-3 border-gray-300 dark:border-slate-600 border-t-gray-600 dark:border-t-slate-300 rounded-full animate-spin mb-2" />
+          <div className="w-8 h-8 border-3 border-t-gray-600 dark:border-t-slate-300 rounded-full animate-spin mb-2" />
           <p className="text-xs text-gray-500 dark:text-slate-400">Carregando gráfico...</p>
         </div>
       )}

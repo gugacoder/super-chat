@@ -43,14 +43,14 @@ export function DataTable({
     return (
       <div className="flex flex-col items-center justify-center h-64 text-gray-500 dark:text-slate-400">
         <p className="text-lg font-medium">Nenhum registro encontrado</p>
-        <p className="text-sm">Clique em "Novo" para criar o primeiro registro</p>
+        <p className="text-sm">Clique em"Novo" para criar o primeiro registro</p>
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto border dark:border-slate-700 rounded-lg">
+      <div className="overflow-x-auto rounded-lg">
         <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
           <thead className="bg-gray-50 dark:bg-slate-800">
             <tr>
@@ -106,7 +106,7 @@ export function DataTable({
       </div>
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg">
+        <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-800 rounded-lg">
           <div className="text-sm text-gray-700 dark:text-slate-300">
             Mostrando <span className="font-medium">{(pagination.page - 1) * pagination.limit + 1}</span> até{' '}
             <span className="font-medium">
@@ -118,7 +118,7 @@ export function DataTable({
             <button
               onClick={() => onPageChange && onPageChange(pagination.page - 1)}
               disabled={pagination.page === 1}
-              className="px-3 py-1 border dark:border-slate-700 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-slate-700"
+              className="px-3 py-1 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-slate-700"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -128,7 +128,7 @@ export function DataTable({
             <button
               onClick={() => onPageChange && onPageChange(pagination.page + 1)}
               disabled={pagination.page === pagination.totalPages}
-              className="px-3 py-1 border dark:border-slate-700 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-slate-700"
+              className="px-3 py-1 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-slate-700"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

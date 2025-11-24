@@ -31,7 +31,7 @@ export function EmbedBlock({ text }: EmbedBlockProps) {
   if (!imageData) {
     // Se não conseguir fazer parse, mostra texto plano
     return (
-      <div className="my-3 p-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+      <div className="my-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
         <p className="text-sm text-gray-600 dark:text-gray-400">{text}</p>
       </div>
     )
@@ -42,7 +42,7 @@ export function EmbedBlock({ text }: EmbedBlockProps) {
   return (
     <>
       <div className="my-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
           {/* Imagem */}
           {!imageError ? (
             <div
@@ -74,7 +74,7 @@ export function EmbedBlock({ text }: EmbedBlockProps) {
 
           {/* Caption (se houver alt text) */}
           {alt && (
-            <div className="px-4 py-2 bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
+            <div className="px-4 py-2 bg-gray-50 dark:bg-gray-900 dark:border-gray-700">
               <p className="text-xs text-gray-600 dark:text-gray-400 text-center">
                 {alt}
               </p>

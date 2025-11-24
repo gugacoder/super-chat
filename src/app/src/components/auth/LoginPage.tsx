@@ -45,7 +45,7 @@ export function LoginPage() {
         </div>
 
         {/* Login Form */}
-        <div className="bg-white dark:bg-gray-800 py-8 px-6 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 py-8 px-6 shadow-lg rounded-lg dark:border-gray-700">
           <LoginForm />
         </div>
 

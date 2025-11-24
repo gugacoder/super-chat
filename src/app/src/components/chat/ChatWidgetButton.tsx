@@ -14,8 +14,7 @@ export function ChatWidgetButton({ onClick, unreadCount }: ChatWidgetButtonProps
   return (
     <button
       onClick={onClick}
-      className="
-        relative w-16 h-16 rounded-full
+      className="        relative w-16 h-16 rounded-full
         bg-blue-600 hover:bg-blue-700
         dark:bg-blue-700 dark:hover:bg-blue-600
         shadow-lg hover:shadow-xl
@@ -33,8 +32,7 @@ export function ChatWidgetButton({ onClick, unreadCount }: ChatWidgetButtonProps
       {/* Badge de insights não lidos */}
       {unreadCount > 0 && (
         <span
-          className="
-            absolute -top-1 -right-1
+          className="            absolute -top-1 -right-1
             min-w-[24px] h-6 px-1
             bg-red-500
             rounded-full text-white text-xs font-semibold
@@ -50,8 +48,7 @@ export function ChatWidgetButton({ onClick, unreadCount }: ChatWidgetButtonProps
 
       {/* Tooltip */}
       <div
-        className="
-          absolute bottom-full right-0 mb-2
+        className="          absolute bottom-full right-0 mb-2
           px-3 py-2
           bg-gray-900 dark:bg-gray-700
           text-white text-sm

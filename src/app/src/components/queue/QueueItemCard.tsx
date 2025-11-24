@@ -46,7 +46,7 @@ export function QueueItemCard({ item, onPreview }: QueueItemCardProps) {
 
   return (
     <div
-      className={`bg-white dark:bg-slate-800 border-l-4 ${config.borderColor} rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer`}
+      className={`bg-white dark:bg-slate-800 ${config.borderColor} rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer`}
       onClick={() => onPreview(item)}
     >
       {/* Header */}
@@ -98,7 +98,7 @@ export function QueueItemCard({ item, onPreview }: QueueItemCardProps) {
 
       {/* IA metadata badge */}
       {item.metadata?.tentativasIA !== undefined && (
-        <div className="mt-3 pt-3 border-t border-gray-200 dark:border-slate-700">
+        <div className="mt-3 pt-3 dark:border-slate-700">
           <div className="text-xs text-gray-500 dark:text-slate-500">
             Tentativas IA: {item.metadata.tentativasIA} • Score: {item.metadata.scoreIA}%
           </div>

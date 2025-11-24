@@ -87,18 +87,16 @@ export function AvatarMenu() {
       {/* Dropdown Menu */}
       {isOpen && (
         <div
-          className="
-            absolute top-full right-0 mt-2
+          className="absolute top-full right-0 mt-2
             w-72 bg-white dark:bg-slate-800
-            rounded-xl shadow-2xl border border-gray-200 dark:border-slate-700
-            py-2 z-50
+            rounded-xl shadow-2xl             py-2 z-50
             animate-in slide-in-from-top-2 duration-200
           "
         >
           {/* Menu Items */}
           <div className="py-2">
             {/* User Info (não clicável) */}
-            <div className="px-4 py-3 flex flex-col gap-0.5 border-b border-gray-200 dark:border-slate-700 mb-2">
+            <div className="px-4 py-3 flex flex-col gap-0.5 mb-2">
               <span className="text-sm font-semibold text-gray-900 dark:text-slate-100">
                 {displayName}
               </span>
@@ -148,7 +146,7 @@ export function AvatarMenu() {
           </div>
 
           {/* Logout */}
-          <div className="border-t border-gray-200 dark:border-slate-700 pt-2">
+          <div className="border-t pt-2">
             <button
               onClick={handleLogout}
               className="w-full px-4 py-3 flex items-center gap-3 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors text-red-600 dark:text-red-400"
