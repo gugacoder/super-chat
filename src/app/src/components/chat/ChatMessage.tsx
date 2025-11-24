@@ -6,7 +6,7 @@
 
 import { Message } from '@/types/chat'
 import { MessageContent } from '@/types/streaming'
-import { User, Bot, Copy, Check, AlertTriangle } from 'lucide-react'
+import { User, Copy, Check, AlertTriangle } from 'lucide-react'
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
@@ -17,6 +17,9 @@ import { EventBlock } from './EventBlock'
 import { EmbedBlock } from './EmbedBlock'
 import { QuickChartImage } from './QuickChartImage'
 import { ArtifactBadge } from './artifacts/ArtifactBadge'
+import { useChat } from '@/hooks/useChat'
+import { useModels } from '@/hooks/useModels'
+import { ModelIcon } from '@/components/ui/ModelIcon'
 
 /**
  * Error Boundary para capturar erros de renderização de blocos individuais
@@ -194,6 +197,11 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
   const isUser = message.role === 'user'
   const [copied, setCopied] = useState(false)
 
+  // Hooks para obter modelo selecionado e metadata
+  const { selectedModel: selectedModelId } = useChat()
+  const { models } = useModels()
+  const currentModel = models.find(m => m.id === selectedModelId)
+
   // Determinar se usa novo formato ou legacy
   const content = message.content
   const isNewFormat = isMessageContent(content)
@@ -227,7 +235,15 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
           ? 'bg-primary dark:bg-primary-light text-white'
           : 'bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-slate-300'
           }`}>
-          {isUser ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
+          {isUser ? (
+            <User className="w-5 h-5" />
+          ) : (
+            <ModelIcon
+              iconArray={currentModel?.metadata?.icon}
+              size={20}
+              className="text-gray-700 dark:text-slate-300"
+            />
+          )}
         </div>
       )}
 
@@ -235,7 +251,11 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
       <div className={`flex-1 min-w-0 max-w-[100%] break-words ${isUser ? 'text-right' : 'text-left'}`}>
         {/* Thinking Widget (apenas para assistant com novo formato) */}
         {!isUser && isNewFormat && content.thinking && (
-          <ThinkingWidget text={content.thinking} isActive={isStreaming} />
+          <ThinkingWidget
+            text={content.thinking}
+            isActive={isStreaming}
+            iconArray={currentModel?.metadata?.icon}
+          />
         )}
 
         {/* Renderizar balão apenas se houver conteúdo */}

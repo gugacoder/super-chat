@@ -1,12 +1,14 @@
 import { useEffect, useState, useRef } from 'react'
-import { Brain, ChevronUp } from 'lucide-react'
+import { ChevronUp } from 'lucide-react'
+import { ModelIcon } from '@/components/ui/ModelIcon'
 
 interface ThinkingWidgetProps {
   text: string
   isActive?: boolean
+  iconArray?: string[] // Ícones do modelo (metadata.icon)
 }
 
-export function ThinkingWidget({ text, isActive = true }: ThinkingWidgetProps) {
+export function ThinkingWidget({ text, isActive = true, iconArray }: ThinkingWidgetProps) {
   const [displayText, setDisplayText] = useState(text)
   const [isTransitioning, setIsTransitioning] = useState(false)
   const [isCollapsed, setIsCollapsed] = useState(false)
@@ -69,8 +71,12 @@ export function ThinkingWidget({ text, isActive = true }: ThinkingWidgetProps) {
                      text-purple-700 dark:text-purple-300
                      shadow-sm hover:shadow-md"
         >
-          <Brain className={`w-3.5 h-3.5 ${isActive ? 'animate-pulse' : ''}`} />
-          <span className={`text-xs font-medium ${isActive ? 'animate-pulse' : ''}`}>Pensamento</span>
+          <ModelIcon
+            iconArray={iconArray}
+            size={14}
+            className={`${isActive ? 'animate-pulse' : ''}`}
+          />
+          <span className={`text-xs font-medium ${isActive ? 'animate-pulse' : ''}`}>Organizando ideias...</span>
         </button>
       </div>
     )
@@ -90,8 +96,10 @@ export function ThinkingWidget({ text, isActive = true }: ThinkingWidgetProps) {
       >
         {/* Ícone animado */}
         <div className="flex-shrink-0">
-          <Brain
-            className={`w-4 h-4 text-purple-600 dark:text-purple-400 ${
+          <ModelIcon
+            iconArray={iconArray}
+            size={16}
+            className={`text-purple-600 dark:text-purple-400 ${
               isActive ? 'animate-pulse' : ''
             }`}
           />
@@ -104,7 +112,7 @@ export function ThinkingWidget({ text, isActive = true }: ThinkingWidgetProps) {
               isTransitioning ? 'opacity-50' : 'opacity-100'
             } ${isActive ? 'animate-pulse' : ''}`}
           >
-            {displayText || 'Pensando...'}
+            {displayText || 'Organizando ideias...'}
           </p>
         </div>
 

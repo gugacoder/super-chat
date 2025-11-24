@@ -16,6 +16,7 @@ import { AlertDialog } from '@/components/ui/AlertDialog'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { MessageContent, ContentBlock } from '@/types/streaming'
 import { ArtifactsPanel } from '@/components/chat/artifacts/ArtifactsPanel'
+import { ModelIcon } from '@/components/ui/ModelIcon'
 
 export function ChatPage() {
   const { messages, isLoading, sendMessage, cancelMessage, clearHistory, selectedModel: chatModel, setSelectedModel: setChatModel, unreadInsightsCount, markInsightsAsRead } = useChat()
@@ -287,8 +288,15 @@ export function ChatPage() {
                     <Listbox value={localModel} onChange={setLocalModel}>
                       <div className="relative">
                         <Listbox.Button className="relative w-full cursor-pointer rounded-md bg-white dark:bg-slate-800 py-1.5 pl-3 pr-8 text-left text-sm transition-colors focus:outline-none focus:ring-1 focus:ring-primary">
-                          <span className="block truncate font-medium text-gray-900 dark:text-slate-100">
-                            {localModel.name}
+                          <span className="flex items-center gap-2">
+                            <ModelIcon
+                              iconArray={localModel.metadata?.icon}
+                              size={16}
+                              className="flex-shrink-0"
+                            />
+                            <span className="block truncate font-medium text-gray-900 dark:text-slate-100">
+                              {localModel.metadata?.title || localModel.name}
+                            </span>
                           </span>
                           <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
                             <ChevronDown className="h-3.5 w-3.5 text-gray-400" aria-hidden="true" />
@@ -311,15 +319,22 @@ export function ChatPage() {
                                 }
                                 value={model}
                               >
-                                {({ selected }) => (
+                                {({ selected, active }) => (
                                   <>
-                                    <div>
-                                      <span className={`block truncate ${selected ? 'font-semibold' : 'font-medium'}`}>
-                                        {model.name}
-                                      </span>
-                                      <span className="block truncate text-xs text-gray-500 dark:text-slate-400">
-                                        {model.description}
-                                      </span>
+                                    <div className="flex items-start gap-2">
+                                      <ModelIcon
+                                        iconArray={model.metadata?.icon}
+                                        size={16}
+                                        className={`flex-shrink-0 mt-0.5 ${active ? 'text-primary' : ''}`}
+                                      />
+                                      <div className="flex-1 min-w-0">
+                                        <span className={`block truncate ${selected ? 'font-semibold' : 'font-medium'}`}>
+                                          {model.metadata?.title || model.name}
+                                        </span>
+                                        <span className="block truncate text-xs text-gray-500 dark:text-slate-400">
+                                          {model.metadata?.description || model.description}
+                                        </span>
+                                      </div>
                                     </div>
                                     {selected ? (
                                       <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-primary">
