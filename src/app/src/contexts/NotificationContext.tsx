@@ -4,6 +4,7 @@ import { createContext, useState, useEffect, ReactNode } from 'react'
 import { Notification, NotificationContextType } from '@/types/notifications'
 import * as notificationService from '@/services/notificationService'
 import { useToast } from '@/components/admin/Toast'
+import { useAuth } from '@/hooks/useAuth'
 
 export const NotificationContext = createContext<NotificationContextType | undefined>(undefined)
 
@@ -15,30 +16,16 @@ export function NotificationProvider({ children }: Props) {
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
   const { showToast } = useToast()
+  const { isAuthenticated } = useAuth()
 
-  // Carregar notificações do MongoDB
-  useEffect(() => {
-    loadNotifications()
-
-    // Criar notificações automáticas baseadas em eventos do sistema
-    const autoNotificationInterval = setInterval(() => {
-      notificationService.createAutomaticNotifications()
-        .then(() => loadNotifications())
-        .catch(error => console.error('Erro ao criar notificações automáticas:', error))
-    }, 5 * 60 * 1000) // A cada 5 minutos
-
-    // Recarregar notificações periodicamente
-    const reloadInterval = setInterval(() => {
-      loadNotifications()
-    }, 30 * 1000) // A cada 30 segundos
-
-    return () => {
-      clearInterval(autoNotificationInterval)
-      clearInterval(reloadInterval)
-    }
-  }, [])
-
+  // Função para carregar notificações
   const loadNotifications = async () => {
+    // Verificar se está autenticado antes de fazer requisições
+    if (!isAuthenticated) {
+      setLoading(false)
+      return
+    }
+
     try {
       const data = await notificationService.getNotifications()
       setNotifications(data)
@@ -49,6 +36,38 @@ export function NotificationProvider({ children }: Props) {
       setLoading(false)
     }
   }
+
+  // Carregar notificações do MongoDB
+  useEffect(() => {
+    // Só carregar e criar intervalos se estiver autenticado
+    if (!isAuthenticated) {
+      setLoading(false)
+      return
+    }
+
+    loadNotifications()
+
+    // Criar notificações automáticas baseadas em eventos do sistema
+    const autoNotificationInterval = setInterval(() => {
+      if (isAuthenticated) {
+        notificationService.createAutomaticNotifications()
+          .then(() => loadNotifications())
+          .catch(error => console.error('Erro ao criar notificações automáticas:', error))
+      }
+    }, 5 * 60 * 1000) // A cada 5 minutos
+
+    // Recarregar notificações periodicamente
+    const reloadInterval = setInterval(() => {
+      if (isAuthenticated) {
+        loadNotifications()
+      }
+    }, 30 * 1000) // A cada 30 segundos
+
+    return () => {
+      clearInterval(autoNotificationInterval)
+      clearInterval(reloadInterval)
+    }
+  }, [isAuthenticated]) // Adicionar isAuthenticated como dependência
 
   const unreadCount = notifications.filter(n => !n.read).length
 
