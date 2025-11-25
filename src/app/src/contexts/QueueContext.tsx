@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { QueueItem, QueueAction, QueueItemStatus } from '@/types/queue'
 import * as queueService from '@/services/queueService'
 import { useToast } from '@/components/admin/Toast'
+import { useAuth } from '@/hooks/useAuth'
 
 interface QueueContextType {
   items: QueueItem[]
@@ -38,9 +39,16 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
   const [history, setHistory] = useState<QueueAction[]>([])
   const [loading, setLoading] = useState(true)
   const { showToast } = useToast()
+  const { isAuthenticated } = useAuth()
 
   // Carregar dados do MongoDB
   const loadItems = async () => {
+    // Verificar se está autenticado antes de fazer requisições
+    if (!isAuthenticated) {
+      setLoading(false)
+      return
+    }
+
     try {
       const data = await queueService.getQueueItems()
       setItems(data)
@@ -54,26 +62,36 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
 
   // Carregar dados iniciais
   useEffect(() => {
+    // Só carregar se estiver autenticado
+    if (!isAuthenticated) {
+      setLoading(false)
+      return
+    }
+
     loadItems()
     setHistory(queueService.getQueueHistory())
 
     // Verificar timeouts periodicamente
     const timeoutInterval = setInterval(() => {
-      queueService.checkTimeouts()
-        .then(() => loadItems())
-        .catch(error => console.error('Erro ao verificar timeouts:', error))
+      if (isAuthenticated) {
+        queueService.checkTimeouts()
+          .then(() => loadItems())
+          .catch(error => console.error('Erro ao verificar timeouts:', error))
+      }
     }, 60 * 1000) // A cada 1 minuto
 
     // Recarregar itens periodicamente
     const reloadInterval = setInterval(() => {
-      loadItems()
+      if (isAuthenticated) {
+        loadItems()
+      }
     }, 30 * 1000) // A cada 30 segundos
 
     return () => {
       clearInterval(timeoutInterval)
       clearInterval(reloadInterval)
     }
-  }, [])
+  }, [isAuthenticated]) // Adicionar isAuthenticated como dependência
 
   // Salvar histórico no localStorage sempre que mudar
   useEffect(() => {
