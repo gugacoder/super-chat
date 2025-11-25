@@ -402,7 +402,12 @@ export function ChatPage() {
 
             {/* Input - Fixo na base */}
             <div className="flex-shrink-0 dark:border-slate-700">
-              <ChatInput onSend={sendMessage} onCancel={cancelMessage} isDisabled={isLoading} />
+              <ChatInput
+                onSend={sendMessage}
+                onCancel={cancelMessage}
+                isDisabled={isLoading}
+                messages={messages}
+              />
             </div>
           </div>
         </div>

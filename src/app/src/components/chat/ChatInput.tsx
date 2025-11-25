@@ -7,25 +7,29 @@
 
 import { useState, useRef, useEffect, KeyboardEvent } from 'react'
 import { Send, X } from 'lucide-react'
-import { useChat } from '@/hooks/useChat'
 import { useMessageHistory } from '@/hooks/useMessageHistory'
+import { Message } from '@/types/chat'
 
 interface ChatInputProps {
   onSend: (message: string) => void
   onCancel: () => void
   isDisabled: boolean
+  messages: Message[]  // Adicionar messages como prop
   compact?: boolean
 }
 
-export function ChatInput({ onSend, onCancel, isDisabled, compact = false }: ChatInputProps) {
+export function ChatInput({ onSend, onCancel, isDisabled, messages, compact = false }: ChatInputProps) {
   const [input, setInput] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
-  // Hook do contexto de chat para acessar mensagens
-  const { messages } = useChat()
-
-  // Hook de navegação no histórico
+  // Hook de navegação no histórico - agora usando messages passado como prop
   const { currentIndex, totalUserMessages, navigateHistory, resetHistory, isNavigating } = useMessageHistory(messages)
+
+  // Log de debug temporário para verificar se messages está chegando
+  useEffect(() => {
+    console.log('[ChatInput] Total de mensagens recebidas:', messages?.length || 0)
+    console.log('[ChatInput] Total de mensagens do usuário:', totalUserMessages)
+  }, [messages, totalUserMessages])
 
   const handleSend = () => {
     if (input.trim() && !isDisabled) {
@@ -40,15 +44,32 @@ export function ChatInput({ onSend, onCancel, isDisabled, compact = false }: Cha
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    // Log de debug para todas as teclas
+    console.log('[ChatInput] Tecla pressionada:', e.key, {
+      ctrlKey: e.ctrlKey,
+      metaKey: e.metaKey,
+      shiftKey: e.shiftKey,
+      cursorPosition: e.currentTarget.selectionStart,
+      textLength: input.length
+    })
+
     // Navegação com ArrowUp (mensagem anterior)
     if (e.key === 'ArrowUp') {
       // Verificar se o cursor está no início do texto (para suportar multiline)
       const cursorAtStart = e.currentTarget.selectionStart === 0 && e.currentTarget.selectionEnd === 0
 
+      console.log('[ChatInput] ArrowUp detectado:', {
+        cursorAtStart,
+        ctrlKey: e.ctrlKey,
+        metaKey: e.metaKey,
+        shouldNavigate: cursorAtStart || e.ctrlKey || e.metaKey
+      })
+
       // Se cursor no início ou usando Ctrl/Cmd, navegar no histórico
       if (cursorAtStart || e.ctrlKey || e.metaKey) {
         e.preventDefault()
         const historicalMessage = navigateHistory('up', input)
+        console.log('[ChatInput] Navegando para cima, mensagem retornada:', historicalMessage)
         if (historicalMessage !== null) {
           setInput(historicalMessage)
           // Posicionar cursor no final do texto
@@ -67,10 +88,18 @@ export function ChatInput({ onSend, onCancel, isDisabled, compact = false }: Cha
       // Verificar se o cursor está no final do texto
       const cursorAtEnd = e.currentTarget.selectionStart === input.length && e.currentTarget.selectionEnd === input.length
 
+      console.log('[ChatInput] ArrowDown detectado:', {
+        cursorAtEnd,
+        ctrlKey: e.ctrlKey,
+        metaKey: e.metaKey,
+        shouldNavigate: cursorAtEnd || e.ctrlKey || e.metaKey
+      })
+
       // Se cursor no final ou usando Ctrl/Cmd, navegar no histórico
       if (cursorAtEnd || e.ctrlKey || e.metaKey) {
         e.preventDefault()
         const nextMessage = navigateHistory('down', input)
+        console.log('[ChatInput] Navegando para baixo, mensagem retornada:', nextMessage)
         if (nextMessage !== null) {
           setInput(nextMessage)
           // Posicionar cursor no final do texto
