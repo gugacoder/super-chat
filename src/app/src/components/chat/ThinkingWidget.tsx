@@ -1,14 +1,12 @@
 import { useEffect, useState, useRef } from 'react'
-import { ChevronUp } from 'lucide-react'
-import { ModelIcon } from '@/components/ui/ModelIcon'
+import { ChevronUp, Brain } from 'lucide-react'
 
 interface ThinkingWidgetProps {
   text: string
   isActive?: boolean
-  iconArray?: string[] // Ícones do modelo (metadata.icon)
 }
 
-export function ThinkingWidget({ text, isActive = true, iconArray }: ThinkingWidgetProps) {
+export function ThinkingWidget({ text, isActive = true }: ThinkingWidgetProps) {
   const [displayText, setDisplayText] = useState(text)
   const [isTransitioning, setIsTransitioning] = useState(false)
   const [isCollapsed, setIsCollapsed] = useState(false)
@@ -71,10 +69,9 @@ export function ThinkingWidget({ text, isActive = true, iconArray }: ThinkingWid
                      text-purple-700 dark:text-purple-300
                      shadow-sm hover:shadow-md"
         >
-          <ModelIcon
-            iconArray={iconArray}
+          <Brain
             size={14}
-            className={`${isActive ? 'animate-pulse' : ''}`}
+            className={`text-purple-700 dark:text-purple-300 ${isActive ? 'animate-pulse' : ''}`}
           />
           <span className={`text-xs font-medium ${isActive ? 'animate-pulse' : ''}`}>Organizando ideias...</span>
         </button>
@@ -96,8 +93,7 @@ export function ThinkingWidget({ text, isActive = true, iconArray }: ThinkingWid
       >
         {/* Ícone animado */}
         <div className="flex-shrink-0">
-          <ModelIcon
-            iconArray={iconArray}
+          <Brain
             size={16}
             className={`text-purple-600 dark:text-purple-400 ${
               isActive ? 'animate-pulse' : ''

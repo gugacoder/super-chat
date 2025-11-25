@@ -11,6 +11,7 @@ export interface Message {
   role: MessageRole
   content: MessageContent | string // Suporta ambos (novo e legacy)
   timestamp: Date
+  modelId?: string // ID do modelo que gerou a mensagem (opcional para compatibilidade)
 }
 
 export interface Conversation {

@@ -54,7 +54,8 @@ export async function loadConversation(conversationId?: string): Promise<Message
         id: m.id,
         role: m.role,
         content: m.content,
-        timestamp: new Date(m.timestamp)
+        timestamp: new Date(m.timestamp),
+        modelId: m.modelId // Carregar modelId se existir
       }))
     }
   }
@@ -65,7 +66,8 @@ export async function loadConversation(conversationId?: string): Promise<Message
     const parsed = JSON.parse(stored)
     return parsed.map((m: any) => ({
       ...m,
-      timestamp: new Date(m.timestamp)
+      timestamp: new Date(m.timestamp),
+      modelId: m.modelId // Carregar modelId se existir
     }))
   }
 
@@ -81,7 +83,8 @@ export async function saveConversation(messages: Message[]): Promise<string> {
       id: m.id,
       role: m.role,
       content: m.content,
-      timestamp: m.timestamp.toISOString()
+      timestamp: m.timestamp.toISOString(),
+      modelId: m.modelId // Salvar modelId se existir
     })),
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
@@ -110,7 +113,8 @@ export async function updateConversation(conversationId: string, messages: Messa
             id: m.id,
             role: m.role,
             content: m.content,
-            timestamp: m.timestamp.toISOString()
+            timestamp: m.timestamp.toISOString(),
+            modelId: m.modelId // Salvar modelId se existir
           })),
           updatedAt: new Date().toISOString()
         }

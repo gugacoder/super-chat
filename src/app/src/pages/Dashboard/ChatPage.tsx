@@ -274,11 +274,11 @@ export function ChatPage() {
                 {models.length > 0 && localModel ? (
                   <div className="flex items-center gap-2">
                     {/* Alerta de cache (se aplicável) */}
-                    {modelsError && (
+                    {/* modelsError && (
                       <div className="px-2 py-1 text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 rounded-md whitespace-nowrap" title={modelsError}>
                         ⚠️ Cache local
                       </div>
-                    )}
+                    )*/}
 
                     {/* Combo de modelos */}
                     <Listbox value={localModel} onChange={setLocalModel}>

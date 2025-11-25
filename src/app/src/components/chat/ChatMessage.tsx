@@ -17,7 +17,6 @@ import { EventBlock } from './EventBlock'
 import { EmbedBlock } from './EmbedBlock'
 import { QuickChartImage } from './QuickChartImage'
 import { ArtifactBadge } from './artifacts/ArtifactBadge'
-import { useChat } from '@/hooks/useChat'
 import { useModels } from '@/hooks/useModels'
 import { ModelIcon } from '@/components/ui/ModelIcon'
 
@@ -197,10 +196,11 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
   const isUser = message.role === 'user'
   const [copied, setCopied] = useState(false)
 
-  // Hooks para obter modelo selecionado e metadata
-  const { selectedModel: selectedModelId } = useChat()
+  // Buscar o modelo que gerou esta mensagem específica
   const { models } = useModels()
-  const currentModel = models.find(m => m.id === selectedModelId)
+  // Usar o modelId da mensagem (se existir) ou um modelo padrão para compatibilidade
+  const messageModelId = message.modelId || 'assistente' // fallback para mensagens antigas
+  const currentModel = models.find(m => m.id === messageModelId)
 
   // Determinar se usa novo formato ou legacy
   const content = message.content
@@ -254,7 +254,6 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
           <ThinkingWidget
             text={content.thinking}
             isActive={isStreaming}
-            iconArray={currentModel?.metadata?.icon}
           />
         )}
 

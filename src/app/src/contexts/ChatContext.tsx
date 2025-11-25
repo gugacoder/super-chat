@@ -174,12 +174,14 @@ export function ChatProvider({ children }: ChatProviderProps) {
       const history = await chatService.loadConversation(conversationId)
 
       if (history && history.length > 0) {
-        // Migrar mensagens antigas (string → MessageContent)
+        // Migrar mensagens antigas (string → MessageContent) e adicionar modelId se ausente
         const migratedHistory = history.map(msg => ({
           ...msg,
           content: typeof msg.content === 'string'
             ? migrateStringToMessageContent(msg.content)
-            : msg.content
+            : msg.content,
+          // Para mensagens antigas sem modelId, usar um padrão
+          ...(msg.role === 'assistant' && !msg.modelId && { modelId: 'assistente' })
         }))
         setMessages(migratedHistory)
       }
@@ -253,12 +255,13 @@ export function ChatProvider({ children }: ChatProviderProps) {
     return messages.filter(msg => msg.role === 'user')
   }
 
-  const addMessage = (role: MessageRole, content: string | MessageContent) => {
+  const addMessage = (role: MessageRole, content: string | MessageContent, modelId?: string) => {
     const newMessage: Message = {
       id: `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       role,
       content: typeof content === 'string' ? migrateStringToMessageContent(content) : content,
-      timestamp: new Date()
+      timestamp: new Date(),
+      ...(modelId && { modelId }) // Adiciona modelId se fornecido
     }
     setMessages(prev => [...prev, newMessage])
   }
@@ -278,7 +281,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
     }
     abortControllerRef.current = new AbortController()
 
-    // Adicionar mensagem do usuário
+    // Adicionar mensagem do usuário (sem modelId, pois usuário não está associado a um modelo)
     addMessage('user', content)
     setIsLoading(true)
 
@@ -288,7 +291,8 @@ export function ChatProvider({ children }: ChatProviderProps) {
       id: assistantMsgId,
       role: 'assistant',
       content: createEmptyMessageContent(),
-      timestamp: new Date()
+      timestamp: new Date(),
+      modelId: selectedModel // Associar ao modelo selecionado atual
     }
     setMessages(prev => [...prev, tempMessage])
 
