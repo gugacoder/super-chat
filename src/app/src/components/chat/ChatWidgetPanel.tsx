@@ -151,6 +151,7 @@ export function ChatWidgetPanel({
           onSend={onSend}
           onCancel={onCancel}
           isDisabled={isLoading}
+          messages={messages}
           compact={true}
         />
       </div>

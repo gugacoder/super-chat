@@ -36,7 +36,7 @@ export function useMessageHistory(messages: Message[]): UseMessageHistoryReturn 
         // Para MessageContent, concatenar texto de todos os blocos
         const blocks = msg.content.blocks || []
         return blocks
-          .filter(block => block.type === 'text')
+          .filter(block => block.type === 'block')
           .map(block => block.text)
           .join('\n')
       })
