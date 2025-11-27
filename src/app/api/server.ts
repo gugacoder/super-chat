@@ -279,6 +279,19 @@ app.post('/api/chat/stream', async (req: any, res) => {
   }
 });
 
+// Serve static files from dist (Production)
+const distPath = join(__dirname, '../dist');
+app.use(express.static(distPath));
+
+// Handle SPA routing - return index.html for all non-API routes
+// Handle SPA routing - return index.html for all non-API routes
+app.use((req, res, next) => {
+  if (req.method === 'GET' && !req.path.startsWith('/api')) {
+    return res.sendFile(join(distPath, 'index.html'));
+  }
+  next();
+});
+
 // Error handlers (must be last)
 app.use(notFoundHandler);
 app.use(errorHandler);
