@@ -29,7 +29,7 @@
         "id": "",
         "type": "dataset",
         "content": {
-          "dataset": { /* dataset obtido da base de dados */}
+          "entity_name": { /* dataset obtido da base de dados */}
         }
       },
       {
