@@ -59,7 +59,10 @@ function processStreamChunk(currentContent: MessageContent, chunk: StreamChunk):
   const newContent = { ...safeContent }
 
   if (chunk.type === 'thinking') {
-    newContent.thinking = chunk.text
+    newContent.thinking = {
+      text: chunk.text,
+      severity: chunk.severity
+    }
   } else {
     let metadata = chunk.metadata
 

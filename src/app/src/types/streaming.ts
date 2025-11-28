@@ -95,12 +95,20 @@ export interface ContentBlock {
 }
 
 /**
+ * Estrutura do pensamento com severity opcional
+ */
+export interface ThinkingContent {
+  text: string
+  severity?: EventSeverity
+}
+
+/**
  * Estrutura de conteúdo de uma mensagem do assistant
  * - thinking: pensamento atual (substitui sempre)
  * - blocks: array de blocos de conteúdo (acumula)
  */
 export interface MessageContent {
-  thinking: string | null
+  thinking: ThinkingContent | null
   blocks: ContentBlock[]
 }
 

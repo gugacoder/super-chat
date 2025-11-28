@@ -26,7 +26,10 @@ function getContentSize(content: MessageContent | string | undefined): number {
   if (typeof content === 'string') return content.length
 
   // MessageContent: soma tamanho de thinking + todos os blocks
-  const thinkingSize = content.thinking?.length || 0
+  let thinkingSize = 0
+  if (content.thinking) {
+    thinkingSize = content.thinking.text?.length || 0
+  }
 
   // Validar se blocks existe e é um array antes de usar reduce
   if (!content.blocks || !Array.isArray(content.blocks)) {

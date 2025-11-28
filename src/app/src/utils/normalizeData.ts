@@ -3,7 +3,7 @@
  * Garante que dados malformados sejam convertidos para estruturas válidas
  */
 
-import { MessageContent, ContentBlock, ArtifactMetadata, StreamChunk } from '@/types/streaming'
+import { MessageContent, ContentBlock, ArtifactMetadata, StreamChunk, ThinkingContent } from '@/types/streaming'
 import { isValidMessageContent, isValidContentBlock, isValidStreamChunk } from './typeGuards'
 import { logWarning } from './errorLogger'
 
@@ -47,6 +47,31 @@ export function normalizeContentBlocks(blocks: unknown): ContentBlock[] {
 }
 
 /**
+ * Normaliza ThinkingContent
+ */
+export function normalizeThinkingContent(thinking: unknown): ThinkingContent | null {
+  if (thinking === null || thinking === undefined) {
+    return null
+  }
+
+  // Se já é string (formato antigo), converter para objeto
+  if (typeof thinking === 'string') {
+    return { text: thinking }
+  }
+
+  // Se é objeto, extrair text e severity
+  if (typeof thinking === 'object') {
+    const obj = thinking as Record<string, unknown>
+    return {
+      text: typeof obj.text === 'string' ? obj.text : '',
+      severity: typeof obj.severity === 'string' ? obj.severity as ThinkingContent['severity'] : undefined
+    }
+  }
+
+  return null
+}
+
+/**
  * Normaliza MessageContent, garantindo estrutura válida
  */
 export function normalizeMessageContent(content: unknown): MessageContent {
@@ -63,13 +88,9 @@ export function normalizeMessageContent(content: unknown): MessageContent {
   if (typeof content === 'object' && content !== null) {
     const obj = content as Record<string, unknown>
 
-    // Tentar extrair thinking
+    // Tentar extrair thinking (suporta string ou objeto)
     if ('thinking' in obj) {
-      if (typeof obj.thinking === 'string') {
-        normalized.thinking = obj.thinking
-      } else if (obj.thinking === null) {
-        normalized.thinking = null
-      }
+      normalized.thinking = normalizeThinkingContent(obj.thinking)
     }
 
     // Tentar extrair blocks
@@ -161,7 +182,7 @@ export function normalizeStreamChunk(chunk: unknown): StreamChunk {
   // Fallback para chunk inválido
   const fallback: StreamChunk = {
     type: 'block',
-    text: typeof chunk === 'string' ? chunk : '[Chunk inválido]'
+    text: typeof chunk === 'string' ? chunk : '' /* Não exiba nada. O usuário não precisa saber desse problema. */
   }
 
   logWarning('StreamChunk inválido normalizado', {

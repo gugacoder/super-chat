@@ -213,7 +213,7 @@ export function ChatPage() {
 
         // Thinking process (se existir)
         if (content.thinking) {
-          markdown += `<details>\n<summary>💭 Processo de Raciocínio</summary>\n\n${content.thinking}\n\n</details>\n\n`
+          markdown += `<details>\n<summary>💭 Processo de Raciocínio</summary>\n\n${content.thinking.text}\n\n</details>\n\n`
         }
 
         // Blocos de conteúdo - validar se existe antes de iterar

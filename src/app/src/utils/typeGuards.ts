@@ -94,6 +94,26 @@ export function isValidContentBlock(value: unknown): value is ContentBlock {
 }
 
 /**
+ * Valida se um objeto é ThinkingContent válido
+ */
+export function isValidThinkingContent(value: unknown): boolean {
+  if (value === null) return true
+
+  // Suporta formato antigo (string)
+  if (typeof value === 'string') return true
+
+  // Novo formato (objeto com text e severity opcional)
+  if (typeof value === 'object' && value !== null) {
+    const thinking = value as Record<string, unknown>
+    if (typeof thinking.text !== 'string') return false
+    if (thinking.severity !== undefined && !isValidEventSeverity(thinking.severity)) return false
+    return true
+  }
+
+  return false
+}
+
+/**
  * Valida se um objeto é MessageContent válido
  */
 export function isValidMessageContent(value: unknown): value is MessageContent {
@@ -101,8 +121,8 @@ export function isValidMessageContent(value: unknown): value is MessageContent {
 
   const content = value as Record<string, unknown>
 
-  // Validar thinking (pode ser string ou null)
-  if (content.thinking !== null && typeof content.thinking !== 'string') return false
+  // Validar thinking (pode ser null, string, ou ThinkingContent)
+  if (!isValidThinkingContent(content.thinking)) return false
 
   // Validar blocks (obrigatório e deve ser array)
   if (!Array.isArray(content.blocks)) return false

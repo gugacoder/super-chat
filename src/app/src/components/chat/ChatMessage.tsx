@@ -85,7 +85,7 @@ function messageContentToString(content: MessageContent): string {
   let result = ''
 
   if (content.thinking) {
-    result += `[Pensamento: ${content.thinking}]\n\n`
+    result += `[Pensamento: ${content.thinking.text}]\n\n`
   }
 
   // Validar se blocks existe e é um array antes de processar
@@ -252,7 +252,8 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
         {/* Thinking Widget (apenas para assistant com novo formato) */}
         {!isUser && isNewFormat && content.thinking && (
           <ThinkingWidget
-            text={content.thinking}
+            text={content.thinking.text}
+            severity={content.thinking.severity}
             isActive={isStreaming}
           />
         )}
