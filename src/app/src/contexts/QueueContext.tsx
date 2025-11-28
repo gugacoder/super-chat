@@ -68,28 +68,32 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
       return
     }
 
-    loadItems()
+    // TODO: Descomentar quando /api/query estiver pronto
+    // loadItems()
+    setLoading(false) // Temporário: não trava em loading infinito
     setHistory(queueService.getQueueHistory())
 
+    // TODO: Descomentar quando /api/query estiver pronto
     // Verificar timeouts periodicamente
-    const timeoutInterval = setInterval(() => {
-      if (isAuthenticated) {
-        queueService.checkTimeouts()
-          .then(() => loadItems())
-          .catch(error => console.error('Erro ao verificar timeouts:', error))
-      }
-    }, 60 * 1000) // A cada 1 minuto
+    // const timeoutInterval = setInterval(() => {
+    //   if (isAuthenticated) {
+    //     queueService.checkTimeouts()
+    //       .then(() => loadItems())
+    //       .catch(error => console.error('Erro ao verificar timeouts:', error))
+    //   }
+    // }, 60 * 1000) // A cada 1 minuto
 
+    // TODO: Descomentar quando /api/query estiver pronto
     // Recarregar itens periodicamente
-    const reloadInterval = setInterval(() => {
-      if (isAuthenticated) {
-        loadItems()
-      }
-    }, 30 * 1000) // A cada 30 segundos
+    // const reloadInterval = setInterval(() => {
+    //   if (isAuthenticated) {
+    //     loadItems()
+    //   }
+    // }, 30 * 1000) // A cada 30 segundos
 
     return () => {
-      clearInterval(timeoutInterval)
-      clearInterval(reloadInterval)
+      // clearInterval(timeoutInterval)
+      // clearInterval(reloadInterval)
     }
   }, [isAuthenticated]) // Adicionar isAuthenticated como dependência
 
