@@ -32,11 +32,7 @@ services:
       # ciacuidadores.codr.studio
       - "traefik.http.routers.ciacuidadores.rule=Host(`cia.codr.studio`)"
       - "traefik.http.routers.ciacuidadores.entrypoints=websecure"
-      - "traefik.http.routers.ciacuidadores.tls=true"
       - "traefik.http.routers.ciacuidadores.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.ciacuidadores.service=ciacuidadores"
-
-      # Service (API porta 5005)
       - "traefik.http.services.ciacuidadores.loadbalancer.server.port=5005"
 
     networks:
