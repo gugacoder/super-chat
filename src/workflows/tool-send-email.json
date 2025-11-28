@@ -1,0 +1,210 @@
+{
+  "updatedAt": "2025-11-19T23:43:55.000Z",
+  "createdAt": "2025-11-19T23:31:35.497Z",
+  "id": "Fe4wBKXHaIRC29xN",
+  "name": "tool-send-email",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "to"
+            },
+            {
+              "name": "cc"
+            },
+            {
+              "name": "bcc"
+            },
+            {
+              "name": "reply_to"
+            },
+            {
+              "name": "subject"
+            },
+            {
+              "name": "html_body"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1120,
+        -32
+      ],
+      "id": "3571991d-af41-427e-aecd-52ee01641666",
+      "name": "Input"
+    },
+    {
+      "parameters": {
+        "fromEmail": "tracker@codr.studio",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "html": "={{ $json.html_body }}",
+        "options": {
+          "ccEmail": "={{ $json.cc }}",
+          "bccEmail": "={{ $json.bcc }}",
+          "replyTo": "={{ $json.reply_to }}"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -912,
+        -32
+      ],
+      "id": "e268da2b-3a55-44a9-bb1e-717643b88fde",
+      "name": "Send Email",
+      "webhookId": "74761fa7-ea76-4238-99be-41b398eacbad",
+      "credentials": {
+        "smtp": {
+          "id": "MbDpYIjKFtEiEsl4",
+          "name": "tracker@codr.studio"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "049029f7-258d-45f8-8eee-032c5e398f45",
+              "name": "code",
+              "value": "200",
+              "type": "string"
+            },
+            {
+              "id": "883ec142-adb0-4218-b74b-11513fbf87f9",
+              "name": "data",
+              "value": "={{ JSON.stringify($json) }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -672,
+        -128
+      ],
+      "id": "e1cd4c4f-b13a-4d7f-ae4f-f7f428996db7",
+      "name": "Success"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4f1b555c-b96b-46a9-a166-0ab7dd486a7b",
+              "name": "code",
+              "value": 500,
+              "type": "number"
+            },
+            {
+              "id": "1a25dd86-8d1d-42ba-aa5a-93597bf79596",
+              "name": "message",
+              "value": "Não foi possível enviar o email.",
+              "type": "string"
+            },
+            {
+              "id": "7a03c506-ae9d-4573-8450-430dbd8c58c8",
+              "name": "data",
+              "value": "={{ JSON.stringify({ error: $json.error }) }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -672,
+        64
+      ],
+      "id": "a47a286b-e833-4570-a2a6-9de1d91494a0",
+      "name": "Failure"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        -224
+      ],
+      "id": "31bdb652-b6a6-4de8-849b-ee461155d122",
+      "name": "When clicking ‘Execute workflow’"
+    }
+  ],
+  "connections": {
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "When clicking ‘Execute workflow’": [
+      {
+        "json": {
+          "to": "guga.coder@gmail.com",
+          "cc": "guga.coder@gmail.com",
+          "bcc": "guga.coder@gmail.com",
+          "reply_to": "guga.coder@gmail.com",
+          "subject": "Olá, mundo!",
+          "html_body": "<h1>Olá, mundo!</h1>It <strong>works</strong>!"
+        }
+      }
+    ]
+  },
+  "tags": []
+}

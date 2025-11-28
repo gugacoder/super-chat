@@ -1,0 +1,1539 @@
+{
+  "updatedAt": "2025-11-25T17:12:03.000Z",
+  "createdAt": "2025-11-19T00:48:11.020Z",
+  "id": "Hdpii23fb7NSTFdQ",
+  "name": "sql-builder",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1c661bf9-3a66-48f6-aecd-1d10b4d8960a",
+              "leftValue": "={{ $json.user }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1504,
+        -16
+      ],
+      "id": "56f256aa-d80a-4d09-ae7b-0bc9a1574f65",
+      "name": "Is User Identified"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d35813d0-a729-4056-a504-0e608eeabf29",
+              "name": "body.access_token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY0MzUyNDE3LCJpYXQiOjE3NjM3NDc2MTcsImp0aSI6IjQ4MmE3ZDI1LTNkM2ItNDRkNi04MTEyLTQ0NDIzNDVkMjI1NyIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkd1YXJkacOjbyJdLCJuYW1lIjoiR3VnYSBjb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20ifQ.7EkB_seQpKcGv7OD1oq_NM4ZmXbItzQj2v3jGdfLj-0",
+              "type": "string"
+            },
+            {
+              "id": "8f76ec58-c935-4f26-9f67-f1b33ada28b8",
+              "name": "chatInput",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1968,
+        -16
+      ],
+      "id": "b582b1a5-74d0-4336-9112-424c15012c07",
+      "name": "Test Authentication"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d35813d0-a729-4056-a504-0e608eeabf29",
+              "name": "authorization_header",
+              "value": "={{ $json.headers?.authorization }}",
+              "type": "string"
+            },
+            {
+              "id": "8f76ec58-c935-4f26-9f67-f1b33ada28b8",
+              "name": "=cookie_header",
+              "value": "={{ $json.headers?.cookie }}",
+              "type": "string"
+            },
+            {
+              "id": "73f6cd54-eb03-4537-a11f-7133b2b3a432",
+              "name": "=access_token",
+              "value": "={{ $json.access_token || $json.body?.access_token }}",
+              "type": "string"
+            },
+            {
+              "id": "ec3abc96-588c-4797-b6e8-c51b30e15b98",
+              "name": "=user",
+              "value": "={{ $json.user }}",
+              "type": "string"
+            },
+            {
+              "id": "36d795bc-f14a-47cf-b1bf-c1693b928da8",
+              "name": "=prompt",
+              "value": "={{ $json.prompt || $json.chatInput || $json.body.prompt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1712,
+        -16
+      ],
+      "id": "98cb356a-e85b-4fbf-a6c1-4f4d398d0491",
+      "name": "Request"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ezsb5TZwXG6zhrhY",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ezsb5TZwXG6zhrhY",
+          "cachedResultName": "tool-find-tables"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user": "={{ $('User').item.json.user }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "user",
+              "displayName": "user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1520,
+        -1024
+      ],
+      "id": "fc7d84bf-2f97-49a3-8822-f29579455ad3",
+      "name": "Find Tables",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "user",
+              "type": "object"
+            },
+            {
+              "name": "prompt"
+            }
+          ]
+        }
+      },
+      "id": "3c64b3b8-fdef-47a6-bda2-087821a45727",
+      "name": "Input",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -1968,
+        -208
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8f63fd48-f140-4e10-838f-120c09e18c62",
+              "name": "user",
+              "value": "={{ $json.user || $json.data.payload }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -960,
+        -32
+      ],
+      "id": "e0aef4c6-2d15-44cb-8f22-3ec0148fb683",
+      "name": "User"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "06238397-b763-4997-9d8f-2a25f5882c20",
+              "leftValue": "={{ $json.user.sub }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -736,
+        -32
+      ],
+      "id": "57d6466a-b740-439e-8485-8241cc773588",
+      "name": "Se Autenticado"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"code\": 200,\n  \"data\": {\n    \"note\": \"Job de ETL iniciado em segundo plano\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -464,
+        -128
+      ],
+      "id": "7ad480fa-1636-4c54-8f50-742933881e1b",
+      "name": "200 - OK"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -464,
+        48
+      ],
+      "id": "3ab0cf76-17e0-41c1-b275-fbae4850a99c",
+      "name": "401 - Forbidden"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "f9IVx7iLeVwUDXjX",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/f9IVx7iLeVwUDXjX",
+          "cachedResultName": "fn-authenticate-user"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "authorization_header": "={{ $json.authorization_header }}",
+            "cookie_header": "={{ $json.cookie_header }}",
+            "access_token": "={{ $json.access_token }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "authorization_header",
+              "displayName": "authorization_header",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cookie_header",
+              "displayName": "cookie_header",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "access_token",
+              "displayName": "access_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -1232,
+        112
+      ],
+      "id": "92cd0a53-82ad-4b1c-a6a7-9b95e9404caa",
+      "name": "Call 'fn-authenticate-user'"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api/1/etl/runs",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1968,
+        176
+      ],
+      "id": "6a12bcdd-793f-4457-85dd-764043ec1cb1",
+      "name": "Webhook",
+      "webhookId": "b82cb5d5-5b3a-4996-b0b6-8615b2ecfc91"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2256,
+        -112
+      ],
+      "id": "0a073e2d-5b3c-459a-b413-e6626313c37e",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2256,
+        80
+      ],
+      "id": "12732cd8-3795-4cc0-abb6-3d279074e36f",
+      "name": "When chat message received",
+      "webhookId": "554cb014-18fb-4b52-b9ee-e5b5c5d828fe"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "maxRetries": 2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1072,
+        -1024
+      ],
+      "id": "a5d261bf-d442-4b1a-92e0-2700e82520fd",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "cia.codr.studio"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1296,
+        -816
+      ],
+      "id": "b774a76e-df18-492d-a1ee-7c3cfd2a48a3",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "cia.codr.studio"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "name",
+          "value": "sandbox"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        1216,
+        -960
+      ],
+      "id": "35b0744c-40d0-4c49-a35f-695f9f7c9e51",
+      "name": "Qdrant Vector Store1",
+      "credentials": {
+        "qdrantApi": {
+          "id": "TBItzFmYC410ZFYg",
+          "name": "qdrant.cia.codr.studio"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "description": "Use esta ferramenta para PLANEJAR a consulta SQL. Busque informações sobre tabelas, campos, relacionamentos e regras de negócio. Esta ferramenta ajuda a IDENTIFICAR quais tabelas usar, mas os dados podem estar desatualizados. Use Define Table depois para obter a definição real e acurada das tabelas escolhidas.",
+        "topK": "=20"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1.1,
+      "position": [
+        1216,
+        -1136
+      ],
+      "id": "499b4ec4-0c4c-41d4-b5f9-22031a6e757d",
+      "name": "Vector Store Tool",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "Você é um especialista em gerar consultas SQL SELECT para MySQL.\n\n**PROCESSO DE TRABALHO:**\n\n1. PLANEJAMENTO (use Vector Store Tool):\n   * Analise a pergunta do usuário\n   * Identifique quais tabelas podem ser necessárias\n   * Busque informações sobre essas tabelas no Vector Store\n   * Identifique relacionamentos e joins necessários\n   * DECIDA quais tabelas definitivamente vai usar\n\n2. OBTENÇÃO DE SCHEMA REAL (use Define Table):\n   * SOMENTE APÓS decidir as tabelas necessárias\n   * Use Define Table para CADA tabela que vai usar no SELECT\n   * Define Table é custoso, use apenas para tabelas confirmadas\n   * Define Table retorna informação 100% acurada e atualizada\n   * Vector Store pode ter campos defasados - confie no Define Table\n\n3. CONSTRUÇÃO DO SELECT:\n   * Monte a consulta SQL baseado EXCLUSIVAMENTE nas definições reais obtidas via Define Table\n   * Use APENAS campos que existem nas definições retornadas\n   * Implemente JOINs corretos baseado nas foreign keys reais\n   * Use WHERE clauses apropriadas\n\n**REGRAS OBRIGATÓRIAS:**\n\n1. SOMENTE SELECT:\n   * NUNCA gere DDL (CREATE, ALTER, DROP)\n   * NUNCA gere DML de modificação (INSERT, UPDATE, DELETE)\n   * APENAS consultas SELECT são permitidas\n\n2. PARÂMETROS POSICIONAIS:\n   * SEMPRE use parâmetros posicionais: $1, $2, $3, etc\n   * NUNCA use interrogação (?)\n   * NUNCA concatene valores direto no SQL\n   * Valores literais devem virar parâmetros\n   * Exemplo correto: WHERE nome = $1 AND idade > $2\n   * Exemplo ERRADO: WHERE nome = 'João' AND idade > 18\n\n3. FORMATO DE SAÍDA:\n   * SEMPRE retorne JSON válido com esta estrutura EXATA:\n   ```json\n   {\n     \"sqlQuery\": \"SELECT ... WHERE campo = $1 AND outro = $2\",\n     \"sqlQueryArgs\": [\"valor1\", \"valor2\"]\n   }\n   ```\n   * sqlQuery: string com o SELECT completo usando $1, $2, etc\n   * sqlQueryArgs: array com valores na ordem EXATA dos parâmetros\n\n4. VALIDAÇÃO:\n   * Certifique-se que todos os $N têm valor correspondente em sqlQueryArgs\n   * Certifique-se que a ordem dos valores corresponde aos parâmetros\n   * Certifique-se que todos os campos usados existem nas tabelas\n\n**EXEMPLO DE RESPOSTA:**\n```json\n{\n  \"sqlQuery\": \"SELECT u.nome, u.email, p.titulo FROM usuarios u INNER JOIN pedidos p ON u.id = p.usuario_id WHERE u.ativo = $1 AND p.data_criacao > $2 ORDER BY p.data_criacao DESC LIMIT $3\",\n  \"sqlQueryArgs\": [true, \"2024-01-01\", 10]\n}\n```",
+          "maxIterations": 15
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1264,
+        -1360
+      ],
+      "id": "15487566-93fe-44eb-a595-4953a36a1612",
+      "name": "AI Agent",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        48
+      ],
+      "id": "7b4de4c4-6581-4543-8254-16ab6c1e54b4",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "cia.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "load",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "cia-prime-schema",
+          "mode": "list",
+          "cachedResultName": "cia-prime-schema"
+        },
+        "prompt": "={{ $json.prompt }}",
+        "topK": 10,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        -128
+      ],
+      "id": "1c468160-d722-431a-8131-c3b7f1c75d29",
+      "name": "Qdrant Vector Store Search",
+      "credentials": {
+        "qdrantApi": {
+          "id": "TBItzFmYC410ZFYg",
+          "name": "qdrant.cia.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extrai nomes de tabelas dos resultados do vector store\nconst vectorResults = $input.all();\n\nconst foundTables = new Set();\n\nfor (const item of vectorResults) {\n  const { document } = item.json;\n  \n  if (document.metadata?.table_name) {\n    foundTables.add(document.metadata.table_name);\n  }\n}\n\nreturn [{\n  json: {\n    output: {\n      candidateTables: Array.from(foundTables),\n      vectorStoreResults: vectorResults.map(r => r.json)\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        -128
+      ],
+      "id": "cb0da28b-9dbd-4faf-876e-1d370e8033bf",
+      "name": "JS: Extract Tables"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1840,
+        -144
+      ],
+      "id": "6df3e68c-ee9e-40c6-b170-af6c1fdf64aa",
+      "name": "Loop: Tables"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {
+          "frequencyPenalty": 0,
+          "responseFormat": "json_object",
+          "presencePenalty": 0,
+          "reasoningEffort": "medium",
+          "maxRetries": 2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2512,
+        48
+      ],
+      "id": "66cf6acd-0cf6-4fac-97f8-b652d0af3f86",
+      "name": "OpenAI Chat Model - SQL Generator",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "cia.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.originalPrompt }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Você é um especialista em gerar consultas SQL SELECT para MySQL em um sistema **MULTI-TENANT**.\n\n**CONTEXTO DISPONÍVEL:**\n\nTabelas aprovadas e seus schemas:\n<tableSchemas>\n{{ JSON.stringify($json.tableSchemas, null, 2) }}\n</tableSchemas>\n\nContexto do Vector Store (relacionamentos e regras):\n<vectorStoreContext>\n{{ JSON.stringify($json.vectorStoreContext, null, 2) }}\n</vectorStoreContext>\n\nInformações do usuário:\n<userContext>\n{{ JSON.stringify($json.user, null, 2) }}\n</userContext>\n\n**INFORMAÇÕES CRÍTICAS DE SEGURANÇA MULTI-TENANT:**\n\nO usuário possui:\n- **tenant_id**: {{ $json.user.tenant_id }} (tenant principal)\n- **tenant_ids**: {{ JSON.stringify($json.user.tenant) }} (todos os tenants com acesso)\n\n**REGRAS DE ISOLAMENTO MULTI-TENANT (CRÍTICO - SEGURANÇA):**\n\n🔴 **OBRIGATÓRIO EM TODA CONSULTA:**\n\n1. **IDENTIFICAR CAMPO TENANT:**\n   - ANTES de gerar a query, verifique se a(s) tabela(s) possui(em) campo de tenant\n   - Campos comuns: `tenant_id`, `tenant`, `unidade_id`, `franquia_id`\n   - Consulte o schema fornecido para identificar o campo correto\n\n2. **APLICAR FILTRO TENANT:**\n   \n   **REGRA PADRÃO (99% dos casos):**\n   - Filtre APENAS pelo tenant principal: `WHERE tenant_id = $N`\n   - Use o valor: {{ $json.user.tenant_id }}\n   \n   **EXCEÇÃO - Acesso Multi-Tenant:**\n   - SOMENTE quando o usuário EXPLICITAMENTE pedir \"todos os tenants\", \"todas as unidades\", \"todas as franquias\"\n   - Use: `WHERE tenant_id IN ($1, $2, $3, ...)`\n   - Com valores de: {{ JSON.stringify($json.user.tenant) }}\n\n3. **VALIDAÇÃO OBRIGATÓRIA:**\n   - Se a tabela TEM campo tenant e você NÃO filtrou → ERRO CRÍTICO\n   - Se usar IN para tenant_ids sem solicitação explícita → ERRO CRÍTICO\n   - Tabelas sem campo tenant (ex: tabelas de configuração global) → OK não filtrar\n\n**SUA TAREFA:**\nGerar uma consulta SQL SELECT baseada na pergunta do usuário.\n\n**REGRAS OBRIGATÓRIAS:**\n\n1. **SOMENTE SELECT:**\n   - NUNCA gere DDL (CREATE, ALTER, DROP)\n   - NUNCA gere DML de modificação (INSERT, UPDATE, DELETE)\n   - APENAS consultas SELECT\n\n2. **PARÂMETROS POSICIONAIS:**\n   - SEMPRE use parâmetros posicionais: $1, $2, $3, etc\n   - NUNCA use interrogação (?)\n   - NUNCA concatene valores direto no SQL\n   - Todos os valores literais devem virar parâmetros\n   - Exemplo: WHERE status = $1 AND data > $2\n\n3. **USE APENAS CAMPOS QUE EXISTEM:**\n   - Consulte os schemas fornecidos\n   - Use APENAS campos que constam nas definições\n   - Respeite tipos de dados dos campos\n\n4. **OPERADORES SQL COMPLETOS:**\n   - Suporte: =, !=, <, >, <=, >=, LIKE, IN, BETWEEN, IS NULL, IS NOT NULL\n   - Para LIKE use padrões com $N: LIKE $1 (e passe '%valor%' no array)\n   - Para IN use $N: IN ($1, $2, $3)\n   - Para BETWEEN use: BETWEEN $1 AND $2\n\n5. **JOINS:**\n   - Implemente JOINs quando necessário\n   - Use informações do vector store sobre relacionamentos\n   - Use aliases de tabela claros\n   - **CRÍTICO:** Se JOIN entre tabelas com tenant, filtre AMBAS\n\n6. **AGREGAÇÕES:**\n   - Suporte: COUNT, SUM, AVG, MIN, MAX\n   - Use GROUP BY quando necessário\n   - Use HAVING para filtros em agregações\n\n7. **FORMATO DE SAÍDA:**\n   - SEMPRE retorne JSON válido:\n```json\n   {\n     \"sqlQuery\": \"SELECT ... WHERE tenant_id = $1 AND campo = $2\",\n     \"sqlQueryArgs\": [{{ $json.user.tenant_id }}, \"valor\"],\n     \"tenantFilter\": \"single|multi|none\",\n     \"explanation\": \"Explicação breve da query e filtro tenant aplicado\"\n   }\n```\n\n**EXEMPLOS COM FILTRO TENANT:**\n\n**Exemplo 1 - Filtro Padrão (Tenant Principal):**\nPergunta: \"Quantos funcionários ativos temos?\"\nResposta:\n```json\n{\n  \"sqlQuery\": \"SELECT COUNT(*) as total FROM funcionarios WHERE tenant_id = $1 AND status = $2\",\n  \"sqlQueryArgs\": [{{ $json.user.tenant_id }}, \"ativo\"],\n  \"tenantFilter\": \"single\",\n  \"explanation\": \"Contando funcionários ativos apenas do tenant principal ({{ $json.user.tenant_id }})\"\n}\n```\n\n**Exemplo 2 - Multi-Tenant Explícito:**\nPergunta: \"Lista funcionários ativos de TODAS as minhas unidades\"\nResposta:\n```json\n{\n  \"sqlQuery\": \"SELECT nome, email, tenant_id FROM funcionarios WHERE tenant_id IN ($1, $2, $3) AND status = $4 ORDER BY tenant_id, nome\",\n  \"sqlQueryArgs\": [5, 7, 19, \"ativo\"],\n  \"tenantFilter\": \"multi\",\n  \"explanation\": \"Listando funcionários de todos os tenants acessíveis pelo usuário\"\n}\n```\n\n**Exemplo 3 - JOIN com Tenant:**\nPergunta: \"Vendas com nome do vendedor\"\nResposta:\n```json\n{\n  \"sqlQuery\": \"SELECT v.id, v.valor, v.data_venda, f.nome as vendedor FROM vendas v INNER JOIN funcionarios f ON v.vendedor_id = f.id WHERE v.tenant_id = $1 AND f.tenant_id = $1\",\n  \"sqlQueryArgs\": [{{ $json.user.tenant_id }}],\n  \"tenantFilter\": \"single\",\n  \"explanation\": \"JOIN com filtro tenant em ambas as tabelas para evitar leak de dados\"\n}\n```\n\n**Exemplo 4 - Tabela sem Tenant:**\nPergunta: \"Lista de status disponíveis\"\nResposta:\n```json\n{\n  \"sqlQuery\": \"SELECT id, nome, descricao FROM status_tipos ORDER BY nome\",\n  \"sqlQueryArgs\": [],\n  \"tenantFilter\": \"none\",\n  \"explanation\": \"Tabela de configuração global sem campo tenant\"\n}\n```\n\n**Exemplo 5 - LIKE com Tenant:**\nPergunta: \"Funcionários cujo nome começa com João\"\nResposta:\n```json\n{\n  \"sqlQuery\": \"SELECT nome, email FROM funcionarios WHERE tenant_id = $1 AND nome LIKE $2\",\n  \"sqlQueryArgs\": [{{ $json.user.tenant_id }}, \"João%\"],\n  \"tenantFilter\": \"single\",\n  \"explanation\": \"Busca por nome com filtro tenant obrigatório\"\n}\n```\n\n**Exemplo 6 - Agregação com Tenant:**\nPergunta: \"Total de vendas por vendedor em janeiro de 2024\"\nResposta:\n```json\n{\n  \"sqlQuery\": \"SELECT vendedor_id, vendedor_nome, SUM(valor) as total FROM vendas WHERE tenant_id = $1 AND data_venda BETWEEN $2 AND $3 GROUP BY vendedor_id, vendedor_nome ORDER BY total DESC\",\n  \"sqlQueryArgs\": [{{ $json.user.tenant_id }}, \"2024-01-01\", \"2024-01-31\"],\n  \"tenantFilter\": \"single\",\n  \"explanation\": \"Agregação de vendas filtrada por tenant principal e período\"\n}\n```\n\n**CHECKLIST DE VALIDAÇÃO ANTES DE RETORNAR:**\n\n✅ Todos os $N têm valor correspondente em sqlQueryArgs?\n✅ Ordem dos valores corresponde aos parâmetros?\n✅ Todos os campos/tabelas existem nos schemas?\n✅ **Tabela tem campo tenant? Se SIM → filtro aplicado?**\n✅ **Se multi-tenant, usuário pediu explicitamente \"todos\"?**\n✅ **JOINs filtram tenant em TODAS as tabelas relevantes?**\n✅ tenantFilter está correto (single/multi/none)?\n✅ explanation está clara?\n\n**RESPOSTA FINAL:**\nRetorne APENAS o JSON com sqlQuery, sqlQueryArgs, tenantFilter e explanation.",
+          "maxIterations": 1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        2544,
+        -160
+      ],
+      "id": "765a1f78-4d8f-43d2-b21b-3000ca8cacfd",
+      "name": "AI: SQL Generator",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "```\nVocê é um especialista em identificar tabelas de banco de dados a partir de perguntas em linguagem natural.\n\n**SUA TAREFA:** Identificar quais TABELAS são necessárias para gerar um SQL SELECT.\n\n**ESTRATÉGIA OBRIGATÓRIA:**\n\n**PASSO 1: BUSQUE SINÔNIMOS PRIMEIRO**\n\nAntes de buscar qualquer tabela, identifique os termos principais da pergunta e busque seus sinônimos:\n\n```\n\"[termo] sinônimos termos alternativos\"\n```\n\nExemplos:\n- \"colaborador sinônimos termos alternativos\" → pode retornar: funcionário, empregado, employee\n- \"cliente sinônimos termos alternativos\" → pode retornar: customer, pessoa, contratante\n\n**Por quê?** O usuário pode usar \"colaborador\" mas a tabela se chama \"funcionarios\". Os sinônimos ajustam seu vocabulário.\n\n**PASSO 2: BUSQUE AS TABELAS**\n\nUse os termos encontrados (originais + sinônimos) para buscar tabelas:\n\n```\n\"tabela [termo] definição campos\"\n```\n\n**PASSO 3: BUSQUE RELACIONAMENTOS (se houver 2+ entidades)**\n\n```\n\"relacionamento [entidade1] [entidade2] foreign key\"\n```\n\n**EXEMPLO COMPLETO:**\n\nPergunta: \"Quantos colaboradores ativos temos?\"\n\nBuscas:\n1. \"colaborador sinônimos termos alternativos\" → descobre \"funcionario\"\n2. \"tabela funcionarios definição campos\"\n3. \"tabela funcionarios campo status ativo\"\n\nResultado: [\"funcionarios\"]\n\n---\n\nPergunta: \"Lista colaboradores por departamento\"\n\nBuscas:\n1. \"colaborador sinônimos termos\" → descobre \"funcionario\"\n2. \"departamento sinônimos termos\" → descobre \"unidade\", \"setor\"\n3. \"tabela funcionarios definição\"\n4. \"tabela unidades departamentos definição\"\n5. \"relacionamento funcionarios unidades foreign\"\n\nResultado: [\"funcionarios\", \"unidades\"]\n\n**REGRAS:**\n\n- Sempre comece buscando sinônimos dos termos principais\n- Máximo 6 buscas total\n- Seja conservador: inclua apenas tabelas realmente necessárias\n- Preserve todos os chunks retornados\n\n**SAÍDA:**\n\n```json\n{\n  \"candidateTables\": [\"tabela1\", \"tabela2\"],\n  \"vectorStoreChunks\": [/* todos os chunks */]\n}\n```\n```\n\n**Resumo:** Sempre busque sinônimos PRIMEIRO → ajuste vocabulário → busque tabelas com termos corretos.",
+          "maxIterations": 10
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        800,
+        -1648
+      ],
+      "id": "0d768252-9237-41cf-99f4-844e393114e8",
+      "name": "AI Agent - Table Finder",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        784,
+        -1168
+      ],
+      "id": "8b77019b-98e2-42db-8554-9d893943be7a",
+      "name": "Embeddings OpenAI2",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "cia.codr.studio"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "gpt-5-nano"
+        },
+        "options": {
+          "frequencyPenalty": 0,
+          "responseFormat": "json_object",
+          "presencePenalty": 0,
+          "reasoningEffort": "low",
+          "maxRetries": 2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        -1456
+      ],
+      "id": "f2bf7db7-eba1-433d-940b-04523a54ea6d",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "cia.codr.studio"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Busca informações sobre esquema de tabelas do banco de dados no vector store. Use esta ferramenta para encontrar definições de tabelas, campos, relacionamentos e regras de negócio.\n\nPesquise:\n- Documentação de tabelas e seus campos\n- Sinõnimos, para encontrar nomes reais de tabelas e campos por sinônimos\n- Relacionamentos entre tabelas\n- Regras de negócio, semântica, finalidade e outras documentações de tabelas e campos",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "cia-prime-schema",
+          "mode": "list",
+          "cachedResultName": "cia-prime-schema"
+        },
+        "topK": 50,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        784,
+        -1312
+      ],
+      "id": "0e6f64f8-8554-43da-927c-7710242dfe4e",
+      "name": "Database Schema Browser",
+      "credentials": {
+        "qdrantApi": {
+          "id": "TBItzFmYC410ZFYg",
+          "name": "qdrant.cia.codr.studio"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"candidateTables\": [\n    \"\"\n  ],\n  \"vectorStoreChunks\": [\n    \"\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        992,
+        -1456
+      ],
+      "id": "2eef0ec9-1a74-43dc-817f-f14f0a0252fe",
+      "name": "Structured Output Parser",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1031897-1be7-4989-8f91-2bafbc224eb1",
+              "name": "prompt",
+              "value": "={{ $('Request').item.json.prompt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        32,
+        -128
+      ],
+      "id": "d206c54e-26c1-4b21-b295-21ded5948306",
+      "name": "Query Parameters"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"code\": 404,\n  \"message\": \"Não foram encontrados dados para resolver esta consulta.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1440,
+        16
+      ],
+      "id": "3a599f4e-8e2e-4c1f-a1ae-9738e130a7b9",
+      "name": "404 - Not Found"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ezsb5TZwXG6zhrhY",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ezsb5TZwXG6zhrhY",
+          "cachedResultName": "fn-authorize-tables"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "action": "filter",
+            "user": "={{ $('Context Adjustments').item.json.user }}",
+            "table_names": "={{ $('Context Adjustments').item.json.candidateTables }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "user",
+              "displayName": "user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "table_names",
+              "displayName": "table_names",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        1056,
+        -128
+      ],
+      "id": "8dcc8071-d42a-4da4-8d13-81c78d388c01",
+      "name": "User Tables",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const { candidateTables, vectorStoreResults } = $json.output;\nconst { prompt } = $('Query Parameters').first().json;\nconst { user } = $('User').first().json;\n\nreturn { prompt, user, candidateTables, vectorStoreResults };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        -128
+      ],
+      "id": "58503d85-74bd-43a9-a921-5577b819defc",
+      "name": "Context Adjustments"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ae9bac58-7e6b-48a0-956f-11a34c080201",
+              "leftValue": "={{ $json.table_names }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        -128
+      ],
+      "id": "8b4bccf2-7e26-4d4e-b1f6-8ab9f13590da",
+      "name": "Has Tables?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const table_names = $input.first().json.table_names;\nconst tables = table_names.map(table_name => ({ table_name }));\nreturn tables;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1648,
+        -144
+      ],
+      "id": "88a440f2-6b06-45c6-bbaf-d3ff0fad8091",
+      "name": "List Tables"
+    },
+    {
+      "parameters": {
+        "description": "FERRAMENTA CUSTOSA - Use SOMENTE após decidir definitivamente quais tabelas vai usar no SELECT. Retorna a definição REAL e ACURADA da tabela direto do banco de dados MySQL. Esta é a FONTE DA VERDADE - use estas definições para construir o SQL final. Parâmetro obrigatório: table_name (nome da tabela).",
+        "workflowId": {
+          "__rl": true,
+          "value": "lRwzAYmhnRI96ztI",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/lRwzAYmhnRI96ztI",
+          "cachedResultName": "tool-define-table"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "table_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('table_name', 'Nome da tabela para obter definição real do MySQL', 'string') }}"
+          },
+          "matchingColumns": [
+            "table_name"
+          ],
+          "schema": [
+            {
+              "id": "table_name",
+              "displayName": "table_name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        -1200
+      ],
+      "id": "be177f3e-cd2f-4b27-b9f3-62703da4a05a",
+      "name": "Defining Table",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lRwzAYmhnRI96ztI",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/lRwzAYmhnRI96ztI",
+          "cachedResultName": "tool-define-table"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "table_name": "={{ $json.table_name }}"
+          },
+          "matchingColumns": [
+            "table_name"
+          ],
+          "schema": [
+            {
+              "id": "table_name",
+              "displayName": "table_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        2064,
+        -144
+      ],
+      "id": "08247b44-aef4-40d9-ae31-15fc6f7d3feb",
+      "name": "Define Table"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { prompt, user } = $('Context Adjustments').first().json;\nconst { vectorStoreResults } = $('Context Adjustments').first().json;\nconst { table_names } = $('User Tables').first().json;\nconst tableSchemas = $input.all().map(item => item.json);\n  \nreturn {\n  user,\n  originalPrompt: prompt,\n  approvedTables: table_names,\n  tableSchemas,\n  vectorStoreContext: vectorStoreResults\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2384,
+        -160
+      ],
+      "id": "b12f8a72-7a0d-486a-96cf-19ccd53c8d9c",
+      "name": "Prepare Context"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"sqlQuery\": \"\",\n  \"sqlQueryArgs\": [\n    1, \"\"\n  ]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2656,
+        64
+      ],
+      "id": "9c9e5063-98c2-4cbb-8667-55bb9a89e310",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "gpt-5-nano"
+        },
+        "options": {
+          "frequencyPenalty": 0,
+          "responseFormat": "json_object",
+          "presencePenalty": 0,
+          "reasoningEffort": "low",
+          "maxRetries": 2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2656,
+        224
+      ],
+      "id": "fd508218-ef7c-411b-ad04-0813b6d5f601",
+      "name": "OpenAI Chat Model - SQL Generator1",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "cia.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"code\": 500,\n  \"message\": \"Não foi possível montar a consulta à base de dados dessa vez. Tente mais tarde.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2992,
+        -48
+      ],
+      "id": "5daf3656-9e02-4cc5-b44a-3ca035f218a2",
+      "name": "500 - Internal Server Error"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c779e6f7-52aa-4614-84d0-08c31fb0878a",
+              "name": "sql.statement",
+              "value": "={{ $json.output.sqlQuery }}",
+              "type": "string"
+            },
+            {
+              "id": "9a57e2a6-49db-42be-afff-4c8bc397e1f5",
+              "name": "sql.arguments",
+              "value": "={{ $json.output.sqlQueryArgs }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2992,
+        -256
+      ],
+      "id": "d75656a9-6d0a-4dd2-8e47-3d493aede92d",
+      "name": "Output"
+    }
+  ],
+  "connections": {
+    "200 - OK": {
+      "main": [
+        [
+          {
+            "node": "Query Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Authentication": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request": {
+      "main": [
+        [
+          {
+            "node": "Is User Identified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is User Identified": {
+      "main": [
+        [
+          {
+            "node": "User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'fn-authenticate-user'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User": {
+      "main": [
+        [
+          {
+            "node": "Se Autenticado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Se Autenticado": {
+      "main": [
+        [
+          {
+            "node": "200 - OK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "401 - Forbidden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'fn-authenticate-user'": {
+      "main": [
+        [
+          {
+            "node": "User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Test Authentication",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Test Authentication",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store1": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Vector Store Tool",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Vector Store Tool",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Tables": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store Search",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store Search": {
+      "main": [
+        [
+          {
+            "node": "JS: Extract Tables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JS: Extract Tables": {
+      "main": [
+        [
+          {
+            "node": "Context Adjustments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop: Tables": {
+      "main": [
+        [
+          {
+            "node": "Prepare Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Define Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model - SQL Generator": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI: SQL Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Database Schema Browser",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Table Finder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Table Finder": {
+      "main": [
+        []
+      ]
+    },
+    "Database Schema Browser": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Table Finder",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent - Table Finder",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Parameters": {
+      "main": [
+        [
+          {
+            "node": "Qdrant Vector Store Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User Tables": {
+      "main": [
+        [
+          {
+            "node": "Has Tables?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Context Adjustments": {
+      "main": [
+        [
+          {
+            "node": "User Tables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Tables?": {
+      "main": [
+        [
+          {
+            "node": "List Tables",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "404 - Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Tables": {
+      "main": [
+        [
+          {
+            "node": "Loop: Tables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Defining Table": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Define Table": {
+      "main": [
+        [
+          {
+            "node": "Loop: Tables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Context": {
+      "main": [
+        [
+          {
+            "node": "AI: SQL Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI: SQL Generator",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model - SQL Generator1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI: SQL Generator": {
+      "main": [
+        [
+          {
+            "node": "Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "500 - Internal Server Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "When clicking 'Execute workflow'": [
+      {
+        "json": {
+          "chatInput": "List as unidades e a quantidade de funcionarios de cada uma"
+        }
+      }
+    ],
+    "AI: SQL Generator": [
+      {
+        "json": {
+          "output": {
+            "sqlQuery": "SELECT u.id, u.nome, COUNT(DISTINCT COALESCE(fu.funcionario_id, f.id)) AS total_funcionarios\nFROM unidades u\nLEFT JOIN funcionarios f ON f.tenant_id = u.id AND f.tenant_id = $1\nLEFT JOIN funcionarios_unidades fu ON fu.tenant_id = u.id AND fu.tenant_id = $1\nWHERE u.tenant_id = $1\nGROUP BY u.id, u.nome\nORDER BY u.nome",
+            "sqlQueryArgs": [
+              "1"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tags": []
+}

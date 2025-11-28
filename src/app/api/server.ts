@@ -58,7 +58,12 @@ const publicPaths = [
 ];
 
 app.use((req: any, res, next) => {
-  // Skip authentication for public paths
+  // Skip authentication for non-API routes (static files)
+  if (!req.path.startsWith('/api')) {
+    return next();
+  }
+
+  // Skip authentication for public API paths
   if (publicPaths.some(path => req.path.startsWith(path))) {
     return next();
   }

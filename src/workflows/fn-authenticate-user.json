@@ -1,0 +1,763 @@
+{
+  "updatedAt": "2025-11-22T00:07:09.000Z",
+  "createdAt": "2025-11-21T17:42:27.286Z",
+  "id": "f9IVx7iLeVwUDXjX",
+  "name": "fn-authenticate-user",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4svhvC00cFGUYvpe",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/4svhvC00cFGUYvpe",
+          "cachedResultName": "fn-authorize-api-key"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "api_key": "={{ $json.auth_token }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "api_key",
+              "displayName": "api_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -720,
+        -16
+      ],
+      "id": "5cece5d2-22cd-461e-9d1f-567ca779ea56",
+      "name": "Call 'fn_validate_api_key'",
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "tSDIVIHXw6c5vpUp",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/tSDIVIHXw6c5vpUp",
+          "cachedResultName": "fn-jwt-validation"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "access_token": "={{ $json.auth_token }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "access_token",
+              "displayName": "access_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -720,
+        256
+      ],
+      "id": "8d3dc85e-67e5-446c-a8a8-129dba7ba602",
+      "name": "Call 'fn-jwt-validation'",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// CHECANDO AUTORIZACAO VIA HEADER\n//\nfunction getAuthFromAuthorization(authorization) {\n  if (!authorization) {\n    return null;\n  }\n  const match = authorization.match(/^Bearer\\s+(.+)$/i);\n  const token = match ? match[1] : authorization;\n  return token;\n}\n\n// DETECTANDO AUTORIZACAO VIA COOKIE\n//\nfunction getAuthFromCookie(cookie) {\n  if (!cookie) {\n    return null;\n  }\n\n  const entries = cookie.split(\";\").reduce((acc, entry) => {\n    const [name, value] = entry.trim().split(\"=\");\n    acc[name] = value;\n    return acc;\n  }, {});\n  \n  return entries[\"authorization\"] || entries[\"access_token\"] || null;  \n}\n\nconst {\n  access_token,\n  authorization_header,\n  cookie_header\n} = $json;\n\nconst auth_token = \n  access_token ||\n  getAuthFromAuthorization(authorization_header) ||\n  getAuthFromCookie(cookie_header);\n\nif (!auth_token) {\n  return {\n    code: 401,\n    message: 'Usuário não autenticado'\n  };\n}\n\nreturn { auth_token };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1840,
+        192
+      ],
+      "id": "cb93fb31-d95b-4001-a93d-f853b9d8cbf1",
+      "name": "Auth Parameters",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "584dadd6-5048-45b2-ad87-78a63c9f2e73",
+                    "leftValue": "={{ $json.auth_token }}",
+                    "rightValue": "^(?:[a-z]+-)?sk-.*",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Api-Key"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -1136,
+        176
+      ],
+      "id": "eb9757c2-747b-4427-8b61-a253ad1d6b03",
+      "name": "Auth Model"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+              "name": "user",
+              "value": "={{ $json.data?.payload || $json.payload }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -480,
+        32
+      ],
+      "id": "9cc22141-1756-4aa6-95a9-5ced39472fab",
+      "name": "User"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "48a29c6d-fba4-401f-8a83-fe19187e0fb5",
+              "leftValue": "={{ $json.code }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1680,
+        192
+      ],
+      "id": "f28796e2-19f6-479b-9c49-1bdd32e0ea86",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2112,
+        128
+      ],
+      "id": "0a107abb-9d24-4eae-a931-a17cb9dd56f5",
+      "name": "Manual Test"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "authorization_header"
+            },
+            {
+              "name": "cookie_header"
+            },
+            {
+              "name": "access_token"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -2112,
+        304
+      ],
+      "id": "747900d1-b137-4377-9ec4-2ab5b60cd023",
+      "name": "Input"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f7e1c7e1-8963-441c-876b-dca4fcfff879",
+              "name": "code",
+              "value": 500,
+              "type": "number"
+            },
+            {
+              "id": "2bc6cc63-187d-446b-bdd3-bdf5263d546f",
+              "name": "message",
+              "value": "Ocorreu um erro interno ao tentar autenticar o usuário. Tente novamente em alguns instantes.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -480,
+        208
+      ],
+      "id": "dbd18ab6-5498-4b1d-8d74-55a5033301c9",
+      "name": "500 - Internal Server Error"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3a3fbb09-ee3a-4f7d-9583-36d6fb33f4e8",
+              "leftValue": "={{ $json.user.sub }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -160,
+        64
+      ],
+      "id": "6249d34f-7739-417f-b94b-589f0d7626f9",
+      "name": "Is User Authenticated?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f7e1c7e1-8963-441c-876b-dca4fcfff879",
+              "name": "code",
+              "value": 200,
+              "type": "number"
+            },
+            {
+              "id": "2bc6cc63-187d-446b-bdd3-bdf5263d546f",
+              "name": "data",
+              "value": "={{ JSON.stringify({ payload: $json.data.payload }) }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        -160
+      ],
+      "id": "7283337d-8427-427e-90e7-ec28167b586e",
+      "name": "200 - OK"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f7e1c7e1-8963-441c-876b-dca4fcfff879",
+              "name": "code",
+              "value": 401,
+              "type": "number"
+            },
+            {
+              "id": "2bc6cc63-187d-446b-bdd3-bdf5263d546f",
+              "name": "message",
+              "value": "=Credenciais ausentes ou inválidas",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        96,
+        192
+      ],
+      "id": "0569e4a2-8b20-49b1-b697-4d573ad79550",
+      "name": "401 – Credenciais ausentes ou inválidas"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f7e1c7e1-8963-441c-876b-dca4fcfff879",
+              "name": "code",
+              "value": 401,
+              "type": "number"
+            },
+            {
+              "id": "2bc6cc63-187d-446b-bdd3-bdf5263d546f",
+              "name": "message",
+              "value": "=Credenciais não indicadas",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1504,
+        256
+      ],
+      "id": "e9963631-d60d-421b-9d92-e8380222b9e8",
+      "name": "401 – Credenciais não indicadas"
+    },
+    {
+      "parameters": {
+        "content": "## 🎯 ENTRADA\n\nRecebe parâmetros de autenticação:\n- authorization_header\n- cookie_header  \n- access_token",
+        "height": 464,
+        "width": 312,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2288,
+        -16
+      ],
+      "typeVersion": 1,
+      "id": "784893a0-3849-4bbd-81b7-b92f320c3c74",
+      "name": "Sticky Note - Input"
+    },
+    {
+      "parameters": {
+        "content": "## 🔍 EXTRAÇÃO DO TOKEN\n\nExtrai o token de autenticação de múltiplas fontes:\n1. Parâmetro direto (access_token)\n2. Authorization header (Bearer token)\n3. Cookie (authorization ou access_token)\n\nRetorna 401 se nenhum token for encontrado.",
+        "height": 600,
+        "width": 560,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1904,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "c9cfd686-658b-438a-9172-e59cf9605da3",
+      "name": "Sticky Note - Extraction"
+    },
+    {
+      "parameters": {
+        "content": "## 🔀 IDENTIFICAÇÃO DO MODELO\n\nIdentifica o tipo de autenticação pelo formato do token:\n\n**API Key**: padrão `sk-...` ou `{prefix}-sk-...`\n- Rota para validação de API Key\n\n**JWT**: qualquer outro formato\n- Rota para validação JWT",
+        "height": 604,
+        "width": 360,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1264,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "90753131-21f6-4181-93c6-1b5807db57e4",
+      "name": "Sticky Note - Routing"
+    },
+    {
+      "parameters": {
+        "content": "## ✅ VALIDAÇÃO\n\nChama o sub-workflow apropriado:\n\n**fn-authorize-api-key**\n- Valida API keys\n- Retorna payload do usuário\n\n**fn-jwt-validation**  \n- Valida e decodifica JWT\n- Retorna payload do token\n\nTrata erros (500) de ambos os validadores.",
+        "height": 804,
+        "width": 552,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -832,
+        -352
+      ],
+      "typeVersion": 1,
+      "id": "d1581a3c-7a80-48da-854a-ddd045598d80",
+      "name": "Sticky Note - Validation"
+    },
+    {
+      "parameters": {
+        "content": "## 🎭 VERIFICAÇÃO FINAL\n\nVerifica se o usuário foi autenticado:\n- Checa existência de `user.sub`\n\n**Sucesso (200)**:\nRetorna payload do usuário\n\n**Falha (401)**:\nCredenciais inválidas",
+        "height": 704,
+        "width": 952,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -208,
+        -256
+      ],
+      "typeVersion": 1,
+      "id": "7d93b499-f356-47c4-b71e-ae996d450cf7",
+      "name": "Sticky Note - Final Check"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "pBahnvlT1MXPqxjE",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/pBahnvlT1MXPqxjE",
+          "cachedResultName": "fn-find-user"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        -64
+      ],
+      "id": "48ca37e5-30f0-4c7b-ab87-8b53e647d988",
+      "name": "Call 'fn-find-user'"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "36228448-5ad1-40b3-b0cd-574bdc7b0e9b",
+              "leftValue": "={{ $json.data?.payload?.sub }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        -64
+      ],
+      "id": "d169e7b5-8509-4328-96c8-5ff0ce975dc2",
+      "name": "Se Encontrado?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f7e1c7e1-8963-441c-876b-dca4fcfff879",
+              "name": "code",
+              "value": 401,
+              "type": "number"
+            },
+            {
+              "id": "2bc6cc63-187d-446b-bdd3-bdf5263d546f",
+              "name": "message",
+              "value": "=Credenciais inválidas ou revogadas",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        32
+      ],
+      "id": "5987ce61-1619-47f6-be86-be5d6a59e7ae",
+      "name": "401 – Credenciais inválidas ou revogadas"
+    }
+  ],
+  "connections": {
+    "Call 'fn_validate_api_key'": {
+      "main": [
+        [
+          {
+            "node": "User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "500 - Internal Server Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'fn-jwt-validation'": {
+      "main": [
+        [
+          {
+            "node": "User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "500 - Internal Server Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Parameters": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Model": {
+      "main": [
+        [
+          {
+            "node": "Call 'fn_validate_api_key'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'fn-jwt-validation'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User": {
+      "main": [
+        [
+          {
+            "node": "Is User Authenticated?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Auth Model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "401 – Credenciais não indicadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test": {
+      "main": [
+        [
+          {
+            "node": "Auth Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Auth Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is User Authenticated?": {
+      "main": [
+        [
+          {
+            "node": "Call 'fn-find-user'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "401 – Credenciais ausentes ou inválidas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'fn-find-user'": {
+      "main": [
+        [
+          {
+            "node": "Se Encontrado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Se Encontrado?": {
+      "main": [
+        [
+          {
+            "node": "200 - OK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "401 – Credenciais inválidas ou revogadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "Manual Test": [
+      {
+        "json": {
+          "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY0MzUyNDE3LCJpYXQiOjE3NjM3NDc2MTcsImp0aSI6IjQ4MmE3ZDI1LTNkM2ItNDRkNi04MTEyLTQ0NDIzNDVkMjI1NyIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkd1YXJkacOjbyJdLCJuYW1lIjoiR3VnYSBjb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20ifQ.7EkB_seQpKcGv7OD1oq_NM4ZmXbItzQj2v3jGdfLj-0"
+        }
+      }
+    ]
+  },
+  "tags": []
+}

@@ -1,0 +1,651 @@
+{
+  "updatedAt": "2025-11-20T01:56:35.000Z",
+  "createdAt": "2025-11-19T23:53:56.426Z",
+  "id": "zt6YZ0KoK5xUIIxE",
+  "name": "tool-query-ciaprime",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "question"
+            },
+            {
+              "name": "user",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -2624,
+        564
+      ],
+      "id": "8a8033ca-505d-4668-a0dd-fd5b1fa7620d",
+      "name": "Input"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.mySqlQuery }}",
+        "options": {
+          "queryReplacement": "={{ $json.argValues.join(',') }}",
+          "replaceEmptyStrings": true
+        }
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        -416,
+        272
+      ],
+      "id": "3cdabcfa-1da9-4e32-8a38-c15e671fa061",
+      "name": "Execute a MySQL Query",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "RPrzQQHhCIwyA9UK",
+          "name": "mysql-homologacao"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2624,
+        372
+      ],
+      "id": "3ea65de6-cb4b-4fb3-ad46-b4d2ee32e83c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"mySqlQuery\": \"\",\n  \"argValues\": []\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1344,
+        692
+      ],
+      "id": "b99de451-9045-4ba7-b6e4-616e77e302ea",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const query = {\n  question: `Gere a SQL do MySQL para consultar a base de dados e produzir o resultado esperado pelo usuário: ${$json.input}`,\n  numResults: $json.length || 20,\n  rerank: true\n};\n\nif ($json.type) {\n  query[\"metadata-filters\"] = [\n    { \"document_metadata.type\": $json.type }\n  ];\n}\n\nreturn {\n  query\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1952,
+        468
+      ],
+      "id": "6f5610ad-9212-4bc2-bdd8-fbaf2acd71dc",
+      "name": "Define Query Args"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vectorize.io/v1/org/b11a1ab6-0885-4aa2-8ef3-724bed3cd960/pipelines/aip434de-a80c-46f6-966c-f325926d282f/retrieval",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.query) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1728,
+        468
+      ],
+      "id": "bd19d2a9-7e24-4988-b884-b1ea83f97eee",
+      "name": "Query Vectorize",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "jVdak4PQIePWnzVZ",
+          "name": "vectorize.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<question>\n{{ $('Map Parameters').item.json.question }}\n</question>\n\n<user>\n{{ $('Map Parameters').item.json.user }}\n</user>\n\n<user_tables>\n{{ $('Map Parameters').item.json.table_names }}\n</user_tables>\n\n<rag_documents>\n{{ JSON.stringify($json.documents) }}\n</rag_documents>",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Gere a SQL do MySQL para produzir o resultado esperado pelo usuário.\nVocês está recebendo no prompt de usuário três partes: `<question>`, `<user>`, `<user_tables>` e `<rag_documents>`.\n\n1. O conteúdo de `<question>` é a intenção da consulta do usuário.\n2. O conteúdo de `<user>` é um objeto JSON contendo propriedades do usuário:\n  * `tenant`: array de IDs de tenant que o usuário pode representar. O primeiro é considerado o tenant primário do usuário.\n  * `roles`: array de nomes de funções para validação de permissões\n  * `name`: o nome do usuário\n  * `email`: o email primário do usuário\n  * E outras propriedades comuns de JWT como `sub` `iss` `aud` `exp` `iat` e `jti`\n3. O conteúdo de `<user_tables>` é a lista de tabelas que o usuário tem permissão para acessar.\n4. O `<rag_documents>` contém os trechos relevantes de documentos recuperados para auxiliar na resposta à consulta via RAG.\n\n---\n\nGere a consulta SQL usando parâmetros posicionais ($1, $2, $3, etc.) para evitar injeção de SQL e garantir segurança.\n- Enumere as tabelas relacionadas\n- Elimite qualquer tabela que o usuário não tenha permissão para acessar.\n- **Use a ferramenta get-table-structure para obter a estrutura real da tabela**\n- Monta a SQL com os parâmetros posicionais e adiciona os valores do array de parâmetros.\n- Adicione os valores dos parâmetros posicionais do array de valores.\n\n---\n\n**PROIBIDO FAZER ALTERACAO NA BASE DE DADOS**\n- Somente gere SQL de SELECT.\n- Jamais escreva UPDATE, DELETE, UPDATE ou MERGE\n- Jamais crie ou drop objetos da base\n\n**Somente gere SQL de SELECT.**\n\n---\n\nO resultado deve ser um JSON com a SQL e o array de parametros na forma:\n\n{\n  \"mySqlQuery\": \"\",\n  \"argValues\": []\n}\n\n\nExemplo:\n\n{\n  \"mySqlQuery\": \"SELECT * FROM table WHERE id = $1 AND name LIKE $2\",\n  \"argValues\": [\n    1, \"%Ana%\"\n  ]\n}",
+          "maxIterations": 10,
+          "enableStreaming": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -1504,
+        468
+      ],
+      "id": "d65e1d1f-033e-49b5-b9b7-f61cb47b8119",
+      "name": "Database QueryBuilder",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ezsb5TZwXG6zhrhY",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ezsb5TZwXG6zhrhY",
+          "cachedResultName": "tool-find-tables"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user": "={{ $json.user }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "user",
+              "displayName": "user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -2400,
+        468
+      ],
+      "id": "71bc3d6b-efe0-4f74-8fc8-aca5ea4cc23e",
+      "name": "Find Tables"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fa928389-fcb2-4ff8-82f0-016656914970",
+              "name": "question",
+              "value": "={{ $('When clicking ‘Execute workflow’').item.json.question }}",
+              "type": "string"
+            },
+            {
+              "id": "3bf11847-64f5-4fdb-a767-87bc8c164c49",
+              "name": "user",
+              "value": "={{ $('When clicking ‘Execute workflow’').item.json.user }}",
+              "type": "object"
+            },
+            {
+              "id": "2eadc7e7-e414-4454-8c79-5f299c153049",
+              "name": "table_names",
+              "value": "={{ $json.table_names }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2176,
+        468
+      ],
+      "id": "4c08fd42-62c4-423d-9d99-88276b2e4fed",
+      "name": "Map Parameters"
+    },
+    {
+      "parameters": {
+        "description": "Obtém a definição exata da tabela na base de dados do MySQL.\nUse antes de construir SQLs para garantir a correta descrição de campos e tabelas.",
+        "workflowId": {
+          "__rl": true,
+          "value": "oRORoGuiTbzFrcan",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/oRORoGuiTbzFrcan",
+          "cachedResultName": "fn-find-table-structure"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "table_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('table_name', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "table_name"
+          ],
+          "schema": [
+            {
+              "id": "table_name",
+              "displayName": "table_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -1472,
+        692
+      ],
+      "id": "d00269cc-bec0-47e9-8dc4-a959d3eed258",
+      "name": "Define Table"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-3-haiku-20240307",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 3"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -976,
+        568
+      ],
+      "id": "824aaaf0-03ce-423c-80d6-2eed9a214083",
+      "name": "Anthropic",
+      "credentials": {
+        "anthropicApi": {
+          "id": "UG8q7UM90YsbC6Zn",
+          "name": "Guga Coder Claude Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = $input.all().map(item => item.json);\nreturn { output };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -192,
+        224
+      ],
+      "id": "9f684125-8706-4c79-b714-0c0b1b25da5d",
+      "name": "Output"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"code\": 500,\n  \"message\": \"Não doi possível determinar os acessos do usuário\",\n  \"data\": {\n    \"error\": \"{{ $json.error }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -192,
+        516
+      ],
+      "id": "f22495eb-624c-49d9-938c-bfb9286ea837",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "responseFormat": "json_object",
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -1104,
+        568
+      ],
+      "id": "5bbef482-6a18-4370-a4a3-7ceadc96c24e",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "1zs4nmoFjBJYZpQe",
+          "name": "vectorize.cia.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.output.mySqlQuery }}",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Aja como um agente de segurança com a função de prevenir alteração na base de dados.\n\nVerifique se o SQL query do usuário é seguro de ser executado.\nO SQL é considerado seguro se:\n1. Representa um SELECT sem efeito colateral na base\n\nResponta com true para sql segura ou false caso contrario.",
+          "maxIterations": 10
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -1072,
+        344
+      ],
+      "id": "3fa3a60a-3390-475d-8131-ce990b854375",
+      "name": "Leak Blocker",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"query_is_safe\": false\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -848,
+        568
+      ],
+      "id": "076398f6-1db0-4fea-8a43-0d902205ecb5",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "68a912b7-6551-4a2c-8d6a-014316871fc6",
+              "name": "mySqlQuery",
+              "value": "={{ $('Database QueryBuilder').item.json.output.mySqlQuery }}",
+              "type": "string"
+            },
+            {
+              "id": "cbefaeb2-4d89-468c-865f-02c8b76e6200",
+              "name": "argValues",
+              "value": "={{ $('Database QueryBuilder').item.json.output.argValues }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -640,
+        272
+      ],
+      "id": "61e3e85a-ec79-4eea-9275-b75ad7da11de",
+      "name": "Parameters"
+    }
+  ],
+  "connections": {
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Find Tables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a MySQL Query": {
+      "main": [
+        [
+          {
+            "node": "Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Find Tables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Database QueryBuilder",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Define Query Args": {
+      "main": [
+        [
+          {
+            "node": "Query Vectorize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Database QueryBuilder": {
+      "main": [
+        [
+          {
+            "node": "Leak Blocker",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Vectorize": {
+      "main": [
+        [
+          {
+            "node": "Database QueryBuilder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Tables": {
+      "main": [
+        [
+          {
+            "node": "Map Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Parameters": {
+      "main": [
+        [
+          {
+            "node": "Define Query Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Define Table": {
+      "ai_tool": [
+        [
+          {
+            "node": "Database QueryBuilder",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Database QueryBuilder",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Leak Blocker",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Database QueryBuilder",
+            "type": "ai_languageModel",
+            "index": 1
+          },
+          {
+            "node": "Leak Blocker",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Leak Blocker",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leak Blocker": {
+      "main": [
+        [
+          {
+            "node": "Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parameters": {
+      "main": [
+        [
+          {
+            "node": "Execute a MySQL Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "When clicking ‘Execute workflow’": [
+      {
+        "json": {
+          "question": "Liste os 10 primeiros funcionarios",
+          "user": {
+            "sub": "af4374c5-1cb7-498a-8624-19e492b91fd0",
+            "iss": "ciacuidadores",
+            "aud": "primecare",
+            "exp": 1763604551,
+            "iat": 1763518151,
+            "jti": "dbc5daec-ca47-49bd-8741-30e0d5f91a67",
+            "tenant": [
+              1
+            ],
+            "roles": [
+              "Administrador"
+            ],
+            "name": "Guga coder",
+            "email": "guga.coder@gmail.com"
+          }
+        }
+      }
+    ]
+  },
+  "tags": []
+}

@@ -1,0 +1,174 @@
+{
+  "updatedAt": "2025-11-20T03:10:11.000Z",
+  "createdAt": "2025-11-19T23:47:50.860Z",
+  "id": "WnnT38cIsQzBG35e",
+  "name": "tool-search-ciaprime-kb",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "question"
+            },
+            {
+              "name": "type"
+            },
+            {
+              "name": "user",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        304
+      ],
+      "id": "479c4def-ef3e-4b09-8027-2713ec2af358",
+      "name": "Input"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        128
+      ],
+      "id": "b788b537-a931-4351-b98f-6ef1be118bbf",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const query = {\n  question: $json.question,\n  numResults: $json.length || 20,\n  rerank: true\n};\n\nif ($json.type) {\n  query[\"metadata-filters\"] = [\n    { \"document_metadata.type\": $json.type }\n  ];\n}\n\nreturn {\n  query\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        304
+      ],
+      "id": "e5e42348-ee71-4360-b3a6-a7ff356de6ef",
+      "name": "Define Query Args"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vectorize.io/v1/org/b11a1ab6-0885-4aa2-8ef3-724bed3cd960/pipelines/aip434de-a80c-46f6-966c-f325926d282f/retrieval",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.query) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        496,
+        304
+      ],
+      "id": "61c97359-7053-4dfb-884d-2680845f9e8d",
+      "name": "Query Vectorize",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "jVdak4PQIePWnzVZ",
+          "name": "vectorize.codr.studio"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Define Query Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Define Query Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Define Query Args": {
+      "main": [
+        [
+          {
+            "node": "Query Vectorize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Vectorize": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "When clicking ‘Execute workflow’": [
+      {
+        "json": {
+          "question": "Liste os 10 primeiros cuidadores e os 10 primeiros estudandes",
+          "type": [
+            "entity"
+          ],
+          "user": {
+            "sub": "af4374c5-1cb7-498a-8624-19e492b91fd0",
+            "iss": "ciacuidadores",
+            "aud": "primecare",
+            "exp": 1763604551,
+            "iat": 1763518151,
+            "jti": "dbc5daec-ca47-49bd-8741-30e0d5f91a67",
+            "tenant": [
+              1
+            ],
+            "roles": [
+              "Administrador"
+            ],
+            "name": "Guga coder",
+            "email": "guga.coder@gmail.com"
+          }
+        }
+      }
+    ]
+  },
+  "tags": []
+}
