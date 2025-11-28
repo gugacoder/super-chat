@@ -1,0 +1,1001 @@
+{
+  "updatedAt": "2025-11-27T15:25:02.000Z",
+  "createdAt": "2025-11-27T01:22:19.253Z",
+  "id": "Nefd4H94YF92xgeO",
+  "name": "authorize-request",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4svhvC00cFGUYvpe",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/4svhvC00cFGUYvpe",
+          "cachedResultName": "fn-authorize-api-key"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "api_key": "={{ $('Auth Parameters').item.json.auth_token }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "api_key",
+              "displayName": "api_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        768,
+        80
+      ],
+      "id": "6ecf9194-4808-4391-b313-5e65bc4a73f2",
+      "name": "Call 'fn_validate_api_key'",
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "tSDIVIHXw6c5vpUp",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/tSDIVIHXw6c5vpUp",
+          "cachedResultName": "fn-jwt-validation"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "access_token": "={{ $('Auth Parameters').item.json.auth_token }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "access_token",
+              "displayName": "access_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        768,
+        272
+      ],
+      "id": "0e8d83de-6b0a-4665-a0a6-da554fbf226f",
+      "name": "Call 'fn-jwt-validation'",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const { access_token, headers, body } = $json;\n\n// CHECANDO AUTORIZACAO VIA HEADER\n//\nfunction fromBearer() {\n  const { authorization } = headers;\n  if (!authorization) {\n    return null;\n  }\n  const match = authorization.match(/^Bearer\\s+(.+)$/i);\n  const token = match ? match[1] : authorization;\n  return token;\n}\n\n// DETECTANDO AUTORIZACAO VIA COOKIE\n//\nfunction fromCookie() {\n  const { cookie } = headers;\n  if (!cookie) {\n    return null;\n  }\n\n  const entries = cookie.split(\";\").reduce((acc, entry) => {\n    const [name, value] = entry.trim().split(\"=\");\n    acc[name] = value;\n    return acc;\n  }, {});\n  \n  return entries[\"authorization\"] || entries[\"access_token\"] || null;  \n}\n\nconst auth_token = \n  access_token ||\n  body?.access_token ||\n  headers?.['X-API-Key'] ||\n  fromBearer() ||\n  fromCookie();\n\nif (!auth_token) {\n  return {\n    code: 401,\n    message: 'Usuário não autenticado'\n  };\n}\n\nreturn { auth_token };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1024,
+        -16
+      ],
+      "id": "6c67c607-2104-4dba-b704-d0706c255ae9",
+      "name": "Auth Parameters",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "584dadd6-5048-45b2-ad87-78a63c9f2e73",
+                    "leftValue": "={{ $('Auth Parameters').item.json.auth_token }}",
+                    "rightValue": "=^(?:[a-z]+-)?sk-.*",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "USE_API_KEY"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        512,
+        176
+      ],
+      "id": "03f9fc1b-7ec4-4eaa-a5a9-26a2a07abe33",
+      "name": "Auth Model"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "23e1434b-3e2a-4b33-83d9-53c0a63d80f7",
+              "name": "authenticated",
+              "value": "={{ !!$json.user.sub }}",
+              "type": "boolean"
+            },
+            {
+              "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+              "name": "user",
+              "value": "={{ $json.user || $json.data?.payload || $json.payload }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1648,
+        -32
+      ],
+      "id": "6505c27b-17e2-4aa2-ba55-09dce43bb960",
+      "name": "User"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3a3fbb09-ee3a-4f7d-9583-36d6fb33f4e8",
+              "leftValue": "={{ $json.user.sub }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "38b9985a-881f-40d7-9e16-052060eb0b1a",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "503ef2fa-e700-44ef-827f-bdccc1a42486",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1856,
+        -32
+      ],
+      "id": "b314eaab-2489-4a13-958e-8f7593e0390e",
+      "name": "Is User Authenticated?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "41189d1e-c262-442f-b209-5d977b2bd677",
+              "name": "access_token",
+              "value": "={{ $json.access_token }}",
+              "type": "string"
+            },
+            {
+              "id": "d3a48c79-7b70-4022-ac56-0f9d7faab604",
+              "name": "headers",
+              "value": "={{ $json.headers || {} }}",
+              "type": "object"
+            },
+            {
+              "id": "afd19a48-ab88-438c-9110-ca69f6de15a2",
+              "name": "body",
+              "value": "={{ $json.body || {} }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1376,
+        -16
+      ],
+      "id": "0b36c195-bb44-41f7-acde-625390abe0b1",
+      "name": "Request"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "user",
+        "key": "={{ $json.redis_cache_key }}",
+        "keyType": "hash",
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -16
+      ],
+      "id": "01540a8a-1949-411d-90c5-991c932d8133",
+      "name": "Cached User",
+      "credentials": {
+        "redis": {
+          "id": "SCL4cZ8EcUx4qQS0",
+          "name": "redis.local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8093c10b-f008-49d7-bd19-129bf095537b",
+              "leftValue": "={{ $('Cached User').item.json.user.sub }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "e384236f-d457-4306-a76e-d3188ac13462",
+      "name": "Is Cached"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Redis Cache Key').item.json.redis_cache_key }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        272
+      ],
+      "id": "1ae045db-8cc8-45d4-815e-d89da07cc0a8",
+      "name": "Revoke Cache",
+      "credentials": {
+        "redis": {
+          "id": "SCL4cZ8EcUx4qQS0",
+          "name": "redis.local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('Redis Cache Key').item.json.redis_cache_key }}",
+        "value": "={{ $json.payload }}",
+        "keyType": "hash",
+        "expire": true,
+        "ttl": 300
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        80
+      ],
+      "id": "92c50d0f-e186-4993-9b50-3a3aac0c8894",
+      "name": "Cache Token",
+      "credentials": {
+        "redis": {
+          "id": "SCL4cZ8EcUx4qQS0",
+          "name": "redis.local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8093c10b-f008-49d7-bd19-129bf095537b",
+              "leftValue": "={{ $('Cached User').item.json.user.sub }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1216,
+        80
+      ],
+      "id": "f62abf14-60ab-420c-8f5b-82c438175a13",
+      "name": "Continue?"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "access_token"
+            },
+            {
+              "name": "headers",
+              "type": "object"
+            },
+            {
+              "name": "body",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1616,
+        80
+      ],
+      "id": "05620d47-0505-40a4-9718-9ccce8a3b4a6",
+      "name": "Input"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1616,
+        -112
+      ],
+      "id": "7c48087f-31fd-48de-a5f1-da6f131f9f3f",
+      "name": "Test"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "12562e6e-6512-42ac-af70-dde0e0506190",
+              "leftValue": "={{ $json.auth_token }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -832,
+        -16
+      ],
+      "id": "85d1f2e8-ccbd-425c-86c8-2b3539a6ee09",
+      "name": "Has Token?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+              "name": "code",
+              "value": "=401",
+              "type": "number"
+            },
+            {
+              "id": "0e05c1d7-3677-44da-87e6-f96d0c8c910e",
+              "name": "message",
+              "value": "Credencial inválida ou não informada",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -624,
+        144
+      ],
+      "id": "a4f4be1b-e34c-4bbc-b82a-d7354b872912",
+      "name": "401 Unauthorized"
+    },
+    {
+      "parameters": {
+        "height": 832,
+        "width": 496
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1712,
+        -288
+      ],
+      "typeVersion": 1,
+      "id": "59d283a0-c606-4697-977f-c0c4817f991e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "height": 816,
+        "width": 736
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1136,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "d3ec8941-6ee6-45df-abc0-4aac71589d9c",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "height": 576,
+        "width": 1680
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -224,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "aabe86c4-99a4-40f3-bc46-818e9749f08b",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "height": 800,
+        "width": 832
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1536,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "1db2b80c-4976-48d3-bf79-40da045f7bfc",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+              "name": "code",
+              "value": "=401",
+              "type": "number"
+            },
+            {
+              "id": "0e05c1d7-3677-44da-87e6-f96d0c8c910e",
+              "name": "message",
+              "value": "Credencial inválida ou não informada",
+              "type": "string"
+            },
+            {
+              "id": "b14998c4-2bdb-4f22-97e9-91bb2dfb1b70",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2112,
+        -128
+      ],
+      "id": "666d05f2-986b-4462-91a6-69beed279adc",
+      "name": "201 OK"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+              "name": "code",
+              "value": "=401",
+              "type": "number"
+            },
+            {
+              "id": "0e05c1d7-3677-44da-87e6-f96d0c8c910e",
+              "name": "message",
+              "value": "Credencial inválida ou não informada",
+              "type": "string"
+            },
+            {
+              "id": "b14998c4-2bdb-4f22-97e9-91bb2dfb1b70",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1216,
+        272
+      ],
+      "id": "9b793781-0f40-435f-8e39-36c0abf18b9e",
+      "name": "401 Unauthorized 2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+              "name": "code",
+              "value": "=401",
+              "type": "number"
+            },
+            {
+              "id": "0e05c1d7-3677-44da-87e6-f96d0c8c910e",
+              "name": "message",
+              "value": "Credencial inválida ou não informada",
+              "type": "string"
+            },
+            {
+              "id": "b14998c4-2bdb-4f22-97e9-91bb2dfb1b70",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2112,
+        48
+      ],
+      "id": "d04cf4c1-a716-4928-a8f4-ac5ed7e5d227",
+      "name": "401 Unauthorized 3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+              "name": "=redis_cache_key",
+              "value": "=cache:auth_token:{{ $json.auth_token }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -144,
+        -16
+      ],
+      "id": "2d13582d-4c8b-44ad-aab6-6d3160a48de3",
+      "name": "Redis Cache Key"
+    }
+  ],
+  "connections": {
+    "Call 'fn_validate_api_key'": {
+      "main": [
+        [
+          {
+            "node": "Cache Token",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Revoke Cache",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'fn-jwt-validation'": {
+      "main": [
+        [
+          {
+            "node": "Cache Token",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Revoke Cache",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Parameters": {
+      "main": [
+        [
+          {
+            "node": "Has Token?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Model": {
+      "main": [
+        [
+          {
+            "node": "Call 'fn_validate_api_key'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'fn-jwt-validation'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User": {
+      "main": [
+        [
+          {
+            "node": "Is User Authenticated?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is User Authenticated?": {
+      "main": [
+        [
+          {
+            "node": "201 OK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "401 Unauthorized 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request": {
+      "main": [
+        [
+          {
+            "node": "Auth Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cached User": {
+      "main": [
+        [
+          {
+            "node": "Is Cached",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Cached": {
+      "main": [
+        [
+          {
+            "node": "User",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Auth Model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Auth Model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revoke Cache": {
+      "main": [
+        [
+          {
+            "node": "401 Unauthorized 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache Token": {
+      "main": [
+        [
+          {
+            "node": "Continue?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Continue?": {
+      "main": [
+        [
+          {
+            "node": "User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Test": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Token?": {
+      "main": [
+        [
+          {
+            "node": "Redis Cache Key",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "401 Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Cache Key": {
+      "main": [
+        [
+          {
+            "node": "Cached User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "401 Unauthorized 2": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "Test": [
+      {
+        "json": {
+          "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY0ODExODY1LCJpYXQiOjE3NjQyMDcwNjUsImp0aSI6IjNhYjljNDA1LWY4ZTYtNDgxNy05MDZjLTFiYTJmMmVhZTkwZCIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.41aSsB48QT8PYpfeFoBZ63rSEw4UpMAZHxdHdCh8LCQ"
+        }
+      },
+      {
+        "json": {
+          "headers": {
+            "X-API-Key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY0ODExODY1LCJpYXQiOjE3NjQyMDcwNjUsImp0aSI6IjNhYjljNDA1LWY4ZTYtNDgxNy05MDZjLTFiYTJmMmVhZTkwZCIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.41aSsB48QT8PYpfeFoBZ63rSEw4UpMAZHxdHdCh8LCQ"
+          }
+        }
+      },
+      {
+        "json": {
+          "headers": {
+            "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY0ODExODY1LCJpYXQiOjE3NjQyMDcwNjUsImp0aSI6IjNhYjljNDA1LWY4ZTYtNDgxNy05MDZjLTFiYTJmMmVhZTkwZCIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.41aSsB48QT8PYpfeFoBZ63rSEw4UpMAZHxdHdCh8LCQ"
+          }
+        }
+      },
+      {
+        "json": {
+          "headers": {
+            "cookie": "access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY0ODExODY1LCJpYXQiOjE3NjQyMDcwNjUsImp0aSI6IjNhYjljNDA1LWY4ZTYtNDgxNy05MDZjLTFiYTJmMmVhZTkwZCIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.41aSsB48QT8PYpfeFoBZ63rSEw4UpMAZHxdHdCh8LCQ;refresh_token:47989d11a959fff0362f058b857c5c1b40d1e663d78e3307e6b425c0a466e5ee"
+          }
+        }
+      },
+      {
+        "json": {
+          "body": {
+            "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY0ODExODY1LCJpYXQiOjE3NjQyMDcwNjUsImp0aSI6IjNhYjljNDA1LWY4ZTYtNDgxNy05MDZjLTFiYTJmMmVhZTkwZCIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.41aSsB48QT8PYpfeFoBZ63rSEw4UpMAZHxdHdCh8LCQ"
+          }
+        }
+      },
+      {
+        "json": {
+          "auth_token": null,
+          "authorization": null,
+          "cookie": null
+        }
+      },
+      {
+        "json": {
+          "auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY0NjIwMTAwLCJpYXQiOjE3NjQwMTUzMDAsImp0aSI6IjdlZWIyYzBhLWViYjMtNDAwMS1hNjkzLWZmZmY3MDI3Yzk3NCIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.5Og6SggnJkGv-P0xi9AXrcJVBLufrd6meXwAxhQ2yKY",
+          "authorization": null,
+          "cookie": null
+        }
+      }
+    ]
+  },
+  "tags": []
+}

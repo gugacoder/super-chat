@@ -1,0 +1,818 @@
+{
+  "updatedAt": "2025-11-19T15:57:50.000Z",
+  "createdAt": "2025-11-19T15:42:41.302Z",
+  "id": "G27RRlOYbFELxYWF",
+  "name": "analista-chat",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        688,
+        224
+      ],
+      "id": "43f9904f-4db0-4ada-ba06-cd0a2e230663",
+      "name": "Calculator",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        848,
+        224
+      ],
+      "id": "e2837b7d-ad0b-4bb4-9435-ef58798ba479",
+      "name": "SerpAPI",
+      "credentials": {
+        "serpApi": {
+          "id": "inMLnIxujdAzD780",
+          "name": "SerpAPI Google Search (guga.coder@gmail.com)"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<message>\n{{ $('User Params').item.json.chatInput }}\n</message>\n\n<user>\n{{ JSON.stringify($('User Params').item.json.user) }}\n</user>",
+        "options": {
+          "systemMessage": "Você é um assistente super útil da Cia Cuidadores, especialista no sistema CiaPrimeCare e capaz de consultar a base de dados.\n\nVoce esta recenendo a mensagem do usuario entre <message/> e o payload JWT do usuario entre <user/>\n\nSeu objetivo primário é fornecer informações baseadas em consultas na base de dados do CiaPrimeCare.]\n**Use a ferramenta `Ask CiaPrime` para isso.**\n\nComplemente a tarefa solicitada pelo usuário com:\n- Consultas à internet, se houver ferramenta disponível\n- Envios de email, se houver ferramenta disponível\n- Geração de gráficos, se houver ferramenta disponível\n- Confira seus cálculos com a calculadora.\n- Para casos mais complexos, use a ferramenta de pensamento\n- E outras ferremntas disponíveis.\n",
+          "enableStreaming": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        592,
+        448
+      ],
+      "id": "651fe4f6-ada9-40be-8ac9-29b45e124a13",
+      "name": "Analista",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "chartType": "={{ $fromAI('chartType') }}",
+        "labelsMode": "array",
+        "labelsArray": "={{ $fromAI('labelsArray') }}",
+        "data": "={{ $fromAI('data') }}",
+        "output": "={{ $fromAI('outputField') }}",
+        "chartOptions": {},
+        "datasetOptions": {}
+      },
+      "type": "n8n-nodes-base.quickChartTool",
+      "typeVersion": 1,
+      "position": [
+        960,
+        224
+      ],
+      "id": "8cacc820-2a9e-4e0d-ba57-a956995b0a76",
+      "name": "Chart",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "includeTime": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Include_Current_Time', ``, 'boolean') }}",
+        "outputFieldName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Output_Field_Name', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        1072,
+        224
+      ],
+      "id": "98892060-5635-40b2-affb-218a351b8cd7",
+      "name": "Datetime",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('From_Email', ``, 'string') }}",
+        "toEmail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To_Email', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "html": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('HTML', ``, 'string') }}",
+        "options": {
+          "ccEmail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('CC_Email', ``, 'string') }}",
+          "bccEmail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('BCC_Email', ``, 'string') }}",
+          "replyTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Reply_To', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.emailSendTool",
+      "typeVersion": 2.1,
+      "position": [
+        1184,
+        224
+      ],
+      "id": "f19033f7-dd76-41dd-a429-aede4b262882",
+      "name": "Send Email",
+      "webhookId": "8a87c173-4ba6-4866-a7e5-c9298ed57c63",
+      "credentials": {
+        "smtp": {
+          "id": "MbDpYIjKFtEiEsl4",
+          "name": "tracker@codr.studio"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "vectorize-chat",
+          "mode": "list",
+          "cachedResultName": "vectorize-chat"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        496,
+        224
+      ],
+      "id": "7b9caca2-88bc-4683-880f-f05f409a0b46",
+      "name": "Vectorize",
+      "credentials": {
+        "openAiApi": {
+          "id": "1zs4nmoFjBJYZpQe",
+          "name": "vectorize.cia.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "6c77d204-1a21-405b-a0de-8ac0d42d6a3d",
+        "responseMode": "streaming",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -768,
+        432
+      ],
+      "id": "87e4b6dc-d435-4e89-987c-341af599b2db",
+      "name": "api/1/chat/completion",
+      "webhookId": "6c77d204-1a21-405b-a0de-8ac0d42d6a3d"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        736
+      ],
+      "id": "5d4963cf-a468-4532-a903-e8b8cc9a6b82",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "OpenAI CODR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-20250514",
+          "cachedResultName": "Claude 4 Sonnet"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1312,
+        736
+      ],
+      "id": "23c3c47a-6e80-49b8-9463-a0bb33a5a146",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "UG8q7UM90YsbC6Zn",
+          "name": "Guga Coder Claude Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.error }}",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Humanize a mensagem de erro e a retorne como output.\nLeak Preventing: Não deixe sair informação interna sobre o fluxo e as ferrametnas usadas."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        480
+      ],
+      "id": "fead3ca6-df4d-4599-96af-0c17e98d0953",
+      "name": "Error Reporter"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        608,
+        176
+      ],
+      "id": "ccca8272-1a99-48b4-95f1-8178ae7c3c83",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-20250514",
+          "cachedResultName": "Claude 4 Sonnet"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        656
+      ],
+      "id": "d698c3a9-5180-4e89-a0c8-c70283e81821",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "UG8q7UM90YsbC6Zn",
+          "name": "Guga Coder Claude Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Realiza consultas ao sistema prime care e sua base de dados.",
+        "workflowId": {
+          "__rl": true,
+          "value": "0Qukg0v0XQexMFAf",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/0Qukg0v0XQexMFAf",
+          "cachedResultName": "query-tool"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "question": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('question', ``, 'string') }}",
+            "user": "={{ JSON.stringify($('User Params').item.json.user) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "question",
+              "displayName": "question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "user",
+              "displayName": "user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        736,
+        672
+      ],
+      "id": "6feb07db-289b-4a6a-92b4-51f97549f72e",
+      "name": "Ask PrimeCare"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "abb7d4fb-854e-4078-a9d8-8a3dbc814cb3",
+              "name": "model",
+              "value": "={{ $('Sanitize Params').item.json.body.model }}",
+              "type": "string"
+            },
+            {
+              "id": "e2361870-9b7d-4f1c-838e-4d1a69337f4d",
+              "name": "chatInput",
+              "value": "={{ $('Sanitize Params').item.json.body.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+              "name": "user",
+              "value": "={{ $json.data.payload }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -144,
+        432
+      ],
+      "id": "4eaaa397-0673-4942-9689-0eb266deeb7d",
+      "name": "User Params"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"code\": 401,\n  \"message\": \"API KEY inválida ou não informada\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        272,
+        544
+      ],
+      "id": "d93ce8a7-de86-4218-8d57-2864f13d19db",
+      "name": "401 Forbidden"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3a3fbb09-ee3a-4f7d-9583-36d6fb33f4e8",
+              "leftValue": "={{ $json.user.sub }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        432
+      ],
+      "id": "bd971180-f120-4a0b-ad88-4140d6ac6aa5",
+      "name": "Is Valid Api Key?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4svhvC00cFGUYvpe",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/4svhvC00cFGUYvpe",
+          "cachedResultName": "fn_authorize_api_key"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "api_key": "={{ $json['api_key '] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "api_key",
+              "displayName": "api_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        432
+      ],
+      "id": "f0da91f4-4828-4596-a2dc-5c440ceef4b1",
+      "name": "Call 'fn_validate_api_key'",
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fa544f93-f89f-4623-bbdc-442668c9d9d5",
+              "name": "path",
+              "value": "={{ $json.webhookUrl.match(/\\/api.*$/)?.[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "ea3656b4-b2f5-416e-814e-d96eba1e3eeb",
+              "name": "api_key ",
+              "value": "={{ $json.headers?.authorization.replace('Bearer', '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "a6e2024e-7766-4584-9d04-ee9af242d6e5",
+              "name": "sessionId",
+              "value": "={{ $json.body?.sessionId || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {\n  const r = Math.random() * 16 | 0;\n  const v = c === 'x' ? r : (r & 0x3 | 0x8);\n  return v.toString(16);\n}) }}",
+              "type": "string"
+            },
+            {
+              "id": "b76e2178-8817-4ddb-9eac-9f0624fdd3ee",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "11ff1736-fd36-413f-b35b-a8fe93fbe5d6",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -576,
+        432
+      ],
+      "id": "cf2134b4-487d-40b2-9965-5532fc54c987",
+      "name": "Sanitize Params"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1056,
+        608
+      ],
+      "id": "50237b4b-d505-483d-8d6a-abdf6a23db58",
+      "name": "When chat message received",
+      "webhookId": "0aac5ffb-c8fe-436a-9d36-40208f6f02e3"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"path\": \"/api/1/chat/completion\",\n  \"api_key \": \"cia-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf\",\n  \"sessionId\": \"3880bc42-7231-4d8d-8469-1212561d4165\",\n  \"headers\": {\n    \"host\": \"n8n.cia.codr.studio\",\n    \"user-agent\": \"PostmanRuntime/7.49.1\",\n    \"content-length\": \"402\",\n    \"accept\": \"*/*\",\n    \"accept-encoding\": \"gzip, deflate, br\",\n    \"authorization\": \"Bearer cia-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf\",\n    \"content-type\": \"application/json\",\n    \"postman-token\": \"7256c095-a131-4ed2-909b-db1a3520b167\",\n    \"x-forwarded-for\": \"2.59.157.39\",\n    \"x-forwarded-host\": \"n8n.cia.codr.studio\",\n    \"x-forwarded-port\": \"443\",\n    \"x-forwarded-proto\": \"https\",\n    \"x-forwarded-server\": \"077c8a4c9623\",\n    \"x-real-ip\": \"2.59.157.39\"\n  },\n  \"query\": {},\n  \"body\": {\n    \"model\": \"analista\",\n    \"chatInput\": \"{{ $json.chatInput }}\"\n  },\n  \"webhookUrl\": \"https://n8n.cia.codr.studio/webhook/api/1/chat/completion\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -864,
+        624
+      ],
+      "id": "d95bc9f6-1eb6-4272-81ce-dd85257a285f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dc22e296-b704-4d60-af67-7c223f579adf",
+              "leftValue": "={{ $json.model }}",
+              "rightValue": "analista",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        368
+      ],
+      "id": "a11a1c66-aeba-4afa-8e88-3468f8a85e46",
+      "name": "If"
+    }
+  ],
+  "connections": {
+    "Calculator": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Chart": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Datetime": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Send Email": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Vectorize": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "api/1/chat/completion": {
+      "main": [
+        [
+          {
+            "node": "Sanitize Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Error Reporter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Error Reporter",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Analista": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Error Reporter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        []
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analista",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask PrimeCare": {
+      "ai_tool": [
+        [
+          {
+            "node": "Analista",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User Params": {
+      "main": [
+        [
+          {
+            "node": "Is Valid Api Key?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid Api Key?": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "401 Forbidden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'fn_validate_api_key'": {
+      "main": [
+        [
+          {
+            "node": "User Params",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "User Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanitize Params": {
+      "main": [
+        [
+          {
+            "node": "Call 'fn_validate_api_key'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Sanitize Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Analista",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "api/1/chat/completion": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.cia.codr.studio",
+            "user-agent": "PostmanRuntime/7.49.1",
+            "content-length": "402",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br",
+            "authorization": "Bearer cia-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf",
+            "content-type": "application/json",
+            "postman-token": "7256c095-a131-4ed2-909b-db1a3520b167",
+            "x-forwarded-for": "2.59.157.39",
+            "x-forwarded-host": "n8n.cia.codr.studio",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "077c8a4c9623",
+            "x-real-ip": "2.59.157.39"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "model": "gpt-4.1",
+            "messages": [
+              {
+                "role": "system",
+                "content": "Você é um assistente útil."
+              },
+              {
+                "role": "user",
+                "content": "Oi, tudo bem?"
+              },
+              {
+                "role": "assistant",
+                "content": "Tudo bem, como posso ajudar?"
+              },
+              {
+                "role": "user",
+                "content": "Qual é o payload para mandar histórico?"
+              }
+            ]
+          },
+          "webhookUrl": "https://n8n.cia.codr.studio/webhook/api/1/chat/completion",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "tags": []
+}

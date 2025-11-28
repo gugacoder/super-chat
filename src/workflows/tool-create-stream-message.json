@@ -1,0 +1,105 @@
+{
+  "updatedAt": "2025-11-20T01:54:40.000Z",
+  "createdAt": "2025-11-20T01:37:30.445Z",
+  "id": "chyZBfjsLVDftTHk",
+  "name": "tool-create-stream-message",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -352
+      ],
+      "id": "885d24b1-6388-409f-837f-fd7f79cb4bec",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "messages",
+              "type": "array"
+            },
+            {
+              "name": "terminate",
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        -160
+      ],
+      "id": "7045fa1c-835c-446c-a837-fd63b104c40a",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { messages, terminate } = $input.first().json;\n\nconst notifications = [];\n\nmessages.map(message => notifications.push({\n  choices: [{\n    delta: {\n      content: message\n    },\n    index: 0,\n    finish_reason: terminate ? 'stop' : null\n  }]\n}));\n\nreturn notifications"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -256
+      ],
+      "id": "d1ecde92-57de-4525-a650-1555f3e7e7bc",
+      "name": "Parameters"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parameters": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "When clicking ‘Execute workflow’": [
+      {
+        "json": {
+          "messages": [
+            "Olá, mundo!"
+          ],
+          "terminate": true
+        }
+      }
+    ]
+  },
+  "tags": []
+}

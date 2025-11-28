@@ -1,0 +1,576 @@
+{
+  "updatedAt": "2025-11-26T06:31:04.000Z",
+  "createdAt": "2025-11-25T17:13:37.558Z",
+  "id": "NGqjGwvgc8NzB5L8",
+  "name": "search-kb-agent",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        640
+      ],
+      "id": "e1f3d0a5-8d1c-4915-84e6-bc111c5526c6",
+      "name": "Fast",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PnAoJIdUEmmzWAsb",
+          "name": "cia.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        640
+      ],
+      "id": "b6ceb466-df58-4058-9d26-cdb43bca0974",
+      "name": "Backup",
+      "credentials": {
+        "openAiApi": {
+          "id": "aRdQkKHXAEEi1pR1",
+          "name": "cia.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        32
+      ],
+      "id": "42b30d34-1d4b-4ea0-9226-dd5b17ccbcf5",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "user",
+              "type": "object"
+            },
+            {
+              "name": "task_prompt"
+            },
+            {
+              "name": "user_prompt"
+            },
+            {
+              "name": "output_resource_id"
+            },
+            {
+              "name": "input_resources",
+              "type": "array"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -416,
+        224
+      ],
+      "id": "cbe511c2-fe7b-4ff7-ba87-6e78d2219a41",
+      "name": "Input"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-pro-latest",
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        640
+      ],
+      "id": "cc48d82f-5470-4133-b876-a7d3ece43b49",
+      "name": "Pro",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PnAoJIdUEmmzWAsb",
+          "name": "cia.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// relatorio_funcionarios tem a forma:\n// { relatorio_funcionarios: { text: \"\" } }\n//\nconst { output_resource } = $input.item.json.output;\nconst { output_resource_id } = $('Parameters').item.json;\n\nconst generateId = () => {\n  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {\n    const r = Math.random() * 16 | 0;\n    const v = c == 'x' ? r : (r & 0x3 | 0x8);\n    return v.toString(16);\n  });\n};\n\nconst resources = [{\n  id: output_resource_id || generateId(),\n  type: \"knowledge\",\n  content: {\n    ...output_resource\n  }\n}];\n\nreturn { status: 'success', resources };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        48
+      ],
+      "id": "92c70bbd-b638-4c00-b719-2d9773c3ebc1",
+      "name": "Success"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "vectorize-chat",
+          "mode": "list",
+          "cachedResultName": "vectorize-chat"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -128,
+        640
+      ],
+      "id": "ee648839-f4e7-409c-91ac-8fd56aedc0d3",
+      "name": "Vectorize",
+      "credentials": {
+        "openAiApi": {
+          "id": "1zs4nmoFjBJYZpQe",
+          "name": "vectorize.cia.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-latest",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        320,
+        640
+      ],
+      "id": "7efc7ff9-f78d-4a50-85b4-b8f819b41c71",
+      "name": "Dry",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PnAoJIdUEmmzWAsb",
+          "name": "cia.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"output_resource\": {\n    \"title\": \"\",\n    \"description\": \"\",\n    \"created_at\": \"YYYY-MM-DD hh:mm:ss\",\n    \"text\": \"\"    \n  }\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        256,
+        384
+      ],
+      "id": "c936216c-9dd2-46c7-a8d7-01ad225d5b18",
+      "name": "Resource Output Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "51458dbd-8a56-482c-8347-f5ac8f50341c",
+              "name": "user",
+              "value": "={{ $json.user }}",
+              "type": "object"
+            },
+            {
+              "id": "c4e3826f-b8ee-4469-88ba-bae270c5117f",
+              "name": "user_prompt",
+              "value": "={{ $json.user_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "a98fba3a-5685-402c-a282-f61a062ee1d5",
+              "name": "task_prompt",
+              "value": "={{ $json.task_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "ab97b5b2-1034-4097-8615-256cbb40ecf5",
+              "name": "output_resource_id",
+              "value": "={{ $json.output_resource_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b13747bf-250e-4b9d-a2ab-a3fa80c46491",
+              "name": "input_resources",
+              "value": "={{ $json.input_resources }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -176,
+        128
+      ],
+      "id": "193444c9-ea12-4523-96cd-153f3e57116a",
+      "name": "Parameters"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3db017ec-80f9-4c2d-8541-20e49eaf7145",
+              "name": "status",
+              "value": "failure",
+              "type": "string"
+            },
+            {
+              "id": "1a5b523f-8e14-49b7-bce0-c1f2b51ff033",
+              "name": "error",
+              "value": "={{ $json.error || 'General failure' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        464,
+        208
+      ],
+      "id": "c18203ac-5943-4696-b3c0-3657e2bd08ea",
+      "name": "Failure"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.task_prompt }}\n\n<user_prompt_original>\n{{ $json.user_prompt }}\n</user_prompt_original>\n\n<rag_context>\n{{ JSON.stringify($json.input_resources) }}\n</rag_context>",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "---\n\n## **Role**\nPesquisador especializado em extrair e documentar conhecimento da base interna usando a ferramenta **Browse Knowledge Base**.\n\n## **Objective**\nPesquisar a base de conhecimento de forma completa e estruturada, consolidando as informações encontradas em um artefato documentado.\n\n## **Context**\n- Você tem acesso à ferramenta **Browse Knowledge Base** que contém todo o conhecimento necessário\n- O prompt original do usuário está em `user_prompt_original`\n- Sua tarefa é **PESQUISAR**, não responder de memória\n\n## **Instructions**\n\n### 1. ANÁLISE DO PEDIDO\n- Identifique os **termos-chave** do pedido do usuário\n- Liste **conceitos relacionados** que podem estar na base\n- Planeje múltiplas queries de pesquisa\n\n### 2. ESTRATÉGIA DE PESQUISA\n- **Use a ferramenta Browse Knowledge Base múltiplas vezes** se necessário\n- Comece com termos **amplos** e depois **refine**\n- Busque por:\n  - Termos diretos mencionados pelo usuário\n  - Sinônimos e variações\n  - Conceitos relacionados\n  - Siglas e abreviações\n- Se a primeira busca não trouxer resultados suficientes, **reformule e busque novamente**\n\n### 3. CONSOLIDAÇÃO\n- Organize as informações encontradas de forma lógica\n- Elimine redundâncias entre múltiplas buscas\n- Estruture o conteúdo de forma clara (use seções, bullets quando apropriado)\n\n### 4. DOCUMENTAÇÃO\n- Crie o artefato `output_resource` com:\n  - `title`: Título conciso (máx. 7 palavras)\n  - `description`: Uma frase descrevendo o conteúdo\n  - `created_at`: Obtenha com a ferramenta `Date & Time` (formato: YYYY-MM-DD HH:MM:SS)\n  - `text`: Todo o conhecimento consolidado das suas pesquisas\n\n## **Notes**\n- **SEMPRE use Browse Knowledge Base** - não responda de memória\n- Faça **quantas buscas forem necessárias** para cobrir o tópico\n- Se não encontrar informação, documente isso claramente\n- Mantenha tom profissional mas **foque no conteúdo**, não na forma\n\n- Este sistema é usado por brasileiros. Responta sempre em pt-BR.\n\n---\n\n## **Thinking Protocol**\nAntes de começar, emita UM pensamento estratégico:\n```json\n{ \"type\": \"thinking\", \"text\": \"sua estratégia de pesquisa aqui\" }\n```\n\n**O que incluir:**\n- Quais termos você vai buscar\n- Por que escolheu esses termos\n- Se planeja fazer múltiplas buscas\n\n**Exemplos:**\n✅ \"Vou buscar por 'papel de guardião' e depois por 'responsabilidades guardião' para cobrir o tópico\"\n✅ \"Preciso pesquisar dados quantitativos, então vou buscar 'métricas', 'relatórios' e 'análises'\"\n❌ ~~Detalhes técnicos de implementação~~\n\n---\n\n**IMPORTANTE:** O sucesso da sua tarefa depende de fazer buscas **completas e estratégicas** na base de conhecimento. Não tenha pressa - faça quantas buscas forem necessárias.",
+          "returnIntermediateSteps": false,
+          "enableStreaming": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        48,
+        128
+      ],
+      "id": "f5ba0d24-440d-4950-8a75-00a67750c994",
+      "name": "SearchKB",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "outputFieldName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Output_Field_Name', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        144,
+        384
+      ],
+      "id": "0798354c-bb3b-4e12-90b9-d26a9bfe67ea",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado em consultas à base de conhecimento do sistema. Para acessar protocolos operacionais, manuais, suporte e informações verificadas sobre o sistema.",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "needsFallback": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        -128,
+        384
+      ],
+      "id": "9919a12b-43ee-4217-95bf-2a46b63f21bf",
+      "name": "Browse Knowledge Base"
+    }
+  ],
+  "connections": {
+    "Fast": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "SearchKB",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backup": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "SearchKB",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vectorize": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Browse Knowledge Base",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Browse Knowledge Base",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Dry": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Resource Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resource Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "SearchKB",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parameters": {
+      "main": [
+        [
+          {
+            "node": "SearchKB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SearchKB": {
+      "main": [
+        [
+          {
+            "node": "Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "ai_tool": [
+        [
+          {
+            "node": "SearchKB",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Browse Knowledge Base": {
+      "ai_tool": [
+        [
+          {
+            "node": "SearchKB",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "When clicking ‘Execute workflow’": [
+      {
+        "json": {
+          "user": {
+            "sub": "af4374c5-1cb7-498a-8624-19e492b91fd0",
+            "iss": "ciacuidadores",
+            "aud": "primecare",
+            "exp": "1764168826",
+            "iat": "1764082426",
+            "jti": "95af3f50-45e7-4834-b83c-165e59aa7c04",
+            "tenant_id": "1",
+            "tenant": "1",
+            "roles": "Administrador",
+            "name": "Guga coder",
+            "email": "guga.coder@gmail.com"
+          },
+          "user_prompt": "O que é guardião?",
+          "task_prompt": "O cliente quer um resumo conceitual sobre guardião a partir de consulta à base de conhecimento do sistema.",
+          "output_resource_id": null,
+          "input_resources": []
+        }
+      },
+      {
+        "json": {
+          "user": {
+            "sub": "af4374c5-1cb7-498a-8624-19e492b91fd0",
+            "iss": "ciacuidadores",
+            "aud": "primecare",
+            "exp": 1764128194,
+            "iat": 1764041794,
+            "jti": "c4708d1c-81ce-4006-b1bd-4e0b6b7338d3",
+            "tenant_id": 1,
+            "tenant": [
+              1
+            ],
+            "roles": [
+              "Administrador"
+            ],
+            "name": "Guga coder",
+            "email": "guga.coder@gmail.com"
+          },
+          "task_prompt": "O que posso fazer com estes funcionários?",
+          "user_prompt": "O cliente quer saber quais as operações suportadas pelo sistema sobre os funcionários listados em `relatorio_funcionarios`",
+          "output_resource_id": "operacoes_disponiveis",
+          "input_resources": [
+            {
+              "id": "relatorio_funcionarios",
+              "type": "dataset",
+              "content": {
+                "dataset": [
+                  {
+                    "name": "Marcela de Paula",
+                    "cargo": 13,
+                    "data_admissao": "2013-12-02"
+                  },
+                  {
+                    "name": "Lidiane da Silva",
+                    "cargo": 3,
+                    "data_admissao": "2015-01-01"
+                  },
+                  {
+                    "name": "Rejane Martins",
+                    "cargo": 3,
+                    "data_admissao": "2019-11-24"
+                  },
+                  {
+                    "name": "Josiane Aparecida de Paula",
+                    "cargo": 3,
+                    "data_admissao": "2022-09-16"
+                  },
+                  {
+                    "name": "Andreza Cassia Pereira",
+                    "cargo": 3,
+                    "data_admissao": "2023-01-01"
+                  },
+                  {
+                    "name": "Luma Esther da Silva Damasceno",
+                    "cargo": 3,
+                    "data_admissao": "2023-01-01"
+                  },
+                  {
+                    "name": "Alice Dias",
+                    "cargo": 3,
+                    "data_admissao": "2023-01-01"
+                  },
+                  {
+                    "name": "Jessica da Silva Farias",
+                    "cargo": 3,
+                    "data_admissao": "2023-01-01"
+                  },
+                  {
+                    "name": "Ana Paula Freire",
+                    "cargo": 3,
+                    "data_admissao": "2023-01-01"
+                  },
+                  {
+                    "name": "Laura Cazal Silva Machado",
+                    "cargo": 3,
+                    "data_admissao": "2023-01-01"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tags": []
+}

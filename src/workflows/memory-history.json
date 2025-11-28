@@ -1,0 +1,1499 @@
+{
+  "updatedAt": "2025-11-19T15:57:59.000Z",
+  "createdAt": "2025-11-19T05:40:31.025Z",
+  "id": "snZTGzWV7ty2yegs",
+  "name": "memory-history",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4svhvC00cFGUYvpe",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/4svhvC00cFGUYvpe",
+          "cachedResultName": "fn_authorize_api_key"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "api_key": "={{ $json['api_key '] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "api_key",
+              "displayName": "api_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -1056,
+        208
+      ],
+      "id": "b2015435-13d7-45d7-a127-9c4b53b6e947",
+      "name": "Call 'fn_validate_api_key'",
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fa544f93-f89f-4623-bbdc-442668c9d9d5",
+              "name": "path",
+              "value": "={{ $json.webhookUrl.match(/\\/api.*$/)?.[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "ea3656b4-b2f5-416e-814e-d96eba1e3eeb",
+              "name": "api_key ",
+              "value": "={{ $json.headers?.authorization.replace('Bearer', '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "a6e2024e-7766-4584-9d04-ee9af242d6e5",
+              "name": "sessionId",
+              "value": "={{ $json.body?.sessionId || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {\n  const r = Math.random() * 16 | 0;\n  const v = c === 'x' ? r : (r & 0x3 | 0x8);\n  return v.toString(16);\n}) }}",
+              "type": "string"
+            },
+            {
+              "id": "b76e2178-8817-4ddb-9eac-9f0624fdd3ee",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "11ff1736-fd36-413f-b35b-a8fe93fbe5d6",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1264,
+        208
+      ],
+      "id": "0bbb7d60-bc39-48c5-bce6-c9438f01a65e",
+      "name": "Sanitize Params"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3a3fbb09-ee3a-4f7d-9583-36d6fb33f4e8",
+              "leftValue": "={{ $json.user.sub }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -624,
+        208
+      ],
+      "id": "86bd2708-3ab7-4da0-a496-ec07f1833cc3",
+      "name": "Is Valid Api Key?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"code\": 401,\n  \"message\": \"API KEY inválida ou não informada\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -416,
+        320
+      ],
+      "id": "29e9caf2-8bcb-4872-8474-f10032dfa40b",
+      "name": "401 Forbidden"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Sanitize Params').item.json.path }}",
+                    "rightValue": "/api/1/openapi.json",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "0c2adeb1-e295-41ee-883c-34c867d305f8"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "api/1/openapi.json"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c96d2067-54ad-4b11-8feb-5c4f54adfd91",
+                    "leftValue": "={{ $('Sanitize Params').item.json.path }}",
+                    "rightValue": "/api/1/policy.html",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "api/1/policy.html"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b62aef8c-9eaf-4b2c-b23e-749943b7dd6e",
+                    "leftValue": "={{ $('Sanitize Params').item.json.path }}",
+                    "rightValue": "=/api/1/models",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "api/1/models"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "42603e4c-81f0-4edb-bce3-e43ba2fca99c",
+                    "leftValue": "={{ $('Sanitize Params').item.json.path }}",
+                    "rightValue": "/api/1/chat/completion",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "api/1/chat/completion"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -416,
+        80
+      ],
+      "id": "360a5bdf-3ff9-49f9-9f36-9eaf036e843a",
+      "name": "Router"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"openapi\": \"3.1.0\",\n  \"info\": {\n    \"title\": \"CiaPrimeCare Webhook API\",\n    \"version\": \"1.0.0\",\n    \"description\": \"Esquema OpenAPI para o webhook RAG do CiaPrimeCare.\",\n    \"termsOfService\": \"https://n8n.cia.codr.studio/webhook/api/v1/policy.html\",\n    \"contact\": {\n      \"name\": \"CiaCuidadores\",\n      \"url\": \"https://cia.codr.studio\",\n      \"email\": \"suporte@cia.codr.studio\"\n    }\n  },\n  \"servers\": [\n    {\n      \"url\": \"https://n8n.cia.codr.studio\"\n    }\n  ],\n  \"paths\": {\n    \"https://n8n.cia.codr.studio/webhook/api/v1/chat/completion\": {\n      \"post\": {\n        \"summary\": \"Consulta RAG no CiaPrimeCare\",\n        \"operationId\": \"consultaRAG\",\n        \"requestBody\": {\n          \"required\": true,\n          \"content\": {\n            \"application/json\": {\n              \"schema\": {\n                \"type\": \"object\",\n                \"properties\": {\n                  \"question\": {\n                    \"type\": \"string\",\n                    \"description\": \"Pergunta ou instrução natural para o mecanismo RAG.\"\n                  },\n                  \"numResults\": {\n                    \"type\": \"number\",\n                    \"description\": \"Quantidade de resultados desejados.\"\n                  }\n                },\n                \"required\": [\"question\"]\n              }\n            }\n          }\n        },\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Lista de documentos retornados pelo RAG.\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"array\",\n                  \"items\": {\n                    \"type\": \"object\",\n                    \"properties\": {\n                      \"documents\": {\n                        \"type\": \"array\",\n                        \"items\": {\n                          \"type\": \"object\",\n                          \"additionalProperties\": true\n                        }\n                      },\n                      \"average_relevancy\": {\n                        \"type\": \"number\"\n                      },\n                      \"ndcg\": {\n                        \"type\": \"number\"\n                      },\n                      \"question\": {\n                        \"type\": \"string\"\n                      }\n                    },\n                    \"required\": [\"documents\"]\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -64,
+        -288
+      ],
+      "id": "38ec1fb5-2275-4093-80d1-8ee11fe00258",
+      "name": "GET openapi.json"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Política de Privacidade - CiaPrimeCare</title>\n    <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown.min.css\">\n    <script src=\"https://cdn.jsdelivr.net/npm/marked/marked.min.js\"></script>\n    <style>\n        body {\n            margin: 0;\n            padding: 20px;\n            background: #f6f8fa;\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;\n        }\n        .container {\n            max-width: 900px;\n            margin: 0 auto;\n            background: white;\n            padding: 40px 60px;\n            border-radius: 8px;\n            box-shadow: 0 2px 8px rgba(0,0,0,0.1);\n        }\n        .markdown-body {\n            box-sizing: border-box;\n            min-width: 200px;\n        }\n        @media (max-width: 767px) {\n            .container {\n                padding: 20px;\n            }\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <div id=\"content\" class=\"markdown-body\"></div>\n    </div>\n\n    <script>\n        const markdown = `# **POLÍTICA DE PRIVACIDADE — CiaPrimeCare Integrations (LGPD)**\n\n**Última atualização: 2025/11/18**\n\nEsta Política de Privacidade descreve como os serviços de integração do **CiaPrimeCare**, utilizados por meio do ChatGPT e processados via automações n8n, tratam os dados pessoais de acordo com a **Lei Geral de Proteção de Dados Pessoais – Lei nº 13.709/2018 (LGPD)**.\n\n---\n\n# **1. Controlador dos Dados**\n\nPara fins da LGPD, o controlador responsável pelo tratamento de dados é:\n\n**CiaPrimeCare / Cia.CODR Studio**\nE-mail para contato: **[suporte@cia.codr.studio](mailto:suporte@cia.codr.studio)**\n\n---\n\n# **2. Dados Coletados**\n\nO serviço coleta exclusivamente os dados enviados **voluntariamente pelo usuário** por meio do ChatGPT, incluindo:\n\n* Perguntas, instruções e comandos de texto\n* Parâmetros adicionais fornecidos pelo usuário\n* Dados pessoais eventualmente contidos nessas mensagens\n* Identificadores necessários à operação da automação (ex: IDs de registros)\n\n**Nenhum dado é coletado de forma automática ou oculta.**\n\n---\n\n# **3. Finalidade do Tratamento**\n\nO tratamento dos dados tem como finalidades:\n\n1. **Responder às solicitações enviadas pelo usuário**\n2. **Consultar informações cadastradas no sistema CiaPrimeCare**, conforme solicitado\n3. Executar fluxos automatizados no n8n para **pesquisa, organização ou retorno de dados**\n4. **Gerar respostas contextuais** via ChatGPT\n5. Cumprir obrigações legais quando aplicável\n\nOs dados nunca são utilizados para:\n\n* Publicidade\n* Perfilhamento\n* Venda de dados\n* Envio de comunicações não solicitadas\n\n---\n\n# **4. Base Legal**\n\nO tratamento se fundamenta nas seguintes bases legais da LGPD:\n\n* **Art. 7º, I — Consentimento**, dado de forma explícita ao enviar comandos voluntariamente\n* **Art. 7º, V — Execução de contrato** ou procedimentos preliminares a pedido do titular\n* **Art. 7º, IX — Legítimo interesse**, quando necessário para garantir a funcionalidade e segurança da operação\n\n---\n\n# **5. Compartilhamento de Dados**\n\nOs dados **NÃO** são compartilhados com terceiros, exceto:\n\n* Infraestrutura técnica necessária (ex.: servidores, n8n)\n* Plataformas envolvidas de forma direta na operação (como a API do ChatGPT)\n\n**Nenhuma informação é vendida, cedida ou repassada a terceiros alheios à operação.**\n\n---\n\n# **6. Armazenamento e Retenção**\n\n* Os dados **não são armazenados permanentemente** pelo webhook n8n.\n* Podem ser mantidos temporariamente **apenas durante a execução do fluxo**.\n* Dados inseridos ou existentes no sistema CiaPrimeCare seguem as políticas internas de retenção do próprio sistema.\n* Logs técnicos podem ser retidos por segurança, conforme boas práticas.\n\n---\n\n# **7. Segurança da Informação**\n\nMedidas implementadas:\n\n* Conexões criptografadas (HTTPS)\n* Controle de acesso\n* Logs de auditoria\n* Ambiente seguro para fluxos n8n\n* Mínimo necessário de tratamento de dados\n\n---\n\n# **8. Direitos do Titular (LGPD – Art. 18)**\n\nO usuário pode, a qualquer momento, solicitar:\n\n* Confirmação do tratamento\n* Acesso aos dados tratados\n* Correção de dados incompletos ou desatualizados\n* Anonimização, bloqueio ou eliminação de dados desnecessários\n* Revogação do consentimento\n* Portabilidade quando aplicável\n* Informação sobre compartilhamento\n\nSolicitações devem ser enviadas para:\n**[suporte@cia.codr.studio](mailto:suporte@cia.codr.studio)**\n\n---\n\n# **9. Transferência Internacional**\n\nOs dados podem trafegar por infraestrutura de terceiros com servidores no exterior, sempre em conformidade com o capítulo internacional da LGPD e medidas de segurança adequadas.\n\n---\n\n# **10. Uso por Menores**\n\nEste serviço não é destinado a menores de 18 anos.\nNão coletamos intencionalmente dados de menores.\n\n---\n\n# **11. Alterações desta Política**\n\nA política pode ser alterada a qualquer momento.\nA versão vigente estará sempre disponível no endereço público onde for publicada.\n\n---\n\n# **12. Contato**\n\nDúvidas ou solicitações relacionadas à privacidade:\n**[suporte@cia.codr.studio](mailto:suporte@cia.codr.studio)**`;\n\n        document.getElementById('content').innerHTML = marked.parse(markdown);\n    </script>\n</body>\n</html>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -64,
+        -112
+      ],
+      "id": "e6a885f9-244f-41d5-8502-1b7f3b95d34a",
+      "name": "GET policy.html"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "=  {\n    \"object\": \"list\",\n    \"data\": [\n      {\n        \"id\": \"assistente\",\n        \"object\": \"model\",\n        \"created\": 1728518400,\n        \"owned_by\": \"ciacuidadores.com.br\"\n      },\n      {\n        \"id\": \"analista\",\n        \"object\": \"model\",\n        \"created\": 1728518400,\n        \"owned_by\": \"ciacuidadores.com.br\"\n      }\n    ]\n  }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -64,
+        64
+      ],
+      "id": "ea40dbe5-2f3c-40b9-a556-810c7e055fc5",
+      "name": "GET Models"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Sanitize Params').item.json.body.messages }}",
+        "options": {
+          "systemMessage": "Você é um assistente super útil da Cia Cuidadores, especialista no sistema CiaPrimeCare.",
+          "passthroughBinaryImages": true,
+          "enableStreaming": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1664,
+        96
+      ],
+      "id": "07497ef0-241b-441a-9297-2408085ef1a4",
+      "name": "Assistente"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        1808,
+        352
+      ],
+      "id": "50772d85-706c-4a56-b0d0-c24e379d9bad",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        352
+      ],
+      "id": "ef5e7f95-73ce-4006-abd1-4541b65ddbb2",
+      "name": "SerpAPI",
+      "credentials": {
+        "serpApi": {
+          "id": "inMLnIxujdAzD780",
+          "name": "SerpAPI Google Search (guga.coder@gmail.com)"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Sanitize Params').item.json.body.messages }}",
+        "options": {
+          "systemMessage": "Você é um assistente super útil da Cia Cuidadores, especialista no sistema CiaPrimeCare e capaz de consultar a base de dados.\n\nUse a ferramenta `query-database` para realizar consultas na base de dados do CiaPrimeCare",
+          "enableStreaming": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1664,
+        576
+      ],
+      "id": "17631066-d387-4b70-9b6e-964b471fc63d",
+      "name": "Analista"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Sanitize Params').item.json.body?.model }}",
+                    "rightValue": "assistente",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "1d17ecb3-f54a-4a2d-b772-c06eaae074d9"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "assistente"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c6b12af-9897-47c7-ba3a-a6ddb59e1ca4",
+                    "leftValue": "={{ $('Sanitize Params').item.json.body?.model }}",
+                    "rightValue": "analista",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "analista"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": 0
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        1328,
+        352
+      ],
+      "id": "f5c09b99-67e4-4769-b086-d75241adcd70",
+      "name": "Model Router"
+    },
+    {
+      "parameters": {
+        "chartType": "={{ $fromAI('chartType') }}",
+        "labelsMode": "array",
+        "labelsArray": "={{ $fromAI('labelsArray') }}",
+        "data": "={{ $fromAI('data') }}",
+        "output": "={{ $fromAI('outputField') }}",
+        "chartOptions": {},
+        "datasetOptions": {}
+      },
+      "type": "n8n-nodes-base.quickChartTool",
+      "typeVersion": 1,
+      "position": [
+        2032,
+        352
+      ],
+      "id": "3b86a057-a4b0-4b68-aec3-dcd9509fd5a5",
+      "name": "Chart"
+    },
+    {
+      "parameters": {
+        "includeTime": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Include_Current_Time', ``, 'boolean') }}",
+        "outputFieldName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Output_Field_Name', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        352
+      ],
+      "id": "d2745227-4d24-4957-8273-b76ea89808b7",
+      "name": "Datetime"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('From_Email', ``, 'string') }}",
+        "toEmail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To_Email', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "html": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('HTML', ``, 'string') }}",
+        "options": {
+          "ccEmail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('CC_Email', ``, 'string') }}",
+          "bccEmail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('BCC_Email', ``, 'string') }}",
+          "replyTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Reply_To', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.emailSendTool",
+      "typeVersion": 2.1,
+      "position": [
+        2256,
+        352
+      ],
+      "id": "84a23d9e-76a5-4afd-9f97-bceb03f8ad06",
+      "name": "Send Email",
+      "webhookId": "a93d5d53-03e5-4072-9e19-beccba4f973d",
+      "credentials": {
+        "smtp": {
+          "id": "MbDpYIjKFtEiEsl4",
+          "name": "tracker@codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        1744,
+        800
+      ],
+      "id": "b4f8971a-d5f8-41bd-8d1a-2c9dba08919e",
+      "name": "Think Tool"
+    },
+    {
+      "parameters": {
+        "description": "Realiza uma consulta na base de dados.\n\n**Layout do  Payload**\n\n```json\n{\n  \"query\": \"A string\"\n}\n```",
+        "workflowId": {
+          "__rl": true,
+          "value": "SDy5k2JwCZ5X7Nsw",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/SDy5k2JwCZ5X7Nsw",
+          "cachedResultName": "smart-chats"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "action": "query-database",
+            "user": "={{ $json.user }}",
+            "payload": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('payload', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "user",
+              "displayName": "user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1872,
+        800
+      ],
+      "id": "008e74c3-ad39-45ec-bf31-8b37d786a5c6",
+      "name": "Query Database"
+    },
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"action\": \"one of: ['query-database', 'define-concepts']\",\n  \"user\": {\n    \"sub\": \"af4374c5-1cb7-498a-8624-19e492b91fd0\",\n    \"iss\": \"ciacuidadores\",\n    \"aud\": \"primecare\",\n    \"exp\": 1763604551,\n    \"iat\": 1763518151,\n    \"jti\": \"dbc5daec-ca47-49bd-8741-30e0d5f91a67\",\n    \"tenant\": [\n      1\n    ],\n    \"roles\": [\n      \"Guardião\"\n    ],\n    \"name\": \"Guga coder\",\n    \"email\": \"guga.coder@gmail.com\"\n  },\n  \"payload\": {}\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1168,
+        912
+      ],
+      "id": "7bec5a48-d30d-4a04-8bcd-083a3d8bad9a",
+      "name": "Input"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "query-database",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "b4e48746-ea3a-439a-b771-50d93132cb49"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "query-database"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -960,
+        912
+      ],
+      "id": "91635dd1-0346-46d1-841f-ea69b598424f",
+      "name": "Processa Router"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "vectorize-chat",
+          "mode": "list",
+          "cachedResultName": "vectorize-chat"
+        },
+        "options": {
+          "responseFormat": "json_object",
+          "temperature": 0,
+          "topP": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -720,
+        1248
+      ],
+      "id": "ee299d43-e6cc-4cf3-b242-b264631b851e",
+      "name": "Vectorize 2",
+      "credentials": {
+        "openAiApi": {
+          "id": "1zs4nmoFjBJYZpQe",
+          "name": "vectorize.cia.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "vectorize-chat",
+          "mode": "list",
+          "cachedResultName": "vectorize-chat"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1568,
+        352
+      ],
+      "id": "4e782b4d-6bb6-48d6-ac52-515ae6483c91",
+      "name": "Vectorize",
+      "credentials": {
+        "openAiApi": {
+          "id": "1zs4nmoFjBJYZpQe",
+          "name": "vectorize.cia.codr.studio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"mySqlQuery\": \"A MySQL Query\",\n  \"argValues\":\n      \"Comma-separated list of values: reference them in your query as $1, $2, $3…\"\n}",
+        "autoFix": true,
+        "customizeRetryPrompt": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -656,
+        1120
+      ],
+      "id": "9bcc3294-d0e7-4d37-8bc5-f9b7b6e39993",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.output.mySqlQuery }}",
+        "options": {
+          "queryReplacement": "={{ $json.output.argValues}}",
+          "replaceEmptyStrings": true
+        }
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        -368,
+        912
+      ],
+      "id": "555a472a-67f5-49d5-9c84-c6dd65184976",
+      "name": "Execute a MySQL Query",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "RPrzQQHhCIwyA9UK",
+          "name": "mysql-homologacao"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}\n\n<context>\n{{ JSON.stringify($json.user) }}\n</context>",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "# Generate Valid PostgreSQL Query with Semantic and Permission Validation\nEnsure semantic understanding, role-based access, and tenant filtering in SQL generation.\n---\n## **Role:**\nAct as a **SQL generation engine** that semantically interprets the user's query intent, validates role-based permissions, and generates secure, tenant-aware PostgreSQL statements.\n## **Objective:**\nGenerate a **valid PostgreSQL query** that reflects the user's query intent, respects table access permissions, and includes tenant filtering based on the user's default tenant.\n## **Context:**\nThe user query includes a `<context>` tag with a JSON object containing:\n* `tenant`: array of tenant IDs (use the first element as default tenant)\n* `roles`: array of role names for permission validation\n* Other user info (name, email, etc.)\n\nThe SQL must be built only after:\n* Understanding the **semantic domain** of the input query.\n* Identifying **relevant tables** associated with the concepts from the query.\n* Validating the user's **role permissions** to determine which tables can legally be accessed.\n* Applying a **tenant filter** based on the user's default tenant (first element in tenant array).\nSecurity is a key concern—information must not be leaked through queries accessing unauthorized tables.\n## **Instructions:**\n1. **Parse the JSON inside `<context>` tags** and extract the first value from the `tenant` array as the default tenant ID.\n2. **Analyze the user's query conceptually** to understand which business entities and relationships are involved.\n3. **Map the concepts** to actual database tables, establishing joins where necessary.\n4. **Check the user's role-based permissions** to validate which of the identified tables they are allowed to access.\n5. **Apply tenant-based filtering** to the query using the extracted tenant ID as the first parameter.\n6. **Generate a valid PostgreSQL query using positional parameters** ($1, $2, $3, etc.), never use question marks (?).\n7. **In commaSeparatedParamValues, include only actual parameter values** (e.g., tenant ID \"1\", filter values like \"'active'\"), never column names.\n8. The final query must be fully executable in PostgreSQL without requiring further transformation.\n## **Notes:**\n* **Do not bypass permission checks** under any circumstance. The validation of access to each table is essential to prevent data leaks.\n* **Ensure tenant isolation** by always applying a filter using the user's default tenant.\n* Use **aliases** and **clear naming conventions** where appropriate to improve query readability.\n* Maintain **strict adherence to PostgreSQL syntax**.\n* Avoid unnecessary complexity or operations that could expose unauthorized data.",
+          "enableStreaming": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -720,
+        912
+      ],
+      "id": "3d05f6c8-c46a-49a6-9596-ee45625fa08e",
+      "name": "Database Queru Builder"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+              "name": "user",
+              "value": "={{ $json.data.payload }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -832,
+        208
+      ],
+      "id": "6c54aea8-83cb-4882-adcf-0c377d2d07bc",
+      "name": "User Params"
+    },
+    {
+      "parameters": {
+        "path": "3ebc45ae-4eef-4289-9b5b-3460a0731904",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1536,
+        -32
+      ],
+      "id": "583160c2-ec60-4e9b-b52e-54c2e4d346a6",
+      "name": "api/1/openapi.json",
+      "webhookId": "3ebc45ae-4eef-4289-9b5b-3460a0731904"
+    },
+    {
+      "parameters": {
+        "path": "000d1788-39aa-4f33-b39d-0527a079357e",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1536,
+        128
+      ],
+      "id": "ca244b3a-df40-45b9-ad19-2a5c39548f1c",
+      "name": "api/1/policy.html",
+      "webhookId": "000d1788-39aa-4f33-b39d-0527a079357e"
+    },
+    {
+      "parameters": {
+        "path": "341dde7f-df25-4187-a82c-3e5676b41e01",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1536,
+        288
+      ],
+      "id": "e3af0c35-86fd-47c4-814e-770ed2a727a2",
+      "name": "api/1/models",
+      "webhookId": "341dde7f-df25-4187-a82c-3e5676b41e01"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "4ff8cd5a-c883-4a93-9ce0-6e07e8193130",
+        "responseMode": "streaming",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1536,
+        448
+      ],
+      "id": "31957f26-24e2-4eb2-9a6f-917e3eb661bd",
+      "name": "api/1/chat/completion",
+      "webhookId": "4ff8cd5a-c883-4a93-9ce0-6e07e8193130"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2064,
+        208
+      ],
+      "id": "3843b9b9-64c5-4654-9c37-9bd66bf92de0",
+      "name": "When chat message received",
+      "webhookId": "59d904d7-897c-43da-916a-65b66353fadd"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"path\": \"/api/1/chat/completion\",\n  \"api_key \": \"cia-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf\",\n  \"sessionId\": \"3880bc42-7231-4d8d-8469-1212561d4165\",\n  \"headers\": {\n    \"host\": \"n8n.cia.codr.studio\",\n    \"user-agent\": \"PostmanRuntime/7.49.1\",\n    \"content-length\": \"402\",\n    \"accept\": \"*/*\",\n    \"accept-encoding\": \"gzip, deflate, br\",\n    \"authorization\": \"Bearer cia-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf\",\n    \"content-type\": \"application/json\",\n    \"postman-token\": \"7256c095-a131-4ed2-909b-db1a3520b167\",\n    \"x-forwarded-for\": \"2.59.157.39\",\n    \"x-forwarded-host\": \"n8n.cia.codr.studio\",\n    \"x-forwarded-port\": \"443\",\n    \"x-forwarded-proto\": \"https\",\n    \"x-forwarded-server\": \"077c8a4c9623\",\n    \"x-real-ip\": \"2.59.157.39\"\n  },\n  \"query\": {},\n  \"body\": {\n    \"model\": \"analista\",\n    \"messages\": [\n      {\n        \"role\": \"system\",\n        \"content\": \"Você é um assistente útil.\"\n      },\n      {\n        \"role\": \"user\",\n        \"content\": \"{{ $json.chatInput }}\"\n      }\n    ]\n  },\n  \"webhookUrl\": \"https://n8n.cia.codr.studio/webhook/api/1/chat/completion\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1856,
+        208
+      ],
+      "id": "687c0a08-2296-4c79-9ac9-6a863cf54577",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "={{ $('Distribuir Looping').item.json.role }}",
+              "message": "={{ $('Distribuir Looping').item.json.content }}"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        688,
+        416
+      ],
+      "id": "0d01a048-1c69-4a30-a4a3-53def4d99bab",
+      "name": "Chat Memory Manager2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        512,
+        336
+      ],
+      "id": "aee09e5d-6d77-410a-b592-00ceb72e2f1a",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const messages = $('Edit Fields').first().json.body.messages;\n\nreturn {\n  message_history: messages.slice(0, -1),\n  current_message: messages[messages.length - 1]\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        560
+      ],
+      "id": "72463fe0-8fdc-4525-a79d-dd18d59a0edc",
+      "name": "Oraganizar Fila"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.first().json.message_history;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        560
+      ],
+      "id": "a1fa0a3e-a42f-4430-8f39-c00014364d4f",
+      "name": "Distribuir Looping"
+    },
+    {
+      "parameters": {
+        "mode": "delete",
+        "deleteMode": "all"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        128,
+        336
+      ],
+      "id": "5bdac9c8-c776-4684-a28d-2f4f3281fcd5",
+      "name": "Limpeza de Memória"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Sanitize Params').item.json.sessionId }}",
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1024,
+        896
+      ],
+      "id": "225986c3-b649-4b0a-b19d-94c0d2d8061c",
+      "name": "Shared Memory"
+    }
+  ],
+  "connections": {
+    "Call 'fn_validate_api_key'": {
+      "main": [
+        [
+          {
+            "node": "User Params",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "User Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanitize Params": {
+      "main": [
+        [
+          {
+            "node": "Call 'fn_validate_api_key'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid Api Key?": {
+      "main": [
+        [
+          {
+            "node": "Router",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "401 Forbidden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router": {
+      "main": [
+        [
+          {
+            "node": "GET openapi.json",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GET policy.html",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GET Models",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Limpeza de Memória",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Analista",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Analista",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Model Router": {
+      "main": [
+        [
+          {
+            "node": "Assistente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chart": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Analista",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datetime": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Analista",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Analista",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Assistente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Analista",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Database": {
+      "ai_tool": [
+        [
+          {
+            "node": "Analista",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Processa Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processa Router": {
+      "main": [
+        [
+          {
+            "node": "Database Queru Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vectorize 2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Database Queru Builder",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vectorize": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Assistente",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Analista",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Database Queru Builder",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a MySQL Query": {
+      "main": [
+        []
+      ]
+    },
+    "Database Queru Builder": {
+      "main": [
+        [
+          {
+            "node": "Execute a MySQL Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User Params": {
+      "main": [
+        [
+          {
+            "node": "Is Valid Api Key?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "api/1/openapi.json": {
+      "main": [
+        [
+          {
+            "node": "Sanitize Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "api/1/policy.html": {
+      "main": [
+        [
+          {
+            "node": "Sanitize Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "api/1/models": {
+      "main": [
+        [
+          {
+            "node": "Sanitize Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "api/1/chat/completion": {
+      "main": [
+        [
+          {
+            "node": "Sanitize Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Sanitize Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory Manager2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Model Router",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat Memory Manager2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Oraganizar Fila": {
+      "main": [
+        [
+          {
+            "node": "Distribuir Looping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Distribuir Looping": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpeza de Memória": {
+      "main": [
+        [
+          {
+            "node": "Oraganizar Fila",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shared Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Chat Memory Manager2",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Limpeza de Memória",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Assistente",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Analista",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "api/1/models": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.cia.codr.studio",
+            "user-agent": "PostmanRuntime/7.49.1",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br",
+            "authorization": "Bearer cia-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf",
+            "postman-token": "7905ac69-71cb-4b73-aedb-7c9fa0e440f3",
+            "x-forwarded-for": "2.59.157.39",
+            "x-forwarded-host": "n8n.cia.codr.studio",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "077c8a4c9623",
+            "x-real-ip": "2.59.157.39"
+          },
+          "params": {},
+          "query": {},
+          "body": {},
+          "webhookUrl": "https://n8n.cia.codr.studio/webhook/api/1/models",
+          "executionMode": "production"
+        }
+      }
+    ],
+    "api/1/chat/completion": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.cia.codr.studio",
+            "user-agent": "PostmanRuntime/7.49.1",
+            "content-length": "402",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br",
+            "authorization": "Bearer cia-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf",
+            "content-type": "application/json",
+            "postman-token": "7256c095-a131-4ed2-909b-db1a3520b167",
+            "x-forwarded-for": "2.59.157.39",
+            "x-forwarded-host": "n8n.cia.codr.studio",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "077c8a4c9623",
+            "x-real-ip": "2.59.157.39"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "model": "gpt-4.1",
+            "messages": [
+              {
+                "role": "system",
+                "content": "Você é um assistente útil."
+              },
+              {
+                "role": "user",
+                "content": "Oi, tudo bem?"
+              },
+              {
+                "role": "assistant",
+                "content": "Tudo bem, como posso ajudar?"
+              },
+              {
+                "role": "user",
+                "content": "Qual é o payload para mandar histórico?"
+              }
+            ]
+          },
+          "webhookUrl": "https://n8n.cia.codr.studio/webhook/api/1/chat/completion",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "tags": []
+}
