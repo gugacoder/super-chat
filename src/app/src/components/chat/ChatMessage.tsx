@@ -64,7 +64,9 @@ class BlockErrorBoundary extends Component<
  */
 function sanitizeMessageContent(content: string): string {
   // Remove tags XML específicas preservando seu conteúdo interno
+  // Converte \n literal (escapado) em quebra de linha real
   return content
+    .replace(/\\n/g, '\n')
     .replace(/<result>/gi, '')
     .replace(/<\/result>/gi, '')
     .replace(/<think>/gi, '')
