@@ -2,7 +2,7 @@
  * Tipos TypeScript para Streaming de Chat com n8n
  */
 
-export type StreamEventType = 'begin' | 'item' | 'end'
+export type StreamEventType = 'begin' | 'item' | 'end' | 'ping'
 
 export interface StreamMetadata {
   nodeId: string

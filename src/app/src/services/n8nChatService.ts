@@ -54,8 +54,14 @@ export async function* streamChatCompletion(
       for (const line of lines) {
         if (line.trim()) {
           try {
+            // SSE format: "data: {...}" - remove prefix if present
+            const jsonStr = line.startsWith('data: ') ? line.slice(6) : line
             // Parse do envelope StreamEvent
-            const event = JSON.parse(line) as StreamEvent
+            const event = JSON.parse(jsonStr) as StreamEvent
+            // Ignora heartbeat pings (mantém conexão viva durante processamentos longos)
+            if (event.type === 'ping') {
+              continue
+            }
             yield event
           } catch (e) {
             console.warn('Failed to parse SSE event:', line, e)

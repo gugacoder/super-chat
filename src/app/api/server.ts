@@ -245,6 +245,19 @@ app.post('/api/chat/stream', async (req: any, res) => {
     res.setHeader('Connection', 'keep-alive');
     res.setHeader('X-Accel-Buffering', 'no'); // Disable nginx buffering
 
+    // Heartbeat: mantém conexão viva enquanto aguarda n8n (pode demorar horas)
+    const heartbeatInterval = setInterval(() => {
+      if (!res.writableEnded) {
+        res.write(`data: ${JSON.stringify({ type: 'ping', timestamp: Date.now() })}\n\n`);
+      }
+    }, 30000); // 30 segundos
+
+    // Cleanup ao fechar conexão
+    req.on('close', () => {
+      clearInterval(heartbeatInterval);
+      console.log('Client disconnected from stream');
+    });
+
     // Faz relay do stream do n8n para o frontend
     if (n8nResponse.body) {
       const reader = n8nResponse.body.getReader();
@@ -258,19 +271,17 @@ app.post('/api/chat/stream', async (req: any, res) => {
           const chunk = decoder.decode(value, { stream: true });
           res.write(chunk);
         }
+        clearInterval(heartbeatInterval);
         res.end();
       } catch (streamError) {
         console.error('Stream relay error:', streamError);
+        clearInterval(heartbeatInterval);
         res.end();
       }
     } else {
+      clearInterval(heartbeatInterval);
       res.status(500).json({ error: 'n8n response body is not readable' });
     }
-
-    // Cleanup ao fechar conexão
-    req.on('close', () => {
-      console.log('Client disconnected from stream');
-    });
   } catch (error: any) {
     console.error('Erro no streaming:', error);
     if (!res.headersSent) {
