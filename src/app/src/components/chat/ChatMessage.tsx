@@ -6,7 +6,7 @@
 
 import { Message } from '@/types/chat'
 import { MessageContent } from '@/types/streaming'
-import { User, Copy, Check, AlertTriangle } from 'lucide-react'
+import { User, Copy, Check, AlertTriangle, RotateCcw } from 'lucide-react'
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
@@ -192,9 +192,10 @@ interface ChatMessageProps {
   compact?: boolean // Modo compacto para chat flutuante (oculta avatar do usuário)
   isStreaming?: boolean // Se a mensagem está em streaming (para ThinkingWidget)
   onOpenArtifact?: (artifactId: string) => void // Callback para abrir artifact no painel
+  onResend?: (text: string) => void // Callback para reenviar mensagem do usuário
 }
 
-export function ChatMessage({ message, compact = false, isStreaming = false, onOpenArtifact }: ChatMessageProps) {
+export function ChatMessage({ message, compact = false, isStreaming = false, onOpenArtifact, onResend }: ChatMessageProps) {
   const isUser = message.role === 'user'
   const [copied, setCopied] = useState(false)
 
@@ -229,6 +230,12 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
     }
   }
 
+  const handleResend = () => {
+    if (onResend) {
+      onResend(textToCopy)
+    }
+  }
+
   return (
     <div className={`flex gap-3 mb-4 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
       {/* Avatar - ocultar avatar do usuário no modo compacto */}
@@ -254,7 +261,7 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
         {/* Renderizar balão apenas se houver conteúdo */}
         {((isNewFormat && content.blocks.length > 0) || (!isNewFormat && content)) && (
           <div className={`rounded-2xl px-4 py-3 break-words ${isUser
-            ? 'bg-primary dark:bg-primary-light text-white rounded-tr-sm inline-block ml-auto'
+            ? 'bg-primary/10 dark:bg-primary/20 text-gray-900 dark:text-slate-100 rounded-tr-sm inline-block ml-auto text-left'
             : 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-tl-sm'
             }`}>
             {/* Indicador de streaming (três pontos) no início se não houver conteúdo ainda */}
@@ -267,7 +274,15 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
             )}
 
             {/* Renderizar conteúdo baseado no formato */}
-            {isNewFormat ? (
+            {isUser ? (
+              // Mensagem do usuário: texto puro sem processamento Markdown
+              <div className="whitespace-pre-wrap">
+                {isNewFormat
+                  ? content.blocks.map(block => block.text || '').join('\n\n')
+                  : content
+                }
+              </div>
+            ) : isNewFormat ? (
               // Novo formato: iterar sobre blocks
               content.blocks.map((block, index) => {
                 if (block.type === 'block') {
@@ -490,21 +505,38 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
               {formatTimestamp(message.timestamp)}
             </span>
 
-            {/* Para mensagens do usuário: botão à direita */}
+            {/* Para mensagens do usuário: botões à direita */}
             {isUser && (
-              <button
-                onClick={handleCopy}
-                title={copied ? 'Copiado!' : 'Copiar'}
-                aria-label={copied ? 'Copiado' : 'Copiar mensagem'}
-                className="                p-1 rounded
-                text-gray-400 dark:text-slate-500
-                hover:text-gray-600 dark:hover:text-slate-300
-                hover:bg-gray-100 dark:hover:bg-slate-800
-                transition-colors duration-200
-              "
-              >
-                {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-              </button>
+              <>
+                <button
+                  onClick={handleCopy}
+                  title={copied ? 'Copiado!' : 'Copiar'}
+                  aria-label={copied ? 'Copiado' : 'Copiar mensagem'}
+                  className="p-1 rounded
+                    text-gray-400 dark:text-slate-500
+                    hover:text-gray-600 dark:hover:text-slate-300
+                    hover:bg-gray-100 dark:hover:bg-slate-800
+                    transition-colors duration-200
+                  "
+                >
+                  {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                </button>
+                {onResend && (
+                  <button
+                    onClick={handleResend}
+                    title="Repetir mensagem"
+                    aria-label="Repetir mensagem"
+                    className="p-1 rounded
+                      text-gray-400 dark:text-slate-500
+                      hover:text-gray-600 dark:hover:text-slate-300
+                      hover:bg-gray-100 dark:hover:bg-slate-800
+                      transition-colors duration-200
+                    "
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                  </button>
+                )}
+              </>
             )}
           </div>
         )}

@@ -128,7 +128,7 @@ export function ChatInput({ onSend, onCancel, isDisabled, messages, compact = fa
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={compact ? "Digite sua pergunta..." : "Digite sua pergunta... (Enter para enviar, Shift+Enter para nova linha)"}
+          placeholder="Digite sua pergunta..."
           disabled={isDisabled}
           style={{
             paddingRight: compact ? '56px' : '68px' // Espaço para botão + scrollbar

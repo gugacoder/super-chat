@@ -16,6 +16,7 @@ interface ChatHistoryProps {
   isLoading: boolean
   compact?: boolean // Modo compacto para chat flutuante
   onOpenArtifact?: (artifactId: string) => void // Callback para abrir artifact no painel
+  onResendMessage?: (text: string) => void // Callback para reenviar mensagem do usuário
 }
 
 /**
@@ -44,7 +45,7 @@ function getContentSize(content: MessageContent | string | undefined): number {
   return thinkingSize + blocksSize
 }
 
-export function ChatHistory({ messages, isLoading, compact = false, onOpenArtifact }: ChatHistoryProps) {
+export function ChatHistory({ messages, isLoading, compact = false, onOpenArtifact, onResendMessage }: ChatHistoryProps) {
   // Dependência que muda durante o streaming (conteúdo da última mensagem)
   const scrollDependency = useMemo(() => {
     const lastMessage = messages[messages.length - 1]
@@ -101,6 +102,7 @@ export function ChatHistory({ messages, isLoading, compact = false, onOpenArtifa
               compact={compact}
               isStreaming={isStreaming}
               onOpenArtifact={onOpenArtifact}
+              onResend={onResendMessage}
             />
           </ErrorBoundary>
         )
@@ -115,12 +117,16 @@ export function ChatHistory({ messages, isLoading, compact = false, onOpenArtifa
         <button
           onClick={scrollToBottom}
           aria-label="Rolar para o final"
-          className="            absolute bottom-4 right-4
-            p-2.5 rounded-full
-            bg-primary dark:bg-primary-light text-white
-            shadow-lg hover:shadow-xl
+          className="
+            absolute bottom-4 left-1/2 -translate-x-1/2
+            p-2 rounded-full
+            bg-white dark:bg-slate-800
+            text-gray-500 dark:text-slate-400
+            border border-gray-200 dark:border-slate-600
+            shadow-md hover:shadow-lg
             transition-all duration-200
-            hover:scale-110
+            hover:text-gray-700 dark:hover:text-slate-200
+            hover:border-gray-300 dark:hover:border-slate-500
             z-10
             animate-in fade-in slide-in-from-bottom-2
           "

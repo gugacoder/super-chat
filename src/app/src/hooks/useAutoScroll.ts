@@ -2,21 +2,34 @@
  * useAutoScroll Hook
  * Auto-scroll inteligente para o final do container quando dependência mudar
  * Detecta se usuário está no fundo e expõe controle manual
+ *
+ * Dois thresholds separados:
+ * - autoScrollThreshold (50px): para manter auto-scroll durante streaming
+ * - buttonThreshold (400px): para mostrar/esconder o botão de scroll
  */
 
 import { useRef, useEffect, useState, useCallback } from 'react'
 
-export function useAutoScroll<T>(dependency: T, threshold: number = 50) {
+interface UseAutoScrollOptions {
+  autoScrollThreshold?: number  // Threshold para auto-scroll (default: 50px)
+  buttonThreshold?: number      // Threshold para mostrar botão (default: 400px)
+}
+
+export function useAutoScroll<T>(
+  dependency: T,
+  options: UseAutoScrollOptions = {}
+) {
+  const { autoScrollThreshold = 50, buttonThreshold = 400 } = options
+
   const ref = useRef<HTMLDivElement>(null)
-  const [isAtBottom, setIsAtBottom] = useState(true)
+  const [isNearBottom, setIsNearBottom] = useState(true)       // Para auto-scroll (< 50px)
+  const [showScrollButton, setShowScrollButton] = useState(false)  // Para mostrar botão (>= 400px)
   const isAutoScrolling = useRef(false)
 
-  // Função para verificar se está no fundo
-  const checkIfAtBottom = useCallback((scrollableParent: HTMLElement) => {
-    const isBottom =
-      scrollableParent.scrollHeight - scrollableParent.scrollTop - scrollableParent.clientHeight < threshold
-    return isBottom
-  }, [threshold])
+  // Função para calcular distância do fundo
+  const getDistanceFromBottom = useCallback((scrollableParent: HTMLElement) => {
+    return scrollableParent.scrollHeight - scrollableParent.scrollTop - scrollableParent.clientHeight
+  }, [])
 
   // Função para rolar até o fundo manualmente
   const scrollToBottom = useCallback(() => {
@@ -40,7 +53,7 @@ export function useAutoScroll<T>(dependency: T, threshold: number = 50) {
     }, 500)
   }, [])
 
-  // Listener de scroll para atualizar isAtBottom
+  // Listener de scroll para atualizar estados
   useEffect(() => {
     if (!ref.current) return
 
@@ -51,8 +64,13 @@ export function useAutoScroll<T>(dependency: T, threshold: number = 50) {
       // Ignorar scroll programático
       if (isAutoScrolling.current) return
 
-      const atBottom = checkIfAtBottom(scrollableParent)
-      setIsAtBottom(atBottom)
+      const distance = getDistanceFromBottom(scrollableParent)
+
+      // Para auto-scroll: se está perto do bottom (< 50px)
+      setIsNearBottom(distance < autoScrollThreshold)
+
+      // Para mostrar botão: >= 400px mostra, < 400px não mostra
+      setShowScrollButton(distance >= buttonThreshold)
     }
 
     scrollableParent.addEventListener('scroll', handleScroll, { passive: true })
@@ -63,11 +81,11 @@ export function useAutoScroll<T>(dependency: T, threshold: number = 50) {
     return () => {
       scrollableParent.removeEventListener('scroll', handleScroll)
     }
-  }, [checkIfAtBottom])
+  }, [getDistanceFromBottom, autoScrollThreshold, buttonThreshold])
 
-  // Auto-scroll quando dependência muda (APENAS se usuário está no fundo)
+  // Auto-scroll quando dependência muda (APENAS se está perto do bottom)
   useEffect(() => {
-    if (!ref.current || !isAtBottom) return
+    if (!ref.current || !isNearBottom) return
 
     const scrollableParent = ref.current.closest('.overflow-y-auto') as HTMLElement
     if (!scrollableParent) {
@@ -85,7 +103,7 @@ export function useAutoScroll<T>(dependency: T, threshold: number = 50) {
         isAutoScrolling.current = false
       }, 100)
     })
-  }, [dependency, isAtBottom])
+  }, [dependency, isNearBottom])
 
-  return { ref, isAtBottom, scrollToBottom }
+  return { ref, isAtBottom: !showScrollButton, scrollToBottom }
 }

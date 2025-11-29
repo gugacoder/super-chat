@@ -56,7 +56,7 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
   const { user, logout, isAuthenticated } = useAuth()
   const version = useVersion()
   const hasUpdate = version?.hasUpdate ?? false
-  const reload = version?.reload ?? (() => location.reload())
+  const reload = version?.reload ?? (() => window.location.reload())
 
   // Close user menu when clicking outside
   useEffect(() => {
