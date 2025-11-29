@@ -12,7 +12,7 @@ import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
 import { useMermaid } from '@/hooks/useMermaid'
 import { useState, Component, ReactNode } from 'react'
-import { ThinkingWidget } from './ThinkingWidget'
+import { InlineThinkingWidget } from './InlineThinkingWidget'
 import { EventBlock } from './EventBlock'
 import { EmbedBlock } from './EmbedBlock'
 import { QuickChartImage } from './QuickChartImage'
@@ -251,21 +251,21 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
 
       {/* Message Bubble */}
       <div className={`flex-1 min-w-0 max-w-[100%] break-words ${isUser ? 'text-right' : 'text-left'}`}>
-        {/* Thinking Widget (apenas para assistant com novo formato) */}
-        {!isUser && isNewFormat && content.thinking && (
-          <ThinkingWidget
-            text={content.thinking.text}
-            severity={content.thinking.severity}
-            isActive={isStreaming}
-          />
-        )}
-
         {/* Renderizar balão apenas se houver conteúdo */}
         {((isNewFormat && content.blocks.length > 0) || (!isNewFormat && content)) && (
           <div className={`rounded-2xl px-4 py-3 break-words ${isUser
             ? 'bg-primary dark:bg-primary-light text-white rounded-tr-sm inline-block ml-auto'
             : 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-tl-sm'
             }`}>
+            {/* Indicador de streaming (três pontos) no início se não houver conteúdo ainda */}
+            {isStreaming && (!isNewFormat || content.blocks.length === 0) && (
+              <div className="flex gap-1.5 py-1">
+                <span className="w-2 h-2 bg-gray-400 dark:bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-2 h-2 bg-gray-400 dark:bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-2 h-2 bg-gray-400 dark:bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+              </div>
+            )}
+
             {/* Renderizar conteúdo baseado no formato */}
             {isNewFormat ? (
               // Novo formato: iterar sobre blocks
@@ -366,6 +366,17 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
                       <EmbedBlock text={block.text} />
                     </BlockErrorBoundary>
                   )
+                } else if (block.type === 'thinking' && block.thinkingBlock) {
+                  // Renderizar ThinkingWidget inline
+                  return (
+                    <BlockErrorBoundary key={index} blockIndex={index}>
+                      <InlineThinkingWidget
+                        thoughts={block.thinkingBlock.thoughts}
+                        isActive={block.thinkingBlock.isActive}
+                        severity={block.thinkingBlock.severity}
+                      />
+                    </BlockErrorBoundary>
+                  )
                 }
                 return null
               })
@@ -442,6 +453,15 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
                   </ReactMarkdown>
                 </div>
               </BlockErrorBoundary>
+            )}
+
+            {/* Indicador de streaming (três pontos) no rodapé quando há conteúdo */}
+            {isStreaming && isNewFormat && content.blocks.length > 0 && (
+              <div className="flex gap-1.5 mt-2 pt-2 border-t border-gray-200/30 dark:border-slate-700/30">
+                <span className="w-2 h-2 bg-gray-400 dark:bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-2 h-2 bg-gray-400 dark:bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-2 h-2 bg-gray-400 dark:bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+              </div>
             )}
           </div>
         )}

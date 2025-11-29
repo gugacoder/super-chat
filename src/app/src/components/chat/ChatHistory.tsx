@@ -106,22 +106,6 @@ export function ChatHistory({ messages, isLoading, compact = false, onOpenArtifa
         )
       })}
 
-      {isLoading && (
-        <div className="flex gap-3 mb-4">
-          <div className="flex-shrink-0 w-10 h-10 bg-gray-200 dark:bg-slate-700 rounded-full flex items-center justify-center">
-            <svg className="w-5 h-5 text-gray-700 dark:text-slate-300" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" />
-            </svg>
-          </div>
-          <div className="bg-gray-100 dark:bg-slate-800 rounded-2xl px-4 py-3 rounded-tl-sm">
-            <div className="flex gap-1.5">
-              <span className="w-2 h-2 bg-gray-400 dark:bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
-              <span className="w-2 h-2 bg-gray-400 dark:bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
-              <span className="w-2 h-2 bg-gray-400 dark:bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Scroll anchor */}
       <div ref={scrollRef} />
