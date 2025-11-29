@@ -86,6 +86,39 @@ app.get('/api/version', (req, res) => {
   }
 });
 
+// Chat suggestions endpoint - proxy para n8n Backbone
+const N8N_SUGGESTIONS_URL = 'https://n8n.cia.codr.studio/webhook/api/v1/suggestions';
+
+app.get('/api/1/chat/suggestions', async (req: any, res) => {
+  try {
+    const token = req.token;
+
+    const response = await fetch(N8N_SUGGESTIONS_URL, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        ...(token && { 'Authorization': `Bearer ${token}` }),
+      },
+    });
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: 'Erro ao buscar sugestões do Backbone',
+        status: response.status
+      });
+    }
+
+    const data = await response.json();
+    res.json(data);
+  } catch (error: any) {
+    console.error('Erro ao conectar com n8n suggestions endpoint:', error);
+    res.status(503).json({
+      error: 'Serviço temporariamente indisponível',
+      message: error.message
+    });
+  }
+});
+
 // Health check endpoint
 app.get('/api/health', async (req, res) => {
   try {
