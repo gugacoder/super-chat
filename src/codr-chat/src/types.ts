@@ -43,11 +43,27 @@ export interface StreamChunk {
   severity?: EventSeverity
 }
 
+// Bloco de pensamentos inline
+export interface ThinkingBlock {
+  id: string
+  thoughts: string[]
+  isActive: boolean
+  severity?: EventSeverity
+}
+
+// Bloco de conteúdo (pode ser texto, thinking, event, etc)
+export interface ContentBlock {
+  type: 'text' | 'thinking'
+  content?: string
+  thinkingBlock?: ThinkingBlock
+}
+
 // Mensagem do chat
 export interface Message {
   id: string
   role: 'user' | 'assistant'
-  content: string
+  content: string           // Texto plano (para exibição simples)
+  blocks: ContentBlock[]    // Blocos estruturados (para exibição avançada)
   timestamp: Date
 }
 

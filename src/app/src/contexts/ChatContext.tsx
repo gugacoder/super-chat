@@ -7,17 +7,33 @@
 
 import { createContext, useState, useEffect, ReactNode, useRef } from 'react'
 import { Message, ChatContextType, MessageRole } from '@/types/chat'
-import { MessageContent, StreamChunk } from '@/types/streaming'
+import {
+  MessageContent,
+  StreamChunk,
+  ThinkingBlock,
+  parseThinkingBlock,
+  hasThinkingStart,
+  hasThinkingEnd,
+  generateThinkingBlockId
+} from '@/types/streaming'
 import * as chatService from '@/services/chatService'
 import * as n8nChatService from '@/services/n8nChatService'
 import { useToast } from '@/components/admin/Toast'
-import { normalizeMessageContent, normalizeStreamChunk, normalizeArtifactMetadata } from '@/utils/normalizeData'
+import { normalizeStreamChunk, normalizeArtifactMetadata } from '@/utils/normalizeData'
 import { isValidStreamChunk } from '@/utils/typeGuards'
 import { logWarning } from '@/utils/errorLogger'
 
 export const ChatContext = createContext<ChatContextType | undefined>(undefined)
 
 const LAST_READ_KEY = 'chatLastRead'
+
+/**
+ * Estado do buffer de thinking (para acumular fragments)
+ */
+interface ThinkingBufferState {
+  buffer: string
+  isBuffering: boolean
+}
 
 /**
  * Helper para criar MessageContent vazio
@@ -30,6 +46,16 @@ function createEmptyMessageContent(): MessageContent {
 }
 
 /**
+ * Helper para criar ThinkingBufferState vazio
+ */
+function createEmptyThinkingBuffer(): ThinkingBufferState {
+  return {
+    buffer: '',
+    isBuffering: false
+  }
+}
+
+/**
  * Helper para converter string para MessageContent (migração de mensagens antigas)
  */
 function migrateStringToMessageContent(content: string): MessageContent {
@@ -37,6 +63,122 @@ function migrateStringToMessageContent(content: string): MessageContent {
     thinking: null,
     blocks: [{ type: 'block', text: content }]
   }
+}
+
+/**
+ * Processa texto acumulado do buffer de thinking e adiciona ao MessageContent
+ * Acumula pensamentos consecutivos no mesmo ThinkingBlock
+ */
+function processThinkingBuffer(
+  currentContent: MessageContent,
+  bufferText: string
+): MessageContent {
+  const parsed = parseThinkingBlock(bufferText)
+  if (!parsed) {
+    // Não é um thinking válido, trata como texto normal
+    return processTextContent(currentContent, bufferText)
+  }
+
+  const newContent = { ...currentContent }
+  const lastBlock = newContent.blocks[newContent.blocks.length - 1]
+
+  // Se o último bloco é um thinking ativo, acumular nele
+  if (lastBlock?.type === 'thinking' && lastBlock.thinkingBlock?.isActive) {
+    newContent.blocks = [
+      ...newContent.blocks.slice(0, -1),
+      {
+        ...lastBlock,
+        thinkingBlock: {
+          ...lastBlock.thinkingBlock,
+          thoughts: [...lastBlock.thinkingBlock.thoughts, parsed.text]
+        }
+      }
+    ]
+  } else {
+    // Fechar thinking anterior se existir
+    if (lastBlock?.type === 'thinking' && lastBlock.thinkingBlock) {
+      newContent.blocks = [
+        ...newContent.blocks.slice(0, -1),
+        {
+          ...lastBlock,
+          thinkingBlock: {
+            ...lastBlock.thinkingBlock,
+            isActive: false
+          }
+        }
+      ]
+    }
+
+    // Criar novo ThinkingBlock
+    const newThinkingBlock: ThinkingBlock = {
+      id: generateThinkingBlockId(),
+      thoughts: [parsed.text],
+      isActive: true
+    }
+
+    newContent.blocks = [
+      ...newContent.blocks,
+      {
+        type: 'thinking',
+        text: '', // Texto fica no thinkingBlock
+        thinkingBlock: newThinkingBlock
+      }
+    ]
+  }
+
+  // Se sobrou texto após o thinking, processar como texto normal
+  if (parsed.remainingText) {
+    return processTextContent(newContent, parsed.remainingText)
+  }
+
+  return newContent
+}
+
+/**
+ * Processa texto normal (não-thinking) e adiciona ao MessageContent
+ * Também fecha qualquer ThinkingBlock ativo
+ */
+function processTextContent(
+  currentContent: MessageContent,
+  text: string
+): MessageContent {
+  if (!text.trim()) return currentContent
+
+  const newContent = { ...currentContent }
+  const lastBlock = newContent.blocks[newContent.blocks.length - 1]
+
+  // Se o último bloco é um thinking ativo, fechar antes de adicionar texto
+  if (lastBlock?.type === 'thinking' && lastBlock.thinkingBlock?.isActive) {
+    newContent.blocks = [
+      ...newContent.blocks.slice(0, -1),
+      {
+        ...lastBlock,
+        thinkingBlock: {
+          ...lastBlock.thinkingBlock,
+          isActive: false
+        }
+      }
+    ]
+  }
+
+  // Concatenar com último bloco de texto ou criar novo
+  const updatedLastBlock = newContent.blocks[newContent.blocks.length - 1]
+  if (updatedLastBlock?.type === 'block') {
+    newContent.blocks = [
+      ...newContent.blocks.slice(0, -1),
+      {
+        ...updatedLastBlock,
+        text: updatedLastBlock.text + text
+      }
+    ]
+  } else {
+    newContent.blocks = [
+      ...newContent.blocks,
+      { type: 'block', text }
+    ]
+  }
+
+  return newContent
 }
 
 /**
@@ -157,6 +299,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
   const [sessionId, setSessionId] = useState<string>(() => generateSessionId())
   const [selectedModel, setSelectedModel] = useState<string>('assistente') // Default model
   const abortControllerRef = useRef<AbortController | null>(null)
+  const thinkingBufferRef = useRef<ThinkingBufferState>(createEmptyThinkingBuffer())
   const [lastReadTimestamp, setLastReadTimestamp] = useState<Date>(() => {
     try {
       const saved = localStorage.getItem(LAST_READ_KEY)
@@ -323,6 +466,9 @@ export function ChatProvider({ children }: ChatProviderProps) {
     }
     setMessages(prev => [...prev, tempMessage])
 
+    // Resetar buffer de thinking
+    thinkingBufferRef.current = createEmptyThinkingBuffer()
+
     try {
       // TODAS as mensagens vão para o n8n streaming
       for await (const event of n8nChatService.streamChatCompletion(
@@ -334,23 +480,102 @@ export function ChatProvider({ children }: ChatProviderProps) {
         // Processar apenas eventos 'item' com conteúdo válido
         if (event.type === 'item' && n8nChatService.isValidContent(event.content)) {
           // Extrair StreamChunk do content (JSON aninhado)
+          // Nota: extractStreamChunk já lida com o bug {"content":"..."} do servidor
           const chunk = n8nChatService.extractStreamChunk(event.content!)
+          const chunkText = chunk.text || ''
 
-          // Processar chunk (thinking, block, event, embed)
-          setMessages(prev =>
-            prev.map(msg => {
-              if (msg.id === assistantMsgId) {
-                const currentContent = msg.content as MessageContent
-                return {
-                  ...msg,
-                  content: processStreamChunk(currentContent, chunk)
-                }
+          // Verificar se é um bloco de texto que pode conter thinking
+          if (chunk.type === 'block') {
+            const buffer = thinkingBufferRef.current
+
+            // Se já está bufferizando ou encontrou início de <details
+            if (buffer.isBuffering || hasThinkingStart(chunkText)) {
+              // Acumular no buffer
+              buffer.buffer += chunkText
+              buffer.isBuffering = true
+
+              // Verificar se fechou </details>
+              if (hasThinkingEnd(buffer.buffer)) {
+                // Buffer completo - processar thinking
+                setMessages(prev =>
+                  prev.map(msg => {
+                    if (msg.id === assistantMsgId) {
+                      const currentContent = msg.content as MessageContent
+                      return {
+                        ...msg,
+                        content: processThinkingBuffer(currentContent, buffer.buffer)
+                      }
+                    }
+                    return msg
+                  })
+                )
+
+                // Limpar buffer
+                buffer.buffer = ''
+                buffer.isBuffering = false
               }
-              return msg
-            })
-          )
+              // Se não fechou, continua bufferizando (não faz nada)
+              continue
+            }
+
+            // Não é thinking - processar como texto normal
+            setMessages(prev =>
+              prev.map(msg => {
+                if (msg.id === assistantMsgId) {
+                  const currentContent = msg.content as MessageContent
+                  return {
+                    ...msg,
+                    content: processTextContent(currentContent, chunkText)
+                  }
+                }
+                return msg
+              })
+            )
+          } else {
+            // Outros tipos de chunk (event, embed, artifact) - processar normalmente
+            setMessages(prev =>
+              prev.map(msg => {
+                if (msg.id === assistantMsgId) {
+                  const currentContent = msg.content as MessageContent
+                  return {
+                    ...msg,
+                    content: processStreamChunk(currentContent, chunk)
+                  }
+                }
+                return msg
+              })
+            )
+          }
         }
       }
+
+      // Ao terminar o streaming, marcar todos os ThinkingBlocks como inativos
+      setMessages(prev =>
+        prev.map(msg => {
+          if (msg.id === assistantMsgId) {
+            const currentContent = msg.content as MessageContent
+            return {
+              ...msg,
+              content: {
+                ...currentContent,
+                blocks: currentContent.blocks.map(block => {
+                  if (block.type === 'thinking' && block.thinkingBlock?.isActive) {
+                    return {
+                      ...block,
+                      thinkingBlock: {
+                        ...block.thinkingBlock,
+                        isActive: false
+                      }
+                    }
+                  }
+                  return block
+                })
+              }
+            }
+          }
+          return msg
+        })
+      )
     } catch (error: any) {
       console.error('Error generating AI response:', error)
 

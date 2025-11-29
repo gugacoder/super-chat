@@ -84,18 +84,20 @@ export interface StreamChunk {
 }
 
 /**
- * Bloco de conteúdo renderizável (block, event, embed, artifact)
+ * Bloco de conteúdo renderizável (block, event, embed, artifact, thinking)
  */
 export interface ContentBlock {
-  type: 'block' | 'event' | 'embed' | 'artifact'
+  type: 'block' | 'event' | 'embed' | 'artifact' | 'thinking'
   text: string
   href?: string // URL para artifacts com referência externa
   severity?: EventSeverity // severity para events
   metadata?: ArtifactMetadata // metadata para artifacts
+  thinkingBlock?: ThinkingBlock // dados do bloco de pensamentos inline
 }
 
 /**
  * Estrutura do pensamento com severity opcional
+ * @deprecated Use ThinkingBlock para pensamentos inline
  */
 export interface ThinkingContent {
   text: string
@@ -103,9 +105,20 @@ export interface ThinkingContent {
 }
 
 /**
+ * Bloco de pensamentos inline (acumula múltiplos pensamentos consecutivos)
+ * Usado quando o servidor envia <details class="thinking">...</details>
+ */
+export interface ThinkingBlock {
+  id: string
+  thoughts: string[]        // Array de pensamentos acumulados
+  isActive: boolean         // Se ainda está recebendo pensamentos
+  severity?: EventSeverity
+}
+
+/**
  * Estrutura de conteúdo de uma mensagem do assistant
- * - thinking: pensamento atual (substitui sempre)
- * - blocks: array de blocos de conteúdo (acumula)
+ * - thinking: pensamento antigo (deprecated, manter para retrocompatibilidade)
+ * - blocks: array de blocos de conteúdo (acumula) - agora inclui 'thinking' inline
  */
 export interface MessageContent {
   thinking: ThinkingContent | null
@@ -137,4 +150,63 @@ export function parseStreamChunk(chunk: string): StreamChunk {
     type: 'block',
     text: chunk
   }
+}
+
+/**
+ * Regex para detectar e extrair conteúdo de <details class="thinking">
+ * Captura o texto entre <summary>...</summary> e </details>
+ */
+const THINKING_DETAILS_REGEX = /<details[^>]*class="thinking"[^>]*>\s*<summary>[^<]*<\/summary>\s*([\s\S]*?)\s*<\/details>/g
+
+/**
+ * Resultado do parsing de thinking
+ */
+export interface ParsedThinking {
+  isThinking: boolean
+  text: string
+  remainingText: string  // Texto que sobrou após remover o thinking
+}
+
+/**
+ * Extrai texto de um bloco <details class="thinking">
+ * Retorna null se não encontrar o padrão
+ */
+export function parseThinkingBlock(text: string): ParsedThinking | null {
+  // Reset regex lastIndex para garantir busca desde o início
+  THINKING_DETAILS_REGEX.lastIndex = 0
+
+  const match = THINKING_DETAILS_REGEX.exec(text)
+  if (!match) {
+    return null
+  }
+
+  const thinkingText = match[1].trim()
+  const remainingText = text.replace(match[0], '').trim()
+
+  return {
+    isThinking: true,
+    text: thinkingText,
+    remainingText
+  }
+}
+
+/**
+ * Verifica se o texto contém início de tag <details (para buffering)
+ */
+export function hasThinkingStart(text: string): boolean {
+  return text.includes('<details')
+}
+
+/**
+ * Verifica se o texto contém fechamento de </details>
+ */
+export function hasThinkingEnd(text: string): boolean {
+  return text.includes('</details>')
+}
+
+/**
+ * Gera um ID único para ThinkingBlock
+ */
+export function generateThinkingBlockId(): string {
+  return `thinking-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
 }

@@ -151,3 +151,53 @@ export function generateSessionId(): string {
     return v.toString(16)
   })
 }
+
+/**
+ * Regex para detectar e extrair conteúdo de <details class="thinking">
+ */
+const THINKING_DETAILS_REGEX = /<details[^>]*class="thinking"[^>]*>\s*<summary>[^<]*<\/summary>\s*([\s\S]*?)\s*<\/details>/g
+
+/**
+ * Resultado do parsing de thinking
+ */
+export interface ParsedThinking {
+  isThinking: boolean
+  text: string
+  remainingText: string
+}
+
+/**
+ * Extrai texto de um bloco <details class="thinking">
+ */
+export function parseThinkingBlock(text: string): ParsedThinking | null {
+  THINKING_DETAILS_REGEX.lastIndex = 0
+  const match = THINKING_DETAILS_REGEX.exec(text)
+  if (!match) return null
+
+  return {
+    isThinking: true,
+    text: match[1].trim(),
+    remainingText: text.replace(match[0], '').trim()
+  }
+}
+
+/**
+ * Verifica se o texto contém início de <details
+ */
+export function hasThinkingStart(text: string): boolean {
+  return text.includes('<details')
+}
+
+/**
+ * Verifica se o texto contém fechamento de </details>
+ */
+export function hasThinkingEnd(text: string): boolean {
+  return text.includes('</details>')
+}
+
+/**
+ * Gera ID único para ThinkingBlock
+ */
+export function generateThinkingBlockId(): string {
+  return `thinking-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+}
