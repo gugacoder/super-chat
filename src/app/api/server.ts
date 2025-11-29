@@ -76,7 +76,14 @@ app.use((req: any, res, next) => {
 // Version endpoint - para auto-update do client
 app.get('/api/version', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ buildTime: process.env.BUILD_TIME || '__DEV__' });
+  try {
+    const buildInfoPath = join(distPath, 'build-info.json');
+    const buildInfo = JSON.parse(readFileSync(buildInfoPath, 'utf-8'));
+    res.json({ buildTime: buildInfo.buildTime });
+  } catch {
+    // Em dev mode, o arquivo não existe
+    res.json({ buildTime: '__DEV__' });
+  }
 });
 
 // Health check endpoint

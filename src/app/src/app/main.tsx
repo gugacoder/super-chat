@@ -7,6 +7,7 @@ import { ToastProvider } from '@/components/admin/Toast'
 // import { JourneyProgressProvider } from '@/contexts/JourneyProgressContext'
 // import { NextStepWidgetProvider } from '@/contexts/NextStepWidgetContext'
 import { NotificationProvider } from '@/contexts/NotificationContext'
+import { VersionProvider } from '@/contexts/VersionContext'
 import { QueueProvider } from '@/contexts/QueueContext'
 import { ChatProvider } from '@/contexts/ChatContext'
 import { ScrollToTop } from '@/components/ScrollToTop'
@@ -15,18 +16,6 @@ import { GlobalErrorFallback } from '@/components/ui/GlobalErrorFallback'
 import { initGlobalErrorHandlers } from '@/utils/errorLogger'
 import { App } from './App'
 import '@/styles/globals.css'
-
-// Auto-update: verifica versão no boot e recarrega se diferente
-const LOCAL_BUILD_TIME = __BUILD_TIME__
-fetch('/api/version', { cache: 'no-store' })
-  .then(r => r.json())
-  .then(({ buildTime }) => {
-    if (buildTime !== LOCAL_BUILD_TIME && buildTime !== '__DEV__') {
-      console.log('🔄 Nova versão detectada, recarregando...')
-      location.reload()
-    }
-  })
-  .catch(() => {}) // silencioso se falhar
 
 // Inicializar handlers globais de erro
 initGlobalErrorHandlers()
@@ -45,9 +34,10 @@ createRoot(document.getElementById('root')!).render(
       context="Global Application"
     >
       <ThemeProvider>
-        <ToastProvider>
-          <BrowserRouter>
-            <AuthProvider>
+        <VersionProvider>
+          <ToastProvider>
+            <BrowserRouter>
+              <AuthProvider>
               {/* <JourneyProgressProvider> */}
                 {/* <NextStepWidgetProvider> */}
                   <NotificationProvider>
@@ -60,9 +50,10 @@ createRoot(document.getElementById('root')!).render(
                   </NotificationProvider>
                 {/* </NextStepWidgetProvider> */}
               {/* </JourneyProgressProvider> */}
-            </AuthProvider>
-          </BrowserRouter>
-        </ToastProvider>
+              </AuthProvider>
+            </BrowserRouter>
+          </ToastProvider>
+        </VersionProvider>
       </ThemeProvider>
     </ErrorBoundary>
   </StrictMode>,

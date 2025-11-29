@@ -1,12 +1,25 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
+import { writeFileSync } from 'fs'
 
 const BUILD_TIME = new Date().toISOString()
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'build-info',
+      closeBundle() {
+        // Gera build-info.json na pasta dist após o build
+        writeFileSync(
+          path.resolve(__dirname, 'dist/build-info.json'),
+          JSON.stringify({ buildTime: BUILD_TIME })
+        )
+      }
+    }
+  ],
   define: {
     __BUILD_TIME__: JSON.stringify(BUILD_TIME),
   },
