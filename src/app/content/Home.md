@@ -4,7 +4,7 @@
 
 ## CABEÇALHO
 
-**Cia Cuidadores** | Transformação Digital
+**Cia Cuidadores** | Sua história tem valor
 
 Menu: [Home](#) | [Soluções](#solucoes) | [Roadmap](#roadmap)
 
