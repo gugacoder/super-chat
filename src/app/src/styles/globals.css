@@ -150,3 +150,39 @@
 .animate-confetti {
   animation: confetti 3s ease-in forwards;
 }
+
+/* ==================== THINKING BLOCKS (MARKDOWN) ==================== */
+
+/**
+ * Estilo para blocos de thinking inline (vindos de markdown via rehype-raw)
+ * Formato: <details class="thinking"><summary>💭</summary>conteúdo</details>
+ */
+details.thinking {
+  display: block;
+}
+
+details.thinking > summary {
+  display: none;
+}
+
+details.thinking > *:not(summary) {
+  color: #8053BA;
+}
+
+.dark details.thinking > *:not(summary) {
+  color: #9b7cc4;
+}
+
+/* Animação só quando streaming está ativo */
+details.thinking.thinking-active > *:not(summary) {
+  animation: thinking-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes thinking-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}

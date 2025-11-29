@@ -14,7 +14,7 @@ export function RawChat() {
   const [rawOutput, setRawOutput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [sessionId] = useState(() => crypto.randomUUID())
-  const outputRef = useRef<HTMLPreElement>(null)
+  const outputRef = useRef<HTMLDivElement>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
 
   // Auto-scroll
@@ -32,8 +32,8 @@ export function RawChat() {
     setIsLoading(true)
     abortControllerRef.current = new AbortController()
 
-    // Adiciona separador visual
-    setRawOutput(prev => prev + `\n\n========== USER: ${message} ==========\n\n`)
+    // Marca visual da mensagem do usuário
+    setRawOutput(prev => prev + `\n>>> ${message}\n`)
 
     try {
       const response = await fetch(BACKEND_STREAM_URL, {
@@ -72,37 +72,20 @@ export function RawChat() {
 
         for (const line of lines) {
           if (!line.trim()) continue
-
-          // Remove prefixo SSE se houver
-          const jsonStr = line.startsWith('data: ') ? line.slice(6) : line
-
           try {
-            const event = JSON.parse(jsonStr)
-
-            // Ignora ping
-            if (event.type === 'ping') continue
-
-            // Só processa 'item' com content não vazio
+            const event = JSON.parse(line)
             if (event.type === 'item' && event.content) {
-              // Mostra o content EXATAMENTE como chegou, sem tratamento
-              // Usa JSON.stringify para mostrar \n como literal "\n" em vez de quebrar linha
-              setRawOutput(prev => prev + JSON.stringify(event.content) + '\n')
+              setRawOutput(prev => prev + event.content)
             }
           } catch {
-            // Não é JSON válido - mostra raw
-            setRawOutput(prev => prev + `[PARSE ERROR] ${line}\n`)
+            // não é JSON válido, ignora
           }
         }
       }
 
-      setRawOutput(prev => prev + '\n\n========== END ==========\n')
 
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        setRawOutput(prev => prev + '\n[ABORTED]\n')
-      } else {
-        setRawOutput(prev => prev + `\n[ERROR] ${error}\n`)
-      }
+    } catch {
+      // silencioso
     } finally {
       setIsLoading(false)
       abortControllerRef.current = null
@@ -142,12 +125,16 @@ export function RawChat() {
       </div>
 
       {/* Output */}
-      <pre
+      <div
         ref={outputRef}
         className="flex-1 overflow-auto p-4 font-mono text-sm whitespace-pre-wrap bg-gray-900"
       >
-        {rawOutput || <span className="text-gray-600">Envie uma mensagem para ver o streaming raw...</span>}
-      </pre>
+        {rawOutput ? rawOutput.split('\n').map((line, i) => (
+          line.startsWith('>>>')
+            ? <div key={i} className="text-cyan-400 bg-cyan-950/30 px-2 py-1 my-2 rounded border-l-2 border-cyan-500">{line}</div>
+            : <span key={i}>{line}{'\n'}</span>
+        )) : <span className="text-gray-600">Envie uma mensagem para ver o streaming raw...</span>}
+      </div>
 
       {/* Input */}
       <div className="bg-gray-800 p-4 border-t border-gray-700">
