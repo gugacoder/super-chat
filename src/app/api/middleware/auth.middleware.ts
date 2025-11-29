@@ -101,10 +101,5 @@ export function extractAuthToken(
   // Attach token to request for downstream use
   req.token = token;
 
-  console.log('Auth: Token extracted', {
-    source: tokenFromCookie ? 'cookie' : 'header',
-    ip: req.ip,
-  });
-
   next();
 }

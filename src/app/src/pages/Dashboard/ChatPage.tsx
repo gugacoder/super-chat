@@ -270,17 +270,21 @@ export function ChatPage() {
             {/* Toolbar - Barra discreta no topo */}
             <div className="flex-shrink-0 px-3 py-2 bg-gray-50/50 dark:bg-slate-800/30">
               <div className="flex items-center justify-between gap-3">
-                {/* Agent Selector - Esquerda */}
-                {models.length > 0 && localModel ? (
-                  <div className="flex items-center gap-2">
-                    {/* Alerta de cache (se aplicável) */}
-                    {/* modelsError && (
-                      <div className="px-2 py-1 text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 rounded-md whitespace-nowrap" title={modelsError}>
-                        ⚠️ Cache local
-                      </div>
-                    )*/}
-
-                    {/* Combo de modelos */}
+                {/* Agent Selector - Esquerda (sempre visível, com min-width para evitar layout shift) */}
+                <div className="flex items-center gap-2 min-w-[200px]">
+                  {modelsLoading ? (
+                    /* Skeleton do combo enquanto carrega */
+                    <div className="relative w-full rounded-md bg-white dark:bg-slate-800 py-1.5 pl-3 pr-8 animate-pulse">
+                      <span className="flex items-center gap-2">
+                        <div className="w-4 h-4 bg-gray-200 dark:bg-slate-700 rounded flex-shrink-0" />
+                        <div className="h-4 w-24 bg-gray-200 dark:bg-slate-700 rounded" />
+                      </span>
+                      <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
+                        <ChevronDown className="h-3.5 w-3.5 text-gray-300 dark:text-slate-600" aria-hidden="true" />
+                      </span>
+                    </div>
+                  ) : models.length > 0 && localModel ? (
+                    /* Combo de modelos */
                     <Listbox value={localModel} onChange={setLocalModel}>
                       <div className="relative">
                         <Listbox.Button className="relative w-full cursor-pointer rounded-md bg-white dark:bg-slate-800 py-1.5 pl-3 pr-8 text-left text-sm transition-colors focus:outline-none focus:ring-1 focus:ring-primary">
@@ -345,15 +349,20 @@ export function ChatPage() {
                         </Transition>
                       </div>
                     </Listbox>
-                  </div>
-                ) : modelsError ? (
-                  <div className="px-3 py-1.5 text-sm text-amber-600 dark:text-amber-400" title={modelsError}>
-                    ⚠️ {modelsError}
-                  </div>
-                ) : null}
+                  ) : modelsError ? (
+                    <div className="px-3 py-1.5 text-sm text-amber-600 dark:text-amber-400" title={modelsError}>
+                      {modelsError}
+                    </div>
+                  ) : (
+                    /* Fallback quando não há modelos */
+                    <div className="px-3 py-1.5 text-sm text-gray-400 dark:text-slate-500">
+                      Nenhum modelo disponível
+                    </div>
+                  )}
+                </div>
 
-                {/* Actions - Direita */}
-                <div className="flex items-center gap-2">
+                {/* Actions - Direita (flex-shrink-0 garante que nunca encolhem) */}
+                <div className="flex items-center gap-2 flex-shrink-0">
                   {/* New Conversation Button */}
                   <button
                     onClick={handleNewConversation}
