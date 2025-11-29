@@ -90,12 +90,25 @@ export function isValidContent(content: string | undefined): boolean {
  * Extrai StreamChunk do content de um StreamEvent
  * Suporta tanto JSON estruturado quanto texto puro
  * Texto puro é tratado como block de texto (streaming contínuo)
+ *
+ * Também lida com bug do servidor que envia {"content":"..."} ao invés de texto puro
  */
 export function extractStreamChunk(content: string): any {
   // Se começa com { é provavelmente JSON estruturado
   if (content.trim().startsWith('{')) {
     try {
-      return JSON.parse(content)
+      const parsed = JSON.parse(content)
+
+      // Bug do servidor: envia {"content":"<details..."} ao invés de texto puro
+      // Desencapsular e tratar o conteúdo interno como block
+      if (parsed.content !== undefined && !parsed.type) {
+        return {
+          type: 'block',
+          text: parsed.content
+        }
+      }
+
+      return parsed
     } catch (e) {
       // JSON inválido - tratar como texto
     }
