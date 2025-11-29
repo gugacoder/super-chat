@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CODR Chat - Dev</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .demo-container {
+      width: 100%;
+      max-width: 420px;
+      height: 600px;
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+    }
+
+    codr-chat {
+      width: 100%;
+      height: 100%;
+    }
+
+    .controls {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      background: white;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    }
+
+    .controls label {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .controls input {
+      padding: 0.5rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.25rem;
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-container">
+    <codr-chat
+      api-url="https://n8n.cia.codr.studio/webhook/api/v1"
+      theme="auto"
+      primary-color="#8053BA"
+    ></codr-chat>
+  </div>
+
+  <div class="controls">
+    <label>API URL:</label>
+    <input
+      type="text"
+      id="apiUrl"
+      value="https://n8n.cia.codr.studio/webhook/api/v1"
+      placeholder="API URL"
+    >
+    <label>Primary Color:</label>
+    <input
+      type="color"
+      id="primaryColor"
+      value="#8053BA"
+    >
+    <button id="applyBtn">Aplicar</button>
+  </div>
+
+  <script type="module" src="/src/index.ts"></script>
+  <script>
+    // Event listeners para demo
+    document.querySelector('codr-chat').addEventListener('codr-chat:unauthorized', () => {
+      console.log('Evento: Não autorizado - redirecionar para login')
+      alert('Sessão expirada! Faça login novamente.')
+    })
+
+    document.querySelector('codr-chat').addEventListener('codr-chat:message-sent', (e) => {
+      console.log('Evento: Mensagem enviada:', e.detail.content)
+    })
+
+    document.querySelector('codr-chat').addEventListener('codr-chat:message-received', (e) => {
+      console.log('Evento: Resposta recebida:', e.detail.content.substring(0, 100) + '...')
+    })
+
+    document.querySelector('codr-chat').addEventListener('codr-chat:error', (e) => {
+      console.error('Evento: Erro:', e.detail.error)
+    })
+
+    // Controles
+    document.getElementById('applyBtn').addEventListener('click', () => {
+      const chat = document.querySelector('codr-chat')
+      chat.setAttribute('api-url', document.getElementById('apiUrl').value)
+      chat.setAttribute('primary-color', document.getElementById('primaryColor').value)
+    })
+  </script>
+</body>
+</html>
