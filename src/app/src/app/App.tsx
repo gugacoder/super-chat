@@ -20,6 +20,7 @@ import { CollectionPage } from '@/pages/Admin/CollectionPage'
 import { NotificationsPage } from '@/pages/Dashboard/NotificationsPage'
 import { QueuePage } from '@/pages/Dashboard/QueuePage'
 import { ChatPage } from '@/pages/Dashboard/ChatPage'
+import { RawChat } from '@/pages/RawChat'
 // import { FloatingActionStack } from '@/components/FloatingActionStack'
 // import { NextStepWidget } from '@/components/journey/NextStepWidget'
 // import { CompletionBadge } from '@/components/journey/CompletionBadge'
@@ -84,6 +85,12 @@ export function App() {
         <Route path="/dashboard/chat" element={
           <ProtectedRoute>
             <Layout><ChatPage /></Layout>
+          </ProtectedRoute>
+        } />
+        {/* Debug: Raw Chat - sem menu, só para debug */}
+        <Route path="/dashboard/chat/raw" element={
+          <ProtectedRoute>
+            <RawChat />
           </ProtectedRoute>
         } />
         <Route path="/configuracoes" element={
