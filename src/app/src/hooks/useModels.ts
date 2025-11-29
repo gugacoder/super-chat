@@ -11,6 +11,10 @@ const CACHE_KEY = 'ciaprime:models:cache'
 const SELECTED_MODEL_KEY = 'ciaprime:models:selected'
 const CACHE_TTL = 1000 * 60 * 60 * 24 // 24 horas
 
+// Cadeia de prioridade para seleção de modelo padrão
+// Se não há modelo salvo, tenta selecionar nesta ordem
+const MODEL_PRIORITY_CHAIN = ['analista', 'assistente', 'chat']
+
 export interface ModelMetadata {
   icon?: string[]  // Array de fallbacks: ["base", "fa-*", "mdi-*", "luc-*", "emoji-*", "🎨"]
   title?: string   // Nome amigável para UI
@@ -85,6 +89,15 @@ export function useModels(): UseModelsReturn {
     }
   }
 
+  // Encontra modelo pela cadeia de prioridade (analista → assistente → chat)
+  const findModelByPriority = (availableModels: Model[]): Model | null => {
+    for (const priorityId of MODEL_PRIORITY_CHAIN) {
+      const found = availableModels.find(m => m.id === priorityId)
+      if (found) return found
+    }
+    return null
+  }
+
   // Carrega modelo selecionado do localStorage
   const loadSelectedModel = (availableModels: Model[]): Model | null => {
     try {
@@ -97,6 +110,26 @@ export function useModels(): UseModelsReturn {
       console.error('Error loading selected model:', err)
     }
     return null
+  }
+
+  // Seleciona modelo com prioridade: salvo > cadeia de prioridade > default API > primeiro
+  const selectBestModel = (availableModels: Model[], apiDefault?: string): Model | null => {
+    // 1. Tenta carregar modelo salvo pelo usuário
+    const saved = loadSelectedModel(availableModels)
+    if (saved) return saved
+
+    // 2. Aplica cadeia de prioridade (analista → assistente → chat)
+    const prioritized = findModelByPriority(availableModels)
+    if (prioritized) return prioritized
+
+    // 3. Usa default da API
+    if (apiDefault) {
+      const defaultModel = availableModels.find(m => m.id === apiDefault)
+      if (defaultModel) return defaultModel
+    }
+
+    // 4. Usa primeiro modelo disponível
+    return availableModels[0] || null
   }
 
   // Salva modelo selecionado no localStorage
@@ -140,14 +173,9 @@ export function useModels(): UseModelsReturn {
           timestamp: Date.now(),
         })
 
-        // Restaura modelo selecionado ou usa default
-        const saved = loadSelectedModel(data.models)
-        if (saved) {
-          setSelectedModelState(saved)
-        } else {
-          const defaultModel = data.models.find((m: Model) => m.id === data.default) || data.models[0]
-          setSelectedModelState(defaultModel)
-        }
+        // Seleciona modelo: salvo > cadeia de prioridade > default API > primeiro
+        const bestModel = selectBestModel(data.models, data.default)
+        setSelectedModelState(bestModel)
 
       } catch (err: any) {
         console.error('Error fetching models from API:', err)
@@ -159,13 +187,9 @@ export function useModels(): UseModelsReturn {
         if (cached && cached.models.length > 0) {
           setModels(cached.models)
 
-          const saved = loadSelectedModel(cached.models)
-          if (saved) {
-            setSelectedModelState(saved)
-          } else {
-            const defaultModel = cached.models.find(m => m.id === cached.default) || cached.models[0]
-            setSelectedModelState(defaultModel)
-          }
+          // Seleciona modelo: salvo > cadeia de prioridade > default cache > primeiro
+          const bestModel = selectBestModel(cached.models, cached.default)
+          setSelectedModelState(bestModel)
 
           setError('Usando cache local (sem conexão com API)')
         } else {

@@ -10,12 +10,14 @@ import {
   Moon,
   Sun,
   LogOut,
-  Settings
+  Settings,
+  RefreshCw
 } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useAuth } from '@/hooks/useAuth'
 import { ChatBadge } from './chat/ChatBadge'
 import { navigateToHomeSection } from '@/utils/smoothScroll'
+import { useVersion } from '@/contexts/VersionContext'
 
 /**
  * Sidebar Component
@@ -52,6 +54,9 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
   const navigate = useNavigate()
   const { theme, toggleTheme } = useTheme()
   const { user, logout, isAuthenticated } = useAuth()
+  const version = useVersion()
+  const hasUpdate = version?.hasUpdate ?? false
+  const reload = version?.reload ?? (() => location.reload())
 
   // Close user menu when clicking outside
   useEffect(() => {
@@ -201,6 +206,20 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
             )}
           </div>
         </div>
+
+        {/* Banner de nova versão */}
+        {hasUpdate && !isCollapsed && (
+          <button
+            onClick={reload}
+            className="mx-3 mb-2 px-3 py-2 bg-blue-50 dark:bg-blue-900/30
+                       text-blue-700 dark:text-blue-300 text-xs rounded-lg
+                       hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors
+                       flex items-center gap-2"
+          >
+            <RefreshCw className="w-3 h-3" />
+            Nova versão disponível
+          </button>
+        )}
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto py-4 px-2">
