@@ -16,6 +16,7 @@ import { AlertDialog } from '@/components/ui/AlertDialog'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { MessageContent, ContentBlock } from '@/types/streaming'
 import { ArtifactsPanel } from '@/components/chat/artifacts/ArtifactsPanel'
+import { ChatToolbar } from '@/components/chat/ChatToolbar'
 import { ModelIcon } from '@/components/ui/ModelIcon'
 
 export function ChatPage() {
@@ -406,6 +407,7 @@ export function ChatPage() {
                 messages={messages}
                 isLoading={isLoading}
                 onOpenArtifact={handleOpenArtifact}
+                onResendMessage={sendMessage}
               />
             </div>
 
@@ -473,6 +475,9 @@ export function ChatPage() {
             </ErrorBoundary>
           </div>
         )}
+
+        {/* Chat Toolbar - Lado direito */}
+        <ChatToolbar />
       </main>
 
       {/* Confirm Dialog para Nova Conversa */}
