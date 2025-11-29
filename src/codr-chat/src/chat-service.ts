@@ -94,17 +94,51 @@ export class UnauthorizedError extends Error {
 
 /**
  * Extrai texto do content de um StreamEvent
+ *
+ * O servidor pode enviar content em diferentes formatos:
+ * - String pura: "texto"
+ * - JSON com output: {"output": "texto"}  (formato n8n)
+ * - JSON com text: {"text": "texto", "type": "block"}
  */
 export function extractTextFromContent(content: string): string {
+  // Content vazio
+  if (!content) return ''
+
   try {
     const parsed = JSON.parse(content)
-    if (typeof parsed === 'object' && 'text' in parsed) {
-      return parsed.text
+    if (typeof parsed === 'object') {
+      // Formato n8n: {"output": "..."}
+      if ('output' in parsed && typeof parsed.output === 'string') {
+        return parsed.output
+      }
+      // Formato alternativo: {"text": "...", "type": "..."}
+      if ('text' in parsed && typeof parsed.text === 'string') {
+        return parsed.text
+      }
     }
+    // Se não conseguiu extrair, retorna o content original
     return content
   } catch {
+    // Não é JSON, retorna como string pura
     return content
   }
+}
+
+/**
+ * Corrige callouts concatenados (padrão Obsidian)
+ *
+ * O servidor envia callouts separados por apenas uma quebra de linha:
+ *   "> [!info]\n> texto\n> [!warning]\n> outro"
+ *
+ * Mas o Markdown precisa de duas quebras (parágrafo) para renderizar como blocos separados:
+ *   "> [!info]\n> texto\n\n> [!warning]\n> outro"
+ *
+ * Isso ocorre porque são processos diferentes emitindo mensagens sem conhecimento um do outro.
+ */
+export function fixCallouts(text: string): string {
+  // Regex: encontra \n seguido de "> [!" (callout após quebra simples)
+  // Substitui por \n\n> [! (adiciona quebra extra para separar os blocos)
+  return text.replace(/\n(> \[!)/g, '\n\n$1')
 }
 
 /**

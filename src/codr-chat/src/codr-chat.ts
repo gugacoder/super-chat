@@ -22,6 +22,7 @@ import { Message, Theme } from './types'
 import {
   streamChatCompletion,
   extractTextFromContent,
+  fixCallouts,
   generateSessionId,
   UnauthorizedError
 } from './chat-service'
@@ -210,9 +211,12 @@ export class CodrChat extends LitElement {
           fullResponse += text
 
           // Atualizar última mensagem
+          // IMPORTANTE: fixCallouts corrige callouts concatenados (padrão Obsidian)
+          // O servidor pode enviar "> [!info] texto> [!warning] texto" sem quebra de linha
+          // porque são processos diferentes emitindo mensagens sem conhecimento um do outro
           this.messages = this.messages.map((msg, idx) =>
             idx === this.messages.length - 1
-              ? { ...msg, content: fullResponse }
+              ? { ...msg, content: fixCallouts(fullResponse) }
               : msg
           )
           this.scrollToBottom()
