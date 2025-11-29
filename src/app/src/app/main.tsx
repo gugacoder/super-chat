@@ -16,6 +16,18 @@ import { initGlobalErrorHandlers } from '@/utils/errorLogger'
 import { App } from './App'
 import '@/styles/globals.css'
 
+// Auto-update: verifica versão no boot e recarrega se diferente
+const LOCAL_BUILD_TIME = __BUILD_TIME__
+fetch('/api/version', { cache: 'no-store' })
+  .then(r => r.json())
+  .then(({ buildTime }) => {
+    if (buildTime !== LOCAL_BUILD_TIME && buildTime !== '__DEV__') {
+      console.log('🔄 Nova versão detectada, recarregando...')
+      location.reload()
+    }
+  })
+  .catch(() => {}) // silencioso se falhar
+
 // Inicializar handlers globais de erro
 initGlobalErrorHandlers()
 

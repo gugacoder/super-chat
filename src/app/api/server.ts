@@ -50,6 +50,7 @@ app.use(generalRateLimiter);
 // Global authentication middleware - protects all routes except public ones
 const publicPaths = [
   '/api/health',
+  '/api/version',
   '/api/schema',
   '/api/1/auth/login',
   '/api/1/auth/refresh',
@@ -70,6 +71,12 @@ app.use((req: any, res, next) => {
 
   // Apply authentication to all protected routes
   return extractAuthToken(req, res, next);
+});
+
+// Version endpoint - para auto-update do client
+app.get('/api/version', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ buildTime: process.env.BUILD_TIME || '__DEV__' });
 });
 
 // Health check endpoint
