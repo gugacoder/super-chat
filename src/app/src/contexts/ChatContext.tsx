@@ -41,8 +41,8 @@ function migrateStringToMessageContent(content: string): MessageContent {
 
 /**
  * Helper para processar StreamChunk e atualizar MessageContent
- * Cada chunk do backend é renderizado como um bloco separado (sem concatenação)
- * Isso permite que o backend controle a estrutura de blocos explicitamente
+ * Chunks do tipo 'block' são CONCATENADOS no último bloco existente (streaming de texto)
+ * Outros tipos (event, embed, artifact) são adicionados como blocos separados
  */
 function processStreamChunk(currentContent: MessageContent, chunk: StreamChunk): MessageContent {
   // Validar e normalizar chunk antes de processar
@@ -63,7 +63,31 @@ function processStreamChunk(currentContent: MessageContent, chunk: StreamChunk):
       text: chunk.text,
       severity: chunk.severity
     }
+  } else if (chunk.type === 'block') {
+    // CONCATENAR texto no último bloco do tipo 'block' (streaming contínuo)
+    const lastBlock = newContent.blocks[newContent.blocks.length - 1]
+
+    if (lastBlock && lastBlock.type === 'block') {
+      // Concatenar no bloco existente
+      newContent.blocks = [
+        ...newContent.blocks.slice(0, -1),
+        {
+          ...lastBlock,
+          text: lastBlock.text + (chunk.text || '')
+        }
+      ]
+    } else {
+      // Primeiro bloco ou último não é 'block' - criar novo
+      newContent.blocks = [
+        ...newContent.blocks,
+        {
+          type: 'block',
+          text: chunk.text || ''
+        }
+      ]
+    }
   } else {
+    // Tipos especiais (event, embed, artifact) - adicionar como bloco separado
     let metadata = chunk.metadata
 
     if (chunk.type === 'artifact') {
@@ -99,7 +123,7 @@ function processStreamChunk(currentContent: MessageContent, chunk: StreamChunk):
       ...newContent.blocks,
       {
         type: chunk.type,
-        text: chunk.text || '', // Garantir que text nunca seja undefined
+        text: chunk.text || '',
         ...(chunk.severity && { severity: chunk.severity }),
         ...(chunk.href && { href: chunk.href }),
         ...(metadata && { metadata })
