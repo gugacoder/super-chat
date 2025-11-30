@@ -8,7 +8,7 @@ import { MessageContent } from '@/types/streaming'
 import { ChatMessage } from './ChatMessage'
 import { useAutoScroll } from '@/hooks/useAutoScroll'
 import { ArrowDown, AlertTriangle } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useRef, useEffect } from 'react'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 
 interface ChatHistoryProps {
@@ -54,6 +54,19 @@ export function ChatHistory({ messages, isLoading, compact = false, onOpenArtifa
   }, [messages, isLoading])
 
   const { ref: scrollRef, isAtBottom, scrollToBottom } = useAutoScroll(scrollDependency)
+
+  // Força scroll para bottom quando usuário envia mensagem
+  const prevMessagesLengthRef = useRef(messages.length)
+
+  useEffect(() => {
+    if (messages.length > prevMessagesLengthRef.current) {
+      const lastMessage = messages[messages.length - 1]
+      if (lastMessage?.role === 'user') {
+        scrollToBottom()
+      }
+    }
+    prevMessagesLengthRef.current = messages.length
+  }, [messages.length, scrollToBottom])
 
   return (
     <div className="relative p-6 space-y-2 min-h-full bg-gradient-to-b from-gray-50 to-white dark:from-slate-900 dark:to-slate-800">
@@ -118,9 +131,9 @@ export function ChatHistory({ messages, isLoading, compact = false, onOpenArtifa
           onClick={scrollToBottom}
           aria-label="Rolar para o final"
           className="
-            absolute bottom-4 left-1/2 -translate-x-1/2
+            sticky bottom-4 left-1/2 -translate-x-1/2
             p-2 rounded-full
-            bg-white dark:bg-slate-800
+            bg-white/40 dark:bg-slate-800/40 backdrop-blur-sm
             text-gray-500 dark:text-slate-400
             border border-gray-200 dark:border-slate-600
             shadow-md hover:shadow-lg
@@ -128,7 +141,6 @@ export function ChatHistory({ messages, isLoading, compact = false, onOpenArtifa
             hover:text-gray-700 dark:hover:text-slate-200
             hover:border-gray-300 dark:hover:border-slate-500
             z-10
-            animate-in fade-in slide-in-from-bottom-2
           "
         >
           <ArrowDown className="w-4 h-4" />

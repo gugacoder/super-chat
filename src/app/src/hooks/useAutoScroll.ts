@@ -41,16 +41,10 @@ export function useAutoScroll<T>(
       return
     }
 
-    isAutoScrolling.current = true
     scrollableParent.scrollTo({
       top: scrollableParent.scrollHeight,
       behavior: 'smooth'
     })
-
-    // Reset flag após animação
-    setTimeout(() => {
-      isAutoScrolling.current = false
-    }, 500)
   }, [])
 
   // Listener de scroll para atualizar estados
