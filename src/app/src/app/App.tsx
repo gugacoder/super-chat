@@ -29,6 +29,9 @@ import { SettingsPage } from '@/pages/SettingsPage'
 // Lazy load do Dashboard para otimizar performance
 const DashboardPage = lazy(() => import('@/pages/Dashboard/DashboardPage').then(m => ({ default: m.DashboardPage })))
 
+// Feature flag para sistema de notificações (código legado)
+const NOTIFICATIONS_ENABLED = import.meta.env.VITE_NOTIFICATIONS_ENABLED === 'true'
+
 /**
  * Componente principal da aplicação com definição de todas as rotas
  * NOTA: Sistema de jornada desativado temporariamente
@@ -72,11 +75,13 @@ export function App() {
             </Layout>
           </ProtectedRoute>
         } />
-        <Route path="/dashboard/notifications" element={
-          <ProtectedRoute>
-            <Layout><NotificationsPage /></Layout>
-          </ProtectedRoute>
-        } />
+        {NOTIFICATIONS_ENABLED && (
+          <Route path="/dashboard/notifications" element={
+            <ProtectedRoute>
+              <Layout><NotificationsPage /></Layout>
+            </ProtectedRoute>
+          } />
+        )}
         <Route path="/dashboard/queue" element={
           <ProtectedRoute>
             <Layout><QueuePage /></Layout>

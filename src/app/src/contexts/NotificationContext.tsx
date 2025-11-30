@@ -1,10 +1,13 @@
 // src/contexts/NotificationContext.tsx
 
-import { createContext, useState, useEffect, ReactNode } from 'react'
+import { createContext, useState, useEffect, useRef, ReactNode } from 'react'
 import { Notification, NotificationContextType } from '@/types/notifications'
 import * as notificationService from '@/services/notificationService'
 import { useToast } from '@/components/admin/Toast'
 import { useAuth } from '@/hooks/useAuth'
+
+// Feature flag para desativar sistema de notificações (código legado)
+const NOTIFICATIONS_ENABLED = import.meta.env.VITE_NOTIFICATIONS_ENABLED === 'true'
 
 export const NotificationContext = createContext<NotificationContextType | undefined>(undefined)
 
@@ -14,9 +17,10 @@ interface Props {
 
 export function NotificationProvider({ children }: Props) {
   const [notifications, setNotifications] = useState<Notification[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!NOTIFICATIONS_ENABLED) // Já carregado se desativado
   const { showToast } = useToast()
   const { isAuthenticated } = useAuth()
+  const hasLoggedDisabled = useRef(false)
 
   // Função para carregar notificações
   const loadNotifications = async () => {
@@ -39,6 +43,15 @@ export function NotificationProvider({ children }: Props) {
 
   // Carregar notificações do MongoDB
   useEffect(() => {
+    // Feature flag: sistema de notificações desativado
+    if (!NOTIFICATIONS_ENABLED) {
+      if (!hasLoggedDisabled.current) {
+        console.log('[Notifications] Sistema desativado via VITE_NOTIFICATIONS_ENABLED=false')
+        hasLoggedDisabled.current = true
+      }
+      return
+    }
+
     // Só carregar e criar intervalos se estiver autenticado
     if (!isAuthenticated) {
       setLoading(false)
