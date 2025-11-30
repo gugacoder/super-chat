@@ -5,7 +5,6 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import collectionsRouter from './routes/collections.js';
 import queryRouter from './routes/query.js';
 import authRouter from './routes/auth.routes.js';
-import { generalRateLimiter } from './middleware/rateLimit.middleware.js';
 import { extractAuthToken } from './middleware/auth.middleware.js';
 import { joinUrl } from './utils/url.js';
 import { readFileSync } from 'fs';
@@ -45,7 +44,6 @@ const PORT = process.env.API_PORT || 5005;
 app.use(cookieParser()); // Parse cookies from requests
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(generalRateLimiter);
 
 // Global authentication middleware - protects all routes except public ones
 const publicPaths = [
@@ -262,12 +260,34 @@ app.post('/api/chat/stream', async (req: any, res) => {
   const { sessionId, chatInput, model } = req.body;
   const token = req.token; // Extracted by extractAuthToken middleware
 
+  // Helper para enviar erro em formato SSE amigável
+  const sendSSEError = (message: string) => {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.write(`data: ${JSON.stringify({
+      type: 'item',
+      content: JSON.stringify({ type: 'block', text: message })
+    })}\n\n`);
+    res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
+    res.end();
+  };
+
   // Validação
   if (!sessionId || !chatInput) {
-    return res.status(400).json({ error: 'sessionId e chatInput são obrigatórios' });
+    return sendSSEError('Erro: sessionId e chatInput são obrigatórios.');
   }
 
   try {
+    // Log detalhado antes do fetch
+    console.log('[Chat Stream] Iniciando request para n8n:', {
+      url: N8N_CHAT_URL,
+      sessionId,
+      model,
+      hasToken: !!token,
+      tokenPreview: token ? `${token.substring(0, 20)}...` : 'null'
+    });
+
     // Faz fetch para n8n (IMPORTANTE: incluir action: 'sendMessage')
     // Repassa token de autenticação para n8n
     const n8nResponse = await fetch(N8N_CHAT_URL, {
@@ -285,11 +305,18 @@ app.post('/api/chat/stream', async (req: any, res) => {
     });
 
     if (!n8nResponse.ok) {
-      return res.status(n8nResponse.status).json({
-        error: 'Erro ao conectar com n8n',
-        status: n8nResponse.status
+      // Log detalhado do erro
+      const errorBody = await n8nResponse.text().catch(() => 'unable to read body');
+      console.error('[Chat Stream] Erro do n8n:', {
+        status: n8nResponse.status,
+        statusText: n8nResponse.statusText,
+        body: errorBody.substring(0, 500), // Limita tamanho do body no log
+        headers: Object.fromEntries(n8nResponse.headers.entries())
       });
+      return sendSSEError(`Desculpe, não foi possível conectar ao assistente. (Erro ${n8nResponse.status})`);
     }
+
+    console.log('[Chat Stream] Conexão com n8n estabelecida, iniciando streaming...');
 
     // Configura headers para streaming
     res.setHeader('Content-Type', 'text/event-stream');
@@ -328,16 +355,23 @@ app.post('/api/chat/stream', async (req: any, res) => {
       } catch (streamError) {
         console.error('Stream relay error:', streamError);
         clearInterval(heartbeatInterval);
-        res.end();
+        if (!res.writableEnded) {
+          res.write(`data: ${JSON.stringify({
+            type: 'item',
+            content: JSON.stringify({ type: 'block', text: 'Ocorreu um erro durante a comunicação. Por favor, tente novamente.' })
+          })}\n\n`);
+          res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
+          res.end();
+        }
       }
     } else {
       clearInterval(heartbeatInterval);
-      res.status(500).json({ error: 'n8n response body is not readable' });
+      sendSSEError('Desculpe, houve um problema ao processar sua solicitação. Por favor, tente novamente.');
     }
   } catch (error: any) {
     console.error('Erro no streaming:', error);
     if (!res.headersSent) {
-      res.status(500).json({ error: 'Erro interno no streaming', message: error.message });
+      sendSSEError('Desculpe, o serviço está temporariamente indisponível. Por favor, tente novamente em alguns instantes.');
     }
   }
 });

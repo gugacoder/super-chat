@@ -1,6 +1,5 @@
 import { Router, Request, Response } from 'express';
 import { BackboneService } from '../services/backbone.service';
-import { loginRateLimiter } from '../middleware/rateLimit.middleware';
 import { validateLoginAuthorization } from '../middleware/auth.middleware';
 import { validateLoginRequest, validateRefreshRequest, handleError } from '../utils/errors';
 import { extractMaxAge } from '../utils/jwt.utils';
@@ -13,7 +12,7 @@ const router = Router();
 // SPEC-AU-RO-001 to 004: All routes use /api/1/auth/ prefix, POST method, JSON
 
 // SPEC-AU-RO-005: POST /api/1/auth/login
-router.post('/login', loginRateLimiter, validateLoginAuthorization, async (req: Request, res: Response) => {
+router.post('/login', validateLoginAuthorization, async (req: Request, res: Response) => {
   try {
     const { username, password, realm, schema } = req.body as LoginRequest;
 
