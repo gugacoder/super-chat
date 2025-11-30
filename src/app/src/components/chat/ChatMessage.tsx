@@ -6,7 +6,7 @@
 
 import { Message } from '@/types/chat'
 import { MessageContent } from '@/types/streaming'
-import { User, Copy, Check, AlertTriangle, RotateCcw } from 'lucide-react'
+import { User, Copy, Check, AlertTriangle, RotateCcw, ChevronDown, ChevronUp } from 'lucide-react'
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
@@ -96,6 +96,16 @@ function messageContentToString(content: MessageContent): string {
   }
 
   return result || '[Conteúdo vazio]'
+}
+
+/**
+ * Conta número de linhas no conteúdo (para preview colapsado)
+ */
+function getLineCount(content: MessageContent | string): number {
+  const text = isMessageContent(content)
+    ? content.blocks.map(b => b.text || '').join('\n')
+    : content
+  return text.split('\n').length
 }
 
 /**
@@ -198,6 +208,7 @@ interface ChatMessageProps {
 export function ChatMessage({ message, compact = false, isStreaming = false, onOpenArtifact, onResend }: ChatMessageProps) {
   const isUser = message.role === 'user'
   const [copied, setCopied] = useState(false)
+  const [isCollapsed, setIsCollapsed] = useState(false)
 
   // Buscar o modelo que gerou esta mensagem específica
   const { models } = useModels()
@@ -260,10 +271,26 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
       <div className={`flex-1 min-w-0 max-w-[100%] break-words ${isUser ? 'text-right' : 'text-left'}`}>
         {/* Renderizar balão apenas se houver conteúdo */}
         {((isNewFormat && content.blocks.length > 0) || (!isNewFormat && content)) && (
-          <div className={`rounded-2xl px-4 py-3 break-words ${isUser
-            ? 'bg-primary/10 dark:bg-primary/20 text-gray-900 dark:text-slate-100 rounded-tr-sm inline-block ml-auto text-left'
-            : 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-tl-sm'
+          <div className={`relative rounded-2xl py-3 break-words ${isUser
+            ? 'bg-primary/10 dark:bg-primary/20 text-gray-900 dark:text-slate-100 rounded-tr-sm inline-block ml-auto text-left pl-4 pr-8'
+            : 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-tl-sm pl-4 pr-8'
             }`}>
+            {/* Botão collapse/expand - não mostrar durante streaming */}
+            {!isStreaming && (
+              <button
+                onClick={() => setIsCollapsed(!isCollapsed)}
+                title={isCollapsed ? 'Expandir' : 'Colapsar'}
+                aria-label={isCollapsed ? 'Expandir mensagem' : 'Colapsar mensagem'}
+                className="absolute top-2 right-2 p-1 rounded
+                  text-gray-400 dark:text-slate-500
+                  hover:text-gray-600 dark:hover:text-slate-300
+                  hover:bg-gray-100/50 dark:hover:bg-slate-700/50
+                  transition-colors duration-200"
+              >
+                {isCollapsed ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
+              </button>
+            )}
+
             {/* Indicador de streaming (três pontos) no início se não houver conteúdo ainda */}
             {isStreaming && (!isNewFormat || content.blocks.length === 0) && (
               <div className="flex gap-1.5 py-1">
@@ -274,7 +301,18 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
             )}
 
             {/* Renderizar conteúdo baseado no formato */}
-            {isUser ? (
+            {isCollapsed ? (
+              // Preview colapsado: mostrar número de linhas (clicável para expandir)
+              <button
+                onClick={() => setIsCollapsed(false)}
+                className="w-full text-sm text-gray-600 dark:text-slate-300 italic pr-6 py-1
+                  bg-gray-200/50 dark:bg-slate-700/50 rounded-lg
+                  hover:bg-gray-200 dark:hover:bg-slate-700
+                  transition-colors duration-200 cursor-pointer text-left"
+              >
+                {getLineCount(content)} linhas
+              </button>
+            ) : isUser ? (
               // Mensagem do usuário: texto puro sem processamento Markdown
               <div className="whitespace-pre-wrap">
                 {isNewFormat
@@ -471,7 +509,7 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
             )}
 
             {/* Indicador de streaming (três pontos) no rodapé quando há conteúdo */}
-            {isStreaming && isNewFormat && content.blocks.length > 0 && (
+            {!isCollapsed && isStreaming && isNewFormat && content.blocks.length > 0 && (
               <div className="flex gap-1.5 mt-2 pt-2 border-t border-gray-200/30 dark:border-slate-700/30">
                 <span className="w-2 h-2 bg-gray-400 dark:bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                 <span className="w-2 h-2 bg-gray-400 dark:bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
