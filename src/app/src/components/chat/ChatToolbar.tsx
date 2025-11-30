@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Lightbulb, X, Loader2 } from 'lucide-react'
 import { useChat } from '@/hooks/useChat'
+import { useModels } from '@/hooks/useModels'
 
 interface Suggestion {
   id: string
@@ -85,6 +86,7 @@ export function ChatToolbar() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { sendMessage } = useChat()
+  const { selectedModel } = useModels()
   const panelRef = useRef<HTMLDivElement>(null)
   const toolbarRef = useRef<HTMLDivElement>(null)
 
@@ -192,7 +194,7 @@ export function ChatToolbar() {
     addUsedId(id)
     setUsedIds(prev => prev.includes(id) ? prev : [...prev, id])
 
-    sendMessage(prompt)
+    sendMessage(prompt, selectedModel?.id)
     setShowSuggestions(false)
   }
 

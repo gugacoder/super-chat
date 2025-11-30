@@ -27,7 +27,7 @@ export interface ChatContextType {
   sessionId: string
   selectedModel: string
   setSelectedModel: (model: string) => void
-  sendMessage: (content: string) => Promise<void>
+  sendMessage: (content: string, overrideModel?: string) => Promise<void>
   cancelMessage: () => void
   startNewChat: () => void
   clearHistory: () => void

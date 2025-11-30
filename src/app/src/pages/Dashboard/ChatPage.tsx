@@ -22,6 +22,12 @@ import { ModelIcon } from '@/components/ui/ModelIcon'
 export function ChatPage() {
   const { messages, isLoading, sendMessage, cancelMessage, clearHistory, selectedModel: chatModel, setSelectedModel: setChatModel, unreadInsightsCount, markInsightsAsRead } = useChat()
   const { models, selectedModel: localModel, setSelectedModel: setLocalModel, isLoading: modelsLoading, error: modelsError } = useModels()
+
+  // Wrapper que sempre passa o modelo atual para evitar race condition
+  const handleSendMessage = useCallback((content: string) => {
+    sendMessage(content, localModel?.id)
+  }, [sendMessage, localModel])
+
   const [isExpanded, setIsExpanded] = useState(true)
   const [showConfirmDialog, setShowConfirmDialog] = useState(false)
   const [showEmptyAlertDialog, setShowEmptyAlertDialog] = useState(false)
@@ -407,14 +413,14 @@ export function ChatPage() {
                 messages={messages}
                 isLoading={isLoading}
                 onOpenArtifact={handleOpenArtifact}
-                onResendMessage={sendMessage}
+                onResendMessage={handleSendMessage}
               />
             </div>
 
             {/* Input - Fixo na base */}
             <div className="flex-shrink-0 dark:border-slate-700">
               <ChatInput
-                onSend={sendMessage}
+                onSend={handleSendMessage}
                 onCancel={cancelMessage}
                 isDisabled={isLoading}
                 messages={messages}

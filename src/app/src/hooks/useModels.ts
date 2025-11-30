@@ -142,13 +142,28 @@ export function useModels(): UseModelsReturn {
     }
   }
 
-  // Busca modelos da API (network-first)
+  // Busca modelos da API (stale-while-revalidate)
   useEffect(() => {
     let isMounted = true
 
     const fetchModels = async () => {
+      // 1. Carrega cache imediatamente se disponível (SWR pattern)
+      const cached = loadCache()
+      const hasCache = cached && cached.models.length > 0
+
+      if (hasCache) {
+        setModels(cached.models)
+        const bestModel = selectBestModel(cached.models, cached.default)
+        setSelectedModelState(bestModel)
+        setIsLoading(false) // Exibe combo imediatamente com dados do cache
+      }
+
+      // 2. Busca da API em background para revalidar
       try {
-        setIsLoading(true)
+        // Só mostra skeleton se não tem cache
+        if (!hasCache) {
+          setIsLoading(true)
+        }
         setError(null)
 
         // Tenta buscar da API usando apiClient (envia cookies automaticamente)
@@ -163,7 +178,7 @@ export function useModels(): UseModelsReturn {
           throw new Error('Invalid API response format')
         }
 
-        // Atualiza estado
+        // Atualiza estado (silenciosamente se já tinha cache)
         setModels(data.models)
 
         // Salva em cache
@@ -182,15 +197,17 @@ export function useModels(): UseModelsReturn {
 
         if (!isMounted) return
 
-        // Fallback para cache local
-        const cached = loadCache()
+        // Se já tem cache, continua usando silenciosamente
+        if (hasCache) {
+          // Não mostra erro - cache já está sendo usado
+          return
+        }
+
+        // Sem cache - tenta carregar (fallback para cache expirado)
         if (cached && cached.models.length > 0) {
           setModels(cached.models)
-
-          // Seleciona modelo: salvo > cadeia de prioridade > default cache > primeiro
           const bestModel = selectBestModel(cached.models, cached.default)
           setSelectedModelState(bestModel)
-
           setError('Usando cache local (sem conexão com API)')
         } else {
           // Se for 401, redireciona para login (já tratado pelo apiClient interceptor)

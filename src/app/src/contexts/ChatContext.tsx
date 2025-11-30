@@ -436,7 +436,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
     setMessages(prev => [...prev, newMessage])
   }
 
-  const sendMessage = async (content: string) => {
+  const sendMessage = async (content: string, overrideModel?: string) => {
     if (!content.trim()) return
 
     // Verificar se já está processando
@@ -444,6 +444,9 @@ export function ChatProvider({ children }: ChatProviderProps) {
       showToast('warning', 'Chat ocupado. Aguarde a resposta ou cancele')
       return
     }
+
+    // Usar modelo passado como parâmetro ou fallback para o do contexto
+    const effectiveModel = overrideModel || selectedModel
 
     // Abortar streaming anterior se houver
     if (abortControllerRef.current) {
@@ -462,7 +465,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
       role: 'assistant',
       content: createEmptyMessageContent(),
       timestamp: new Date(),
-      modelId: selectedModel // Associar ao modelo selecionado atual
+      modelId: effectiveModel // Associar ao modelo efetivo (passado ou do contexto)
     }
     setMessages(prev => [...prev, tempMessage])
 
@@ -474,7 +477,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
       for await (const event of n8nChatService.streamChatCompletion(
         sessionId,
         content,
-        selectedModel,
+        effectiveModel,
         abortControllerRef.current.signal
       )) {
         // Processar apenas eventos 'item' com conteúdo válido

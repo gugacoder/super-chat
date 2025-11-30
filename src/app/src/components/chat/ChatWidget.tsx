@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { ChatWidgetButton } from './ChatWidgetButton'
 import { ChatWidgetPanel } from './ChatWidgetPanel'
 import { useChat } from '@/hooks/useChat'
+import { useModels } from '@/hooks/useModels'
 import { useChatWidget, useGlobalChatMessage } from '@/hooks/useChatWidget'
 
 /**
@@ -18,6 +19,7 @@ import { useChatWidget, useGlobalChatMessage } from '@/hooks/useChatWidget'
 
 export function ChatWidget() {
   const { messages, isLoading, sendMessage, cancelMessage, startNewChat, unreadInsightsCount, markInsightsAsRead } = useChat()
+  const { selectedModel } = useModels()
   const { isMinimized, setIsMinimized } = useChatWidget()
   const { registerListener, unregisterListener } = useGlobalChatMessage()
   const [isMobile, setIsMobile] = useState(false)
@@ -46,12 +48,12 @@ export function ChatWidget() {
   useEffect(() => {
     const handleGlobalMessage = (message: string) => {
       setIsMinimized(false) // Expandir widget
-      sendMessage(message) // Enviar mensagem
+      sendMessage(message, selectedModel?.id) // Enviar mensagem com modelo atual
     }
 
     registerListener(handleGlobalMessage)
     return () => unregisterListener()
-  }, [registerListener, unregisterListener, sendMessage, setIsMinimized])
+  }, [registerListener, unregisterListener, sendMessage, setIsMinimized, selectedModel])
 
   // Não renderizar em mobile
   if (isMobile) {
@@ -74,7 +76,7 @@ export function ChatWidget() {
         <ChatWidgetPanel
           messages={messages}
           isLoading={isLoading}
-          onSend={sendMessage}
+          onSend={(msg) => sendMessage(msg, selectedModel?.id)}
           onCancel={cancelMessage}
           onMinimize={() => setIsMinimized(true)}
           onNewChat={startNewChat}
