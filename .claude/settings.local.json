@@ -1,30 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git add:*)",
-      "Bash(git commit:*)",
-      "Bash(find:*)",
-      "Bash(npm install:*)",
-      "Bash(cat:*)",
+      "Bash(mkdir:*)",
       "Bash(curl:*)",
-      "Bash(netstat:*)",
-      "Bash(lsof:*)",
-      "Bash(grep:*)",
-      "Bash(npm run dev:*)",
-      "Bash(npm run build:*)",
-      "Bash(git reset:*)",
-      "Bash(npx playwright install:*)",
-      "Bash(docker compose build:*)",
-      "Bash(docker ps:*)",
-      "Bash(docker logs:*)",
-      "Bash(docker exec:*)",
-      "Bash(docker compose:*)",
-      "Bash(timeout 3 node:*)",
-      "mcp__n8n__n8n_get_workflow",
-      "mcp__n8n__n8n_list_workflows",
-      "Bash(xargs rm:*)",
-      "Bash(ls -la \"D:\\sources\\ciacuidadores\\ciaprime-chat\\src\\app\"\" | grep -E \"json)",
-      "Bash(config \")"
+      "Bash(npx playwright test:*)",
+      "Bash(npx playwright:*)",
+      "Bash(npm run build:*)"
     ],
     "deny": [],
     "ask": []
