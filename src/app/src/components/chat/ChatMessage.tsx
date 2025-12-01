@@ -268,10 +268,10 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
       )}
 
       {/* Message Bubble */}
-      <div className={`flex-1 min-w-0 max-w-[100%] break-words ${isUser ? 'text-right' : 'text-left'}`}>
+      <div className={`flex-1 min-w-0 overflow-hidden break-words ${isUser ? 'text-right' : 'text-left'}`}>
         {/* Renderizar balão apenas se houver conteúdo */}
         {((isNewFormat && content.blocks.length > 0) || (!isNewFormat && content)) && (
-          <div className={`relative rounded-2xl py-3 break-words ${isUser
+          <div className={`relative rounded-2xl py-3 break-words overflow-hidden ${isUser
             ? 'bg-primary/10 dark:bg-primary/20 text-gray-900 dark:text-slate-100 rounded-tr-sm inline-block ml-auto text-left pl-4 pr-8'
             : 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-tl-sm pl-4 pr-8'
             }`}>
@@ -327,7 +327,7 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
                   // Renderizar markdown normal com Error Boundary
                   return (
                     <BlockErrorBoundary key={index} blockIndex={index}>
-                      <div className="my-3">
+                      <div className="my-3 overflow-hidden">
                         <ReactMarkdown
                           className="prose prose-sm dark:prose-invert max-w-none
                                      prose-p:mt-1 prose-p:mb-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
@@ -340,6 +340,12 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
                             return defaultUrlTransform(url)
                           }}
                           components={{
+                            // Wrapper para tabelas com scroll horizontal
+                            table: ({ children, ...props }) => (
+                              <div className="overflow-x-auto max-w-full">
+                                <table {...props}>{children}</table>
+                              </div>
+                            ),
                             pre(props) {
                               const { children, ...rest } = props
                               return (
@@ -426,6 +432,7 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
                       <InlineThinkingWidget
                         thoughts={block.thinkingBlock.thoughts}
                         isActive={block.thinkingBlock.isActive}
+                        isStreaming={isStreaming}
                         severity={block.thinkingBlock.severity}
                       />
                     </BlockErrorBoundary>
@@ -436,7 +443,7 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
             ) : (
               // Formato legacy: renderizar string diretamente com Error Boundary
               <BlockErrorBoundary blockIndex={0}>
-                <div className="my-3">
+                <div className="my-3 overflow-hidden">
                   <ReactMarkdown
                     className="prose prose-sm dark:prose-invert max-w-none
                              prose-p:mt-1 prose-p:mb-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
@@ -449,6 +456,12 @@ export function ChatMessage({ message, compact = false, isStreaming = false, onO
                       return defaultUrlTransform(url)
                     }}
                     components={{
+                      // Wrapper para tabelas com scroll horizontal
+                      table: ({ children, ...props }) => (
+                        <div className="overflow-x-auto max-w-full">
+                          <table {...props}>{children}</table>
+                        </div>
+                      ),
                       pre(props) {
                         const { children, ...rest } = props
                         return (

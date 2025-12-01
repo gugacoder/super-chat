@@ -1,19 +1,24 @@
 /**
  * InlineThinkingWidget - Widget de pensamentos inline no fluxo de mensagens
  *
- * 3 Estados visuais:
+ * Estados visuais:
  * 1. Ativo + Colapsado: Mostra só o último pensamento com pulse
  * 2. Ativo + Expandido: Lista todos os pensamentos com pulse no último
- * 3. Inativo + Colapsado: Barrinha minimalista (12px), clicável para expandir
+ * 3. Inativo + Streaming + Colapsado: Último pensamento sem pulse (aguardando fim)
+ * 4. Inativo + Finalizado + Colapsado: Barrinha minimalista (12px), clicável para expandir
  */
 
 import { useState, useEffect, useRef } from 'react'
 import { ChevronDown, ChevronUp, Brain } from 'lucide-react'
 import { EventSeverity } from '@/types/streaming'
 
+// Preferência global de expansão - novos widgets herdam este valor
+let globalExpandedPreference = false
+
 interface InlineThinkingWidgetProps {
   thoughts: string[]
   isActive: boolean
+  isStreaming?: boolean  // Se a mensagem ainda está em streaming
   severity?: EventSeverity
 }
 
@@ -97,14 +102,21 @@ function getSeverityColors(severity?: EventSeverity): {
   }
 }
 
-export function InlineThinkingWidget({ thoughts, isActive, severity }: InlineThinkingWidgetProps) {
-  const [isExpanded, setIsExpanded] = useState(false)
+export function InlineThinkingWidget({ thoughts, isActive, isStreaming, severity }: InlineThinkingWidgetProps) {
+  // Usa a preferência global como valor inicial
+  const [isExpanded, setIsExpanded] = useState(globalExpandedPreference)
   const [displayText, setDisplayText] = useState('')
   const [isTransitioning, setIsTransitioning] = useState(false)
   const prevThoughtsLengthRef = useRef(thoughts.length)
   const colors = getSeverityColors(severity)
 
   const latestThought = thoughts[thoughts.length - 1] || ''
+
+  // Atualiza estado local E preferência global
+  const toggleExpanded = (value: boolean) => {
+    globalExpandedPreference = value
+    setIsExpanded(value)
+  }
 
   // Efeito de transição suave quando o último pensamento muda
   useEffect(() => {
@@ -128,12 +140,16 @@ export function InlineThinkingWidget({ thoughts, isActive, severity }: InlineThi
     return null
   }
 
-  // ESTADO 3: Inativo + Colapsado = Barrinha minimalista
-  if (!isActive && !isExpanded) {
+  // max-width: calc(100vw - 700px) considera sidebar + right panel expandidos + margens
+  const maxWidthStyle = { maxWidth: 'calc(100vw - 700px)' }
+
+  // ESTADO 3: Inativo + Colapsado + Mensagem finalizada = Barrinha minimalista
+  // Só colapsa para barrinha quando a mensagem terminou completamente
+  if (!isActive && !isExpanded && !isStreaming) {
     return (
-      <div className="my-2 animate-in fade-in duration-200">
+      <div className="my-2 animate-in fade-in duration-200" style={maxWidthStyle}>
         <button
-          onClick={() => setIsExpanded(true)}
+          onClick={() => toggleExpanded(true)}
           className={`w-full h-3 rounded-full ${colors.bgBar}
                      hover:opacity-80 transition-all cursor-pointer
                      flex items-center justify-center group`}
@@ -151,23 +167,23 @@ export function InlineThinkingWidget({ thoughts, isActive, severity }: InlineThi
   // ESTADOS 1 e 4: Expandido (ativo ou inativo)
   if (isExpanded) {
     return (
-      <div className="my-2 animate-in fade-in slide-in-from-top-1 duration-200">
+      <div className="my-2 animate-in fade-in slide-in-from-top-1 duration-200" style={maxWidthStyle}>
         <div className={`rounded-lg ${colors.bg} overflow-hidden`}>
           {/* Header clicável para colapsar */}
           <button
-            onClick={() => setIsExpanded(false)}
+            onClick={() => toggleExpanded(false)}
             className={`w-full flex items-center gap-2 px-3 py-2
                        ${colors.bgHover} transition-colors cursor-pointer`}
           >
-            <Brain size={14} className={`${colors.icon} ${isActive ? 'animate-pulse' : ''}`} />
+            <Brain size={14} className={`flex-shrink-0 ${colors.icon} ${isActive ? 'animate-pulse' : ''}`} />
             <span className={`text-xs font-medium ${colors.text}`}>
               {thoughts.length} pensamento{thoughts.length > 1 ? 's' : ''}
             </span>
-            <ChevronUp size={14} className={`ml-auto ${colors.icon}`} />
+            <ChevronUp size={14} className={`ml-auto flex-shrink-0 ${colors.icon}`} />
           </button>
 
           {/* Lista de pensamentos */}
-          <div className="px-3 pb-2 space-y-1">
+          <div className="px-3 pb-2 space-y-1 overflow-hidden">
             {thoughts.map((thought, index) => {
               const isLast = index === thoughts.length - 1
               return (
@@ -176,10 +192,10 @@ export function InlineThinkingWidget({ thoughts, isActive, severity }: InlineThi
                   className={`flex items-start gap-2 text-xs ${colors.text}
                              ${isLast && isActive ? 'animate-pulse' : ''}`}
                 >
-                  <span className="text-gray-400 dark:text-gray-600 select-none mt-0.5">
+                  <span className="text-gray-400 dark:text-gray-600 select-none mt-0.5 flex-shrink-0">
                     {index === thoughts.length - 1 ? '└' : '├'}
                   </span>
-                  <span className="flex-1">{thought}</span>
+                  <span className="flex-1 min-w-0 break-words">{thought}</span>
                 </div>
               )
             })}
@@ -191,9 +207,9 @@ export function InlineThinkingWidget({ thoughts, isActive, severity }: InlineThi
 
   // ESTADO 2: Ativo + Colapsado = Último pensamento com pulse
   return (
-    <div className="my-2 animate-in fade-in duration-200">
+    <div className="my-2 animate-in fade-in duration-200" style={maxWidthStyle}>
       <button
-        onClick={() => setIsExpanded(true)}
+        onClick={() => toggleExpanded(true)}
         className={`w-full flex items-center gap-2 px-3 py-1.5
                    rounded-lg ${colors.bg} ${colors.bgHover}
                    transition-all duration-200 cursor-pointer`}
@@ -205,15 +221,17 @@ export function InlineThinkingWidget({ thoughts, isActive, severity }: InlineThi
           className={`flex-shrink-0 ${colors.icon} ${isActive ? 'animate-pulse' : ''}`}
         />
 
-        {/* Texto com transição */}
-        <span
-          className={`flex-1 text-left text-xs ${colors.text} truncate
-                     transition-opacity duration-150
-                     ${isTransitioning ? 'opacity-50' : 'opacity-100'}
-                     ${isActive ? 'animate-pulse' : ''}`}
-        >
-          {displayText || 'Organizando ideias...'}
-        </span>
+        {/* Container que não cresce com o texto */}
+        <div className="flex-1 min-w-0 overflow-hidden">
+          <span
+            className={`block text-left text-xs ${colors.text} truncate
+                       transition-opacity duration-150
+                       ${isTransitioning ? 'opacity-50' : 'opacity-100'}
+                       ${isActive ? 'animate-pulse' : ''}`}
+          >
+            {displayText || 'Organizando ideias...'}
+          </span>
+        </div>
 
         {/* Contador + Chevron */}
         <div className="flex items-center gap-1 flex-shrink-0">
