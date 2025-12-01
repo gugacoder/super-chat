@@ -121,7 +121,7 @@ export function ChatInput({ onSend, onCancel, isDisabled, messages, compact = fa
   }, [input, compact])
 
   return (
-    <div className={`border-t bg-white dark:bg-slate-900 ${compact ? 'p-3' : 'p-4'}`}>
+    <div className={`border-t border-gray-200 dark:border-slate-700/50 bg-white dark:bg-slate-900 ${compact ? 'p-3' : 'p-4'}`}>
       <div className="relative">
         <textarea
           ref={textareaRef}

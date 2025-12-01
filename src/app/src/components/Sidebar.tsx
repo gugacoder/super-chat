@@ -290,7 +290,7 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
         </nav>
 
         {/* Footer - Badges + User Menu */}
-        <div className="border-t p-3">
+        <div className="border-t border-gray-200 dark:border-slate-700/50 p-3">
           {/* Badges Row */}
           {!isCollapsed && (
             <div className="flex items-center gap-2 mb-3 px-1">

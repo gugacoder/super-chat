@@ -21,7 +21,6 @@ import { MessageSquare } from 'lucide-react'
 // import { JourneyIndexModal } from './journey/JourneyIndexModal'
 import { ChatWidgetPanel } from './chat/ChatWidgetPanel'
 import { useChat } from '@/hooks/useChat'
-import { useModels } from '@/hooks/useModels'
 import { useChatWidget, useGlobalChatMessage } from '@/hooks/useChatWidget'
 
 export function FloatingActionStack() {
@@ -33,7 +32,6 @@ export function FloatingActionStack() {
   // const { progress, settings } = useJourneyProgress()
   // const { toggle: toggleWidget } = useNextStepWidget()
   const { messages, isLoading, sendMessage, cancelMessage, startNewChat, unreadInsightsCount, markInsightsAsRead } = useChat()
-  const { selectedModel } = useModels()
   const { isMinimized, setIsMinimized, toggleMinimize } = useChatWidget()
   const { registerListener, unregisterListener } = useGlobalChatMessage()
   const location = useLocation()
@@ -63,12 +61,12 @@ export function FloatingActionStack() {
   useEffect(() => {
     const handleGlobalMessage = (message: string) => {
       setIsMinimized(false) // Expandir widget
-      sendMessage(message, selectedModel?.id) // Enviar mensagem com modelo atual
+      sendMessage(message) // Modelo vem do contexto automaticamente
     }
 
     registerListener(handleGlobalMessage)
     return () => unregisterListener()
-  }, [registerListener, unregisterListener, sendMessage, setIsMinimized, selectedModel])
+  }, [registerListener, unregisterListener, sendMessage, setIsMinimized])
 
   // Não renderizar em mobile
   if (isMobile) {
@@ -102,7 +100,7 @@ export function FloatingActionStack() {
           <ChatWidgetPanel
             messages={messages}
             isLoading={isLoading}
-            onSend={(msg) => sendMessage(msg, selectedModel?.id)}
+            onSend={sendMessage}
             onCancel={cancelMessage}
             onMinimize={() => setIsMinimized(true)}
             onNewChat={startNewChat}

@@ -46,7 +46,6 @@ export function NotificationProvider({ children }: Props) {
     // Feature flag: sistema de notificações desativado
     if (!NOTIFICATIONS_ENABLED) {
       if (!hasLoggedDisabled.current) {
-        console.log('[Notifications] Sistema desativado via VITE_NOTIFICATIONS_ENABLED=false')
         hasLoggedDisabled.current = true
       }
       return

@@ -10,6 +10,7 @@ import { NotificationProvider } from '@/contexts/NotificationContext'
 import { VersionProvider } from '@/contexts/VersionContext'
 import { QueueProvider } from '@/contexts/QueueContext'
 import { ChatProvider } from '@/contexts/ChatContext'
+import { SessionProvider } from '@/contexts/SessionContext'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { GlobalErrorFallback } from '@/components/ui/GlobalErrorFallback'
@@ -42,10 +43,12 @@ createRoot(document.getElementById('root')!).render(
                 {/* <NextStepWidgetProvider> */}
                   <NotificationProvider>
                     <QueueProvider>
-                      <ChatProvider>
-                        <ScrollToTop />
-                        <App />
-                      </ChatProvider>
+                      <SessionProvider>
+                        <ChatProvider>
+                          <ScrollToTop />
+                          <App />
+                        </ChatProvider>
+                      </SessionProvider>
                     </QueueProvider>
                   </NotificationProvider>
                 {/* </NextStepWidgetProvider> */}
