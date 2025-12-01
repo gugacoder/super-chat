@@ -3,7 +3,7 @@
  *
  * Estratégia híbrida simples:
  * 1. Inicializa com cache (síncrono, antes do primeiro render)
- * 2. Dispara fetch em background
+ * 2. Dispara fetch em background (apenas se autenticado)
  * 3. Atualiza se receber dados novos
  *
  * O combo SEMPRE mostra dados se existir cache.
@@ -11,6 +11,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { apiClient } from '@/lib/apiClient'
+import { useAuth } from '@/hooks/useAuth'
 
 const CACHE_KEY = 'ciaprime:models:cache'
 const SELECTED_MODEL_KEY = 'ciaprime:models:selected'
@@ -95,6 +96,9 @@ function selectBest(models: Model[], savedId: string | null, apiDefault?: string
 }
 
 export function useModels() {
+  // Estado de autenticação (segue padrão do SessionContext)
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth()
+
   // Estado inicial SÍNCRONO - lê cache antes do primeiro render
   const [models, setModels] = useState<Model[]>(() => {
     const cached = readCache()
@@ -116,8 +120,13 @@ export function useModels() {
     setSelectedModelState(model)
   }, [])
 
-  // Fetch em background
+  // Fetch em background - apenas se autenticado
   useEffect(() => {
+    // Aguarda auth resolver e só faz fetch se autenticado
+    if (isAuthLoading || !isAuthenticated) {
+      return
+    }
+
     let cancelled = false
 
     async function fetchFromApi() {
@@ -173,7 +182,7 @@ export function useModels() {
     fetchFromApi()
 
     return () => { cancelled = true }
-  }, [])
+  }, [isAuthenticated, isAuthLoading])
 
   return {
     models,
