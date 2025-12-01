@@ -20,9 +20,12 @@ const envPath = resolve(__dirname, '../../../.env');
 config({ path: envPath });
 
 // Configuração do Backbone (n8n)
-const BACKBONE_PREFIX = process.env.BACKBONE_N8N_PREFIX || 'https://n8n.cia.codr.studio/webhook/api/1';
+// BACKBONE_N8N_PREFIX inclui versão da API, ex: https://host.com/webhook/api/v1
+const BACKBONE_PREFIX = process.env.BACKBONE_N8N_PREFIX || 'https://host.com/webhook/api/v1';
 const N8N_CHAT_URL = joinUrl(BACKBONE_PREFIX, '/chat/completions');
 const N8N_MODELS_URL = joinUrl(BACKBONE_PREFIX, '/models');
+const N8N_SESSIONS_BASE = joinUrl(BACKBONE_PREFIX, '/sessions');
+const N8N_SUGGESTIONS_URL = joinUrl(BACKBONE_PREFIX, '/suggestions');
 
 // Log de debug para confirmar carregamento
 console.log('='.repeat(50));
@@ -33,8 +36,10 @@ console.log(`🌍 NODE_ENV: ${process.env.NODE_ENV || 'not set'}`);
 console.log(`🚪 API_PORT: ${process.env.API_PORT || 'not set (using default 5005)'}`);
 console.log(`🗄️  MONGO_URI: ${process.env.MONGO_URI ? '***configured***' : 'not set'}`);
 console.log(`🤖 BACKBONE_PREFIX: ${BACKBONE_PREFIX}`);
-console.log(`   └─ Chat URL: ${N8N_CHAT_URL}`);
-console.log(`   └─ Models URL: ${N8N_MODELS_URL}`);
+console.log(`   ├─ Chat: ${N8N_CHAT_URL}`);
+console.log(`   ├─ Models: ${N8N_MODELS_URL}`);
+console.log(`   ├─ Sessions: ${N8N_SESSIONS_BASE}`);
+console.log(`   └─ Suggestions: ${N8N_SUGGESTIONS_URL}`);
 console.log('='.repeat(50) + '\n');
 
 const app: Express = express();
@@ -84,9 +89,205 @@ app.get('/api/version', (req, res) => {
   }
 });
 
-// Chat suggestions endpoint - proxy para n8n Backbone
-const N8N_SUGGESTIONS_URL = 'https://n8n.cia.codr.studio/webhook/api/v1/suggestions';
+// Session Manager endpoints - proxy para n8n Backbone
+// GET /api/1/sessions - Listar sessões
+app.get('/api/1/sessions', async (req: any, res) => {
+  try {
+    const token = req.token;
+    if (!token) {
+      return res.status(401).json({ error: 'Token de autenticação não encontrado' });
+    }
 
+    const response = await fetch(N8N_SESSIONS_BASE, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: 'Erro ao buscar sessões',
+        status: response.status
+      });
+    }
+
+    const data = await response.json();
+    res.json(data);
+  } catch (error: any) {
+    console.error('Erro ao conectar com n8n sessions endpoint:', error);
+    res.status(503).json({ error: 'Serviço temporariamente indisponível', message: error.message });
+  }
+});
+
+// GET /api/1/sessions/info - Informações de uma sessão
+app.get('/api/1/sessions/info', async (req: any, res) => {
+  try {
+    const token = req.token;
+    const { sessionId } = req.query;
+
+    if (!token) {
+      return res.status(401).json({ error: 'Token de autenticação não encontrado' });
+    }
+    if (!sessionId) {
+      return res.status(400).json({ error: 'sessionId é obrigatório' });
+    }
+
+    const response = await fetch(`${N8N_SESSIONS_BASE}/info?sessionId=${sessionId}`, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: 'Erro ao buscar informações da sessão',
+        status: response.status
+      });
+    }
+
+    const data = await response.json();
+    res.json(data);
+  } catch (error: any) {
+    console.error('Erro ao conectar com n8n sessions/info endpoint:', error);
+    res.status(503).json({ error: 'Serviço temporariamente indisponível', message: error.message });
+  }
+});
+
+// GET /api/1/sessions/history - Histórico de uma sessão
+app.get('/api/1/sessions/history', async (req: any, res) => {
+  try {
+    const token = req.token;
+    const { sessionId } = req.query;
+
+    if (!token) {
+      return res.status(401).json({ error: 'Token de autenticação não encontrado' });
+    }
+    if (!sessionId) {
+      return res.status(400).json({ error: 'sessionId é obrigatório' });
+    }
+
+    const response = await fetch(`${N8N_SESSIONS_BASE}/history?sessionId=${sessionId}`, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: 'Erro ao buscar histórico da sessão',
+        status: response.status
+      });
+    }
+
+    const data = await response.json();
+    res.json(data);
+  } catch (error: any) {
+    console.error('Erro ao conectar com n8n sessions/history endpoint:', error);
+    res.status(503).json({ error: 'Serviço temporariamente indisponível', message: error.message });
+  }
+});
+
+// PATCH /api/1/sessions/update - Atualizar título da sessão
+app.patch('/api/1/sessions/update', async (req: any, res) => {
+  try {
+    const token = req.token;
+    const { sessionId, title } = req.body;
+
+    if (!token) {
+      return res.status(401).json({ error: 'Token de autenticação não encontrado' });
+    }
+    if (!sessionId || !title) {
+      return res.status(400).json({ error: 'sessionId e title são obrigatórios' });
+    }
+
+    const response = await fetch(`${N8N_SESSIONS_BASE}/update`, {
+      method: 'PATCH',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ sessionId, title }),
+    });
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: 'Erro ao atualizar sessão',
+        status: response.status
+      });
+    }
+
+    const data = await response.json();
+    res.json(data);
+  } catch (error: any) {
+    console.error('Erro ao conectar com n8n sessions/update endpoint:', error);
+    res.status(503).json({ error: 'Serviço temporariamente indisponível', message: error.message });
+  }
+});
+
+// GET /api/1/sessions/search - Pesquisar sessões
+app.get('/api/1/sessions/search', async (req: any, res) => {
+  try {
+    const token = req.token;
+    const { q, limit, offset } = req.query;
+
+    if (!token) {
+      return res.status(401).json({ error: 'Token de autenticação não encontrado' });
+    }
+    if (!q) {
+      return res.status(400).json({ error: 'Parâmetro q (query) é obrigatório' });
+    }
+
+    const params = new URLSearchParams({ q: q as string });
+    if (limit) params.append('limit', limit as string);
+    if (offset) params.append('offset', offset as string);
+
+    const response = await fetch(`${N8N_SESSIONS_BASE}/search?${params}`, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: 'Erro ao pesquisar sessões',
+        status: response.status
+      });
+    }
+
+    const data = await response.json();
+
+    // Normaliza resposta para formato esperado pelo frontend
+    // n8n retorna: { matches: [...] }
+    // Frontend espera: { code: 200, data: { searchQuery, match, matches } }
+    // IMPORTANTE: Filtra matches sem sessionId (dados incompletos da API)
+    const validMatches = (data.matches || []).filter((m: any) => m.sessionId);
+
+    const normalizedData = {
+      code: 200,
+      data: {
+        searchQuery: q,
+        match: validMatches.length > 0,
+        matches: validMatches
+      }
+    };
+
+    res.json(normalizedData);
+  } catch (error: any) {
+    console.error('Erro ao conectar com n8n sessions/search endpoint:', error);
+    res.status(503).json({ error: 'Serviço temporariamente indisponível', message: error.message });
+  }
+});
+
+// Chat suggestions endpoint - proxy para n8n Backbone
 app.get('/api/1/chat/suggestions', async (req: any, res) => {
   try {
     const token = req.token;
@@ -288,7 +489,7 @@ app.post('/api/chat/stream', async (req: any, res) => {
       tokenPreview: token ? `${token.substring(0, 20)}...` : 'null'
     });
 
-    // Faz fetch para n8n (IMPORTANTE: incluir action: 'sendMessage')
+    // Faz fetch para n8n
     // Repassa token de autenticação para n8n
     const n8nResponse = await fetch(N8N_CHAT_URL, {
       method: 'POST',
@@ -298,7 +499,6 @@ app.post('/api/chat/stream', async (req: any, res) => {
       },
       body: JSON.stringify({
         sessionId,
-        action: 'sendMessage',  // OBRIGATÓRIO para n8n
         chatInput,
         ...(model && { model })  // Inclui o model se foi fornecido
       })

@@ -13,7 +13,7 @@ import type {
 } from '../types/auth.types';
 
 // Usa o novo BACKBONE_N8N_PREFIX que já inclui /api/1
-const BACKBONE_PREFIX = process.env.BACKBONE_N8N_PREFIX || 'https://n8n.cia.codr.studio/webhook/api/1';
+const BACKBONE_PREFIX = process.env.BACKBONE_N8N_PREFIX || 'https://host.com/webhook/api/1';
 
 const backboneClient = axios.create({
   baseURL: BACKBONE_PREFIX,
