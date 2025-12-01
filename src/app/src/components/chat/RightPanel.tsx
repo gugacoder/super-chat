@@ -114,6 +114,7 @@ export function RightPanel() {
     loadSessions,
     loadSessionHistory,
     renameSession,
+    deleteSession,
     setCurrentSessionId
   } = useSession()
 
@@ -247,6 +248,15 @@ export function RightPanel() {
   const handleNewChat = () => {
     startNewChat()
     setCurrentSessionId(null)
+  }
+
+  const handleDeleteSession = async (sessionId: string) => {
+    // Se estamos deletando a sessão ativa, limpar o chat
+    if (sessionId === currentSessionId) {
+      startNewChat()
+      setCurrentSessionId(null)
+    }
+    await deleteSession(sessionId)
   }
 
   const handleOpenTab = (tab: TabType) => {
@@ -515,6 +525,7 @@ export function RightPanel() {
                 loadingSessionId={loadingSessionId}
                 onSelectSession={handleSelectSession}
                 onRenameSession={renameSession}
+                onDeleteSession={handleDeleteSession}
               />
             )}
           </div>

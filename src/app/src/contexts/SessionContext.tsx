@@ -105,6 +105,29 @@ export function SessionProvider({ children }: SessionProviderProps) {
   }, [sessions])
 
   /**
+   * Deleta uma sessão (optimistic update)
+   */
+  const deleteSession = useCallback(async (sessionId: string) => {
+    // Guardar estado anterior para rollback
+    const previousSessions = [...sessions]
+
+    // Optimistic update - remover da lista
+    setSessions(prev => prev.filter(s => s.id !== sessionId))
+    sessionService.invalidateSessionsCache()
+
+    try {
+      await sessionService.deleteSession(sessionId)
+      // Sucesso: salvar novo cache
+      sessionService.saveSessionsCache(sessions.filter(s => s.id !== sessionId))
+    } catch (error) {
+      // Rollback em caso de erro
+      console.error('Error deleting session:', error)
+      setSessions(previousSessions)
+      throw error
+    }
+  }, [sessions])
+
+  /**
    * Adiciona nova sessão à lista
    */
   const addSessionToList = useCallback((session: SessionListItem) => {
@@ -170,6 +193,7 @@ export function SessionProvider({ children }: SessionProviderProps) {
       loadSessionHistory,
       getSessionInfo,
       renameSession,
+      deleteSession,
       setCurrentSessionId,
       addSessionToList,
       updateSessionInList,

@@ -177,6 +177,24 @@ export async function updateSessionTitle(sessionId: string, title: string): Prom
 }
 
 /**
+ * Deleta uma sessão permanentemente
+ * DELETE /api/v1/sessions/remove
+ */
+export async function deleteSession(sessionId: string): Promise<void> {
+  const uuid = extractSessionUUID(sessionId)
+  const response = await fetch(`${API_BASE}/sessions/remove`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ sessionId: uuid })
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to delete session: ${response.status}`)
+  }
+}
+
+/**
  * Pesquisa sessões por termo em títulos e conteúdo das mensagens
  * GET /api/v1/sessions/search?q=termo&limit=20&offset=0
  */

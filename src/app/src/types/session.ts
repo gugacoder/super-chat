@@ -140,6 +140,7 @@ export interface SessionContextType {
   loadSessionHistory: (sessionId: string) => Promise<LoadHistoryResult>
   getSessionInfo: (sessionId: string) => Promise<SessionInfo>
   renameSession: (sessionId: string, title: string) => Promise<void>
+  deleteSession: (sessionId: string) => Promise<void>
   setCurrentSessionId: (id: string | null) => void
   addSessionToList: (session: SessionListItem) => void
   updateSessionInList: (sessionId: string, updates: Partial<SessionListItem>) => void

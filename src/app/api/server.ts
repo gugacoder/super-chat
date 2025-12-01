@@ -287,6 +287,44 @@ app.get('/api/1/sessions/search', async (req: any, res) => {
   }
 });
 
+// DELETE /api/1/sessions/remove - Deletar sessão
+app.delete('/api/1/sessions/remove', async (req: any, res) => {
+  try {
+    const token = req.token;
+    const { sessionId } = req.body;
+
+    if (!token) {
+      return res.status(401).json({ error: 'Token de autenticação não encontrado' });
+    }
+    if (!sessionId) {
+      return res.status(400).json({ error: 'sessionId é obrigatório' });
+    }
+
+    const response = await fetch(`${N8N_SESSIONS_BASE}/remove`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ sessionId }),
+    });
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: 'Erro ao deletar sessão',
+        status: response.status
+      });
+    }
+
+    const data = await response.json();
+    res.json(data);
+  } catch (error: any) {
+    console.error('Erro ao conectar com n8n sessions/remove endpoint:', error);
+    res.status(503).json({ error: 'Serviço temporariamente indisponível', message: error.message });
+  }
+});
+
 // Chat suggestions endpoint - proxy para n8n Backbone
 app.get('/api/1/chat/suggestions', async (req: any, res) => {
   try {

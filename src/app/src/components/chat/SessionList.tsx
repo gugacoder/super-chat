@@ -14,6 +14,7 @@ interface SessionListProps {
   loadingSessionId?: string | null
   onSelectSession: (sessionId: string) => void
   onRenameSession: (sessionId: string, title: string) => Promise<void>
+  onDeleteSession: (sessionId: string) => Promise<void>
 }
 
 /**
@@ -78,7 +79,8 @@ export function SessionList({
   isLoading,
   loadingSessionId,
   onSelectSession,
-  onRenameSession
+  onRenameSession,
+  onDeleteSession
 }: SessionListProps) {
   const groupedSessions = useMemo(() => groupSessionsByDate(sessions), [sessions])
   const groupOrder = ['Hoje', 'Ontem', 'Esta semana', 'Este mês']
@@ -154,6 +156,7 @@ export function SessionList({
                 isLoading={session.id === loadingSessionId}
                 onSelect={onSelectSession}
                 onRename={onRenameSession}
+                onDelete={onDeleteSession}
               />
             ))}
           </div>

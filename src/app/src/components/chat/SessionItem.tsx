@@ -4,8 +4,9 @@
  */
 
 import { useState, useRef, useEffect } from 'react'
-import { MessageSquare, Pencil, Check, X, Loader2 } from 'lucide-react'
+import { MessageSquare, Pencil, Check, X, Loader2, Trash2 } from 'lucide-react'
 import { SessionListItem } from '@/types/session'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 
 interface SessionItemProps {
   session: SessionListItem
@@ -13,6 +14,7 @@ interface SessionItemProps {
   isLoading?: boolean
   onSelect: (sessionId: string) => void
   onRename: (sessionId: string, newTitle: string) => Promise<void>
+  onDelete: (sessionId: string) => Promise<void>
 }
 
 /**
@@ -35,10 +37,12 @@ function formatRelativeDate(timestamp: number): string {
   return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
 }
 
-export function SessionItem({ session, isActive, isLoading, onSelect, onRename }: SessionItemProps) {
+export function SessionItem({ session, isActive, isLoading, onSelect, onRename, onDelete }: SessionItemProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editValue, setEditValue] = useState(session.title)
   const [isSaving, setIsSaving] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Foca no input quando entra em modo de edição
@@ -87,14 +91,35 @@ export function SessionItem({ session, isActive, isLoading, onSelect, onRename }
     }
   }
 
+  const handleDeleteClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setShowDeleteConfirm(true)
+  }
+
+  const handleConfirmDelete = async () => {
+    setIsDeleting(true)
+    try {
+      await onDelete(session.id)
+      setShowDeleteConfirm(false)
+    } catch {
+      // Erro já logado no context
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
   return (
     <div
-      onClick={() => !isEditing && !isLoading && onSelect(session.id)}
+      onClick={() => !isEditing && !isLoading && !isDeleting && onSelect(session.id)}
       className={`
-        group relative p-3 rounded-lg transition-all
+        group relative p-3 rounded-lg transition-all duration-300
+        ${isDeleting
+          ? 'opacity-0 -translate-x-4 scale-95 pointer-events-none'
+          : ''
+        }
         ${isLoading
           ? 'cursor-wait opacity-70'
-          : 'cursor-pointer'
+          : isDeleting ? '' : 'cursor-pointer'
         }
         ${isActive
           ? 'bg-primary/10 dark:bg-primary/20 border-l-2 border-primary'
@@ -129,7 +154,8 @@ export function SessionItem({ session, isActive, isLoading, onSelect, onRename }
                 maxLength={100}
                 className="
                   flex-1 px-2 py-0.5 text-sm rounded
-                  bg-white dark:bg-slate-900
+                  bg-white dark:bg-slate-800
+                  text-gray-900 dark:text-white
                   border border-gray-300 dark:border-slate-600
                   focus:outline-none focus:ring-1 focus:ring-primary
                   disabled:opacity-50
@@ -172,21 +198,50 @@ export function SessionItem({ session, isActive, isLoading, onSelect, onRename }
           )}
         </div>
 
-        {/* Botão de editar - só aparece no hover quando não está editando */}
+        {/* Botões de ação - só aparecem no hover quando não está editando */}
         {!isEditing && (
-          <button
-            onClick={handleStartEdit}
-            className="
-              opacity-0 group-hover:opacity-100
-              p-1 rounded hover:bg-gray-200 dark:hover:bg-slate-700
-              transition-opacity
-            "
-            title="Renomear"
-          >
-            <Pencil className="w-3.5 h-3.5 text-gray-400 dark:text-slate-500" />
-          </button>
+          <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button
+              onClick={handleStartEdit}
+              disabled={isDeleting}
+              className="
+                p-1 rounded hover:bg-gray-200 dark:hover:bg-slate-700
+                disabled:opacity-50 disabled:cursor-not-allowed
+              "
+              title="Renomear"
+            >
+              <Pencil className="w-3.5 h-3.5 text-gray-400 dark:text-slate-500" />
+            </button>
+            <button
+              onClick={handleDeleteClick}
+              disabled={isDeleting}
+              className="
+                p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/30
+                disabled:opacity-50 disabled:cursor-not-allowed
+              "
+              title="Excluir"
+            >
+              {isDeleting ? (
+                <Loader2 className="w-3.5 h-3.5 text-gray-400 animate-spin" />
+              ) : (
+                <Trash2 className="w-3.5 h-3.5 text-gray-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400" />
+              )}
+            </button>
+          </div>
         )}
       </div>
+
+      {/* Dialog de confirmação de exclusão */}
+      <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        onClose={() => setShowDeleteConfirm(false)}
+        onConfirm={handleConfirmDelete}
+        title="Excluir conversa"
+        message={`Tem certeza que deseja excluir "${session.title}"? Esta ação não pode ser desfeita.`}
+        variant="error"
+        confirmText="Excluir"
+        cancelText="Cancelar"
+      />
     </div>
   )
 }
