@@ -3,6 +3,7 @@
  */
 
 import { MessageContent } from './streaming'
+import { Model } from '@/hooks/useModels'
 
 export type MessageRole = 'user' | 'assistant'
 
@@ -25,19 +26,39 @@ export interface ChatContextType {
   messages: Message[]
   isLoading: boolean
   sessionId: string
-  selectedModel: string
-  setSelectedModel: (model: string) => void
-  sendMessage: (content: string, overrideModel?: string) => Promise<void>
+  // Modelo selecionado (único ponto de verdade)
+  selectedModel: Model | null
+  setSelectedModel: (model: Model) => void
+  models: Model[]
+  modelsLoading: boolean
+  modelsError: string | null
+  // Enviar mensagem (usa selectedModel automaticamente)
+  sendMessage: (content: string) => Promise<void>
   cancelMessage: () => void
   startNewChat: () => void
   clearHistory: () => void
   loadHistory: () => void
   unreadInsightsCount: number
   markInsightsAsRead: () => void
-  getUserMessages: () => Message[] // Retorna apenas mensagens do usuário
+  getUserMessages: () => Message[]
+  // Novas funções para integração com sessões
+  setSessionMessages: (messages: Message[], newSessionId: string, hasMore?: boolean) => void
+  setSessionId: (sessionId: string) => void
+  // Paginação do histórico
+  historyState: HistoryPaginationState
+  loadMoreHistoryMessages: () => Promise<void>
 }
 
 export interface ProactiveInsight {
   message: string
   suggestedQuestion?: string
+}
+
+/**
+ * Estado de paginação do histórico de mensagens
+ */
+export interface HistoryPaginationState {
+  totalLoaded: number
+  hasMore: boolean
+  isLoadingMore: boolean
 }

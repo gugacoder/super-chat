@@ -5,8 +5,8 @@
  * Atualização: blocos separados sem concatenação automática
  */
 
-import { createContext, useState, useEffect, ReactNode, useRef } from 'react'
-import { Message, ChatContextType, MessageRole } from '@/types/chat'
+import { createContext, useState, useEffect, ReactNode, useRef, useCallback } from 'react'
+import { Message, ChatContextType, MessageRole, HistoryPaginationState } from '@/types/chat'
 import {
   MessageContent,
   StreamChunk,
@@ -18,6 +18,9 @@ import {
 } from '@/types/streaming'
 import * as chatService from '@/services/chatService'
 import * as n8nChatService from '@/services/n8nChatService'
+import * as sessionService from '@/services/sessionService'
+import { useSession } from '@/hooks/useSession'
+import { useModels, Model } from '@/hooks/useModels'
 import { useToast } from '@/components/admin/Toast'
 import { normalizeStreamChunk, normalizeArtifactMetadata } from '@/utils/normalizeData'
 import { isValidStreamChunk } from '@/utils/typeGuards'
@@ -293,13 +296,17 @@ function generateSessionId(): string {
 
 export function ChatProvider({ children }: ChatProviderProps) {
   const { showToast } = useToast()
+  const { getSessionInfo, addSessionToList, setCurrentSessionId, refreshCurrentSessionInfo, sessions } = useSession()
+  // Integrar useModels diretamente - única fonte de verdade para modelos
+  const { models, selectedModel, setSelectedModel, isLoading: modelsLoading, error: modelsError } = useModels()
   const [messages, setMessages] = useState<Message[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [conversationId, setConversationId] = useState<string | undefined>()
   const [sessionId, setSessionId] = useState<string>(() => generateSessionId())
-  const [selectedModel, setSelectedModel] = useState<string>('assistente') // Default model
   const abortControllerRef = useRef<AbortController | null>(null)
   const thinkingBufferRef = useRef<ThinkingBufferState>(createEmptyThinkingBuffer())
+  // Flag para detectar se é a primeira mensagem da sessão
+  const isFirstMessageRef = useRef<boolean>(true)
   const [lastReadTimestamp, setLastReadTimestamp] = useState<Date>(() => {
     try {
       const saved = localStorage.getItem(LAST_READ_KEY)
@@ -307,6 +314,14 @@ export function ChatProvider({ children }: ChatProviderProps) {
     } catch {
       return new Date()
     }
+  })
+
+  // Estado de paginação do histórico
+  const HISTORY_BATCH_SIZE = 30
+  const [historyState, setHistoryState] = useState<HistoryPaginationState>({
+    totalLoaded: 0,
+    hasMore: false,
+    isLoadingMore: false
   })
 
   // Carregar histórico ao montar
@@ -393,6 +408,9 @@ export function ChatProvider({ children }: ChatProviderProps) {
     const newSessionId = generateSessionId()
     setSessionId(newSessionId)
 
+    // Resetar flag de primeira mensagem
+    isFirstMessageRef.current = true
+
     // Limpar histórico
     setMessages([])
     setConversationId(undefined)
@@ -412,8 +430,22 @@ export function ChatProvider({ children }: ChatProviderProps) {
   }
 
   const clearHistory = async () => {
+    // Abortar streaming atual se houver
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+    }
+
+    // Gerar novo sessionId para nova conversa
+    const newSessionId = generateSessionId()
+    setSessionId(newSessionId)
+
+    // Resetar flag de primeira mensagem
+    isFirstMessageRef.current = true
+
+    // Limpar histórico
     setMessages([])
     setConversationId(undefined)
+    setIsLoading(false)
     chatService.clearHistory()
     // Chat inicia vazio - usuário pode perguntar ou clicar em sugestões
   }
@@ -424,6 +456,112 @@ export function ChatProvider({ children }: ChatProviderProps) {
   const getUserMessages = (): Message[] => {
     return messages.filter(msg => msg.role === 'user')
   }
+
+  /**
+   * Define mensagens de uma sessão carregada do histórico
+   * Usado pelo RightPanel ao selecionar uma sessão do histórico
+   * @param hasMore - Se há mais mensagens antigas para carregar (paginação)
+   */
+  const setSessionMessages = useCallback((loadedMessages: Message[], newSessionId: string, hasMore = false) => {
+    // Abortar streaming atual se houver
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+    }
+
+    // Migrar mensagens (caso venham do backend com formato antigo)
+    const migratedMessages = loadedMessages.map(msg => ({
+      ...msg,
+      content: typeof msg.content === 'string'
+        ? migrateStringToMessageContent(msg.content)
+        : msg.content,
+      ...(msg.role === 'assistant' && !msg.modelId && { modelId: 'assistente' })
+    }))
+
+    setMessages(migratedMessages)
+    setSessionId(newSessionId)
+    setConversationId(undefined) // Limpar conversationId local
+    setIsLoading(false)
+
+    // Inicializar estado de paginação
+    setHistoryState({
+      totalLoaded: migratedMessages.length,
+      hasMore,
+      isLoadingMore: false
+    })
+
+    // Sessão carregada do histórico não é "primeira mensagem"
+    isFirstMessageRef.current = false
+  }, [])
+
+  /**
+   * Define apenas o sessionId (sem alterar mensagens)
+   * Usado para sincronizar com SessionContext
+   */
+  const handleSetSessionId = useCallback((newSessionId: string) => {
+    setSessionId(newSessionId)
+  }, [])
+
+  /**
+   * Carrega mais mensagens antigas (paginação)
+   * Chamado quando usuário clica em "Carregar mais"
+   */
+  const loadMoreHistoryMessages = useCallback(async () => {
+    // Validações
+    if (!sessionId || historyState.isLoadingMore || !historyState.hasMore) {
+      return
+    }
+
+    setHistoryState(prev => ({ ...prev, isLoadingMore: true }))
+
+    try {
+      // Buscar próximo batch de mensagens
+      const olderMessages = await sessionService.getSessionHistory(
+        sessionId,
+        HISTORY_BATCH_SIZE,
+        historyState.totalLoaded // offset = já carregadas
+      )
+
+      if (olderMessages.length === 0) {
+        // Sem mais mensagens
+        setHistoryState(prev => ({
+          ...prev,
+          hasMore: false,
+          isLoadingMore: false
+        }))
+        return
+      }
+
+      // Migrar mensagens (caso venham com formato antigo)
+      const migratedOlder = olderMessages.map(msg => ({
+        ...msg,
+        content: typeof msg.content === 'string'
+          ? migrateStringToMessageContent(msg.content)
+          : msg.content,
+        ...(msg.role === 'assistant' && !msg.modelId && { modelId: 'assistente' })
+      }))
+
+      // Prepend mensagens antigas (já vêm em ordem cronológica do mapHistoryToMessages)
+      setMessages(prev => {
+        // Deduplicar por ID para segurança
+        const existingIds = new Set(prev.map(m => m.id))
+        const uniqueOlder = migratedOlder.filter(m => !existingIds.has(m.id))
+        return [...uniqueOlder, ...prev]
+      })
+
+      // Atualizar estado de paginação
+      const newTotal = historyState.totalLoaded + olderMessages.length
+      const hasMore = olderMessages.length === HISTORY_BATCH_SIZE
+      setHistoryState({
+        totalLoaded: newTotal,
+        hasMore,
+        isLoadingMore: false
+      })
+    } catch (error) {
+      console.error('Error loading more history:', error)
+      setHistoryState(prev => ({ ...prev, isLoadingMore: false }))
+      showToast('error', 'Erro ao carregar mensagens anteriores')
+    }
+  }, [sessionId, historyState, showToast])
 
   const addMessage = (role: MessageRole, content: string | MessageContent, modelId?: string) => {
     const newMessage: Message = {
@@ -436,7 +574,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
     setMessages(prev => [...prev, newMessage])
   }
 
-  const sendMessage = async (content: string, overrideModel?: string) => {
+  const sendMessage = async (content: string) => {
     if (!content.trim()) return
 
     // Verificar se já está processando
@@ -445,8 +583,12 @@ export function ChatProvider({ children }: ChatProviderProps) {
       return
     }
 
-    // Usar modelo passado como parâmetro ou fallback para o do contexto
-    const effectiveModel = overrideModel || selectedModel
+    // Usar modelo selecionado do contexto (única fonte de verdade)
+    const effectiveModel = selectedModel?.id
+    if (!effectiveModel) {
+      showToast('error', 'Nenhum modelo selecionado. Aguarde o carregamento.')
+      return
+    }
 
     // Abortar streaming anterior se houver
     if (abortControllerRef.current) {
@@ -579,6 +721,69 @@ export function ChatProvider({ children }: ChatProviderProps) {
           return msg
         })
       )
+
+      // Auto-detecção: após primeira resposta, buscar info da sessão e adicionar à lista
+      if (isFirstMessageRef.current) {
+        isFirstMessageRef.current = false
+
+        // Função para buscar info com retry
+        const fetchSessionInfoWithRetry = async (retries = 3, delay = 1500) => {
+          for (let i = 0; i < retries; i++) {
+            // Aguardar antes de cada tentativa (backend precisa processar)
+            await new Promise(resolve => setTimeout(resolve, delay))
+
+            try {
+              const info = await getSessionInfo(sessionId)
+              if (info) {
+                // Usar timestamps do backend se disponíveis
+                const createdAt = info.createdAt
+                  ? (typeof info.createdAt === 'string' ? parseInt(info.createdAt) : info.createdAt)
+                  : Date.now()
+                const updatedAt = info.updatedAt
+                  ? (typeof info.updatedAt === 'string' ? parseInt(info.updatedAt) : info.updatedAt)
+                  : Date.now()
+
+                addSessionToList({
+                  id: sessionId,
+                  title: info.title || 'Nova conversa',
+                  createdAt,
+                  updatedAt
+                })
+                setCurrentSessionId(sessionId)
+                console.log('[Chat] Sessão adicionada ao histórico:', { sessionId, title: info.title })
+                return // Sucesso, sair do retry
+              }
+            } catch (err) {
+              console.warn(`[Chat] Tentativa ${i + 1}/${retries} falhou ao obter info da sessão:`, err)
+              if (i === retries - 1) {
+                // Última tentativa falhou, usar fallback
+                const now = Date.now()
+                addSessionToList({
+                  id: sessionId,
+                  title: 'Nova conversa',
+                  createdAt: now,
+                  updatedAt: now
+                })
+                setCurrentSessionId(sessionId)
+                console.log('[Chat] Sessão adicionada com título fallback')
+              }
+            }
+          }
+        }
+
+        // Executar em background (não bloqueia o fluxo)
+        fetchSessionInfoWithRetry()
+      } else {
+        // Não é primeira mensagem - verificar se título ainda é "Nova conversa"
+        // O backend pode ter gerado um título real após a resposta
+        const currentSession = sessions.find(s => s.id === sessionId)
+        if (currentSession?.title === 'Nova conversa') {
+          // Aguardar um pouco e atualizar info da sessão
+          setTimeout(() => {
+            refreshCurrentSessionInfo()
+          }, 1500)
+        }
+      }
     } catch (error: any) {
       console.error('Error generating AI response:', error)
 
@@ -625,8 +830,13 @@ export function ChatProvider({ children }: ChatProviderProps) {
       messages,
       isLoading,
       sessionId,
+      // Modelos (única fonte de verdade)
       selectedModel,
       setSelectedModel,
+      models,
+      modelsLoading,
+      modelsError,
+      // Ações
       sendMessage,
       cancelMessage,
       startNewChat,
@@ -634,7 +844,13 @@ export function ChatProvider({ children }: ChatProviderProps) {
       loadHistory,
       unreadInsightsCount,
       markInsightsAsRead,
-      getUserMessages
+      getUserMessages,
+      // Novas funções para integração com sessões
+      setSessionMessages,
+      setSessionId: handleSetSessionId,
+      // Paginação do histórico
+      historyState,
+      loadMoreHistoryMessages
     }}>
       {children}
     </ChatContext.Provider>

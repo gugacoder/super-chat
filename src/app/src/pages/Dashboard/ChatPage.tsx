@@ -3,12 +3,11 @@
  * Interface conversacional para análise de dados em linguagem natural
  */
 
-import { useState, Fragment, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useState, Fragment, useMemo, useRef, useCallback, useEffect } from 'react'
 import { Plus, Maximize2, Minimize2, Download, AlertTriangle } from 'lucide-react'
 import { Listbox, Transition, Dialog } from '@headlessui/react'
 import { ChevronDown, Check } from 'lucide-react'
 import { useChat } from '@/hooks/useChat'
-import { useModels } from '@/hooks/useModels'
 import { ChatHistory } from '@/components/chat/ChatHistory'
 import { ChatInput } from '@/components/chat/ChatInput'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -16,17 +15,18 @@ import { AlertDialog } from '@/components/ui/AlertDialog'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { MessageContent, ContentBlock } from '@/types/streaming'
 import { ArtifactsPanel } from '@/components/chat/artifacts/ArtifactsPanel'
-import { ChatToolbar } from '@/components/chat/ChatToolbar'
+import { RightPanel } from '@/components/chat/RightPanel'
 import { ModelIcon } from '@/components/ui/ModelIcon'
 
 export function ChatPage() {
-  const { messages, isLoading, sendMessage, cancelMessage, clearHistory, selectedModel: chatModel, setSelectedModel: setChatModel, unreadInsightsCount, markInsightsAsRead } = useChat()
-  const { models, selectedModel: localModel, setSelectedModel: setLocalModel, isLoading: modelsLoading, error: modelsError } = useModels()
-
-  // Wrapper que sempre passa o modelo atual para evitar race condition
-  const handleSendMessage = useCallback((content: string) => {
-    sendMessage(content, localModel?.id)
-  }, [sendMessage, localModel])
+  // Tudo vem do ChatContext - única fonte de verdade
+  const {
+    messages, isLoading, sendMessage, cancelMessage, clearHistory,
+    selectedModel, setSelectedModel,
+    models, modelsLoading, modelsError,
+    unreadInsightsCount, markInsightsAsRead,
+    historyState, loadMoreHistoryMessages
+  } = useChat()
 
   const [isExpanded, setIsExpanded] = useState(true)
   const [showConfirmDialog, setShowConfirmDialog] = useState(false)
@@ -53,13 +53,6 @@ export function ChatPage() {
   })
   const [isResizing, setIsResizing] = useState(false)
   const resizeRef = useRef<{ startX: number; startWidth: number }>({ startX: 0, startWidth: 0 })
-
-  // Sincroniza modelo selecionado entre useModels (UI) e ChatContext (lógica)
-  useEffect(() => {
-    if (localModel) {
-      setChatModel(localModel.id)
-    }
-  }, [localModel, setChatModel])
 
   // Marcar insights como lidos quando visualizar a página de chat
   useEffect(() => {
@@ -268,47 +261,46 @@ export function ChatPage() {
 
   return (
     <div className="h-[calc(100vh)] flex flex-col bg-gradient-to-br from-gray-50 to-gray-100 dark:from-slate-900 dark:to-slate-800">
-      {/* Main - Container horizontal com chat + painel artifacts */}
-      <main className={`flex-1 overflow-hidden flex p-4 ${artifactsPanelState.isOpen ? '' : 'gap-4'}`}>
+      {/* Main - Container horizontal com chat + painel artifacts + sidebar */}
+      <main className={`flex-1 overflow-hidden flex pl-4 pt-4 pb-4 ${artifactsPanelState.isOpen ? '' : 'gap-4'}`}>
         {/* Chat Area - lado esquerdo */}
-        <div className={`flex flex-col transition-all duration-300 ${artifactsPanelState.isOpen ? 'flex-1' : 'flex-1 mx-auto'} ${!artifactsPanelState.isOpen && (isExpanded ? 'max-w-full' : 'max-w-5xl')}`}>
+        <div className={`flex flex-col transition-all duration-300 ${artifactsPanelState.isOpen ? 'flex-1' : 'flex-1 mx-auto'} ${!artifactsPanelState.isOpen && (isExpanded ? 'max-w-full' : 'max-w-[792px]')}`}>
           {/* Chat Container - Scroll interno */}
           <div className="flex-1 flex flex-col bg-white dark:bg-slate-900 rounded-xl shadow-lg overflow-hidden">
             {/* Toolbar - Barra discreta no topo */}
             <div className="flex-shrink-0 px-3 py-2 bg-gray-50/50 dark:bg-slate-800/30">
               <div className="flex items-center justify-between gap-3">
-                {/* Agent Selector - Esquerda (sempre visível, com min-width para evitar layout shift) */}
+                {/* Agent Selector - SEMPRE um combo fixo */}
                 <div className="flex items-center gap-2 min-w-[200px]">
-                  {modelsLoading ? (
-                    /* Skeleton do combo enquanto carrega */
-                    <div className="relative w-full rounded-md bg-white dark:bg-slate-800 py-1.5 pl-3 pr-8 animate-pulse">
-                      <span className="flex items-center gap-2">
-                        <div className="w-4 h-4 bg-gray-200 dark:bg-slate-700 rounded flex-shrink-0" />
-                        <div className="h-4 w-24 bg-gray-200 dark:bg-slate-700 rounded" />
-                      </span>
-                      <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                        <ChevronDown className="h-3.5 w-3.5 text-gray-300 dark:text-slate-600" aria-hidden="true" />
-                      </span>
-                    </div>
-                  ) : models.length > 0 && localModel ? (
-                    /* Combo de modelos */
-                    <Listbox value={localModel} onChange={setLocalModel}>
-                      <div className="relative">
-                        <Listbox.Button className="relative w-full cursor-pointer rounded-md bg-white dark:bg-slate-800 py-1.5 pl-3 pr-8 text-left text-sm transition-colors focus:outline-none focus:ring-1 focus:ring-primary">
-                          <span className="flex items-center gap-2">
-                            <ModelIcon
-                              iconArray={localModel.metadata?.icon}
-                              size={16}
-                              className="flex-shrink-0"
-                            />
-                            <span className="block truncate font-medium text-gray-900 dark:text-slate-100">
-                              {localModel.metadata?.title || localModel.name}
+                  <Listbox value={selectedModel ?? undefined} onChange={setSelectedModel} disabled={models.length === 0}>
+                    <div className="relative">
+                      <Listbox.Button className={`relative w-full rounded-md bg-white dark:bg-slate-800 py-1.5 pl-3 pr-8 text-left text-sm transition-colors focus:outline-none focus:ring-1 focus:ring-primary ${models.length > 0 ? 'cursor-pointer' : 'cursor-default'}`}>
+                        <span className="flex items-center gap-2">
+                          {selectedModel ? (
+                            <>
+                              <ModelIcon
+                                iconArray={selectedModel.metadata?.icon}
+                                size={16}
+                                className="flex-shrink-0"
+                              />
+                              <span className="block truncate font-medium text-gray-900 dark:text-slate-100">
+                                {selectedModel.metadata?.title || selectedModel.name}
+                              </span>
+                              {modelsLoading && (
+                                <span className="w-3 h-3 border border-gray-300 border-t-primary rounded-full animate-spin" />
+                              )}
+                            </>
+                          ) : (
+                            <span className="block truncate text-gray-500 dark:text-slate-400">
+                              {modelsLoading ? 'Carregando...' : (modelsError || 'Nenhum modelo disponível')}
                             </span>
-                          </span>
-                          <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                            <ChevronDown className="h-3.5 w-3.5 text-gray-400" aria-hidden="true" />
-                          </span>
-                        </Listbox.Button>
+                          )}
+                        </span>
+                        <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
+                          <ChevronDown className="h-3.5 w-3.5 text-gray-400" aria-hidden="true" />
+                        </span>
+                      </Listbox.Button>
+                      {models.length > 0 && (
                         <Transition
                           as={Fragment}
                           leave="transition ease-in duration-100"
@@ -343,29 +335,20 @@ export function ChatPage() {
                                         </span>
                                       </div>
                                     </div>
-                                    {selected ? (
+                                    {selected && (
                                       <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-primary">
                                         <Check className="h-4 w-4" aria-hidden="true" />
                                       </span>
-                                    ) : null}
+                                    )}
                                   </>
                                 )}
                               </Listbox.Option>
                             ))}
                           </Listbox.Options>
                         </Transition>
-                      </div>
-                    </Listbox>
-                  ) : modelsError ? (
-                    <div className="px-3 py-1.5 text-sm text-amber-600 dark:text-amber-400" title={modelsError}>
-                      {modelsError}
+                      )}
                     </div>
-                  ) : (
-                    /* Fallback quando não há modelos */
-                    <div className="px-3 py-1.5 text-sm text-gray-400 dark:text-slate-500">
-                      Nenhum modelo disponível
-                    </div>
-                  )}
+                  </Listbox>
                 </div>
 
                 {/* Actions - Direita (flex-shrink-0 garante que nunca encolhem) */}
@@ -413,14 +396,17 @@ export function ChatPage() {
                 messages={messages}
                 isLoading={isLoading}
                 onOpenArtifact={handleOpenArtifact}
-                onResendMessage={handleSendMessage}
+                onResendMessage={sendMessage}
+                hasMoreHistory={historyState.hasMore}
+                isLoadingMoreHistory={historyState.isLoadingMore}
+                onLoadMoreHistory={loadMoreHistoryMessages}
               />
             </div>
 
             {/* Input - Fixo na base */}
             <div className="flex-shrink-0 dark:border-slate-700">
               <ChatInput
-                onSend={handleSendMessage}
+                onSend={sendMessage}
                 onCancel={cancelMessage}
                 isDisabled={isLoading}
                 messages={messages}
@@ -482,8 +468,8 @@ export function ChatPage() {
           </div>
         )}
 
-        {/* Chat Toolbar - Lado direito */}
-        <ChatToolbar />
+        {/* Right Panel - Lado direito (Sugestões + Histórico) */}
+        <RightPanel />
       </main>
 
       {/* Confirm Dialog para Nova Conversa */}

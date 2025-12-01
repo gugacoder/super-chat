@@ -7,8 +7,8 @@ import { Message } from '@/types/chat'
 import { MessageContent } from '@/types/streaming'
 import { ChatMessage } from './ChatMessage'
 import { useAutoScroll } from '@/hooks/useAutoScroll'
-import { ArrowDown, AlertTriangle } from 'lucide-react'
-import { useMemo, useRef, useEffect } from 'react'
+import { ArrowDown, ArrowUp, AlertTriangle, Loader2 } from 'lucide-react'
+import { useMemo, useRef, useCallback } from 'react'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 
 interface ChatHistoryProps {
@@ -17,6 +17,10 @@ interface ChatHistoryProps {
   compact?: boolean // Modo compacto para chat flutuante
   onOpenArtifact?: (artifactId: string) => void // Callback para abrir artifact no painel
   onResendMessage?: (text: string) => void // Callback para reenviar mensagem do usuário
+  // Paginação
+  hasMoreHistory?: boolean
+  isLoadingMoreHistory?: boolean
+  onLoadMoreHistory?: () => Promise<void>
 }
 
 /**
@@ -45,7 +49,24 @@ function getContentSize(content: MessageContent | string | undefined): number {
   return thinkingSize + blocksSize
 }
 
-export function ChatHistory({ messages, isLoading, compact = false, onOpenArtifact, onResendMessage }: ChatHistoryProps) {
+export function ChatHistory({
+  messages,
+  isLoading,
+  compact = false,
+  onOpenArtifact,
+  onResendMessage,
+  hasMoreHistory = false,
+  isLoadingMoreHistory = false,
+  onLoadMoreHistory
+}: ChatHistoryProps) {
+  // Ref para o container de scroll (para preservar posição)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  // Contar mensagens do usuário para forçar scroll quando uma nova é enviada
+  const userMessageCount = useMemo(() => {
+    return messages.filter(m => m.role === 'user').length
+  }, [messages])
+
   // Dependência que muda durante o streaming (conteúdo da última mensagem)
   const scrollDependency = useMemo(() => {
     const lastMessage = messages[messages.length - 1]
@@ -53,23 +74,61 @@ export function ChatHistory({ messages, isLoading, compact = false, onOpenArtifa
     return `${messages.length}-${contentSize}-${isLoading ? 1 : 0}`
   }, [messages, isLoading])
 
-  const { ref: scrollRef, isAtBottom, scrollToBottom } = useAutoScroll(scrollDependency)
+  // forceScrollTrigger muda quando uma nova mensagem do usuário é adicionada
+  const { ref: scrollRef, isAtBottom, scrollToBottom } = useAutoScroll(scrollDependency, {
+    forceScrollTrigger: userMessageCount
+  })
 
-  // Força scroll para bottom quando usuário envia mensagem
-  const prevMessagesLengthRef = useRef(messages.length)
+  // Handler para carregar mais mensagens com preservação de scroll
+  const handleLoadMore = useCallback(async () => {
+    if (!onLoadMoreHistory || isLoadingMoreHistory) return
 
-  useEffect(() => {
-    if (messages.length > prevMessagesLengthRef.current) {
-      const lastMessage = messages[messages.length - 1]
-      if (lastMessage?.role === 'user') {
-        scrollToBottom()
+    const container = containerRef.current
+    const prevScrollHeight = container?.scrollHeight || 0
+
+    await onLoadMoreHistory()
+
+    // Após render, ajustar scroll para manter posição visual
+    requestAnimationFrame(() => {
+      if (container) {
+        const newScrollHeight = container.scrollHeight
+        container.scrollTop = newScrollHeight - prevScrollHeight
       }
-    }
-    prevMessagesLengthRef.current = messages.length
-  }, [messages.length, scrollToBottom])
+    })
+  }, [onLoadMoreHistory, isLoadingMoreHistory])
 
   return (
-    <div className="relative p-6 space-y-2 min-h-full bg-gradient-to-b from-gray-50 to-white dark:from-slate-900 dark:to-slate-800">
+    <div
+      ref={containerRef}
+      className="relative p-6 space-y-2 min-h-full bg-gradient-to-b from-gray-50 to-white dark:from-slate-900 dark:to-slate-800"
+    >
+      {/* Botão "Carregar mais" no topo */}
+      {hasMoreHistory && onLoadMoreHistory && (
+        <div className="flex justify-center mb-4">
+          <button
+            onClick={handleLoadMore}
+            disabled={isLoadingMoreHistory}
+            className="px-4 py-2 text-sm font-medium text-primary dark:text-primary-light
+                       bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700
+                       rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700
+                       disabled:opacity-50 disabled:cursor-not-allowed
+                       transition-colors flex items-center gap-2 shadow-sm"
+          >
+            {isLoadingMoreHistory ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Carregando...</span>
+              </>
+            ) : (
+              <>
+                <ArrowUp className="w-4 h-4" />
+                <span>Carregar mensagens anteriores</span>
+              </>
+            )}
+          </button>
+        </div>
+      )}
+
       {messages.length === 0 && !isLoading && (
         <div className="flex items-center justify-center min-h-[400px]">
           <div className="text-center max-w-md">
