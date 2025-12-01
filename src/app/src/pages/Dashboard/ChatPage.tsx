@@ -264,7 +264,7 @@ export function ChatPage() {
       {/* Main - Container horizontal com chat + painel artifacts + sidebar */}
       <main className={`flex-1 overflow-hidden flex pl-4 pt-4 pb-4 ${artifactsPanelState.isOpen ? '' : 'gap-4'}`}>
         {/* Chat Area - lado esquerdo */}
-        <div className={`flex flex-col transition-all duration-300 ${artifactsPanelState.isOpen ? 'flex-1' : 'flex-1 mx-auto'} ${!artifactsPanelState.isOpen && (isExpanded ? 'max-w-full' : 'max-w-[792px]')}`}>
+        <div className={`flex flex-col transition-all duration-300 flex-1 min-w-0 overflow-hidden ${!artifactsPanelState.isOpen && !isExpanded ? 'max-w-[792px] mx-auto' : ''}`}>
           {/* Chat Container - Scroll interno */}
           <div className="flex-1 flex flex-col bg-white dark:bg-slate-900 rounded-xl shadow-lg overflow-hidden">
             {/* Toolbar - Barra discreta no topo */}
@@ -391,7 +391,7 @@ export function ChatPage() {
             </div>
 
             {/* Messages - Área com scroll */}
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden">
               <ChatHistory
                 messages={messages}
                 isLoading={isLoading}
