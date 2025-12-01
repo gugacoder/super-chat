@@ -8,6 +8,7 @@ import { createContext, useState, useEffect, useCallback, ReactNode } from 'reac
 import { Message } from '@/types/chat'
 import { SessionListItem, SessionInfo, SessionContextType, LoadHistoryResult } from '@/types/session'
 import * as sessionService from '@/services/sessionService'
+import { useAuth } from '@/hooks/useAuth'
 
 export const SessionContext = createContext<SessionContextType | undefined>(undefined)
 
@@ -16,6 +17,7 @@ interface SessionProviderProps {
 }
 
 export function SessionProvider({ children }: SessionProviderProps) {
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth()
   const [sessions, setSessions] = useState<SessionListItem[]>([])
   const [isLoadingSessions, setIsLoadingSessions] = useState(false)
   const [isLoadingHistory, setIsLoadingHistory] = useState(false)
@@ -178,10 +180,22 @@ export function SessionProvider({ children }: SessionProviderProps) {
     }
   }, [currentSessionId, sessions])
 
-  // Carrega sessões ao montar
+  // Carrega sessões ao montar, apenas se autenticado
   useEffect(() => {
-    loadSessions()
-  }, [loadSessions])
+    // Aguarda autenticação e só carrega se estiver autenticado
+    if (!isAuthLoading && isAuthenticated) {
+      loadSessions()
+    }
+  }, [loadSessions, isAuthenticated, isAuthLoading])
+
+  // Limpa sessões ao fazer logout
+  useEffect(() => {
+    if (!isAuthenticated && !isAuthLoading) {
+      setSessions([])
+      setCurrentSessionId(null)
+      sessionService.invalidateSessionsCache()
+    }
+  }, [isAuthenticated, isAuthLoading])
 
   return (
     <SessionContext.Provider value={{

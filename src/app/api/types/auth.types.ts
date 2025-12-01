@@ -12,6 +12,7 @@ export interface LoginRequest {
   password: string;
   realm?: string;
   schema?: string;
+  rememberMe?: boolean;
 }
 
 export interface RefreshRequest {

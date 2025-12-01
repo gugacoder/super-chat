@@ -40,9 +40,10 @@ apiClient.interceptors.response.use(
         // Cookies were updated by backend, retry original request
         return apiClient(originalRequest);
       } catch (refreshError) {
-        // Refresh failed, clear user data and redirect to login
+        // Refresh failed, clear user data
+        // NÃO redirecionar aqui - deixar o ProtectedRoute cuidar do redirect
+        // Isso evita redirect em páginas públicas como a landing page
         localStorage.removeItem('user');
-        window.location.href = '/login';
         return Promise.reject(refreshError);
       }
     }

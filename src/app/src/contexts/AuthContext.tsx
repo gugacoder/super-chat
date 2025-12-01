@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect, type ReactNode, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { authService } from '@/services/auth.service';
 import { tokenManager } from '@/lib/tokenManager';
 import type {
@@ -37,33 +38,44 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
   }, []);
 
-  // Initialize auth state from localStorage (fallback for user data only)
-  // Tokens are now in HTTP-only cookies, managed by backend
+  // Initialize auth state - validate session with backend
+  // localStorage has user data, but cookies (HTTP-only) have the actual tokens
+  // We need to verify if cookies are still valid
   useEffect(() => {
-    const initializeAuth = () => {
-      // Try to restore user data from localStorage (not tokens!)
+    const initializeAuth = async () => {
       const savedUser = localStorage.getItem('user');
 
-      if (savedUser) {
-        try {
-          const user = JSON.parse(savedUser);
-          setState({
-            user,
-            isAuthenticated: true,
-            isLoading: false,
-            error: null,
-          });
-        } catch (error) {
-          console.error('Failed to parse saved user:', error);
-          localStorage.removeItem('user');
-          setState({
-            user: null,
-            isAuthenticated: false,
-            isLoading: false,
-            error: null,
-          });
-        }
-      } else {
+      // Se não tem user salvo, não está autenticado
+      if (!savedUser) {
+        setState({
+          user: null,
+          isAuthenticated: false,
+          isLoading: false,
+          error: null,
+        });
+        return;
+      }
+
+      // Tem user salvo - precisa validar se os cookies ainda existem
+      // Tenta fazer refresh para validar a sessão
+      try {
+        const response = await authService.refresh('');
+        const { payload } = response.data;
+
+        // Sessão válida - atualizar user data
+        const user = extractUser(payload);
+        localStorage.setItem('user', JSON.stringify(user));
+        setState({
+          user,
+          isAuthenticated: true,
+          isLoading: false,
+          error: null,
+        });
+      } catch (error) {
+        // Sessão inválida (cookie expirou ou não existe)
+        // Limpar localStorage e marcar como não autenticado
+        console.log('Session validation failed, clearing auth state');
+        localStorage.removeItem('user');
         setState({
           user: null,
           isAuthenticated: false,
@@ -74,7 +86,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
 
     initializeAuth();
-  }, []);
+  }, [extractUser]);
 
   // FIXME: Proactive token refresh disabled due to premature session expiration issue
   // This interval was causing automatic logout every 10 minutes when refresh failed with 401
@@ -217,6 +229,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     logoutAll: handleLogoutAll,
     refreshToken: handleRefresh,
   };
+
+  // Tela de loading enquanto valida sessão
+  if (state.isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="animate-spin text-primary" size={48} />
+          <p className="text-gray-600 dark:text-gray-400 text-sm">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

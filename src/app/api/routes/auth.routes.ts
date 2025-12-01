@@ -14,7 +14,7 @@ const router = Router();
 // SPEC-AU-RO-005: POST /api/1/auth/login
 router.post('/login', validateLoginAuthorization, async (req: Request, res: Response) => {
   try {
-    const { username, password, realm, schema } = req.body as LoginRequest;
+    const { username, password, realm, schema, rememberMe } = req.body as LoginRequest;
 
     // SPEC-AU-LI-007: Validate presence of username and password
     validateLoginRequest(username, password);
@@ -36,23 +36,35 @@ router.post('/login', validateLoginAuthorization, async (req: Request, res: Resp
     });
 
     // SPEC-AU-LI-009: Set HTTP-only cookies for tokens
+    // Se rememberMe = true: cookie persistente (dura o tempo do JWT)
+    // Se rememberMe = false/undefined: session cookie (expira ao fechar browser)
+    const cookieOptions = {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict' as const,
+    };
+
     if (result.data?.access_token) {
       res.cookie('access_token', result.data.access_token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: extractMaxAge(result.data.access_token), // Synced with JWT exp
+        ...cookieOptions,
+        ...(rememberMe && { maxAge: extractMaxAge(result.data.access_token) }),
       });
     }
 
     if (result.data?.refresh_token) {
       res.cookie('refresh_token', result.data.refresh_token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: extractMaxAge(result.data.refresh_token), // Synced with JWT exp
+        ...cookieOptions,
+        ...(rememberMe && { maxAge: extractMaxAge(result.data.refresh_token) }),
       });
     }
+
+    // Salvar preferência rememberMe em cookie separado (para uso no refresh)
+    res.cookie('remember_me', rememberMe ? 'true' : 'false', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 dias (sempre persistente)
+    });
 
     res.json(result);
   } catch (error) {
@@ -77,21 +89,25 @@ router.post('/refresh', async (req: Request, res: Response) => {
     });
 
     // SPEC-AU-RF-006: Update HTTP-only cookies with new tokens
+    // Respeitar preferência rememberMe do login original
+    const rememberMe = req.cookies?.remember_me === 'true';
+    const cookieOptions = {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict' as const,
+    };
+
     if (result.data?.access_token) {
       res.cookie('access_token', result.data.access_token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: extractMaxAge(result.data.access_token), // Synced with JWT exp
+        ...cookieOptions,
+        ...(rememberMe && { maxAge: extractMaxAge(result.data.access_token) }),
       });
     }
 
     if (result.data?.refresh_token) {
       res.cookie('refresh_token', result.data.refresh_token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: extractMaxAge(result.data.refresh_token), // Synced with JWT exp
+        ...cookieOptions,
+        ...(rememberMe && { maxAge: extractMaxAge(result.data.refresh_token) }),
       });
     }
 
@@ -120,6 +136,7 @@ router.post('/logout', async (req: Request, res: Response) => {
     // SPEC-AU-LO-005: Clear HTTP-only cookies
     res.clearCookie('access_token');
     res.clearCookie('refresh_token');
+    res.clearCookie('remember_me');
 
     res.json(result);
   } catch (error) {
@@ -154,6 +171,7 @@ router.post('/logout-all', async (req: Request, res: Response) => {
     // SPEC-AU-LA-008: Clear HTTP-only cookies
     res.clearCookie('access_token');
     res.clearCookie('refresh_token');
+    res.clearCookie('remember_me');
 
     return res.json(result);
   } catch (error) {

@@ -8,6 +8,13 @@ export function LoginForm() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(() => {
+    try {
+      return localStorage.getItem('rememberMe') === 'true'
+    } catch {
+      return false
+    }
+  });
   const [validationError, setValidationError] = useState('');
 
   const handleSubmit = async (e: FormEvent) => {
@@ -26,7 +33,7 @@ export function LoginForm() {
     }
 
     try {
-      await login({ username, password });
+      await login({ username, password, rememberMe });
     } catch (err) {
       // Error já é tratado no AuthContext
       console.error('Login failed:', err);
@@ -108,6 +115,32 @@ export function LoginForm() {
             {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>
         </div>
+      </div>
+
+      {/* Remember Me Checkbox */}
+      <div className="flex items-center">
+        <input
+          id="rememberMe"
+          name="rememberMe"
+          type="checkbox"
+          checked={rememberMe}
+          onChange={(e) => {
+            setRememberMe(e.target.checked)
+            try {
+              localStorage.setItem('rememberMe', String(e.target.checked))
+            } catch { /* ignore */ }
+          }}
+          disabled={isLoading}
+          className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary
+                     dark:border-gray-600 dark:bg-gray-700
+                     disabled:opacity-50 disabled:cursor-not-allowed"
+        />
+        <label
+          htmlFor="rememberMe"
+          className="ml-2 block text-sm text-gray-700 dark:text-gray-300"
+        >
+          Lembrar de mim
+        </label>
       </div>
 
       {/* Submit Button */}
