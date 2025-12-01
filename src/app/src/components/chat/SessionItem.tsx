@@ -10,6 +10,7 @@ import { SessionListItem } from '@/types/session'
 interface SessionItemProps {
   session: SessionListItem
   isActive: boolean
+  isLoading?: boolean
   onSelect: (sessionId: string) => void
   onRename: (sessionId: string, newTitle: string) => Promise<void>
 }
@@ -34,7 +35,7 @@ function formatRelativeDate(timestamp: number): string {
   return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
 }
 
-export function SessionItem({ session, isActive, onSelect, onRename }: SessionItemProps) {
+export function SessionItem({ session, isActive, isLoading, onSelect, onRename }: SessionItemProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editValue, setEditValue] = useState(session.title)
   const [isSaving, setIsSaving] = useState(false)
@@ -88,9 +89,13 @@ export function SessionItem({ session, isActive, onSelect, onRename }: SessionIt
 
   return (
     <div
-      onClick={() => !isEditing && onSelect(session.id)}
+      onClick={() => !isEditing && !isLoading && onSelect(session.id)}
       className={`
-        group relative p-3 rounded-lg cursor-pointer transition-all
+        group relative p-3 rounded-lg transition-all
+        ${isLoading
+          ? 'cursor-wait opacity-70'
+          : 'cursor-pointer'
+        }
         ${isActive
           ? 'bg-primary/10 dark:bg-primary/20 border-l-2 border-primary'
           : 'hover:bg-gray-100 dark:hover:bg-slate-800 border-l-2 border-transparent'
@@ -98,13 +103,17 @@ export function SessionItem({ session, isActive, onSelect, onRename }: SessionIt
       `}
     >
       <div className="flex items-start gap-2">
-        <MessageSquare className={`
-          w-4 h-4 mt-0.5 flex-shrink-0
-          ${isActive
-            ? 'text-primary dark:text-primary-light'
-            : 'text-gray-400 dark:text-slate-500'
-          }
-        `} />
+        {isLoading ? (
+          <Loader2 className="w-4 h-4 mt-0.5 flex-shrink-0 text-primary animate-spin" />
+        ) : (
+          <MessageSquare className={`
+            w-4 h-4 mt-0.5 flex-shrink-0
+            ${isActive
+              ? 'text-primary dark:text-primary-light'
+              : 'text-gray-400 dark:text-slate-500'
+            }
+          `} />
+        )}
 
         <div className="flex-1 min-w-0">
           {isEditing ? (
