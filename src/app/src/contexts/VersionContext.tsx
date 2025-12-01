@@ -11,6 +11,11 @@ export function VersionProvider({ children }: { children: ReactNode }) {
   const [hasUpdate, setHasUpdate] = useState(false)
 
   useEffect(() => {
+    // Em modo de desenvolvimento, não verificar atualizações
+    if (import.meta.env.DEV) {
+      return
+    }
+
     fetch('/api/version', { cache: 'no-store' })
       .then(r => r.json())
       .then(({ buildTime }) => {
