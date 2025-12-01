@@ -481,3 +481,4 @@ with open('file.md', 'w', encoding='utf-8') as f:
 
 **Last updated**: 2025-11-23 (Added UI/UX standards with AlertDialog component guidelines)
 **Repository maintained by**: CODR Studio for Cia Cuidadores digital transformation project
+- O sistema de login do site usa HTTP-only
