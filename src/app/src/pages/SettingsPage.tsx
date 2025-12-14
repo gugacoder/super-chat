@@ -1,116 +1,43 @@
-import { useState, useEffect } from 'react'
-import { Settings, AlertCircle } from 'lucide-react'
-// import { Map } from 'lucide-react'
-import { useToast } from '@/components/admin/Toast'
-// import { useJourneyProgress } from '@/hooks/useJourneyProgress'
+import { useContext, useState } from 'react'
+import { Settings, Moon, Sun, Map, RotateCcw, List, Key, Palette, Plug } from 'lucide-react'
+import { useToast } from '@/components/ui/Toast'
+import { useTheme } from '@/contexts/ThemeContext'
+import { JourneyProgressContext } from '@/contexts/JourneyProgressContext'
+import { AlertDialog } from '@/components/ui/AlertDialog'
+import { JourneyIndexModal } from '@/components/journey/JourneyIndexModal'
+import { SettingsApiKeys } from '@/components/settings/SettingsApiKeys'
+import { SettingsConnectors } from '@/components/settings/SettingsConnectors'
+import { JOURNEY_ENABLED } from '@/lib/featureFlags'
+import type { JourneyProgressContextType } from '@/types/journey'
+
+type SettingsSection = 'geral' | 'api-keys' | 'conectores' | 'jornada'
 
 /**
- * Página de Configurações - Gerenciamento de Permissões
- * Exibe tabela de permissões CRUD por coleção
- * Salva automaticamente a cada clique (optimistic update)
+ * Página de Configurações com sidebar de navegação
  */
-
-interface Permission {
-  collection: string
-  action: 'create' | 'read' | 'update' | 'delete'
-  enabled: boolean
-}
-
 export function SettingsPage() {
-  const [permissions, setPermissions] = useState<Permission[]>([])
-  const [loading, setLoading] = useState(true)
   const { showToast } = useToast()
-  // Sistema de jornada desativado temporariamente
-  // const journeyProgress = useJourneyProgress()
+  const { theme, toggleTheme } = useTheme()
+  const [showResetConfirm, setShowResetConfirm] = useState(false)
+  const [showIndexModal, setShowIndexModal] = useState(false)
+  const [activeSection, setActiveSection] = useState<SettingsSection>('geral')
 
-  // Carregar permissões da API
-  useEffect(() => {
-    loadPermissions()
-  }, [])
+  // Sistema de jornada
+  const journeyContext = useContext(JourneyProgressContext) as JourneyProgressContextType | null
 
-  const loadPermissions = async () => {
-    try {
-      setLoading(true)
-      const response = await fetch('/api/query/permissions/all')
-      const result = await response.json()
+  // Feature flags
+  const connectorsEnabled = import.meta.env.VITE_CONNECTORS_ENABLED === 'true'
 
-      if (!response.ok) {
-        throw new Error('Falha ao carregar permissões')
-      }
-
-      // Transformar formato do backend para Permission[]
-      const transformed: Permission[] = result.data.map((action: any) => ({
-        collection: action.collection,
-        action: action.method.toLowerCase() as 'create' | 'read' | 'update' | 'delete',
-        enabled: action.granted
-      }))
-
-      setPermissions(transformed)
-    } catch (error: any) {
-      showToast('error', `Erro ao carregar permissões: ${error.message}`)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // Salvar permissão individual (optimistic update)
-  const handleTogglePermission = async (collection: string, action: string) => {
-    // Obter valor atual
-    const currentPerm = permissions.find(
-      p => p.collection === collection && p.action === action
-    )
-    const newValue = !currentPerm?.enabled
-
-    // Update otimista (UI responde imediatamente)
-    setPermissions(prev =>
-      prev.map(p =>
-        p.collection === collection && p.action === action
-          ? { ...p, enabled: newValue }
-          : p
-      )
-    )
-
-    try {
-      // Salvar no backend
-      await savePermissionToAPI(collection, action, newValue)
-
-      // Sucesso
-      showToast('success', 'Salvo com sucesso!')
-    } catch (error: any) {
-      // Erro: reverter mudança
-      setPermissions(prev =>
-        prev.map(p =>
-          p.collection === collection && p.action === action
-            ? { ...p, enabled: !newValue }
-            : p
-        )
-      )
-      showToast('error', `Erro ao salvar: ${error.message}`)
-    }
-  }
-
-  // Agrupar permissões por coleção
-  const groupedPermissions = permissions.reduce((acc, perm) => {
-    if (!acc[perm.collection]) {
-      acc[perm.collection] = []
-    }
-    acc[perm.collection].push(perm)
-    return acc
-  }, {} as Record<string, Permission[]>)
-
-  // Ordenar coleções alfabeticamente
-  const sortedCollections = Object.keys(groupedPermissions).sort()
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 dark:bg-slate-900 flex items-center justify-center">
-        <div className="text-gray-600 dark:text-slate-400">Carregando permissões...</div>
-      </div>
-    )
-  }
+  // Menu items
+  const menuItems: { id: SettingsSection; label: string; icon: typeof Settings; show?: boolean }[] = [
+    { id: 'geral', label: 'Geral', icon: Palette },
+    { id: 'api-keys', label: 'API Keys', icon: Key },
+    { id: 'conectores', label: 'Conectores', icon: Plug, show: connectorsEnabled },
+    { id: 'jornada', label: 'Jornada', icon: Map, show: JOURNEY_ENABLED },
+  ]
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
+    <div className="min-h-screen bg-surface-subtle">
       <div className="container mx-auto px-4 py-8 max-w-6xl">
         {/* Header */}
         <div className="mb-8">
@@ -123,200 +50,196 @@ export function SettingsPage() {
                 Configurações
               </h1>
               <p className="text-gray-600 dark:text-slate-400">
-                Gerenciamento de permissões de acesso
+                Gerencie as configurações do sistema
               </p>
             </div>
           </div>
         </div>
 
-        {/* Permissions Table */}
-        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-lg overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-gray-50 dark:bg-slate-700 dark:border-slate-600">
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-slate-100">
-                    Coleção
-                  </th>
-                  <th className="px-6 py-4 text-center text-sm font-semibold text-gray-900 dark:text-slate-100">
-                    Criar
-                  </th>
-                  <th className="px-6 py-4 text-center text-sm font-semibold text-gray-900 dark:text-slate-100">
-                    Ler
-                  </th>
-                  <th className="px-6 py-4 text-center text-sm font-semibold text-gray-900 dark:text-slate-100">
-                    Editar
-                  </th>
-                  <th className="px-6 py-4 text-center text-sm font-semibold text-gray-900 dark:text-slate-100">
-                    Deletar
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {sortedCollections.map((collection, idx) => {
-                  const perms = groupedPermissions[collection]
-                  const createPerm = perms.find(p => p.action === 'create')
-                  const readPerm = perms.find(p => p.action === 'read')
-                  const updatePerm = perms.find(p => p.action === 'update')
-                  const deletePerm = perms.find(p => p.action === 'delete')
+        {/* Layout com Sidebar */}
+        <div className="flex gap-6">
+          {/* Sidebar */}
+          <aside className="w-56 flex-shrink-0">
+            <nav className="bg-surface-elevated rounded-xl shadow-lg p-2 sticky top-24">
+              {menuItems.filter(item => item.show !== false).map((item) => {
+                const Icon = item.icon
+                const isActive = activeSection === item.id
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveSection(item.id)}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
+                      isActive
+                        ? 'bg-interactive-selected text-primary'
+                        : 'text-gray-700 dark:text-slate-300 hover:bg-interactive-hover'
+                    }`}
+                  >
+                    <Icon className={`w-5 h-5 ${isActive ? 'text-primary' : ''}`} />
+                    <span className="text-sm font-medium">{item.label}</span>
+                  </button>
+                )
+              })}
+            </nav>
+          </aside>
 
-                  return (
-                    <tr
-                      key={collection}
-                      className={`border-b hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors ${
-                        idx % 2 === 0 ? 'bg-white dark:bg-slate-800' : 'bg-gray-50/50 dark:bg-slate-800/50'
+          {/* Content */}
+          <main className="flex-1 min-w-0">
+            {/* Seção Geral (Tema) */}
+            {activeSection === 'geral' && (
+              <div className="bg-surface-elevated rounded-xl shadow-lg p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-indigo-600 dark:bg-indigo-700 flex items-center justify-center">
+                      {theme === 'dark' ? (
+                        <Moon className="w-5 h-5 text-white" />
+                      ) : (
+                        <Sun className="w-5 h-5 text-white" />
+                      )}
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">
+                        Aparência
+                      </h2>
+                      <p className="text-sm text-gray-500 dark:text-slate-400">
+                        Tema {theme === 'dark' ? 'escuro' : 'claro'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Segmented Control */}
+                  <div className="flex bg-gray-100 dark:bg-surface-muted p-1 rounded-lg">
+                    <button
+                      onClick={() => theme === 'dark' && toggleTheme()}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+                        theme === 'light'
+                          ? 'bg-white dark:bg-surface-elevated text-indigo-600 dark:text-indigo-400 shadow-sm'
+                          : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-300'
                       }`}
+                      aria-label="Tema claro"
                     >
-                      <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-slate-100 capitalize">
-                        {collection.replace(/_/g, ' ')}
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        <input
-                          type="checkbox"
-                          checked={createPerm?.enabled ?? false}
-                          onChange={() => handleTogglePermission(collection, 'create')}
-                          className="w-5 h-5 rounded text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"
-                        />
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        <input
-                          type="checkbox"
-                          checked={readPerm?.enabled ?? false}
-                          onChange={() => handleTogglePermission(collection, 'read')}
-                          className="w-5 h-5 rounded text-green-600 focus:ring-2 focus:ring-green-500 cursor-pointer"
-                        />
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        <input
-                          type="checkbox"
-                          checked={updatePerm?.enabled ?? false}
-                          onChange={() => handleTogglePermission(collection, 'update')}
-                          className="w-5 h-5 rounded text-yellow-600 focus:ring-2 focus:ring-yellow-500 cursor-pointer"
-                        />
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        <input
-                          type="checkbox"
-                          checked={deletePerm?.enabled ?? false}
-                          onChange={() => handleTogglePermission(collection, 'delete')}
-                          className="w-5 h-5 rounded text-red-600 focus:ring-2 focus:ring-red-500 cursor-pointer"
-                        />
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Info */}
-        <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg dark:border-blue-800">
-          <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
-            <div className="text-sm text-blue-700 dark:text-blue-300">
-              <p className="font-semibold mb-1">ℹ️ Salvamento Automático</p>
-              <p>
-                As permissões são salvas automaticamente ao clicar em cada checkbox.
-                Em caso de erro, a alteração será revertida automaticamente.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Seção Jornada de Descoberta - DESATIVADA TEMPORARIAMENTE */}
-        {/* <div className="mt-8 bg-white dark:bg-slate-800 rounded-xl shadow-lg p-6">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-lg bg-blue-600 dark:bg-blue-700 flex items-center justify-center">
-              <Map className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 dark:text-slate-100">
-                🗺️ Jornada de Descoberta
-              </h2>
-              <p className="text-sm text-gray-600 dark:text-slate-400">
-                Acompanhe seu progresso na jornada de exploração
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <div className="p-4 bg-gray-50 dark:bg-slate-700 rounded-lg">
-              <p className="text-sm text-gray-600 dark:text-slate-400 mb-2">
-                Progresso Atual
-              </p>
-              <div className="flex items-center gap-4">
-                <div className="flex-1 h-2 bg-gray-200 dark:bg-slate-600 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-primary transition-all duration-500"
-                    style={{ width: `${journeyProgress.completionPercentage}%` }}
-                  />
+                      <Sun className="w-4 h-4" />
+                      <span className="hidden sm:inline">Claro</span>
+                    </button>
+                    <button
+                      onClick={() => theme === 'light' && toggleTheme()}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+                        theme === 'dark'
+                          ? 'bg-white dark:bg-surface-elevated text-indigo-600 dark:text-indigo-400 shadow-sm'
+                          : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-300'
+                      }`}
+                      aria-label="Tema escuro"
+                    >
+                      <Moon className="w-4 h-4" />
+                      <span className="hidden sm:inline">Escuro</span>
+                    </button>
+                  </div>
                 </div>
-                <span className="text-lg font-bold text-primary">
-                  {journeyProgress.completionPercentage}%
-                </span>
               </div>
-              <p className="text-xs text-gray-500 dark:text-slate-500 mt-2">
-                {journeyProgress.progress.visitedPages.length} de 18 páginas visitadas
-              </p>
-            </div>
+            )}
 
-            <label className="flex items-center justify-between p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded-lg cursor-pointer transition-colors">
-              <span className="text-gray-700 dark:text-slate-300">Mostrar barra de progresso</span>
-              <input
-                type="checkbox"
-                checked={journeyProgress.settings.showProgressBar}
-                onChange={(e) => journeyProgress.updateSettings({ showProgressBar: e.target.checked })}
-                className="w-5 h-5 rounded text-primary focus:ring-2 focus:ring-primary cursor-pointer"
-              />
-            </label>
+            {/* Seção API Keys */}
+            {activeSection === 'api-keys' && (
+              <SettingsApiKeys />
+            )}
 
-            <label className="flex items-center justify-between p-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded-lg cursor-pointer transition-colors">
-              <span className="text-gray-700 dark:text-slate-300">Mostrar sugestões de próxima etapa</span>
-              <input
-                type="checkbox"
-                checked={journeyProgress.settings.showNextStepWidget}
-                onChange={(e) => journeyProgress.updateSettings({ showNextStepWidget: e.target.checked })}
-                className="w-5 h-5 rounded text-primary focus:ring-2 focus:ring-primary cursor-pointer"
-              />
-            </label>
+            {/* Seção Conectores */}
+            {activeSection === 'conectores' && connectorsEnabled && (
+              <SettingsConnectors />
+            )}
 
-            <button
-              onClick={() => {
-                if (confirm('Tem certeza que deseja reiniciar sua jornada? Todo o progresso será perdido.')) {
-                  journeyProgress.resetJourney()
-                  showToast('success', 'Jornada reiniciada com sucesso!')
-                }
-              }}
-              className="w-full bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors font-medium"
-            >
-              🔄 Reiniciar Jornada
-            </button>
-          </div>
-        </div> */}
+            {/* Seção Jornada */}
+            {activeSection === 'jornada' && JOURNEY_ENABLED && journeyContext && (
+              <div className="bg-surface-elevated rounded-xl shadow-lg overflow-hidden">
+                {/* Header */}
+                <div className="px-6 py-4 border-b border-surface-border">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-blue-600 dark:bg-blue-700 flex items-center justify-center">
+                      <Map className="w-4 h-4 text-white" />
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">
+                        Jornada de Descoberta
+                      </h2>
+                      <p className="text-sm text-gray-500 dark:text-slate-400">
+                        Progresso na exploração do sistema
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Conteúdo */}
+                <div className="p-6 space-y-6">
+                  {/* Card de Progresso */}
+                  <div className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-surface-muted/50 rounded-lg">
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-medium text-gray-700 dark:text-slate-300">
+                          Progresso
+                        </span>
+                        <span className="text-sm font-semibold text-semantic-info">
+                          {journeyContext.completionPercentage}%
+                        </span>
+                      </div>
+                      <div className="h-2 bg-gray-200 dark:bg-surface-elevated rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-semantic-info transition-all duration-500"
+                          style={{ width: `${journeyContext.completionPercentage}%` }}
+                        />
+                      </div>
+                      <p className="text-xs text-gray-500 dark:text-slate-500 mt-2">
+                        {journeyContext.progress.visitedPages.length} de {journeyContext.steps.length} etapas
+                        {journeyContext.currentPhase === 'completo' ? (
+                          <span className="text-semantic-success ml-1">— Completa!</span>
+                        ) : (
+                          <span className="ml-1">— Em progresso</span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Ações */}
+                  <div className="pt-4 border-t border-surface-border flex items-center gap-4">
+                    <button
+                      onClick={() => setShowIndexModal(true)}
+                      className="inline-flex items-center gap-1.5 text-sm text-semantic-info hover:text-semantic-info-hover transition-colors"
+                    >
+                      <List className="w-3.5 h-3.5" />
+                      Ver índice da jornada
+                    </button>
+                    <button
+                      onClick={() => setShowResetConfirm(true)}
+                      className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-slate-400 hover:text-semantic-error transition-colors"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      Reiniciar jornada
+                    </button>
+                  </div>
+                </div>
+
+                {/* AlertDialog para confirmação de reset */}
+                <AlertDialog
+                  isOpen={showResetConfirm}
+                  onClose={() => setShowResetConfirm(false)}
+                  title="Reiniciar Jornada"
+                  message="Tem certeza que deseja reiniciar sua jornada? Todo o progresso será perdido."
+                  variant="warning"
+                  onConfirm={() => {
+                    journeyContext.resetJourney()
+                    showToast('success', 'Jornada reiniciada com sucesso!')
+                    setShowResetConfirm(false)
+                  }}
+                />
+
+                {/* Modal do Índice da Jornada */}
+                <JourneyIndexModal
+                  isOpen={showIndexModal}
+                  onClose={() => setShowIndexModal(false)}
+                />
+              </div>
+            )}
+          </main>
+        </div>
       </div>
     </div>
   )
-}
-
-/**
- * Salva permissão no backend via API
- */
-async function savePermissionToAPI(collection: string, action: string, granted: boolean): Promise<void> {
-  const response = await fetch('/api/query/permissions/update', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      collection,
-      method: action.toUpperCase(),
-      granted
-    })
-  })
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error || 'Falha ao salvar permissão')
-  }
-
-  console.log(`✅ Permissão salva: ${collection}.${action.toUpperCase()} = ${granted}`)
 }
