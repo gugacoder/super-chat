@@ -1,5 +1,5 @@
 # ==========================================
-# Multi-stage Dockerfile para Dashboard Cia Cuidadores
+# Multi-stage Dockerfile para Dashboard Super Chat
 # ==========================================
 
 # ==========================================
@@ -9,8 +9,8 @@ FROM node:20-alpine AS base
 
 # Metadados
 LABEL maintainer="CODR Studio"
-LABEL project="cia.codr.studio"
-LABEL description="Dashboard analítico para Cia Cuidadores"
+LABEL project="superchat.codrstudio.dev"
+LABEL description="Dashboard analítico para Super Chat"
 
 # Instalar dependências do sistema
 RUN apk add --no-cache \
@@ -52,9 +52,6 @@ FROM dependencies AS development
 # Copiar código fonte
 COPY src/app/ .
 
-# Criar symlink /model -> /app/model para compatibilidade
-RUN ln -s /app/model /model
-
 # Expor portas (Vite dev server e API)
 EXPOSE 5173 5005
 
@@ -85,11 +82,7 @@ COPY --from=builder /app/dist ./dist
 
 # Copiar código do backend/API
 COPY src/app/api ./api
-COPY src/app/model ./model
 COPY src/app/tsconfig.json ./tsconfig.json
-
-# Criar symlink /model -> /app/model para compatibilidade
-RUN ln -s /app/model /model
 
 # Instalar tsx globalmente para executar TypeScript
 RUN npm install -g tsx

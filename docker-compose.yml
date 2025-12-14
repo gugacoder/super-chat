@@ -1,5 +1,5 @@
 # ==========================================
-# Docker Compose - Cia Cuidadores Dashboard
+# Docker Compose - Super Chat Dashboard
 # Ambiente de Produção (com Traefik)
 # ==========================================
 
@@ -12,7 +12,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile
       target: production
-    container_name: ciacuidadores
+    container_name: superchat
     restart: unless-stopped
 
     env_file:
@@ -20,7 +20,6 @@ services:
 
     environment:
       - NODE_ENV=production
-      # API_PORT vem do .env (5005)
 
     volumes:
       # Logs persistentes
@@ -29,11 +28,11 @@ services:
     labels:
       - "traefik.enable=true"
 
-      # ciacuidadores.codr.studio
-      - "traefik.http.routers.ciacuidadores.rule=Host(`cia.codr.studio`)"
-      - "traefik.http.routers.ciacuidadores.entrypoints=websecure"
-      - "traefik.http.routers.ciacuidadores.tls.certresolver=letsencrypt"
-      - "traefik.http.services.ciacuidadores.loadbalancer.server.port=5005"
+      # superchat.codrstudio.dev
+      - "traefik.http.routers.superchat.rule=Host(`superchat.codrstudio.dev`)"
+      - "traefik.http.routers.superchat.entrypoints=websecure"
+      - "traefik.http.routers.superchat.tls.certresolver=letsencrypt"
+      - "traefik.http.services.superchat.loadbalancer.server.port=5005"
 
     networks:
       - codr-net

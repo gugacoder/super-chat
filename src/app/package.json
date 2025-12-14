@@ -32,6 +32,7 @@
     "lucide-react": "^0.545.0",
     "mermaid": "^11.12.0",
     "mongodb": "^6.20.0",
+    "papaparse": "^5.5.3",
     "pdfjs-dist": "^5.4.394",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -41,6 +42,9 @@
     "recharts": "^3.2.1",
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.0",
+    "remark-html": "^16.0.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.4",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
@@ -50,6 +54,7 @@
     "@types/express": "^5.0.3",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.7.2",
+    "@types/papaparse": "^5.5.1",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",

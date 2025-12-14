@@ -1,13 +1,13 @@
-# Docker Setup - Cia Cuidadores Dashboard
+# Docker Setup - Super Chat Dashboard
 
-Instruções para executar o Dashboard Cia Cuidadores usando Docker.
+Instruções para executar o Dashboard Super Chat usando Docker.
 
 ## 📦 Estrutura
 
 ```
 .
 ├── docker/
-│   ├── Dockerfile              # Multi-stage Dockerfile
+│   ├── Dockerfile             # Multi-stage Dockerfile
 │   └── README.md              # Este arquivo
 ├── docker-compose.yml         # Configuração de desenvolvimento
 ├── docker-compose.prod.yml    # Override para produção
@@ -30,15 +30,12 @@ nano .env
 
 Variáveis obrigatórias:
 ```env
-# CiaPrime API
-CIAPRIME_TOKEN=seu_token_aqui
-
 # MongoDB (opcional, usa defaults)
 MONGO_ROOT_USER=admin
-MONGO_ROOT_PASSWORD=cia2024secure
+MONGO_ROOT_PASSWORD=some-secure-password
 
 # n8n Backbone (opcional)
-BACKBONE_N8N_PREFIX=https://n8n.cia.codr.studio/webhook/api/1
+BACKBONE_N8N_PREFIX=https://n8n.codrstudio.dev/webhook/api/1
 ```
 
 ### 2. Executar em Desenvolvimento
@@ -186,7 +183,7 @@ docker-compose ps
 docker-compose ps mongodb
 
 # Testar conexão manual
-docker-compose exec mongodb mongosh -u admin -p cia2024secure
+docker-compose exec mongodb mongosh -u admin -p some-secure-password
 ```
 
 ### Hot-reload não funciona
@@ -213,7 +210,7 @@ docker-compose up -d --build
 
 - **Hot-reload**: Funciona apenas no modo desenvolvimento
 - **Volumes**: Dados do MongoDB persistem em volumes Docker
-- **Network**: Todos os serviços na mesma network `ciacuidadores-network`
+- **Network**: Todos os serviços na mesma network `superchat-network`
 - **Health Checks**: Dashboard e MongoDB têm health checks configurados
 - **Resource Limits**: Apenas em produção (via docker-compose.prod.yml)
 
@@ -227,4 +224,4 @@ docker-compose up -d --build
 ---
 
 **Última atualização**: 2025-10-16
-**Mantido por**: CODR Studio para Cia Cuidadores
+**Mantido por**: CODR Studio para Super Chat

@@ -22,6 +22,7 @@ out/
 
 # Logs
 logs/
+chatlogs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -112,3 +113,6 @@ dmypy.json
 atlas/dots/Acessos.md.backup
 credentials.json
 secrets.json
+
+.codr/
+.obsidian/

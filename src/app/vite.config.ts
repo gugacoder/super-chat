@@ -2,13 +2,16 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import { writeFileSync } from 'fs'
+import { themePlugin } from './vite-plugin-theme'
 
 const BUILD_TIME = new Date().toISOString()
 
 // https://vite.dev/config/
 export default defineConfig({
+  envDir: '../../', // Usa o .env da raiz do monorepo
   plugins: [
     react(),
+    themePlugin(),
     {
       name: 'build-info',
       closeBundle() {

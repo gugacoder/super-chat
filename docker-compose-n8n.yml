@@ -1,0 +1,130 @@
+# ==========================================
+# Docker Compose - Super Chat Dashboard
+# Stack completo: Dashboard + n8n + PostgreSQL
+# ==========================================
+
+services:
+  # ==========================================
+  # PostgreSQL (banco de dados do n8n)
+  # ==========================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: superchat-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-n8n}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-n8n}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # n8n (automação de workflows)
+  # ==========================================
+  n8n:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.n8n
+    image: superchat-n8n:custom
+    container_name: superchat-n8n
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Database
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=superchat-postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=${POSTGRES_DB:-n8n}
+      - DB_POSTGRESDB_USER=${POSTGRES_USER:-postgres}
+      - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
+      # n8n config
+      - N8N_PROXY_HOPS=1
+      - GENERIC_TIMEZONE=${TZ:-America/Sao_Paulo}
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL}
+      - N8N_EDITOR_BASE_URL=${N8N_EDITOR_BASE_URL}
+      - N8N_RUN_MIGRATIONS=true
+      # Permissões para funções customizadas
+      - NODE_FUNCTION_ALLOW_BUILTIN=*
+      - NODE_FUNCTION_ALLOW_EXTERNAL=*
+      # Limpeza automática de execuções
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=${N8N_EXECUTIONS_MAX_AGE:-168}
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks:
+      - codr-net
+      - internal
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.n8n-superchat.rule=Host(`${N8N_HOST:-n8n.codrstudio.dev}`)"
+      - "traefik.http.routers.n8n-superchat.entrypoints=websecure"
+      - "traefik.http.routers.n8n-superchat.tls.certresolver=letsencrypt"
+      - "traefik.http.services.n8n-superchat.loadbalancer.server.port=5678"
+
+  # ==========================================
+  # Dashboard (Frontend + Backend API)
+  # ==========================================
+  dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: production
+    container_name: superchat-dashboard
+    restart: unless-stopped
+    depends_on:
+      - n8n
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - ./logs:/app/logs:rw
+    networks:
+      - codr-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.superchat.rule=Host(`superchat.codrstudio.dev`)"
+      - "traefik.http.routers.superchat.entrypoints=websecure"
+      - "traefik.http.routers.superchat.tls.certresolver=letsencrypt"
+      - "traefik.http.services.superchat.loadbalancer.server.port=5005"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5005/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+# ==========================================
+# Volumes persistentes
+# ==========================================
+volumes:
+  postgres_data:
+    name: superchat-postgres-data
+  n8n_data:
+    name: superchat-n8n-data
+
+# ==========================================
+# Networks
+# ==========================================
+networks:
+  codr-net:
+    external: true
+  internal:
+    driver: bridge

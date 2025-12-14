@@ -1,3 +1,7 @@
+import { loadBrandColorsForTailwind } from './brand-utils.js'
+
+const brandColors = loadBrandColorsForTailwind()
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
@@ -7,18 +11,12 @@ export default {
   ],
   theme: {
     extend: {
-      colors: {
-        primary: {
-          DEFAULT: '#8053BA',
-          hover: '#6b44a0',
-          light: '#9b7cc4',
-          dark: '#7959a8',
-        },
-        blue: {
-          500: '#8053BA',
-          600: '#8053BA',
-          700: '#6b44a0',
-        }
+      colors: brandColors,
+      ringColor: {
+        interactive: 'var(--interactive-focus)',
+      },
+      boxShadow: {
+        'focus-ring': '0 0 0 3px var(--interactive-focus-ring)',
       },
     },
   },

@@ -1,0 +1,61 @@
+FROM n8nio/n8n:next
+USER root
+
+# Instalar dependências do Chrome/Chromium (Alpine Linux)
+RUN apk add --no-cache \
+    chromium \
+    nss \
+    freetype \
+    freetype-dev \
+    harfbuzz \
+    ca-certificates \
+    ttf-freefont \
+    ttf-dejavu \
+    font-noto \
+    nodejs \
+    yarn
+
+# Configurar Chrome para rodar em sandbox
+ENV CHROME_BIN=/usr/bin/chromium-browser
+ENV CHROME_PATH=/usr/bin/chromium-browser
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
+
+# Criar diretório para módulos customizados
+RUN mkdir -p /home/node/custom_modules
+
+# Instalar módulos externos
+WORKDIR /home/node/custom_modules
+RUN npm init -y && \
+    npm install graphql \
+    puppeteer \
+    axios \
+    lodash \
+    moment \
+    md-to-pdf \
+    exceljs \
+    @mermaid-js/mermaid-cli \
+    html-to-docx \
+    marked \
+    rrule
+
+# Adicionar ao NODE_PATH para que o n8n encontre os módulos
+ENV NODE_PATH=/home/node/custom_modules/node_modules:$NODE_PATH
+
+# Diretórios para geração de arquivos
+RUN mkdir -p /opt/templates /tmp/file-gen && \
+    chown -R node:node /opt/templates /tmp/file-gen
+
+# Ajustar permissões
+RUN chown -R node:node /home/node/custom_modules
+
+USER node
+
+# Criar diretório para community nodes
+RUN mkdir -p /home/node/.n8n/nodes
+
+# Instalar Wassenger node no local correto
+RUN cd /home/node/.n8n/nodes && npm install n8n-nodes-wassenger
+
+# Expor porta padrão
+EXPOSE 5678
