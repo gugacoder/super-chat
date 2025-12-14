@@ -2,61 +2,97 @@
 /**
  * Sistema de Jornada de Descoberta - Definições de Tipos
  *
- * Define todas as interfaces e tipos TypeScript para o sistema de gamificação
- * profissional que guia usuários através da jornada de descoberta das soluções.
+ * Define todas as interfaces e tipos TypeScript para o sistema de onboarding
+ * que guia usuários através das funcionalidades da aplicação.
+ *
+ * A jornada é configurada via docs/journey/journey.json
  */
 
-/**
- * Fases da jornada de descoberta
- * - fundacao: 4 steps (25%)
- * - solucoes: 8 steps (25%)
- * - roadmap: 2 steps (25%)
- * - poc: 4 steps (25%)
- * - completo: 100% atingido
- */
-export type JourneyPhase = 'fundacao' | 'solucoes' | 'roadmap' | 'poc' | 'completo'
+// ==================== CONFIGURAÇÃO (journey.json) ====================
 
 /**
- * Representa um passo individual na jornada
+ * Estrutura de um step no journey.json
  */
-export interface JourneyStep {
-  /** ID único do step (ex: "fundacao-proposta", "solucao-recrutamento") */
+export interface JourneyStepConfig {
+  /** ID único do step (ex: "dashboard", "chat") */
   id: string
 
-  /** Caminho da rota (ex: "/", "/recrutamento-automatizado") */
+  /** Caminho da rota (ex: "/dashboard", "/dashboard/chat") */
   path: string
-
-  /** Section hash opcional para páginas com âncoras (ex: "proposta" para "/#proposta") */
-  section?: string
 
   /** Label amigável exibido ao usuário */
   label: string
-
-  /** Fase à qual este step pertence */
-  phase: JourneyPhase
 
   /** Peso em porcentagem (soma total deve ser 100) */
   weight: number
 }
 
 /**
+ * Estrutura do journey.json
+ */
+export interface JourneyConfig {
+  version: string
+  steps: JourneyStepConfig[]
+}
+
+/**
+ * Step enriquecido com arquivos derivados (calculados automaticamente)
+ */
+export interface JourneyStep extends JourneyStepConfig {
+  /** Arquivo de documentação completa: `${id}.md` */
+  docFile: string
+
+  /** Arquivo do card (resumo): `${id}.card.md` */
+  cardFile: string
+}
+
+/**
+ * Resposta da API /api/1/journey/config
+ */
+export interface JourneyConfigResponse {
+  enabled: boolean
+  basePath: string
+  config: JourneyConfig | null
+  steps: JourneyStep[]
+}
+
+/**
+ * Resposta da API /api/1/journey/doc/:filename
+ */
+export interface JourneyDocResponse {
+  id: string
+  filename: string
+  content: string
+}
+
+// ==================== FASES (calculadas dinamicamente) ====================
+
+/**
+ * Fases da jornada calculadas com base no progresso
+ */
+export type JourneyPhase = 'inicio' | 'em_progresso' | 'completo'
+
+/**
  * Estado completo do progresso da jornada
- * Armazenado em localStorage com chave 'cia-cuidadores-journey-progress'
+ *
+ * ARQUITETURA:
+ * - `visitedPages` e flags são persistidos no localStorage
+ * - `completionPercentage` e `currentPhase` são SEMPRE calculados dinamicamente
  */
 export interface JourneyProgress {
-  /** IDs das páginas visitadas */
+  /** IDs das páginas visitadas (filtradas pelos steps atuais) */
   visitedPages: string[]
 
   /** ID da última página visitada */
   lastVisited: string
 
-  /** Porcentagem de conclusão (0-100) */
+  /** Porcentagem de conclusão (0-100) - CALCULADO, não armazenado */
   completionPercentage: number
 
   /** Timestamp da última atualização (Date.now()) */
   timestamp: number
 
-  /** Fase atual baseada no progresso */
+  /** Fase atual baseada no progresso - CALCULADO, não armazenado */
   currentPhase: JourneyPhase
 
   /** Se já mostrou o modal de conquista 100% */
@@ -68,14 +104,8 @@ export interface JourneyProgress {
   /** Se já mostrou a mensagem de boas-vindas do widget */
   welcomeShown: boolean
 
-  /** Configurações de exibição do usuário */
-  settings: {
-    /** Mostrar barra de progresso no header */
-    showProgressBar: boolean
-
-    /** Mostrar widget flutuante de próxima etapa */
-    showNextStepWidget: boolean
-  }
+  /** Se usuário finalizou a jornada (clicou em "Concluir" e viu confetes) */
+  journeyFinalized: boolean
 }
 
 /**
@@ -83,8 +113,20 @@ export interface JourneyProgress {
  * Define todas as funções disponíveis para consumo via hook
  */
 export interface JourneyProgressContextType {
+  /** Se a jornada está habilitada (VITE_JOURNEY_ENABLED=true) */
+  isEnabled: boolean
+
+  /** Se a configuração foi carregada */
+  isLoaded: boolean
+
+  /** Steps carregados do journey.json */
+  steps: JourneyStep[]
+
   /** Estado completo do progresso */
   progress: JourneyProgress
+
+  /** Retorna o step da página atual baseado no pathname */
+  getCurrentStep: (pathname: string) => JourneyStep | null
 
   /** Marca uma página como visitada pelo ID */
   markPageVisited: (pageId: string) => void
@@ -110,8 +152,8 @@ export interface JourneyProgressContextType {
   /** Marca que o modal de conquista já foi exibido */
   markAchievementShown: () => void
 
-  /** Atualiza configurações de exibição */
-  updateSettings: (settings: Partial<JourneyProgress['settings']>) => void
+  /** Finaliza a jornada (usuário clicou em "Concluir" e viu confetes) */
+  finalizeJourney: () => void
 
   /** Verifica se jornada está 100% completa */
   isJourneyComplete: () => boolean
@@ -121,7 +163,4 @@ export interface JourneyProgressContextType {
 
   /** Fase atual (atalho para progress.currentPhase) */
   currentPhase: JourneyPhase
-
-  /** Settings (atalho para progress.settings) */
-  settings: JourneyProgress['settings']
 }

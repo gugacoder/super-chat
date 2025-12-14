@@ -29,10 +29,19 @@ export function NextStepWidgetProvider({ children }: { children: ReactNode }) {
   )
 }
 
+// Valores padrão quando jornada está desabilitada
+const disabledContext: NextStepWidgetContextType = {
+  isVisible: false,
+  show: () => {},
+  hide: () => {},
+  toggle: () => {},
+}
+
 export function useNextStepWidget() {
   const context = useContext(NextStepWidgetContext)
+  // Retorna valores padrão se o provider não existir (JOURNEY_ENABLED=false)
   if (!context) {
-    throw new Error('useNextStepWidget must be used within NextStepWidgetProvider')
+    return disabledContext
   }
   return context
 }

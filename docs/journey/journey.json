@@ -1,0 +1,23 @@
+{
+  "version": "1.0",
+  "steps": [
+    {
+      "id": "chat",
+      "path": "/dashboard/chat",
+      "label": "Chat com IA",
+      "weight": 33
+    },
+    {
+      "id": "docs",
+      "path": "/dashboard/docs",
+      "label": "Documentação",
+      "weight": 33
+    },
+    {
+      "id": "settings",
+      "path": "/configuracoes",
+      "label": "Configurações",
+      "weight": 34
+    }
+  ]
+}

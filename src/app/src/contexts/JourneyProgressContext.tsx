@@ -2,20 +2,27 @@
 /**
  * Context Provider para Jornada de Descoberta
  *
- * Gerencia todo o estado do progresso do usuário na jornada,
- * incluindo persistência em localStorage e sincronização entre abas.
+ * Gerencia o estado do progresso do usuário na jornada de onboarding.
+ * Carrega configuração dinamicamente de /api/1/journey/config.
+ *
+ * ARQUITETURA SIMPLIFICADA:
+ * - `visitedPages` são armazenados no localStorage
+ * - `completionPercentage` e `currentPhase` são SEMPRE calculados dinamicamente
+ * - Nunca há inconsistência entre steps e progresso
+ *
+ * Features:
+ * - Carregamento dinâmico da configuração (journey.json)
+ * - Persistência mínima em localStorage (só o necessário)
+ * - Sincronização entre abas
+ * - Cálculo consistente de progresso
  */
 
 import { createContext, useState, useEffect, ReactNode, useMemo, useCallback } from 'react'
-import { JourneyProgress, JourneyProgressContextType, JourneyStep } from '@/types/journey'
-import {
-  calculateProgress,
-  getNextStep,
-  getCurrentPhase,
-  isJourneyComplete as checkJourneyComplete
-} from '@/utils/journeyMap'
+import { JourneyProgress, JourneyProgressContextType, JourneyStep, JourneyPhase } from '@/types/journey'
+import { getJourneyConfig } from '@/services/journeyService'
+import { JOURNEY_ENABLED } from '@/lib/featureFlags'
 
-const STORAGE_KEY = 'cia-cuidadores-journey-progress'
+const STORAGE_KEY = 'superchat-journey-progress'
 
 /**
  * Contexto global do progresso da jornada
@@ -27,240 +34,313 @@ interface Props {
 }
 
 /**
- * Estado inicial do progresso (primeira visita)
+ * Dados persistidos no localStorage (apenas o essencial)
  */
-const getInitialProgress = (): JourneyProgress => ({
+interface PersistedProgress {
+  visitedPages: string[]
+  lastVisited: string
+  achievementShown: boolean
+  widgetDismissed: boolean
+  welcomeShown: boolean
+  journeyFinalized: boolean // Usuário clicou em "Concluir" e viu confetes
+}
+
+/**
+ * Estado inicial (primeira visita)
+ */
+const getInitialPersistedProgress = (): PersistedProgress => ({
   visitedPages: [],
   lastVisited: '',
-  completionPercentage: 0,
-  timestamp: Date.now(),
-  currentPhase: 'fundacao',
   achievementShown: false,
   widgetDismissed: false,
   welcomeShown: false,
-  settings: {
-    showProgressBar: true,
-    showNextStepWidget: true
-  }
+  journeyFinalized: false
 })
 
 /**
- * Carrega progresso do localStorage com validação
+ * Carrega dados do localStorage
  */
-const loadProgressFromStorage = (): JourneyProgress => {
+const loadFromStorage = (): PersistedProgress => {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    if (!stored) return getInitialProgress()
+    if (!stored) return getInitialPersistedProgress()
 
-    const parsed = JSON.parse(stored) as JourneyProgress
+    const parsed = JSON.parse(stored)
 
-    // Validação básica de estrutura
+    // Validação básica - se não tem visitedPages como array, reseta
     if (!Array.isArray(parsed.visitedPages)) {
-      console.warn('Invalid progress data in localStorage, resetting...')
-      return getInitialProgress()
+      console.warn('[Journey]: Invalid localStorage data, resetting...')
+      return getInitialPersistedProgress()
     }
 
-    return parsed
+    return parsed as PersistedProgress
   } catch (error) {
-    console.error('Error loading progress from localStorage:', error)
-    return getInitialProgress()
+    console.error('[Journey]: Error loading from localStorage:', error)
+    return getInitialPersistedProgress()
   }
 }
 
 /**
- * Salva progresso no localStorage com debounce implícito
+ * Salva dados no localStorage (com debounce)
  */
-let saveTimeout: NodeJS.Timeout | null = null
+let saveTimeout: ReturnType<typeof setTimeout> | null = null
 
-const saveProgressToStorage = (progress: JourneyProgress): void => {
-  // Debounce: salvar no máximo 1x por segundo
+const saveToStorage = (data: PersistedProgress): void => {
   if (saveTimeout) clearTimeout(saveTimeout)
 
   saveTimeout = setTimeout(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
-
-      // Disparar evento customizado para sincronização na mesma aba
-      // (storage event só dispara em outras abas)
-      window.dispatchEvent(new CustomEvent('journey-progress-update', { detail: progress }))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+      window.dispatchEvent(new CustomEvent('journey-progress-update', { detail: data }))
     } catch (error) {
-      console.error('Error saving progress to localStorage:', error)
+      console.error('[Journey]: Error saving to localStorage:', error)
     }
-  }, 1000)
+  }, 500)
+}
+
+/**
+ * CÁLCULO CENTRAL DE PROGRESSO
+ * Esta é a ÚNICA função que calcula o progresso - garante consistência
+ */
+function calculateProgress(visitedPages: string[], steps: JourneyStep[]): number {
+  if (steps.length === 0) return 0
+  if (visitedPages.length === 0) return 0
+
+  // Soma os pesos APENAS dos steps que:
+  // 1. Existem na configuração atual
+  // 2. Foram visitados
+  const totalWeight = steps
+    .filter(step => visitedPages.includes(step.id))
+    .reduce((sum, step) => sum + step.weight, 0)
+
+  // Garante que nunca ultrapassa 100
+  return Math.min(Math.round(totalWeight), 100)
+}
+
+/**
+ * Determina a fase baseada no progresso
+ */
+function getPhase(percentage: number): JourneyPhase {
+  if (percentage >= 100) return 'completo'
+  if (percentage > 0) return 'em_progresso'
+  return 'inicio'
 }
 
 /**
  * Provider do contexto de progresso da jornada
  */
 export function JourneyProgressProvider({ children }: Props) {
-  const [progress, setProgress] = useState<JourneyProgress>(loadProgressFromStorage)
+  const [isLoaded, setIsLoaded] = useState(false)
+  const [steps, setSteps] = useState<JourneyStep[]>([])
+  const [persistedData, setPersistedData] = useState<PersistedProgress>(loadFromStorage)
+
+  // ==================== VALORES CALCULADOS (SEMPRE CONSISTENTES) ====================
+
+  /**
+   * Filtra visitedPages para manter apenas IDs válidos
+   * Isso garante que páginas de journeys antigos não afetem o cálculo
+   */
+  const validVisitedPages = useMemo(() => {
+    if (steps.length === 0) return []
+    return persistedData.visitedPages.filter(
+      pageId => steps.some(step => step.id === pageId)
+    )
+  }, [persistedData.visitedPages, steps])
+
+  /**
+   * Progresso SEMPRE calculado dinamicamente
+   * Nunca vem do localStorage - sempre derivado de steps + visitedPages
+   */
+  const completionPercentage = useMemo(() => {
+    return calculateProgress(validVisitedPages, steps)
+  }, [validVisitedPages, steps])
+
+  /**
+   * Fase SEMPRE derivada do progresso atual
+   */
+  const currentPhase = useMemo(() => {
+    return getPhase(completionPercentage)
+  }, [completionPercentage])
+
+  /**
+   * Objeto de progresso completo para compatibilidade
+   */
+  const progress: JourneyProgress = useMemo(() => ({
+    visitedPages: validVisitedPages,
+    lastVisited: persistedData.lastVisited,
+    completionPercentage,
+    timestamp: Date.now(),
+    currentPhase,
+    achievementShown: persistedData.achievementShown,
+    widgetDismissed: persistedData.widgetDismissed,
+    welcomeShown: persistedData.welcomeShown,
+    journeyFinalized: persistedData.journeyFinalized
+  }), [validVisitedPages, persistedData, completionPercentage, currentPhase])
+
+  // ==================== CARREGAR CONFIGURAÇÃO ====================
+
+  useEffect(() => {
+    if (!JOURNEY_ENABLED) {
+      setIsLoaded(true)
+      return
+    }
+
+    const loadConfig = async () => {
+      try {
+        const config = await getJourneyConfig()
+        if (config.enabled && config.steps.length > 0) {
+          setSteps(config.steps)
+        }
+      } catch (error) {
+        console.error('[Journey]: Failed to load config:', error)
+      } finally {
+        setIsLoaded(true)
+      }
+    }
+
+    loadConfig()
+  }, [])
 
   // ==================== SINCRONIZAÇÃO ENTRE ABAS ====================
 
   useEffect(() => {
-    /**
-     * Listener para storage event (disparado por outras abas)
-     */
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY && e.newValue) {
         try {
-          const newProgress = JSON.parse(e.newValue) as JourneyProgress
-          setProgress(newProgress)
+          const newData = JSON.parse(e.newValue) as PersistedProgress
+          setPersistedData(newData)
         } catch (error) {
-          console.error('Error parsing storage event:', error)
+          console.error('[Journey]: Error parsing storage event:', error)
         }
       }
     }
 
-    /**
-     * Listener para custom event (disparado pela mesma aba)
-     */
-    const handleCustomUpdate = (e: Event) => {
-      const customEvent = e as CustomEvent<JourneyProgress>
-      if (customEvent.detail) {
-        setProgress(customEvent.detail)
-      }
-    }
-
     window.addEventListener('storage', handleStorageChange)
-    window.addEventListener('journey-progress-update', handleCustomUpdate)
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange)
-      window.removeEventListener('journey-progress-update', handleCustomUpdate)
-    }
+    return () => window.removeEventListener('storage', handleStorageChange)
   }, [])
 
-  // ==================== SALVAR PROGRESSO AO MUDAR ====================
+  // ==================== SALVAR AO MUDAR ====================
 
   useEffect(() => {
-    saveProgressToStorage(progress)
-  }, [progress])
+    if (JOURNEY_ENABLED && isLoaded) {
+      saveToStorage(persistedData)
+    }
+  }, [persistedData, isLoaded])
 
   // ==================== FUNÇÕES DO CONTEXT ====================
 
   /**
+   * Retorna o step da página atual baseado no pathname
+   */
+  const getCurrentStep = useCallback((pathname: string): JourneyStep | null => {
+    return steps.find(s => s.path === pathname) || null
+  }, [steps])
+
+  /**
    * Marca uma página como visitada
+   * O progresso é recalculado automaticamente via useMemo
    */
   const markPageVisited = useCallback((pageId: string) => {
-    setProgress(prev => {
+    // Verifica se o pageId existe nos steps atuais
+    const stepExists = steps.some(s => s.id === pageId)
+    if (!stepExists) {
+      console.warn(`Journey: Attempted to mark unknown page: ${pageId}`)
+      return
+    }
+
+    setPersistedData(prev => {
       // Já visitada? Ignorar
       if (prev.visitedPages.includes(pageId)) return prev
 
-      const newVisitedPages = [...prev.visitedPages, pageId]
-      const newPercentage = calculateProgress(newVisitedPages)
-      const newPhase = getCurrentPhase(newPercentage)
-
+      console.log(`Journey: Marking page visited: ${pageId}`)
       return {
         ...prev,
-        visitedPages: newVisitedPages,
-        lastVisited: pageId,
-        completionPercentage: newPercentage,
-        currentPhase: newPhase,
-        timestamp: Date.now()
+        visitedPages: [...prev.visitedPages, pageId],
+        lastVisited: pageId
       }
     })
-  }, [])
+  }, [steps])
 
   /**
    * Verifica se uma página foi visitada
    */
   const isPageVisited = useCallback(
     (pageId: string): boolean => {
-      return progress.visitedPages.includes(pageId)
+      return validVisitedPages.includes(pageId)
     },
-    [progress.visitedPages]
+    [validVisitedPages]
   )
 
   /**
-   * Retorna próxima etapa recomendada
+   * Retorna próxima etapa recomendada (primeira não visitada)
    */
   const getNextRecommendedStep = useCallback((): JourneyStep | null => {
-    return getNextStep(progress.visitedPages)
-  }, [progress.visitedPages])
+    return steps.find(step => !validVisitedPages.includes(step.id)) || null
+  }, [validVisitedPages, steps])
 
   /**
    * Reinicia a jornada completamente
    */
   const resetJourney = useCallback(() => {
-    const initialProgress = getInitialProgress()
-    setProgress(initialProgress)
+    const initial = getInitialPersistedProgress()
+    setPersistedData(initial)
     localStorage.removeItem(STORAGE_KEY)
+    console.log('[Journey]: Reset complete')
   }, [])
 
   /**
    * Dispensa globalmente o widget de próxima etapa
    */
   const dismissWidget = useCallback(() => {
-    setProgress(prev => ({
-      ...prev,
-      widgetDismissed: true,
-      timestamp: Date.now()
-    }))
+    setPersistedData(prev => ({ ...prev, widgetDismissed: true }))
   }, [])
 
   /**
    * Reabre o widget após ter sido dispensado
    */
   const undismissWidget = useCallback(() => {
-    setProgress(prev => ({
-      ...prev,
-      widgetDismissed: false,
-      timestamp: Date.now()
-    }))
+    setPersistedData(prev => ({ ...prev, widgetDismissed: false }))
   }, [])
 
   /**
    * Marca que a mensagem de boas-vindas foi exibida
    */
   const markWelcomeShown = useCallback(() => {
-    setProgress(prev => ({
-      ...prev,
-      welcomeShown: true,
-      timestamp: Date.now()
-    }))
+    setPersistedData(prev => ({ ...prev, welcomeShown: true }))
   }, [])
 
   /**
    * Marca que o modal de conquista já foi exibido
    */
   const markAchievementShown = useCallback(() => {
-    setProgress(prev => ({
-      ...prev,
-      achievementShown: true,
-      timestamp: Date.now()
-    }))
+    setPersistedData(prev => ({ ...prev, achievementShown: true }))
   }, [])
 
   /**
-   * Atualiza configurações de exibição
+   * Finaliza a jornada (usuário clicou em "Concluir" e viu confetes)
    */
-  const updateSettings = useCallback((newSettings: Partial<JourneyProgress['settings']>) => {
-    setProgress(prev => ({
-      ...prev,
-      settings: {
-        ...prev.settings,
-        ...newSettings
-      },
-      timestamp: Date.now()
-    }))
+  const finalizeJourney = useCallback(() => {
+    setPersistedData(prev => ({ ...prev, journeyFinalized: true }))
   }, [])
 
   /**
    * Verifica se jornada está completa
+   * Todos os steps devem estar nas visitedPages válidas
    */
   const isJourneyComplete = useCallback((): boolean => {
-    return checkJourneyComplete(progress.visitedPages)
-  }, [progress.visitedPages])
+    if (steps.length === 0) return false
+    return steps.every(step => validVisitedPages.includes(step.id))
+  }, [validVisitedPages, steps])
 
-  // ==================== CONTEXT VALUE COM MEMOIZAÇÃO ====================
+  // ==================== CONTEXT VALUE ====================
 
-  /**
-   * Value do context com useMemo para evitar re-renders desnecessários
-   */
   const contextValue = useMemo<JourneyProgressContextType>(
     () => ({
+      isEnabled: JOURNEY_ENABLED,
+      isLoaded,
+      steps,
       progress,
+      getCurrentStep,
       markPageVisited,
       isPageVisited,
       getNextRecommendedStep,
@@ -269,15 +349,17 @@ export function JourneyProgressProvider({ children }: Props) {
       undismissWidget,
       markWelcomeShown,
       markAchievementShown,
-      updateSettings,
+      finalizeJourney,
       isJourneyComplete,
-      // Atalhos para facilitar consumo
-      completionPercentage: progress.completionPercentage,
-      currentPhase: progress.currentPhase,
-      settings: progress.settings
+      // Atalhos - agora sempre consistentes
+      completionPercentage,
+      currentPhase
     }),
     [
+      isLoaded,
+      steps,
       progress,
+      getCurrentStep,
       markPageVisited,
       isPageVisited,
       getNextRecommendedStep,
@@ -286,8 +368,10 @@ export function JourneyProgressProvider({ children }: Props) {
       undismissWidget,
       markWelcomeShown,
       markAchievementShown,
-      updateSettings,
-      isJourneyComplete
+      finalizeJourney,
+      isJourneyComplete,
+      completionPercentage,
+      currentPhase
     ]
   )
 
