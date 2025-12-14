@@ -1,0 +1,580 @@
+[
+  {
+    "updatedAt": "2025-11-28T16:32:11.000Z",
+    "createdAt": "2025-11-28T15:15:48.322Z",
+    "id": "kRbl20gg9R1G9Xwd",
+    "name": "upgrade-tables",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "operation": "upsert",
+          "dataTableId": {
+            "__rl": true,
+            "value": "vzzW4sU6f7hxBzwQ",
+            "mode": "list",
+            "cachedResultName": "roles",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/vzzW4sU6f7hxBzwQ"
+          },
+          "filters": {
+            "conditions": [
+              {
+                "keyValue": "={{ $json.id }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {
+              "role": "={{ $json.role }}"
+            },
+            "matchingColumns": [
+              "role"
+            ],
+            "schema": [
+              {
+                "id": "role",
+                "displayName": "role",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          624,
+          96
+        ],
+        "id": "623b928c-c3b4-4dbf-8342-04f61ba57684",
+        "name": "Upsert Roles"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -48,
+          384
+        ],
+        "id": "f0603b57-add0-4e1d-a86b-36cf8440f19a",
+        "name": "Start"
+      },
+      {
+        "parameters": {
+          "url": "https://n8n.codrstudio.dev/webhook/0804dab7-2e9a-4917-9256-2672e4b9224e/deployment/1/datatables/roles",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBearerAuth",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          176,
+          96
+        ],
+        "id": "d7a872d8-aadb-45e7-9adb-0dae5191d831",
+        "name": "Roles",
+        "credentials": {
+          "httpBearerAuth": {
+            "id": "cGLYcC4C3xDsWpSU",
+            "name": "n8n-deployment-server"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "url": "https://n8n.codrstudio.dev/webhook/0804dab7-2e9a-4917-9256-2672e4b9224e/deployment/1/datatables/api_keys",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBearerAuth",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          176,
+          288
+        ],
+        "id": "e18b5564-a660-41f2-81d1-e8398615bc49",
+        "name": "Api Keys",
+        "credentials": {
+          "httpBearerAuth": {
+            "id": "cGLYcC4C3xDsWpSU",
+            "name": "n8n-deployment-server"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "data",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          400,
+          288
+        ],
+        "id": "dda64fc0-9369-42e0-92aa-220f2e00927a",
+        "name": "Split Out Api Keys"
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "data",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          400,
+          96
+        ],
+        "id": "adaa37ec-c182-4fb6-b590-0279b789767e",
+        "name": "Split Out Roles"
+      },
+      {
+        "parameters": {
+          "url": "https://n8n.codrstudio.dev/webhook/0804dab7-2e9a-4917-9256-2672e4b9224e/deployment/1/datatables/database_table_permission",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBearerAuth",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          176,
+          480
+        ],
+        "id": "a48a7276-3f45-4046-83f7-fffde69ae731",
+        "name": "Database Table Permission",
+        "credentials": {
+          "httpBearerAuth": {
+            "id": "cGLYcC4C3xDsWpSU",
+            "name": "n8n-deployment-server"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "data",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          400,
+          480
+        ],
+        "id": "3d8acba7-062a-4351-8a44-e7c834ac54a9",
+        "name": "Split Out Database Table Permission"
+      },
+      {
+        "parameters": {
+          "operation": "upsert",
+          "dataTableId": {
+            "__rl": true,
+            "value": "JR6sWrP6NhTbxC7W",
+            "mode": "list",
+            "cachedResultName": "database_table_permission",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/JR6sWrP6NhTbxC7W"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "table_name",
+                "keyValue": "={{ $json.table_name }}"
+              },
+              {
+                "keyName": "role_name",
+                "keyValue": "={{ $json.role_name }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "table_name",
+                "displayName": "table_name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "role_name",
+                "displayName": "role_name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          624,
+          480
+        ],
+        "id": "2196ddb3-1bf1-476c-8469-d1044b9e1b41",
+        "name": "Upsert Database Table Permission"
+      },
+      {
+        "parameters": {
+          "url": "https://n8n.codrstudio.dev/webhook/0804dab7-2e9a-4917-9256-2672e4b9224e/deployment/1/datatables/permissions",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBearerAuth",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          176,
+          672
+        ],
+        "id": "e3a17216-44ce-49e6-8ce9-b2a58f4bb30b",
+        "name": "Permissions",
+        "credentials": {
+          "httpBearerAuth": {
+            "id": "cGLYcC4C3xDsWpSU",
+            "name": "n8n-deployment-server"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "data",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          400,
+          672
+        ],
+        "id": "07224ffc-3075-4445-aaff-0f12b0bff306",
+        "name": "Split Out Permissions"
+      },
+      {
+        "parameters": {
+          "operation": "upsert",
+          "dataTableId": {
+            "__rl": true,
+            "value": "us3nyO4uvPd6q1Sn",
+            "mode": "list",
+            "cachedResultName": "permissions",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/us3nyO4uvPd6q1Sn"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "role_id",
+                "keyValue": "={{ $json.role_id }}"
+              },
+              {
+                "keyName": "permission",
+                "keyValue": "={{ $json.permission }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "role_id",
+                "displayName": "role_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "permission",
+                "displayName": "permission",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          624,
+          672
+        ],
+        "id": "ce8cc955-4e29-4262-b9eb-4c76e2222766",
+        "name": "Upsert Permissions"
+      },
+      {
+        "parameters": {
+          "operation": "upsert",
+          "dataTableId": {
+            "__rl": true,
+            "value": "30dksWWL7ByFG6ws",
+            "mode": "list",
+            "cachedResultName": "api_keys",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/30dksWWL7ByFG6ws"
+          },
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "api_key",
+                "keyValue": "={{ $json.api_key }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [
+              "role"
+            ],
+            "schema": [
+              {
+                "id": "username",
+                "displayName": "username",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": true
+              },
+              {
+                "id": "name",
+                "displayName": "name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": true
+              },
+              {
+                "id": "api_key",
+                "displayName": "api_key",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": true
+              },
+              {
+                "id": "expiration_date",
+                "displayName": "expiration_date",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "readOnly": false,
+                "removed": true
+              },
+              {
+                "id": "revoked",
+                "displayName": "revoked",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "boolean",
+                "readOnly": false,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          624,
+          288
+        ],
+        "id": "3616f539-5394-496c-962f-6afbf2817eaa",
+        "name": "Upsert Api Keys"
+      }
+    ],
+    "connections": {
+      "Start": {
+        "main": [
+          [
+            {
+              "node": "Roles",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Api Keys",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Database Table Permission",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Permissions",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Roles": {
+        "main": [
+          [
+            {
+              "node": "Split Out Roles",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Api Keys": {
+        "main": [
+          [
+            {
+              "node": "Split Out Api Keys",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split Out Api Keys": {
+        "main": [
+          [
+            {
+              "node": "Upsert Api Keys",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split Out Roles": {
+        "main": [
+          [
+            {
+              "node": "Upsert Roles",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Database Table Permission": {
+        "main": [
+          [
+            {
+              "node": "Split Out Database Table Permission",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split Out Database Table Permission": {
+        "main": [
+          [
+            {
+              "node": "Upsert Database Table Permission",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Permissions": {
+        "main": [
+          [
+            {
+              "node": "Split Out Permissions",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split Out Permissions": {
+        "main": [
+          [
+            {
+              "node": "Upsert Permissions",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {},
+    "versionId": "1cd38352-19de-4968-962c-d26bb43120f2",
+    "activeVersionId": null,
+    "versionCounter": 1,
+    "triggerCount": 1,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-28T15:15:48.325Z",
+        "createdAt": "2025-11-28T15:15:48.325Z",
+        "role": "workflow:owner",
+        "workflowId": "kRbl20gg9R1G9Xwd",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,135 @@
+[
+  {
+    "updatedAt": "2025-11-30T12:30:50.000Z",
+    "createdAt": "2025-11-28T14:40:46.684Z",
+    "id": "KdPfpM5KydtGGOgn",
+    "name": "health",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "mode": "raw",
+          "jsonOutput": "{\n  \"code\": 200,\n  \"data\": {\n    \"state\": \"healthy\"\n  }\n}\n",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          176,
+          128
+        ],
+        "id": "86754f47-e601-47de-a2a4-d0b1ed3e00c3",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -112,
+          -32
+        ],
+        "id": "ba0fff58-d600-462a-9ca5-904f8b2e5dba",
+        "name": "Manual"
+      },
+      {
+        "parameters": {
+          "path": "health",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -112,
+          128
+        ],
+        "id": "8b0e0df8-9d56-4db0-a018-ac6cf1d7ff21",
+        "name": "health",
+        "webhookId": "d634a3e3-cdb7-4052-90e8-e075c7e9369c"
+      },
+      {
+        "parameters": {
+          "path": "api/v1/health",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -112,
+          288
+        ],
+        "id": "e47e574d-daa3-4b39-8c78-010c005b6da9",
+        "name": "api/v1/health",
+        "webhookId": "d634a3e3-cdb7-4052-90e8-e075c7e9369c"
+      }
+    ],
+    "connections": {
+      "Manual": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "health": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/health": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {},
+    "versionId": "e95d3329-7286-4347-852e-17a6d2e9778d",
+    "activeVersionId": null,
+    "versionCounter": 1,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-28T14:40:46.686Z",
+        "createdAt": "2025-11-28T14:40:46.686Z",
+        "role": "workflow:owner",
+        "workflowId": "KdPfpM5KydtGGOgn",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

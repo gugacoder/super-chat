@@ -1,0 +1,3391 @@
+[
+  {
+    "updatedAt": "2025-12-05T17:29:41.243Z",
+    "createdAt": "2025-11-30T15:18:43.939Z",
+    "id": "VDyyCD0IwzXOZyxD",
+    "name": "chat-sessions",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+                "name": "user",
+                "value": "={{ $json.data.payload }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          1696,
+          192
+        ],
+        "id": "811e1b9a-9b97-40a4-9407-d46a02959800",
+        "name": "User"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "f95f4308-1092-4186-a0b4-9e1b276baf4c",
+                "name": "action",
+                "value": "={{ $json.webhookUrl.match(/\\/api\\/v\\d+\\/(.+)$/)?.[1] || '' }}",
+                "type": "string"
+              },
+              {
+                "id": "afd19a48-ab88-438c-9110-ca69f6de15a2",
+                "name": "headers",
+                "value": "={{ $json.headers || {} }}",
+                "type": "object"
+              },
+              {
+                "id": "41189d1e-c262-442f-b209-5d977b2bd677",
+                "name": "body",
+                "value": "={{ $json.body || {} }}",
+                "type": "object"
+              },
+              {
+                "id": "6037ebbf-2d66-44a4-b441-21f451a34a2d",
+                "name": "query",
+                "value": "={{ $json.query || {} }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          816,
+          400
+        ],
+        "id": "2f2ceffc-d2fd-4a38-8558-4ec893e613f0",
+        "name": "Request"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "21cc7c5b-3275-4427-8f24-0d49580eca00",
+                "leftValue": "={{ $('Request').item.json.action }}",
+                "rightValue": "chat/completions",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals",
+                  "name": "filter.operator.equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1280,
+          544
+        ],
+        "id": "c0f5c4d9-9ab7-439a-971d-44d9f1ad316f",
+        "name": "Is This a Chat?"
+      },
+      {
+        "parameters": {
+          "jsCode": "return [{\n  type: \"event\", \n  text: \"Não autenticado. Credencial inválida ou não informada\",\n  severity: \"warning\"\n}];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1488,
+          448
+        ],
+        "id": "abbd21f2-1880-4c14-9f6d-55974509232f",
+        "name": "Create 401 Event"
+      },
+      {
+        "parameters": {
+          "content": "# Entrada",
+          "height": 1184,
+          "width": 688,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          368,
+          -128
+        ],
+        "typeVersion": 1,
+        "id": "2046acf0-3e40-41de-8912-fac5713e19e1",
+        "name": "Sticky Note1"
+      },
+      {
+        "parameters": {
+          "content": "# Autenticação e Caching",
+          "height": 832,
+          "width": 784,
+          "color": 3
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          1136,
+          32
+        ],
+        "typeVersion": 1,
+        "id": "79cbce58-c128-4ae7-b481-435ded6f48cd",
+        "name": "Sticky Note3"
+      },
+      {
+        "parameters": {
+          "respondWith": "allIncomingItems",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1696,
+          448
+        ],
+        "id": "b52d0533-7873-4676-99d9-0bab805db8ea",
+        "name": "Send 401 Event"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"code\": 401,\n  \"message\": \"Credencial inválida ou não informada\"\n}",
+          "options": {
+            "responseCode": 401
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1488,
+          656
+        ],
+        "id": "58297e58-f5b1-45ad-8ef6-dba8f1e79fb1",
+        "name": "Send 401 Unauthorized"
+      },
+      {
+        "parameters": {
+          "content": "# Sessions\n",
+          "height": 480,
+          "width": 2800,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          2400,
+          -1120
+        ],
+        "typeVersion": 1,
+        "id": "a5c11027-de12-4337-ab9a-ff6aca4b303b",
+        "name": "Sticky Note4"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "4PwsqbERguuFhsCq",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/4PwsqbERguuFhsCq",
+            "cachedResultName": "fn-authorize-request"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "headers": "={{ $json.headers }}",
+              "body": "={{ $json.body }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "headers",
+                "displayName": "headers",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "object",
+                "removed": false
+              },
+              {
+                "id": "body",
+                "displayName": "body",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "object",
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          1280,
+          192
+        ],
+        "id": "e6844174-0ed1-4cf3-8d6b-a520c2f35093",
+        "name": "Call 'fn-authorize-request'"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "29add7f9-89d0-48df-bb5f-45d1a6997778",
+                "leftValue": "={{ $json.code }}",
+                "rightValue": 200,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1488,
+          192
+        ],
+        "id": "fc8fb943-f7d7-4cb2-a444-7caa679d8be1",
+        "name": "Authorized?"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          4928,
+          -1040
+        ],
+        "id": "0a34e3e3-b642-4938-91de-78554cdc4904",
+        "name": "sessions"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          4112,
+          608
+        ],
+        "id": "6f2a5fa6-4d03-4df8-adee-2b74123aa95a",
+        "name": "sessions/update"
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "keys",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          3136,
+          -1040
+        ],
+        "id": "9a164bde-9ff3-4fca-b65b-ddc9ff9fe81d",
+        "name": "Split Out"
+      },
+      {
+        "parameters": {
+          "operation": "keys",
+          "keyPattern": "=users:{{ $json.user.sub }}:sessions:*",
+          "getValues": false
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          2704,
+          -944
+        ],
+        "id": "7fbe54d0-61c3-4658-9d1a-21433525faa9",
+        "name": "List Sessions",
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "propertyName": "session",
+          "key": "={{ $('Split Out').item.json.keys }}:info",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          3808,
+          -1040
+        ],
+        "id": "1be735e1-8816-4abd-a94f-6d0936e4e9dc",
+        "name": "Get Info",
+        "alwaysOutputData": true,
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "2174efac-9874-4bee-9175-690ee976d2fc",
+                "name": "code",
+                "value": 200,
+                "type": "number"
+              },
+              {
+                "id": "c997ff87-f067-4775-a6d3-fb2bfea07025",
+                "name": "data",
+                "value": "={{ $json.data }}",
+                "type": "array"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          4704,
+          -1040
+        ],
+        "id": "a327085d-b8e6-4298-820d-da6188bae8e6",
+        "name": "Output"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "f639f935-ded8-48f3-a4f0-2a2ca92ba3e7",
+                "leftValue": "={{ $json.keys.split(':').length }}",
+                "rightValue": 4,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.filter",
+        "typeVersion": 2.2,
+        "position": [
+          3360,
+          -1040
+        ],
+        "id": "b6bcddfc-828a-40da-a490-48e2c213ae7e",
+        "name": "Session Only"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          4336,
+          48
+        ],
+        "id": "6c663956-2bb7-40aa-b496-bd4a4fd503a7",
+        "name": "sessions/history"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "propertyName": "=history",
+          "key": "={{ $('History Context').item.json.key }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          2768,
+          144
+        ],
+        "id": "aebd111b-3914-4a99-81ae-e1d6683be1e9",
+        "name": "Get History",
+        "alwaysOutputData": true,
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "c26d801f-9f3e-474b-8d04-b3d751cc88a5",
+                "name": "key",
+                "value": "=users:{{ $json.user.sub }}:sessions:{{ $('Request').item.json.query.sessionId }}",
+                "type": "string"
+              },
+              {
+                "id": "7e75d727-05f9-434a-aaec-40ff3dc492d9",
+                "name": "sessionId",
+                "value": "={{ $('Request').item.json.query.sessionId }}",
+                "type": "string"
+              },
+              {
+                "id": "4725cfc5-7d13-4fc5-b323-6538e07197ce",
+                "name": "offset",
+                "value": "={{ $('Request').item.json.query.offset }}",
+                "type": "number"
+              },
+              {
+                "id": "cc4e00a9-e165-40e6-acce-609c74c4946b",
+                "name": "limit",
+                "value": "={{ $('Request').item.json.query.limit }}",
+                "type": "number"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          2544,
+          144
+        ],
+        "id": "46a205db-cc63-4439-b1ba-68372b652bee",
+        "name": "History Context"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "9163125a-7e5f-4baf-addb-f76d5c91d43b",
+                "name": "sessionId",
+                "value": "={{ $('Request').item.json.body.sessionId }}",
+                "type": "string"
+              },
+              {
+                "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+                "name": "key",
+                "value": "=users:{{ $json.user.sub }}:sessions:{{ $('Request').item.json.body.sessionId }}",
+                "type": "string"
+              },
+              {
+                "id": "1f6d35da-5236-4abe-8e73-29e881ab06d5",
+                "name": "title",
+                "value": "={{ $('Request').item.json.body.title }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          2544,
+          704
+        ],
+        "id": "8cbaa2a5-ce02-4ac1-aa2b-79570c18e767",
+        "name": "Update Context"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "propertyName": "=session",
+          "key": "={{ $('History Context').item.json.key }}:info",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          3664,
+          48
+        ],
+        "id": "945bbd3a-2b45-4bd6-ba95-00ec8efc46c9",
+        "name": "Get Info 1",
+        "alwaysOutputData": true,
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "propertyName": "=session",
+          "key": "={{ $('Update Context').item.json.key }}:info",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          3216,
+          608
+        ],
+        "id": "c2e8d79b-141d-4ab5-b55f-76d1c45a7b18",
+        "name": "Get Info 3",
+        "alwaysOutputData": true,
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "propertyName": "=info",
+          "key": "={{ $json.key }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          2768,
+          704
+        ],
+        "id": "69d49913-5697-40c2-9960-7cd8a861424f",
+        "name": "Get Session",
+        "alwaysOutputData": true,
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "{\n  \"code\": 404,\n  \"message\": \"Sessão não encontrada\"\n}",
+          "options": {
+            "responseCode": 404
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          3216,
+          -288
+        ],
+        "id": "8e1522b6-68fe-47ad-9535-7101d9345c06",
+        "name": "404 - Not Found"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "7bd3df62-636b-47c7-a1f9-dc530edfb854",
+                "leftValue": "={{ $json.info }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "array",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          2992,
+          704
+        ],
+        "id": "40498fc5-d7c8-4c0c-b04b-c5cd6b0b71db",
+        "name": "History Exists?1"
+      },
+      {
+        "parameters": {
+          "operation": "set",
+          "key": "={{ $('Update Context').item.json.key }}:info",
+          "value": "={{ $json }}"
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          3664,
+          608
+        ],
+        "id": "c7f808d6-ea4e-4fd8-b5b8-c4f5bb2bf7d6",
+        "name": "Save Info",
+        "alwaysOutputData": true,
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "a3be9830-cea5-40d7-bb4c-5fcd328425ec",
+                "name": "sessionId",
+                "value": "={{ $('Update Context').item.json.sessionId }}",
+                "type": "string"
+              },
+              {
+                "id": "d7f3e1f0-c4a2-4b28-9d64-b66e1366025b",
+                "name": "title",
+                "value": "={{ $('Update Context').item.json.title || $json.session.title || null }}",
+                "type": "string"
+              },
+              {
+                "id": "cf02c4b4-7dd4-4067-866e-aa74c2f3650d",
+                "name": "createdAt",
+                "value": "={{ $json.session.createdAt || null }}",
+                "type": "string"
+              },
+              {
+                "id": "2ccce0cd-84d4-4431-a22d-be7e3fc258fe",
+                "name": "updateAt",
+                "value": "={{ $json.session.updateAt || null }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3440,
+          608
+        ],
+        "id": "8a4d01b9-1653-4a30-a5ee-571deea4e834",
+        "name": "Update Info"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "a3be9830-cea5-40d7-bb4c-5fcd328425ec",
+                "name": "code",
+                "value": "=200",
+                "type": "number"
+              },
+              {
+                "id": "d7f3e1f0-c4a2-4b28-9d64-b66e1366025b",
+                "name": "data",
+                "value": "={{ $json }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3888,
+          608
+        ],
+        "id": "b7e52542-4349-48e3-b1ba-2008e3832223",
+        "name": "Update Output"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "propertyName": "=session",
+          "key": "={{ $('Info Context').item.json.key }}:info",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          3216,
+          -480
+        ],
+        "id": "5ed3c236-0c37-4ee0-874e-33153bd51c53",
+        "name": "Get Info ",
+        "alwaysOutputData": true,
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "c26d801f-9f3e-474b-8d04-b3d751cc88a5",
+                "name": "key",
+                "value": "=users:{{ $json.user.sub }}:sessions:{{ $('Request').item.json.query.sessionId }}",
+                "type": "string"
+              },
+              {
+                "id": "f1ae288a-a6d1-4162-a482-216320cc84d1",
+                "name": "sessionId",
+                "value": "={{ $('Request').item.json.query.sessionId }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          2544,
+          -384
+        ],
+        "id": "017ea2af-8b7f-47d8-918f-9126ce0badac",
+        "name": "Info Context"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "7bd3df62-636b-47c7-a1f9-dc530edfb854",
+                "leftValue": "={{ $json.keys }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "array",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          2992,
+          -384
+        ],
+        "id": "b714d63c-feee-4cf3-992a-fe531b1797a5",
+        "name": "Session Exists?"
+      },
+      {
+        "parameters": {
+          "operation": "keys",
+          "keyPattern": "={{ $('Info Context').item.json.key }}",
+          "getValues": false
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          2768,
+          -384
+        ],
+        "id": "593b528f-cf14-40b5-9ce1-5837a8389c23",
+        "name": "Check Session",
+        "alwaysOutputData": true,
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "2174efac-9874-4bee-9175-690ee976d2fc",
+                "name": "code",
+                "value": 200,
+                "type": "number"
+              },
+              {
+                "id": "c997ff87-f067-4775-a6d3-fb2bfea07025",
+                "name": "data",
+                "value": "={{ $json.session }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3664,
+          -480
+        ],
+        "id": "f91da155-6453-47c6-aff8-dc0b57b6126f",
+        "name": "Output1"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "{\n  \"code\": 200,\n  \"message\": \"Nenhuma sessão encontrada\"\n}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          3136,
+          -848
+        ],
+        "id": "b11e02af-e4c7-4d7b-8daa-4f029882bbe2",
+        "name": "200 - Nenhuma sessão encontrada"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "7d714274-e955-4c47-9f55-7c1ececc81ea",
+                "leftValue": "={{ $json.keys }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "array",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          2912,
+          -944
+        ],
+        "id": "db36b0e5-44f8-45ed-bb1f-d1663d62ac4a",
+        "name": "Has Sessions?"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "e9e0690e-6e46-4eb1-a4ca-8c857f34befd",
+                "name": "sessionId",
+                "value": "={{ $json.keys.split(':')[3] }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3584,
+          -1040
+        ],
+        "id": "21b6f946-d58b-4fa3-b58a-5df9f467a55e",
+        "name": "Extract Session ID"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          3888,
+          -480
+        ],
+        "id": "93d774f6-cbd4-45eb-bb7d-9a4dcff46922",
+        "name": "info"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "498d2aa4-eb72-4b2d-ae42-ab813a92aa84",
+                "name": "code",
+                "value": 200,
+                "type": "number"
+              },
+              {
+                "id": "da69756e-aea7-4804-92d3-12cebb385723",
+                "name": "data",
+                "value": "={{ $json.session }}",
+                "type": "object"
+              },
+              {
+                "id": "49db067f-986f-458f-812d-297aca8b1226",
+                "name": "data.history",
+                "value": "={{ $('Convert History to Object').item.json.history }}",
+                "type": "array"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          4112,
+          48
+        ],
+        "id": "23c6eb32-7280-456a-ad7e-be095deea626",
+        "name": "Create Output1"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const { history } = $json;\n\nconst converted_history = history.map(entry => {\n  try {\n    return JSON.parse(entry);\n  } catch {\n    return { output: entry };\n  }\n});\n\nreturn { history: converted_history }"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          3440,
+          48
+        ],
+        "id": "6e1f9530-62f7-46d7-9e6f-016af4b7286f",
+        "name": "Convert History to Object"
+      },
+      {
+        "parameters": {
+          "path": "api/v1/sessions/history",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          528,
+          304
+        ],
+        "id": "4d423ff0-3973-4848-a3ad-dfa3bb126d63",
+        "name": "api/v1/sessions/history",
+        "webhookId": "84daec59-21b0-4d18-9eb9-26e99eadd34e"
+      },
+      {
+        "parameters": {
+          "path": "api/v1/sessions",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          528,
+          -48
+        ],
+        "id": "99253cc1-e355-4a52-9348-2da39296486a",
+        "name": "api/v1/sessions",
+        "webhookId": "4978a905-3ba8-429b-acea-d659fc0de19b"
+      },
+      {
+        "parameters": {
+          "httpMethod": "PATCH",
+          "path": "api/v1/sessions/update",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          528,
+          496
+        ],
+        "id": "667e6df3-556d-43f8-8a86-266889daec09",
+        "name": "api/v1/sessions/update",
+        "webhookId": "0cc78852-7504-42bb-9026-b4c85c7c370a"
+      },
+      {
+        "parameters": {
+          "path": "api/v1/sessions/info",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          528,
+          128
+        ],
+        "id": "c7018296-0bc1-4e88-9b4e-e1eb5261809d",
+        "name": "api/v1/sessions/info",
+        "webhookId": "84daec59-21b0-4d18-9eb9-26e99eadd34e"
+      },
+      {
+        "parameters": {
+          "httpMethod": "DELETE",
+          "path": "api/v1/sessions/remove",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          528,
+          688
+        ],
+        "id": "a34259d1-ac32-4439-b2c8-643ccaa6012c",
+        "name": "api/v1/sessions/remove",
+        "webhookId": "d5e6f7a8-9b0c-1d2e-3f4a-5b6c7d8e9f0a"
+      },
+      {
+        "parameters": {
+          "path": "api/v1/sessions/search",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          528,
+          880
+        ],
+        "id": "f16d33b9-3f34-48d1-b2cc-e4c6cc16db22",
+        "name": "api/v1/sessions/search",
+        "webhookId": "f6a7b8c9-0d1e-2f3a-4b5c-6d7e8f9a0b1c"
+      },
+      {
+        "parameters": {
+          "content": "# Info\n",
+          "height": 480,
+          "width": 2688,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          2400,
+          -576
+        ],
+        "typeVersion": 1,
+        "id": "ffe502cb-826f-401b-8f09-41f939454853",
+        "name": "Sticky Note"
+      },
+      {
+        "parameters": {
+          "content": "# History",
+          "height": 480,
+          "width": 2688,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          2400,
+          -32
+        ],
+        "typeVersion": 1,
+        "id": "a468627c-6793-4f0b-9983-4394b737f70a",
+        "name": "Sticky Note2"
+      },
+      {
+        "parameters": {
+          "content": "# Update",
+          "height": 480,
+          "width": 2688,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          2400,
+          512
+        ],
+        "typeVersion": 1,
+        "id": "cb49f0ba-72cb-48f2-bd7f-011c9f4af746",
+        "name": "Sticky Note5"
+      },
+      {
+        "parameters": {
+          "content": "# Remove",
+          "height": 480,
+          "width": 2688,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          2400,
+          1072
+        ],
+        "typeVersion": 1,
+        "id": "c39291ef-640d-4eb2-bd70-094c5b957409",
+        "name": "Sticky Note6"
+      },
+      {
+        "parameters": {
+          "content": "# Search",
+          "height": 480,
+          "width": 3968,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          2400,
+          1616
+        ],
+        "typeVersion": 1,
+        "id": "a47133fe-417b-4001-a874-b10b11d16013",
+        "name": "Sticky Note7"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "r1a-key",
+                "name": "key",
+                "value": "=users:{{ $json.user.sub }}:sessions:{{ $('Request').item.json.body.sessionId }}",
+                "type": "string"
+              },
+              {
+                "id": "r1b-sessionId",
+                "name": "sessionId",
+                "value": "={{ $('Request').item.json.body.sessionId }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          2544,
+          1248
+        ],
+        "id": "08d980be-801f-43be-a0c2-ef13b833eecd",
+        "name": "Remove Context"
+      },
+      {
+        "parameters": {
+          "operation": "keys",
+          "keyPattern": "={{ $('Remove Context').item.json.key }}*",
+          "getValues": false
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          2768,
+          1248
+        ],
+        "id": "505730b5-2a54-458b-9c41-8a20e16a60b9",
+        "name": "Check Session Keys",
+        "alwaysOutputData": true,
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "remove-cond-001",
+                "leftValue": "={{ $json.keys }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "array",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          2992,
+          1248
+        ],
+        "id": "5987f373-f76d-4db8-b90b-15af82ccabdc",
+        "name": "Session Exists? (Remove)"
+      },
+      {
+        "parameters": {
+          "operation": "delete",
+          "key": "={{ $('Remove Context').item.json.key }}"
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          3216,
+          1152
+        ],
+        "id": "d7817491-800b-4300-95f6-8b8921592079",
+        "name": "Delete History",
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "delete",
+          "key": "={{ $('Remove Context').item.json.key }}:info"
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          3440,
+          1152
+        ],
+        "id": "0d3ec880-a9f8-4a98-b628-3f799e3cd190",
+        "name": "Delete Info",
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "remove-out-code",
+                "name": "code",
+                "value": 200,
+                "type": "number"
+              },
+              {
+                "id": "remove-out-msg",
+                "name": "message",
+                "value": "Sessão removida com sucesso",
+                "type": "string"
+              },
+              {
+                "id": "remove-out-sid",
+                "name": "data.sessionId",
+                "value": "={{ $('Remove Context').item.json.sessionId }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3664,
+          1152
+        ],
+        "id": "6ae43ba7-cd3e-4f86-b8bc-53aeebebbcfe",
+        "name": "Remove Output"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          3888,
+          1152
+        ],
+        "id": "7c351e15-ac2a-4861-8f4a-a2a49b33e7d1",
+        "name": "sessions/remove"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "s1a-query",
+                "name": "searchQuery",
+                "value": "={{ $('Request').item.json.query.q }}",
+                "type": "string"
+              },
+              {
+                "id": "941060e0-9d93-4cec-a1c8-02aa2b5f95c0",
+                "name": "userId",
+                "value": "={{ $('User').item.json.user.sub }}",
+                "type": "string"
+              },
+              {
+                "id": "f204f2d5-b8cd-42a5-a6e4-0cdec63a2359",
+                "name": "offset",
+                "value": "={{ $('Request').item.json.query.offset }}",
+                "type": "number"
+              },
+              {
+                "id": "9d83c350-97ca-4855-99a1-54c8ad36b2e3",
+                "name": "limit",
+                "value": "={{ $('Request').item.json.query.limit }}",
+                "type": "number"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          2528,
+          1808
+        ],
+        "id": "fbabdfdc-8368-4ab7-8c74-957fa21e8d10",
+        "name": "Search Context"
+      },
+      {
+        "parameters": {
+          "operation": "keys",
+          "keyPattern": "=users:{{ $json.userId }}:sessions:*",
+          "getValues": false
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          2752,
+          1808
+        ],
+        "id": "c968103b-4e51-495a-ae00-a7ca4a065d40",
+        "name": "List All Sessions",
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "search-has-sessions",
+                "leftValue": "={{ $json.keys }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "array",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          3136,
+          1808
+        ],
+        "id": "5b7452f2-f14b-4d6f-97bd-f2397a8db5c0",
+        "name": "Has Sessions? (Search)"
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "keys",
+          "include": "allOtherFields",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          3360,
+          1712
+        ],
+        "id": "8ac8f68b-566e-420e-8ed2-2e60168a8d2d",
+        "name": "Split Sessions"
+      },
+      {
+        "parameters": {
+          "aggregate": "aggregateAllItemData",
+          "destinationFieldName": "results",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.aggregate",
+        "typeVersion": 1,
+        "position": [
+          5152,
+          1712
+        ],
+        "id": "abbc05f0-8f28-4346-bcd1-b773c49ce82a",
+        "name": "Aggregate Results"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          6064,
+          1712
+        ],
+        "id": "e8ba031b-6a10-4c55-b180-6d31d673bbeb",
+        "name": "sessions/search"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $('Request').item.json.action }}",
+                      "rightValue": "sessions",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "0c2adeb1-e295-41ee-883c-34c867d305f8"
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "sessions"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "60c3ed09-944a-4666-b4a3-1e29aedbb389",
+                      "leftValue": "={{ $('Request').item.json.action }}",
+                      "rightValue": "sessions/info",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "sessions/info"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "9add5afb-acfb-4476-bf4c-bd73b4e46d7e",
+                      "leftValue": "={{ $('Request').item.json.action }}",
+                      "rightValue": "sessions/history",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "sessions/history"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "0d95976a-7f37-484e-96de-a466f2c402a9",
+                      "leftValue": "={{ $('Request').item.json.action }}",
+                      "rightValue": "sessions/update",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "sessions/update"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                      "leftValue": "={{ $('Request').item.json.action }}",
+                      "rightValue": "sessions/remove",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "sessions/remove"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "b2c3d4e5-f6a7-8901-bcde-f23456789012",
+                      "leftValue": "={{ $('Request').item.json.action }}",
+                      "rightValue": "sessions/search",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "sessions/search"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.3,
+        "position": [
+          2064,
+          352
+        ],
+        "id": "af3b565d-4006-4375-8d16-e12dd497e853",
+        "name": "Router"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "{\n  \"code\": 200,\n  \"message\": \"Sessão não encontrada\"\n}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          3216,
+          1344
+        ],
+        "id": "95c2b00c-7cb5-4803-a77b-80f2b578288b",
+        "name": "200 - Sessão não encontrada"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "28453bd1-a54f-4a41-9e26-fe21aea7402c",
+                "name": "code",
+                "value": 200,
+                "type": "number"
+              },
+              {
+                "id": "0723040a-8d5f-4677-a74d-46795a3573a7",
+                "name": "message",
+                "value": "Nenhuma sessão encontrada",
+                "type": "string"
+              },
+              {
+                "id": "44d87b47-a8f6-4114-b02e-e95be0c938df",
+                "name": "",
+                "value": "",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3360,
+          1904
+        ],
+        "id": "dd21afbb-2da9-41f3-9f58-163965092e09",
+        "name": "Prepare 200 - Nenhuma sessão"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          3584,
+          1904
+        ],
+        "id": "d75694fd-a3ab-4727-bf35-6f3afde0005b",
+        "name": "200 - Nenhuma sessão"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "propertyName": "content",
+          "key": "={{ $json.key }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          3808,
+          1712
+        ],
+        "id": "348046a3-1e3f-4c9c-ae79-6ad1b55eb4b1",
+        "name": "Redis",
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "propertyName": "info",
+          "key": "={{ $('Split Sessions').item.json.keys }}:info",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          4480,
+          1712
+        ],
+        "id": "68013583-27a7-4d8e-884f-2d0629e45c14",
+        "name": "Get Info1",
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const { results } = $json;\nconst { searchQuery } = $('Search Context').item.json;\n\nconst matches = results.filter(x => !!x.match).map(x => ({\n  ...x.info,\n  snippets: x.snippets\n}));\n\nreturn {\n  code: 200,\n  data: {\n    searchQuery,\n    match: !!matches.length,\n    matches\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          5376,
+          1712
+        ],
+        "id": "23c4fc55-914a-46fe-93f1-a1572986e428",
+        "name": "Create Search Output"
+      },
+      {
+        "parameters": {
+          "content": "# Clear",
+          "height": 368,
+          "width": 992,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          384,
+          1328
+        ],
+        "typeVersion": 1,
+        "id": "f7e1bb98-4924-472c-9d85-01a6c5ca5650",
+        "name": "Sticky Note8"
+      },
+      {
+        "parameters": {
+          "formTitle": "Clear Sessions",
+          "formFields": {
+            "values": [
+              {
+                "fieldLabel": "User ID",
+                "placeholder": "3d8b1e27-5fa4-46c2-bb9d-7e4c1f1c02ab",
+                "requiredField": true
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.formTrigger",
+        "typeVersion": 2.3,
+        "position": [
+          544,
+          1472
+        ],
+        "id": "5d5ae924-3708-417f-817d-1fb5f67848f7",
+        "name": "On form submission",
+        "webhookId": "9b119939-e2bb-4167-95b7-f444eb5cf235"
+      },
+      {
+        "parameters": {
+          "operation": "keys",
+          "keyPattern": "=users:{{ $json[\"User ID\"] }}:sessions:*",
+          "getValues": false
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          768,
+          1472
+        ],
+        "id": "6dcf9ff6-793a-45e0-872c-57887e01eca7",
+        "name": "Find Keys",
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "delete",
+          "key": "={{ $json.keys }}"
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          1152,
+          1472
+        ],
+        "id": "b0843d3f-d2b7-4595-bc67-7a62847c1b46",
+        "name": "Clear Keys",
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "keys",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          976,
+          1472
+        ],
+        "id": "336403a7-d50a-4dba-a4e5-f5d16c32f224",
+        "name": "Split Out1"
+      },
+      {
+        "parameters": {
+          "jsCode": "const items = $input.first().json.data;\nconst { offset, limit } = $('Sessions Context').first().json;\n\nconst offset_real = offset || 0;\nconst limit_real = limit || Number.MAX_SAFE_INTEGER;\n\nreturn {\n  data: items.slice(offset_real, offset_real + limit_real)\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          4480,
+          -1040
+        ],
+        "id": "f34c38b2-64b4-488e-a32d-a4262b383dec",
+        "name": "Pagination"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "59050ff7-cd9e-486e-b416-8fdb97d57045",
+                "name": "offset",
+                "value": "={{ $('Request').item.json.query.offset || null }}",
+                "type": "number"
+              },
+              {
+                "id": "dcf38c0a-ce09-4d25-84d2-3ba7217f8841",
+                "name": "limit",
+                "value": "={{ $('Request').item.json.query.limit || nnull }}",
+                "type": "number"
+              },
+              {
+                "id": "6c0e6c48-16a2-4264-915e-d07f0ee8978d",
+                "name": "user",
+                "value": "={{ $('User').item.json.user }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          2496,
+          -944
+        ],
+        "id": "2c629e6f-f33d-49ed-9b5e-8c01ce5b1d9c",
+        "name": "Sessions Context"
+      },
+      {
+        "parameters": {
+          "jsCode": "const items = $input.first().json.data.matches;\nconst { offset, limit } = $('Search Context').first().json;\n\nconst offset_real = offset || 0;\nconst limit_real = limit || Number.MAX_SAFE_INTEGER;\n\nreturn {\n  matches: items.slice(offset_real, offset_real + limit_real)\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          5600,
+          1712
+        ],
+        "id": "80d74162-403f-4749-b2ad-0eefb72fff36",
+        "name": "Result Pagination"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "{\n  \"code\": 404,\n  \"message\": \"Sessão não encontrada\"\n}",
+          "options": {
+            "responseCode": 404
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          3216,
+          800
+        ],
+        "id": "bcc18428-03dc-4197-9a3a-8ba052bd1b70",
+        "name": "404 - Not Found1"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const history = $json.history;\nconst { offset, limit } = $('History Context').first().json;\n\nconst offset_real = offset || 0;\nconst limit_real = limit || Number.MAX_SAFE_INTEGER;\n\nreturn {\n  history: history.slice(offset_real, offset_real + limit_real)\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          3216,
+          48
+        ],
+        "id": "2efce9d2-cc8e-45c7-b549-d3aeb3aa2114",
+        "name": "History Pagination"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "9b6e3777-c76a-4670-95bc-8bf49fd350d2",
+                "name": "match",
+                "value": "={{ $('Search').item.json.match }}",
+                "type": "boolean"
+              },
+              {
+                "id": "a8e7f9b1-364d-41ab-beae-489099df03e9",
+                "name": "info",
+                "value": "={{ $json.info }}",
+                "type": "object"
+              },
+              {
+                "id": "53541d56-d80d-4fcf-b883-f7470f33de5c",
+                "name": "snippets",
+                "value": "={{ $('Search').item.json.snippets }}",
+                "type": "array"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          4928,
+          1712
+        ],
+        "id": "552f236d-873d-42f7-9ff8-f28083ad714f",
+        "name": "Create Result"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "377bb78a-825e-4e59-9d56-b98d46178bc0",
+                "name": "info.sessionId",
+                "value": "={{ $('Session Context').item.json.sessionId }}",
+                "type": "string"
+              },
+              {
+                "id": "6261bbec-8d02-4efb-8e82-dae02f24a7a9",
+                "name": "info.title",
+                "value": "={{ $json.info.title || null }}",
+                "type": "string"
+              },
+              {
+                "id": "6e374294-e13e-4a2a-9f60-1ab6e05d1d5b",
+                "name": "info.createdAt",
+                "value": "={{ $json.info.createdAt || null }}",
+                "type": "string"
+              },
+              {
+                "id": "902f72c7-20cd-4c00-bc19-21f8dfbcd36b",
+                "name": "info.updateAt",
+                "value": "={{ $json.info.updateAt || null }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          4704,
+          1712
+        ],
+        "id": "09afe9e4-6535-48ee-bae1-6acceeda1be6",
+        "name": "Ensure Info"
+      },
+      {
+        "parameters": {
+          "aggregate": "aggregateAllItemData",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.aggregate",
+        "typeVersion": 1,
+        "position": [
+          4256,
+          -1040
+        ],
+        "id": "1d200a20-087a-4b19-8276-803aee660a17",
+        "name": "Aggregate"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "36dbd012-01d7-42bc-be36-198365ab219a",
+                "name": "sessionId",
+                "value": "={{ $('Extract Session ID').item.json.sessionId }}",
+                "type": "string"
+              },
+              {
+                "id": "f7a87801-e16f-4cab-a46b-e6457a9f102e",
+                "name": "title",
+                "value": "={{ $json.session.title }}",
+                "type": "string"
+              },
+              {
+                "id": "94e37d9e-3728-481a-921e-08bc6b82a9c8",
+                "name": "createdAt",
+                "value": "={{ $json.session.createdAt }}",
+                "type": "number"
+              },
+              {
+                "id": "2a8d365f-2766-47c3-b677-3a70d39a4026",
+                "name": "updateAt",
+                "value": "={{ $json.session.updateAt }}",
+                "type": "number"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          4032,
+          -1040
+        ],
+        "id": "3b7898ef-933d-447a-b70e-b36bf878d2f0",
+        "name": "Validate Info"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "36dbd012-01d7-42bc-be36-198365ab219a",
+                "name": "session.sessionId",
+                "value": "={{ $('Info Context').item.json.sessionId }}",
+                "type": "string"
+              },
+              {
+                "id": "f7a87801-e16f-4cab-a46b-e6457a9f102e",
+                "name": "session.title",
+                "value": "={{ $json.session.title }}",
+                "type": "string"
+              },
+              {
+                "id": "94e37d9e-3728-481a-921e-08bc6b82a9c8",
+                "name": "session.createdAt",
+                "value": "={{ $json.session.createdAt }}",
+                "type": "number"
+              },
+              {
+                "id": "2a8d365f-2766-47c3-b677-3a70d39a4026",
+                "name": "session.updateAt",
+                "value": "={{ $json.session.updateAt }}",
+                "type": "number"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3440,
+          -480
+        ],
+        "id": "6bf650dd-5527-413b-b887-450395ed2f8a",
+        "name": "Validate Info1"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "36dbd012-01d7-42bc-be36-198365ab219a",
+                "name": "session.sessionId",
+                "value": "={{ $('History Context').item.json.sessionId }}",
+                "type": "string"
+              },
+              {
+                "id": "f7a87801-e16f-4cab-a46b-e6457a9f102e",
+                "name": "session.title",
+                "value": "={{ $json.session.title }}",
+                "type": "string"
+              },
+              {
+                "id": "94e37d9e-3728-481a-921e-08bc6b82a9c8",
+                "name": "session.createdAt",
+                "value": "={{ $json.session.createdAt }}",
+                "type": "number"
+              },
+              {
+                "id": "2a8d365f-2766-47c3-b677-3a70d39a4026",
+                "name": "session.updateAt",
+                "value": "={{ $json.session.updateAt }}",
+                "type": "number"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3888,
+          48
+        ],
+        "id": "1bbfef58-2942-453a-88d5-b8ec2fc055c2",
+        "name": "Validate Info2"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "7bd3df62-636b-47c7-a1f9-dc530edfb854",
+                "leftValue": "={{ $json.history }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "array",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          2992,
+          144
+        ],
+        "id": "71802675-8306-4d21-84e7-6a3a66ed2dc7",
+        "name": "Session Exists?1"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "{\n  \"code\": 404,\n  \"message\": \"Sessão não encontrada\"\n}",
+          "options": {
+            "responseCode": 404
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          3216,
+          256
+        ],
+        "id": "8353f6c9-b67a-4dc1-9bb0-24fd6f0fc6ac",
+        "name": "404 - Not Found2"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "c9ae53b3-50cd-40ad-a8bc-1035424e7a75",
+                "name": "sessionId",
+                "value": "={{ $json.keys.split(':')[3] }}",
+                "type": "string"
+              },
+              {
+                "id": "6c97bfa1-dca4-4824-93c7-880d5253bf85",
+                "name": "key",
+                "value": "={{ $json.keys }}",
+                "type": "string"
+              },
+              {
+                "id": "568a6e9b-255c-448c-ad3e-f12382b7bd59",
+                "name": "searchQuery",
+                "value": "={{ $json.searchQuery }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3584,
+          1712
+        ],
+        "id": "22bd6299-a542-49fe-a6cf-d12fcf0af5bf",
+        "name": "Session Context"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "ed33060c-9c32-4843-9f4c-09a13a2afb55",
+                "name": "code",
+                "value": 200,
+                "type": "number"
+              },
+              {
+                "id": "8cb00f9c-b35c-451c-bc01-fdc1ab73a2b9",
+                "name": "data.searchQuery",
+                "value": "={{ $('Search Context').item.json.searchQuery }}",
+                "type": "string"
+              },
+              {
+                "id": "15b7641a-c818-4307-9bd3-a872910aa43f",
+                "name": "data.match",
+                "value": "={{ !!$json.matches.length }}",
+                "type": "boolean"
+              },
+              {
+                "id": "dfa7e7ac-fb16-4dc7-b3c5-a516c6e74606",
+                "name": "data.matches",
+                "value": "={{ $json.matches }}",
+                "type": "array"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          5840,
+          1712
+        ],
+        "id": "16e7e58c-84d2-4031-8bda-ef2618943f42",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "4f121b86-4ad3-453a-bd0f-8f8538f08484",
+                "name": "searchQuery",
+                "value": "={{ $('Search Context').item.json.searchQuery }}",
+                "type": "string"
+              },
+              {
+                "id": "a38bc04e-996b-403a-8255-a58994995963",
+                "name": "keys",
+                "value": "={{ $json.keys }}",
+                "type": "array"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          2944,
+          1808
+        ],
+        "id": "768e1176-4d50-4077-a8a9-75612b94078b",
+        "name": "Project Session Context"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const { content } = $json;\n\nlet source_text = [];\n\nif (Array.isArray(content)) {\n  source_text = content.map(x => JSON.parse(x)).map(x => x.data.content);\n} else {\n  source_text = [ content.title ];\n}\n\nreturn { source_text };"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          4032,
+          1712
+        ],
+        "id": "e1138067-d4d8-48d0-935e-a19a4f243b3d",
+        "name": "Extract Search Data"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const query = $('Session Context').item.json.searchQuery || '';\nconst source_text_array = $json.source_text;\nconst CONTEXT_CHARS = 40;\n\n// Parseia os termos\nconst terms = [];\nconst regex = /\"([^\"]+)\"|([^\\s]+)/g;\nlet match;\nwhile ((match = regex.exec(query)) !== null) {\n  const term = (match[1] || match[2]).toLowerCase().trim();\n  if (term) terms.push(term);\n}\n\nif (terms.length === 0) {\n  return { ...$input.item.json, match: true, matches: [] };\n}\n\nconst matches = [];\n\nfor (const rawContent of source_text_array) {\n  const content = rawContent.replace(/\\n+/g, ' ');\n  const contentLower = content.toLowerCase();\n  \n  for (const term of terms) {\n    let pos = 0;\n    while ((pos = contentLower.indexOf(term, pos)) !== -1) {\n      const start = Math.max(0, pos - CONTEXT_CHARS);\n      const end = Math.min(content.length, pos + term.length + CONTEXT_CHARS);\n      \n      const prefix = start > 0 ? '...' : '';\n      const suffix = end < content.length ? '...' : '';\n      const snippet = prefix + content.slice(start, end).trim() + suffix;\n      \n      matches.push({ term, position: pos, snippet });\n      pos += term.length;\n    }\n  }\n}\n\nreturn {\n  match: matches.length > 0,\n  snippets: matches\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          4256,
+          1712
+        ],
+        "id": "b8e0b1c5-0604-4a53-8ea4-f3cc5e0aee6b",
+        "name": "Search"
+      }
+    ],
+    "connections": {
+      "User": {
+        "main": [
+          [
+            {
+              "node": "Router",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Request": {
+        "main": [
+          [
+            {
+              "node": "Call 'fn-authorize-request'",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is This a Chat?": {
+        "main": [
+          [
+            {
+              "node": "Create 401 Event",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Send 401 Unauthorized",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create 401 Event": {
+        "main": [
+          [
+            {
+              "node": "Send 401 Event",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Call 'fn-authorize-request'": {
+        "main": [
+          [
+            {
+              "node": "Authorized?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Authorized?": {
+        "main": [
+          [
+            {
+              "node": "User",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Is This a Chat?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "sessions": {
+        "main": [
+          []
+        ]
+      },
+      "Split Out": {
+        "main": [
+          [
+            {
+              "node": "Session Only",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "List Sessions": {
+        "main": [
+          [
+            {
+              "node": "Has Sessions?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Info": {
+        "main": [
+          [
+            {
+              "node": "Validate Info",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Output": {
+        "main": [
+          [
+            {
+              "node": "sessions",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Session Only": {
+        "main": [
+          [
+            {
+              "node": "Extract Session ID",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get History": {
+        "main": [
+          [
+            {
+              "node": "Session Exists?1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "History Context": {
+        "main": [
+          [
+            {
+              "node": "Get History",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Update Context": {
+        "main": [
+          [
+            {
+              "node": "Get Session",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Info 1": {
+        "main": [
+          [
+            {
+              "node": "Validate Info2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Session": {
+        "main": [
+          [
+            {
+              "node": "History Exists?1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "History Exists?1": {
+        "main": [
+          [
+            {
+              "node": "Get Info 3",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "404 - Not Found1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Info 3": {
+        "main": [
+          [
+            {
+              "node": "Update Info",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Save Info": {
+        "main": [
+          [
+            {
+              "node": "Update Output",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Update Info": {
+        "main": [
+          [
+            {
+              "node": "Save Info",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Update Output": {
+        "main": [
+          [
+            {
+              "node": "sessions/update",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Info ": {
+        "main": [
+          [
+            {
+              "node": "Validate Info1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Info Context": {
+        "main": [
+          [
+            {
+              "node": "Check Session",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Session Exists?": {
+        "main": [
+          [
+            {
+              "node": "Get Info ",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "404 - Not Found",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Check Session": {
+        "main": [
+          [
+            {
+              "node": "Session Exists?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Output1": {
+        "main": [
+          [
+            {
+              "node": "info",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Has Sessions?": {
+        "main": [
+          [
+            {
+              "node": "Split Out",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "200 - Nenhuma sessão encontrada",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract Session ID": {
+        "main": [
+          [
+            {
+              "node": "Get Info",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create Output1": {
+        "main": [
+          [
+            {
+              "node": "sessions/history",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Convert History to Object": {
+        "main": [
+          [
+            {
+              "node": "Get Info 1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/sessions/search": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/sessions/remove": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/sessions/update": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/sessions/history": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/sessions/info": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/sessions": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Remove Context": {
+        "main": [
+          [
+            {
+              "node": "Check Session Keys",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Check Session Keys": {
+        "main": [
+          [
+            {
+              "node": "Session Exists? (Remove)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Session Exists? (Remove)": {
+        "main": [
+          [
+            {
+              "node": "Delete History",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "200 - Sessão não encontrada",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Delete History": {
+        "main": [
+          [
+            {
+              "node": "Delete Info",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Delete Info": {
+        "main": [
+          [
+            {
+              "node": "Remove Output",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Remove Output": {
+        "main": [
+          [
+            {
+              "node": "sessions/remove",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Search Context": {
+        "main": [
+          [
+            {
+              "node": "List All Sessions",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "List All Sessions": {
+        "main": [
+          [
+            {
+              "node": "Project Session Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Has Sessions? (Search)": {
+        "main": [
+          [
+            {
+              "node": "Split Sessions",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Prepare 200 - Nenhuma sessão",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split Sessions": {
+        "main": [
+          [
+            {
+              "node": "Session Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Aggregate Results": {
+        "main": [
+          [
+            {
+              "node": "Create Search Output",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Router": {
+        "main": [
+          [
+            {
+              "node": "Sessions Context",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Info Context",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "History Context",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Update Context",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Remove Context",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Search Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare 200 - Nenhuma sessão": {
+        "main": [
+          [
+            {
+              "node": "200 - Nenhuma sessão",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Redis": {
+        "main": [
+          [
+            {
+              "node": "Extract Search Data",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Info1": {
+        "main": [
+          [
+            {
+              "node": "Ensure Info",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create Search Output": {
+        "main": [
+          [
+            {
+              "node": "Result Pagination",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "On form submission": {
+        "main": [
+          [
+            {
+              "node": "Find Keys",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Clear Keys": {
+        "main": [
+          []
+        ]
+      },
+      "Find Keys": {
+        "main": [
+          [
+            {
+              "node": "Split Out1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split Out1": {
+        "main": [
+          [
+            {
+              "node": "Clear Keys",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Pagination": {
+        "main": [
+          [
+            {
+              "node": "Output",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Sessions Context": {
+        "main": [
+          [
+            {
+              "node": "List Sessions",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Result Pagination": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "History Pagination": {
+        "main": [
+          [
+            {
+              "node": "Convert History to Object",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create Result": {
+        "main": [
+          [
+            {
+              "node": "Aggregate Results",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Ensure Info": {
+        "main": [
+          [
+            {
+              "node": "Create Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Aggregate": {
+        "main": [
+          [
+            {
+              "node": "Pagination",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Validate Info": {
+        "main": [
+          [
+            {
+              "node": "Aggregate",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Validate Info1": {
+        "main": [
+          [
+            {
+              "node": "Output1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Session Exists?1": {
+        "main": [
+          [
+            {
+              "node": "History Pagination",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "404 - Not Found2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Validate Info2": {
+        "main": [
+          [
+            {
+              "node": "Create Output1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Session Context": {
+        "main": [
+          [
+            {
+              "node": "Redis",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "sessions/search",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Project Session Context": {
+        "main": [
+          [
+            {
+              "node": "Has Sessions? (Search)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract Search Data": {
+        "main": [
+          [
+            {
+              "node": "Search",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Search": {
+        "main": [
+          [
+            {
+              "node": "Get Info1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "pinData": {
+      "api/v1/sessions/history": [
+        {
+          "json": {
+            "headers": {
+              "x-api-key": "sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+            },
+            "query": {
+              "sessionId": "9250f1f8-2c32-466a-bee5-47c32920007c",
+              "offset": 0,
+              "limit": 6
+            },
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook-test/api/v1/sessions/history"
+          }
+        }
+      ],
+      "api/v1/sessions": [
+        {
+          "json": {
+            "headers": {
+              "x-api-key": "sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+            },
+            "query": {
+              "offset": 0,
+              "limit": 1000
+            },
+            "body": {},
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook-test/api/v1/sessions"
+          }
+        }
+      ],
+      "api/v1/sessions/update": [
+        {
+          "json": {
+            "headers": {
+              "x-api-key": "sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+            },
+            "body": {
+              "sessionId": "9250f1f8-2c32-466a-bee5-47c32920007c",
+              "title": "Meu Primeiro Chat"
+            },
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook-test/api/v1/sessions/update"
+          }
+        }
+      ],
+      "api/v1/sessions/info": [
+        {
+          "json": {
+            "headers": {
+              "x-api-key": "sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+            },
+            "query": {
+              "sessionId": "9250f1f8-2c32-466a-bee5-47c32920007c"
+            },
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook-test/api/v1/sessions/info"
+          }
+        }
+      ],
+      "api/v1/sessions/remove": [
+        {
+          "json": {
+            "headers": {
+              "x-api-key": "sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+            },
+            "body": {
+              "sessionId": "8b45777c-74d6-49b8-99f2-71ef65eba447"
+            },
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook-test/api/v1/sessions/remove"
+          }
+        }
+      ],
+      "api/v1/sessions/search": [
+        {
+          "json": {
+            "headers": {
+              "x-api-key": "sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+            },
+            "query": {
+              "q": "funcionário",
+              "offset": null,
+              "limit": null
+            },
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook-test/api/v1/sessions/search"
+          }
+        }
+      ]
+    },
+    "versionId": "780b3c23-9ced-4e7d-ade5-65cb85f60da6",
+    "activeVersionId": "780b3c23-9ced-4e7d-ade5-65cb85f60da6",
+    "versionCounter": 94,
+    "triggerCount": 7,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-30T15:18:43.947Z",
+        "createdAt": "2025-11-30T15:18:43.947Z",
+        "role": "workflow:owner",
+        "workflowId": "VDyyCD0IwzXOZyxD",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

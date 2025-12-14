@@ -1,0 +1,508 @@
+[
+  {
+    "updatedAt": "2025-11-30T12:26:54.000Z",
+    "createdAt": "2025-11-28T14:36:08.935Z",
+    "id": "l92coWZffZLjXhbe",
+    "name": "auth-logout-all",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "jsCode": "const input = $input.first().json.body || $input.first().json;\nconst headers = $input.first().json.headers || {};\n\nfunction getAccessTokenFromCookie(cookieHeader) {\n  if (!cookieHeader) return null;\n  const cookies = cookieHeader.split(\";\").reduce((acc, cookie) => {\n    const [name, value] = cookie.trim().split(\"=\");\n    acc[name] = value;\n    return acc;\n  }, {});\n  return cookies[\"authorization\"] || cookies[\"access_token\"] || null;\n}\n\nlet access_token = input.authorization || input.access_token || headers?.authorization || getAccessTokenFromCookie(headers?.cookie);\n\nif (!access_token) {\n  return {\n    code: 401,\n    message: 'Access token não fornecido'\n  };\n}\n\nreturn {\n  code: 200,\n  data: {\n    access_token\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          736,
+          192
+        ],
+        "id": "60b174be-170a-412f-979f-d344f93853cf",
+        "name": "Extrai Access Token",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "cond-1",
+                "leftValue": "={{ $json.code }}",
+                "rightValue": 200,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          928,
+          192
+        ],
+        "id": "8a874740-d4a2-424c-bfea-37399a9f4a9e",
+        "name": "Token Extraído?"
+      },
+      {
+        "parameters": {
+          "jsCode": "const crypto = require('crypto');\n\nconst SECRET_KEY = $env[\"SECRET_KEY\"] || '73kZtS56JFkRuRpfuUj08cmOMtDzH8ZGMaKsfcZewQMqMvRIojf70toDGajiDJPm';\n\nconst { access_token } = $input.first().json.data;\n\nfunction base64urlUnescape(str) {\n  str += new Array(5 - str.length % 4).join('=');\n  return str.replace(/\\-/g, '+').replace(/_/g, '/');\n}\n\nfunction verifyJWT(access_token, secret) {\n  try {\n    const parts = access_token.split('.');\n    \n    if (parts.length !== 3) {\n      return { isValid: false, error: 'Token malformado' };\n    }\n    \n    const [encodedHeader, encodedPayload, signature] = parts;\n    \n    const expectedSignature = crypto\n      .createHmac('sha256', secret)\n      .update(encodedHeader + '.' + encodedPayload)\n      .digest('base64')\n      .replace(/\\+/g, '-')\n      .replace(/\\//g, '_')\n      .replace(/=/g, '');\n    \n    if (signature !== expectedSignature) {\n      return { isValid: false, error: 'Assinatura inválida' };\n    }\n    \n    const payload = JSON.parse(\n      Buffer.from(base64urlUnescape(encodedPayload), 'base64').toString()\n    );\n    \n    const now = Math.floor(Date.now() / 1000);\n    if (payload.exp && payload.exp < now) {\n      return { isValid: false, error: 'Token expirado' };\n    }\n    \n    return { isValid: true, payload };\n  } catch (error) {\n    return { isValid: false, error: 'Erro ao processar access_token' };\n  }\n}\n\nconst result = verifyJWT(access_token, SECRET_KEY);\n\nif (!result.valid) {\n  return {\n    code: 401,\n    message: result.error\n  };\n}\n\n// sub signfica subject e contém o id do usuario\nreturn {\n  code: 200,\n  data: {\n    id_usuario: result.payload.sub\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1168,
+          96
+        ],
+        "id": "7916c9c4-c814-4dad-88f5-09efedf6bb50",
+        "name": "Valida JWT e Extrai ID",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "cond-valid",
+                "leftValue": "={{ $json.code }}",
+                "rightValue": 200,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1344,
+          96
+        ],
+        "id": "c3b00e36-543b-4654-9db6-2d7bf42aca95",
+        "name": "JWT Válido?"
+      },
+      {
+        "parameters": {
+          "jsCode": "return {\n  code: 200,\n  message: 'Todas as sessões foram revogadas com sucesso'\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1984,
+          0
+        ],
+        "id": "f4aadce8-c013-46b6-b87f-d16ffe57956b",
+        "name": "Formata Sucesso"
+      },
+      {
+        "parameters": {
+          "jsCode": "const { error } = $input.first().json;\nreturn {\n  code: 500,\n  message: error || 'Erro ao revogar sessões'\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1984,
+          320
+        ],
+        "id": "12c7a743-2048-4058-ab83-4b1c01911b2b",
+        "name": "Formata Erro"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          2240,
+          144
+        ],
+        "id": "ad314742-58b5-49b7-ac13-0d1c4d39f35c",
+        "name": "Resposta Web"
+      },
+      {
+        "parameters": {
+          "content": "## Logout All\n\nRevoga TODAS as sessões do usuário autenticado.\n\n**Input:**\n```json\n{\n  \"access_token\": \"eyJhbGc...\"\n}\n```\n\nOu via header `Authorization: Bearer ...` ou cookie `access_token`.\n\n**Output (sucesso):**\n```json\n{\n  \"code\": 200,\n  \"message\": \"Todas as sessões foram revogadas com sucesso\"\n}\n```\n\n**Use case:**\n- Usuário suspeita de comprometimento\n- Troca de senha\n- Segurança adicional",
+          "height": 580,
+          "width": 608
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -96,
+          -48
+        ],
+        "typeVersion": 1,
+        "id": "9f66bb76-03cb-4bd8-aa84-2a2d1d46728b",
+        "name": "Sticky Note"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          544,
+          96
+        ],
+        "id": "66dc0cd9-aa50-493f-a0c0-2919da0aeda7",
+        "name": "When clicking ‘Execute workflow’"
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "dataTableId": {
+            "__rl": true,
+            "value": "2APsJDUAceJSjdGb",
+            "mode": "list",
+            "cachedResultName": "user_session",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/2APsJDUAceJSjdGb"
+          },
+          "filters": {
+            "conditions": [
+              {
+                "keyValue": "={{ $json.id }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "revoked": true,
+              "token_hash": "={{ $json.token_hash }}",
+              "family_id": "={{ $json.family_id }}",
+              "user_id": "={{ $json.user_id }}",
+              "consumed_at": "={{ $json.consumed_at }}",
+              "expires_at": "={{ $json.expires_at }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "token_hash",
+                "displayName": "token_hash",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "family_id",
+                "displayName": "family_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "user_id",
+                "displayName": "user_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "consumed_at",
+                "displayName": "consumed_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "expires_at",
+                "displayName": "expires_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "revoked",
+                "displayName": "revoked",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "boolean",
+                "readOnly": false,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          1776,
+          0
+        ],
+        "id": "4c5d08ec-8fc8-4a51-9a0d-fab7348748ad",
+        "name": "Update row(s)",
+        "alwaysOutputData": true,
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "value": "2APsJDUAceJSjdGb",
+            "mode": "list",
+            "cachedResultName": "user_session",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/2APsJDUAceJSjdGb"
+          },
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "user_id",
+                "keyValue": "={{ $json.data.id_usuario }}"
+              }
+            ]
+          },
+          "returnAll": true
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          1600,
+          0
+        ],
+        "id": "47ba8a59-42a5-483b-809c-0564669d7acf",
+        "name": "Get rows"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "api/v1/auth/logout-all",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          544,
+          288
+        ],
+        "id": "c7d3b37e-e688-4ee8-8b8d-2b8a017f02f8",
+        "name": "api/v1/auth/logout-all",
+        "webhookId": "logout-all-webhook-id",
+        "onError": "continueErrorOutput"
+      }
+    ],
+    "connections": {
+      "Extrai Access Token": {
+        "main": [
+          [
+            {
+              "node": "Token Extraído?",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Formata Erro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Token Extraído?": {
+        "main": [
+          [
+            {
+              "node": "Valida JWT e Extrai ID",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Resposta Web",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Valida JWT e Extrai ID": {
+        "main": [
+          [
+            {
+              "node": "JWT Válido?",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Formata Erro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "JWT Válido?": {
+        "main": [
+          [
+            {
+              "node": "Get rows",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Resposta Web",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Formata Sucesso": {
+        "main": [
+          [
+            {
+              "node": "Resposta Web",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Formata Erro": {
+        "main": [
+          [
+            {
+              "node": "Resposta Web",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When clicking ‘Execute workflow’": {
+        "main": [
+          [
+            {
+              "node": "Extrai Access Token",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Update row(s)": {
+        "main": [
+          [
+            {
+              "node": "Formata Sucesso",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Formata Erro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get rows": {
+        "main": [
+          [
+            {
+              "node": "Update row(s)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/auth/logout-all": {
+        "main": [
+          [
+            {
+              "node": "Extrai Access Token",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Formata Erro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {},
+    "versionId": "ace2673f-6e71-4cc7-b7ba-202df6bd77a7",
+    "activeVersionId": "ace2673f-6e71-4cc7-b7ba-202df6bd77a7",
+    "versionCounter": 22,
+    "triggerCount": 1,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-28T14:36:08.943Z",
+        "createdAt": "2025-11-28T14:36:08.943Z",
+        "role": "workflow:owner",
+        "workflowId": "l92coWZffZLjXhbe",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

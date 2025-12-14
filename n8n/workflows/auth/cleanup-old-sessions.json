@@ -1,0 +1,255 @@
+[
+  {
+    "updatedAt": "2025-11-30T12:26:30.000Z",
+    "createdAt": "2025-11-28T13:55:42.377Z",
+    "id": "zxkAxVG61Pi3odmX",
+    "name": "cleanup-old-sessions",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {}
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          -560,
+          208
+        ],
+        "id": "05423663-c090-4f2e-9eda-1ac70c34a28c",
+        "name": "Schedule Trigger"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "ef6de1bb-b0b6-4ef6-a3a4-dc35c56c475f",
+                "name": "days",
+                "value": 3,
+                "type": "number"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -352,
+          208
+        ],
+        "id": "9488e106-9f72-469d-ac1b-d530abccfffb",
+        "name": "Dias de Cache = 3"
+      },
+      {
+        "parameters": {
+          "operation": "deleteRows",
+          "dataTableId": {
+            "__rl": true,
+            "value": "2APsJDUAceJSjdGb",
+            "mode": "list",
+            "cachedResultName": "user_session",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/2APsJDUAceJSjdGb"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "updatedAt",
+                "condition": "lt",
+                "keyValue": "={{ new Date(Date.now() - $json.days * 86400000).toISOString().split(\"T\")[0] }}"
+              },
+              {
+                "keyName": "revoked",
+                "condition": "isTrue"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          -128,
+          112
+        ],
+        "id": "a9ff3958-f6f3-4774-8302-2e3df2af2680",
+        "name": "Apagando Revogados"
+      },
+      {
+        "parameters": {
+          "operation": "deleteRows",
+          "dataTableId": {
+            "__rl": true,
+            "value": "2APsJDUAceJSjdGb",
+            "mode": "list",
+            "cachedResultName": "user_session",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/2APsJDUAceJSjdGb"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "expires_at",
+                "condition": "lt",
+                "keyValue": "={{ new Date(Date.now() - $json.days * 86400000).toISOString().split(\"T\")[0] }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          -128,
+          304
+        ],
+        "id": "0a88e998-5755-4264-80bd-d78502ee057b",
+        "name": "Apagando Expirados"
+      },
+      {
+        "parameters": {
+          "operation": "deleteRows",
+          "dataTableId": {
+            "__rl": true,
+            "value": "2APsJDUAceJSjdGb",
+            "mode": "list",
+            "cachedResultName": "user_session",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/2APsJDUAceJSjdGb"
+          },
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "token_hash",
+                "condition": "isEmpty"
+              },
+              {
+                "keyName": "family_id",
+                "condition": "isEmpty"
+              },
+              {
+                "keyName": "user_id",
+                "condition": "isEmpty"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          -128,
+          -80
+        ],
+        "id": "fa9a8286-a147-4c76-a593-911b5898ab1a",
+        "name": "Apagando Inválidos"
+      },
+      {
+        "parameters": {
+          "operation": "deleteRows",
+          "dataTableId": {
+            "__rl": true,
+            "value": "2APsJDUAceJSjdGb",
+            "mode": "list",
+            "cachedResultName": "user_session",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/2APsJDUAceJSjdGb"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "consumed_at",
+                "condition": "lt",
+                "keyValue": "={{ new Date(Date.now() - $json.days * 86400000).toISOString().split(\"T\")[0] }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          -128,
+          496
+        ],
+        "id": "3dec6917-d685-4299-bf5d-7570f834b660",
+        "name": "Apagando Consumidos"
+      }
+    ],
+    "connections": {
+      "Schedule Trigger": {
+        "main": [
+          [
+            {
+              "node": "Dias de Cache = 3",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Dias de Cache = 3": {
+        "main": [
+          [
+            {
+              "node": "Apagando Revogados",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Apagando Expirados",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Apagando Consumidos",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Apagando Inválidos",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {},
+    "versionId": "1f8eab70-48a8-409c-9776-a2312e402323",
+    "activeVersionId": null,
+    "versionCounter": 1,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-28T13:55:42.381Z",
+        "createdAt": "2025-11-28T13:55:42.381Z",
+        "role": "workflow:owner",
+        "workflowId": "zxkAxVG61Pi3odmX",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

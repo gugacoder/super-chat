@@ -1,0 +1,744 @@
+[
+  {
+    "updatedAt": "2025-12-09T14:32:03.195Z",
+    "createdAt": "2025-11-28T14:31:55.704Z",
+    "id": "VdsdWEH9912b6hWJ",
+    "name": "fn-login",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          2944,
+          1632
+        ],
+        "id": "188a6c7f-ba2c-41cc-85dc-3e772e7b223f",
+        "name": "Resposta Web"
+      },
+      {
+        "parameters": {
+          "content": "### Response (Sucesso - 200)\n```json\n{\n  \"code\": 200,\n  \"data\": {\n    \"access_token\": \"eyJhbGci...\",\n    \"refresh_token\": \"hex_string\",\n    \"token_type\": \"bearer\",\n    \"expires_in\": 1800,\n    \"payload\": {\n      \"sub\": 3,\n      \"iss\": \"superchat\",\n      \"aud\": \"superchat\",\n      \"exp\": 1759498719,\n      \"iat\": 1759412319,\n      \"jti\": \"uuid-v4\",\n      \"tenant\": [1, 2, 3],\n      \"roles\": [\"admin\"],\n      \"name\": \"Nome Usuário\",\n      \"email\": \"email@exemplo.com\"\n    }\n  }\n}\n```\n\n### Response (Erro)\n```json\n{\n  \"code\": 400,\n  \"field\": \"username\",\n  \"message\": \"Email inválido\"\n}\n```",
+          "height": 992,
+          "width": 560,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          2016,
+          224
+        ],
+        "typeVersion": 1,
+        "id": "8349cfb6-7b3f-4bdf-8bd7-8f34d0971f34",
+        "name": "Documentação"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "1fa846bc-ccfd-4bd6-af05-8a5dcfa2e655",
+                "leftValue": "={{ $json.username }}",
+                "rightValue": 200,
+                "operator": {
+                  "type": "string",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          688,
+          1488
+        ],
+        "id": "1e5b5591-090a-46b3-8f93-d3411b31173d",
+        "name": "Se Credencial Válida"
+      },
+      {
+        "parameters": {
+          "inputSource": "jsonExample",
+          "jsonExample": "{\n  \"username\": \"\",\n  \"password_hash\": \"\"\n}"
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          448,
+          1568
+        ],
+        "id": "9d395541-410d-466a-a8fc-1ed74b1087b2",
+        "name": "Autenticação via Workflow"
+      },
+      {
+        "parameters": {
+          "jsCode": "const { json } = $input.first();\n\nif (json?.code) {\n  return json;\n}\n\nif (json?.error) {\n  return {\n    code: 500,\n    message: json?.error\n  };  \n}\n\nif (typeof json?.error === \"string\") {\n  return {\n    code: 500,\n    message: json.error\n  };\n}\n\nreturn {\n  code: 500,\n  message: \"Falha interna ocorrida\"\n};\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2688,
+          1808
+        ],
+        "id": "f387965a-f6b2-48ca-bd18-11d271122941",
+        "name": "Formata Erro"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          448,
+          1376
+        ],
+        "id": "58dfdc76-0702-4709-8c97-650828c8e1db",
+        "name": "Teste Manual",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "content": "### 1. Captura Parâmetros\n\n**Triggers disponíveis:**\n- Teste Manual\n- HTTP POST /coletivos/api/1/auth/login\n- Chamada de outro workflow\n\n**Validações:**\n- Username não vazio\n- Formato de email válido\n- Password não vazio\n- Normalização: lowercase + trim",
+          "height": 832,
+          "width": 288,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          736,
+          224
+        ],
+        "typeVersion": 1,
+        "id": "63640c69-1e2c-4de8-b367-ce7a0d20417a",
+        "name": "Sticky Note2"
+      },
+      {
+        "parameters": {
+          "content": "### 2. Consulta MySQL\n\n**Busca:**\n- Dados do usuário\n- Tenants (multi-tenancy)\n- Hash da senha\n\n**Filtros:**\n- Email = parâmetro\n- Ativo = 1\n\n**Retorna:**\n- ID, email, name\n- Password hash\n- Tenant array",
+          "height": 832,
+          "width": 288,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          1056,
+          224
+        ],
+        "typeVersion": 1,
+        "id": "25ea040c-9ce7-40c1-8e4f-824a9853c5fc",
+        "name": "Sticky Note3"
+      },
+      {
+        "parameters": {
+          "content": "### 3. Valida Senha\n\n**Processo:**\n1. Converte hash PHP→Node\n   ($2y$ → $2a$)\n2. bcrypt.compare()\n   - Plain password\n   - Hash do banco\n\n**Compatibilidade:**\nAlgoritmos idênticos\napenas prefixo difere",
+          "height": 832,
+          "width": 288,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          1376,
+          224
+        ],
+        "typeVersion": 1,
+        "id": "e476ea01-29d4-4e9d-8f30-1cfef186c1d0",
+        "name": "Sticky Note4"
+      },
+      {
+        "parameters": {
+          "content": "### 4. Gera Tokens\n\n**Access Token (JWT):**\n- HS256 (SECRET_KEY)\n- 24 horas validade\n- Claims RFC 7519\n\n**Refresh Token:**\n- 32 bytes hex\n- Hash SHA-256\n- Família UUID\n- 7 dias validade\n- Salvo no SQL Server",
+          "height": 832,
+          "width": 288,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          1696,
+          224
+        ],
+        "typeVersion": 1,
+        "id": "4aae1e86-2985-4be6-805e-44ca99cc2ca0",
+        "name": "Sticky Note5"
+      },
+      {
+        "parameters": {
+          "content": "## Fluxo de Autenticação JWT\n\n### Visão Geral\nSistema completo de autenticação com:\n- Validação de credenciais via MySQL\n- Geração de JWT tokens (access + refresh)\n- Suporte a multi-tenancy\n- Hash bcrypt compatível PHP/Node.js\n- Rotação de refresh tokens\n\n### Processo\n1. Extrai e valida credenciais (email + senha)\n2. Consulta usuário no MySQL (incluindo tenants)\n3. Constrói payload JWT com claims RFC 7519\n4. Valida senha com bcrypt\n5. Gera access_token (24h) e refresh_token (7 dias)\n6. Salva refresh_token no SQL Server\n7. Retorna tokens + payload ao cliente\n\n### JWT Payload\n**Registered Claims (RFC 7519):**\n- `sub`: ID do usuário\n- `iss`: Emissor (superchat)\n- `aud`: Destinatário (superchat)\n- `exp`: Expiração (timestamp)\n- `iat`: Emitido em (timestamp)\n- `jti`: JWT ID (UUID v4)\n\n**Custom Claims:**\n- `tenant`: Array de tenant IDs\n- `roles`: Array de papéis\n- `name`: Nome de exibição\n- `email`: Email do usuário\n\n### Segurança\n- **Hash**: bcrypt (PHP $2y$ ↔ Node.js $2a$)\n- **JWT**: HS256 com SECRET_KEY\n- **Access Token**: 24 horas\n- **Refresh Token**: 7 dias, rotação com família UUID\n- **Storage**: Refresh token hash SHA-256 no SQL Server\n\n### Variáveis de Ambiente\n- `SECRET_KEY`: Chave para assinar JWT (obrigatório)\n\n### Bancos de Dados\n- **MySQL**: Usuários e tenants",
+          "height": 1120,
+          "width": 416,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -128,
+          80
+        ],
+        "typeVersion": 1,
+        "id": "51a2cb78-4b35-4eaa-8d8c-df374de7bef5",
+        "name": "Documentação2"
+      },
+      {
+        "parameters": {
+          "content": "### Endpoints\n**POST** `/coletivos/api/1/auth/login`\n\n### Request\n```json\n{\n  \"username\": \"email@exemplo.com\",\n  \"password\": \"senha123\"\n}\n```\n\n",
+          "height": 832,
+          "width": 384,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          320,
+          224
+        ],
+        "typeVersion": 1,
+        "id": "1ce4809b-d77a-4987-8b99-d663a9b14497",
+        "name": "Sticky Note"
+      },
+      {
+        "parameters": {
+          "jsCode": "return {\n  code: 401,\n  message: 'Informações de login incorretas'\n};\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2096,
+          1632
+        ],
+        "id": "112c5263-7b2b-4cbb-8280-00788d5e3945",
+        "name": "Login Incorreto"
+      },
+      {
+        "parameters": {
+          "jsCode": "const { tokens, payload } = $('emit-jwt').first().json.data;\nreturn { ...tokens, payload };"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2496,
+          1360
+        ],
+        "id": "85513d0d-3f16-4d83-83f9-739609085fe8",
+        "name": "Formata Resposta Final",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "operation": "upsert",
+          "dataTableId": {
+            "__rl": true,
+            "value": "gpUfj6fYIY4KmLpB",
+            "mode": "list",
+            "cachedResultName": "user_session",
+            "cachedResultUrl": "/projects/IA9oo7szBC1GndRN/datatables/gpUfj6fYIY4KmLpB"
+          },
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "token_hash",
+                "keyValue": "={{ $json.data.tokens_control.refresh_token_hash }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "revoked": false,
+              "expires_at": "={{ $json.data.tokens_control.expires_at }}",
+              "token_hash": "={{ $json.data.tokens_control.refresh_token_hash }}",
+              "family_id": "={{ $json.data.tokens_control.familia_id }}",
+              "user_id": "={{ $json.data.payload.sub }}",
+              "consumed_at": "={{ null }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "token_hash",
+                "displayName": "token_hash",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "family_id",
+                "displayName": "family_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "user_id",
+                "displayName": "user_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "consumed_at",
+                "displayName": "consumed_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "expires_at",
+                "displayName": "expires_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "revoked",
+                "displayName": "revoked",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "boolean",
+                "readOnly": false,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          2304,
+          1360
+        ],
+        "id": "00011be9-6dbe-4a7d-9000-c39e2663371e",
+        "name": "Upsert Token",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "6qequ6xLeaaSwaAu",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/6qequ6xLeaaSwaAu",
+            "cachedResultName": "fn-jwt-emission"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "mode": "each",
+          "options": {
+            "waitForSubWorkflow": true
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          2096,
+          1360
+        ],
+        "id": "13c4997c-ceab-49b8-bba8-37069fec995b",
+        "name": "emit-jwt",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "jsCode": "const { json } = $input.first();\nif (json?.code) {\n  return json;\n}\n\nreturn {\n  code: 200,\n  data: json\n}"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2688,
+          1360
+        ],
+        "id": "14f3c1db-1ef2-416e-8de8-22dcdc716040",
+        "name": "Formata Sucesso"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "pBahnvlT1MXPqxjE",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/pBahnvlT1MXPqxjE",
+            "cachedResultName": "fn-find-user"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {}
+          },
+          "mode": "each",
+          "options": {
+            "waitForSubWorkflow": true
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          912,
+          1728
+        ],
+        "id": "c24c085d-bc43-4443-a79d-6f0ed8d5d582",
+        "name": "find-user",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "07a4c6f0-f5ab-4c72-9065-37d22faa3a98",
+                "name": "stored_password_hash",
+                "value": "={{ $json.data.senha_hash }}",
+                "type": "string"
+              },
+              {
+                "id": "8711d952-593f-454e-ac58-4825b0d13e53",
+                "name": "user_payload",
+                "value": "={{ $json.data.payload }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          1088,
+          1728
+        ],
+        "id": "105dd940-e554-4504-b21a-cb2a2077966d",
+        "name": "Destacar User Info"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          1328,
+          1504
+        ],
+        "id": "1d2c6c29-8778-4cfe-b6cc-91612d215016",
+        "name": "Aguardar"
+      },
+      {
+        "parameters": {
+          "jsCode": "let result = {};\nfor (const item of $input.all()) {\n  result = { ...result, ...item.json };\n}\nreturn result;"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1504,
+          1504
+        ],
+        "id": "ec40f2a1-9650-4044-a55f-e9672a9af0f2",
+        "name": "Combinar"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "98c3365c-1792-4cdd-90db-8264033d91ec",
+                "leftValue": "={{ $json.password_hash }}",
+                "rightValue": "={{ $json.stored_password_hash }}",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1712,
+          1504
+        ],
+        "id": "033d6acd-e308-4b76-9471-08ce8d35ff8a",
+        "name": "Se Senhas Conferem"
+      }
+    ],
+    "connections": {
+      "Se Credencial Válida": {
+        "main": [
+          [
+            {
+              "node": "find-user",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Aguardar",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Resposta Web",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Autenticação via Workflow": {
+        "main": [
+          [
+            {
+              "node": "Se Credencial Válida",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Formata Erro": {
+        "main": [
+          [
+            {
+              "node": "Resposta Web",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Teste Manual": {
+        "main": [
+          [
+            {
+              "node": "Se Credencial Válida",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Login Incorreto": {
+        "main": [
+          [
+            {
+              "node": "Resposta Web",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Formata Resposta Final": {
+        "main": [
+          [
+            {
+              "node": "Formata Sucesso",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Formata Erro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Upsert Token": {
+        "main": [
+          [
+            {
+              "node": "Formata Resposta Final",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Formata Erro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "emit-jwt": {
+        "main": [
+          [
+            {
+              "node": "Upsert Token",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Formata Erro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Formata Sucesso": {
+        "main": [
+          [
+            {
+              "node": "Resposta Web",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "find-user": {
+        "main": [
+          [
+            {
+              "node": "Destacar User Info",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Formata Erro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Destacar User Info": {
+        "main": [
+          [
+            {
+              "node": "Aguardar",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Aguardar": {
+        "main": [
+          [
+            {
+              "node": "Combinar",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Combinar": {
+        "main": [
+          [
+            {
+              "node": "Se Senhas Conferem",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Se Senhas Conferem": {
+        "main": [
+          [
+            {
+              "node": "emit-jwt",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Login Incorreto",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {
+      "Teste Manual": [
+        {
+          "json": {
+            "username": "00claudio.henrique@gmail.com",
+            "password_hash": "$2b$10$tSYdhF.VnV/U4rmWQshyFu68e96cJh/gn9p/h0m9H3dMnPssSOlLq"
+          }
+        }
+      ]
+    },
+    "versionId": "aadef9a3-8bc3-45b6-8310-5fcfd84689a6",
+    "activeVersionId": null,
+    "versionCounter": 3,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-28T14:31:55.707Z",
+        "createdAt": "2025-11-28T14:31:55.707Z",
+        "role": "workflow:owner",
+        "workflowId": "VdsdWEH9912b6hWJ",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

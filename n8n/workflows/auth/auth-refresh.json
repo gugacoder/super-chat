@@ -1,0 +1,940 @@
+[
+  {
+    "updatedAt": "2025-11-30T12:26:56.000Z",
+    "createdAt": "2025-11-28T14:36:22.159Z",
+    "id": "yAMy6DWGK0fHKOva",
+    "name": "auth-refresh",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "jsCode": "const input = $input.first().json.body\n    || $input.first().json;\nconst headers = $input.first().json.headers || {};\n\nfunction getRefreshTokenFromCookie(cookieHeader) {\n  if (!cookieHeader) return null;\n  const cookies = cookieHeader.split(\";\").reduce((acc, cookie) => {\n    const [name, value] = cookie.trim().split(\"=\");\n    acc[name] = value;\n    return acc;\n  }, {});\n  return cookies[\"refresh_token\"] || null;\n}\n\nlet refresh_token = input.refresh_token || getRefreshTokenFromCookie(headers?.cookie);\n\nif (!refresh_token) {\n  return {\n    code: 401,\n    message: 'Refresh token não fornecido'\n  };\n}\n\nconst crypto = require('crypto');\nconst token_hash = crypto.createHash('sha256').update(refresh_token).digest('hex');\n\nreturn {\n  code: 200,\n  data: {\n    refresh_token,\n    token_hash\n  }\n};\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1680,
+          368
+        ],
+        "id": "45c5ebac-2d6a-4b1c-95bd-c3dd15597bab",
+        "name": "Extrai Refresh Token",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "cond-1",
+                "leftValue": "={{ $json.code }}",
+                "rightValue": 200,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -1680,
+          512
+        ],
+        "id": "06fbefd0-44c3-49ec-a85c-fd6e5ce486b1",
+        "name": "Token Extraído?"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "40438b60-420a-4f54-89b1-3ca845bbd2bb",
+                "leftValue": "={{ $json.consumed_at }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "dateTime",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              },
+              {
+                "id": "877ee632-55bc-4a9c-b404-3025dceffd37",
+                "leftValue": "={{ $json.revoked }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "or"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -1136,
+          272
+        ],
+        "id": "b3af49a2-3df1-43aa-bed8-6d9fa994cd51",
+        "name": "Reuso Detectado?"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -2000,
+          256
+        ],
+        "id": "5aec12b0-3b69-4ac3-a823-6526fb5c3ad4",
+        "name": "When clicking ‘Execute workflow’"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "value": "2APsJDUAceJSjdGb",
+            "mode": "list",
+            "cachedResultName": "user_session",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/2APsJDUAceJSjdGb"
+          },
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "token_hash",
+                "keyValue": "={{ $json.data.token_hash }}"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          -1408,
+          448
+        ],
+        "id": "2a4ff4ed-be6f-4b0c-909b-a802d073736d",
+        "name": "Ler Cache",
+        "alwaysOutputData": true,
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "dataTableId": {
+            "__rl": true,
+            "value": "2APsJDUAceJSjdGb",
+            "mode": "list",
+            "cachedResultName": "user_session",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/2APsJDUAceJSjdGb"
+          },
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "family_id",
+                "keyValue": "={{ $('Ler Cache').item.json.family_id }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "revoked": true,
+              "expires_at": "={{ $('Ler Cache').item.json.expires_at }}",
+              "token_hash": "={{ $('Ler Cache').item.json.token_hash }}",
+              "family_id": "={{ $('Ler Cache').item.json.family_id }}",
+              "user_id": "={{ $('Ler Cache').item.json.user_id }}",
+              "consumed_at": "={{ $('Ler Cache').item.json.consumed_at }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "token_hash",
+                "displayName": "token_hash",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "family_id",
+                "displayName": "family_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "user_id",
+                "displayName": "user_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "consumed_at",
+                "displayName": "consumed_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "expires_at",
+                "displayName": "expires_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "revoked",
+                "displayName": "revoked",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "boolean",
+                "readOnly": false,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          -1136,
+          448
+        ],
+        "id": "f5b15191-bd10-4a2d-a017-b9c42e965a21",
+        "name": "Revogar Família de Tokens",
+        "alwaysOutputData": false,
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "dataTableId": {
+            "__rl": true,
+            "value": "2APsJDUAceJSjdGb",
+            "mode": "list",
+            "cachedResultName": "user_session",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/2APsJDUAceJSjdGb"
+          },
+          "filters": {
+            "conditions": [
+              {
+                "keyValue": "={{ $('Ler Cache').item.json.id }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "revoked": false,
+              "expires_at": "={{ $('Ler Cache').item.json.expires_at }}",
+              "token_hash": "={{ $('Ler Cache').item.json.token_hash }}",
+              "family_id": "={{ $('Ler Cache').item.json.family_id }}",
+              "user_id": "={{ $('Ler Cache').item.json.user_id }}",
+              "consumed_at": "={{ new Date() }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "token_hash",
+                "displayName": "token_hash",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "family_id",
+                "displayName": "family_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "user_id",
+                "displayName": "user_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "consumed_at",
+                "displayName": "consumed_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "expires_at",
+                "displayName": "expires_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "revoked",
+                "displayName": "revoked",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "boolean",
+                "readOnly": false,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          -560,
+          624
+        ],
+        "id": "519d6479-6c4c-436c-a7ee-10814b0e69a6",
+        "name": "Marca Token Usado",
+        "alwaysOutputData": false,
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "UhFZSnbqayz13qH0",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/UhFZSnbqayz13qH0",
+            "cachedResultName": "fn-find-user"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          -832,
+          544
+        ],
+        "id": "4cd4af3a-c5ba-4d66-beee-f0b49c1df9ae",
+        "name": "find-user",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "vo8zhfEqHtB6k9N0",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/vo8zhfEqHtB6k9N0",
+            "cachedResultName": "fn-jwt-emission"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          -560,
+          448
+        ],
+        "id": "69de542d-e6c0-4c0f-ae38-a654f15474d2",
+        "name": "emit-jwt",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "operation": "upsert",
+          "dataTableId": {
+            "__rl": true,
+            "value": "2APsJDUAceJSjdGb",
+            "mode": "list",
+            "cachedResultName": "user_session",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/2APsJDUAceJSjdGb"
+          },
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "token_hash",
+                "keyValue": "={{ $json.data.tokens_control.refresh_token_hash }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "revoked": false,
+              "expires_at": "={{ $json.data.tokens_control.expires_at }}",
+              "token_hash": "={{ $json.data.tokens_control.refresh_token_hash }}",
+              "family_id": "={{ $json.data.tokens_control.familia_id }}",
+              "user_id": "={{ $json.data.payload.sub }}",
+              "consumed_at": "={{ null }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "token_hash",
+                "displayName": "token_hash",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "family_id",
+                "displayName": "family_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "user_id",
+                "displayName": "user_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "consumed_at",
+                "displayName": "consumed_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "expires_at",
+                "displayName": "expires_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "revoked",
+                "displayName": "revoked",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "boolean",
+                "readOnly": false,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          -272,
+          368
+        ],
+        "id": "fafc8527-310d-452e-ab71-f41ae1860044",
+        "name": "Upsert Token",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "jsCode": "return {\n  code: 401,\n  message: 'Sessão comprometida. Todas as sessões foram revogadas.'\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1136,
+          624
+        ],
+        "id": "2cb28e28-b754-4cf7-bbfb-b754fd49e0f7",
+        "name": "Notificar Reuso"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "fd9d53bc-a3f2-42de-befd-6d6c125538f4",
+                "name": "id",
+                "value": "={{ $json.user_id }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -832,
+          384
+        ],
+        "id": "f92df32c-f770-43b6-b280-2c0f16053897",
+        "name": "Destacar ID"
+      },
+      {
+        "parameters": {
+          "jsCode": "const { error } = $input.first().json;\nreturn {\n  code: 500,\n  message: 'Erro interno ao processar refresh',\n  data: error\n};\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "id": "e27c65b2-c0d2-40ea-b70d-f020f5a978c2",
+        "name": "Erro  6"
+      },
+      {
+        "parameters": {
+          "jsCode": "const { tokens, payload } = $('emit-jwt').first().json.data;\nreturn {\n  code: 200,\n  data: { ...tokens, payload }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -272,
+          528
+        ],
+        "id": "7f476e9f-9b61-43d5-8854-769b30c7a2a4",
+        "name": "Notificar Token"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          208,
+          128
+        ],
+        "id": "698d4c69-9beb-4b28-ae8e-f104520a3787",
+        "name": "Respond to Webhook"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "b8a521b5-bfbf-4a84-84e7-fe6cdbf582a4",
+                "leftValue": "={{ $json.code }}",
+                "rightValue": 200,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -560,
+          272
+        ],
+        "id": "dcfd12a9-5fa3-4e93-a903-efc38f7d3e4f",
+        "name": "Usuário Encontrado?"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "api/v1/auth/refresh",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -2000,
+          464
+        ],
+        "id": "c51cea00-0794-4183-bcf0-893180e3bddc",
+        "name": "api/v1/auth/refresh",
+        "webhookId": "refresh-webhook-id"
+      }
+    ],
+    "connections": {
+      "Extrai Refresh Token": {
+        "main": [
+          [
+            {
+              "node": "Token Extraído?",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Erro  6",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Token Extraído?": {
+        "main": [
+          [
+            {
+              "node": "Ler Cache",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Reuso Detectado?": {
+        "main": [
+          [
+            {
+              "node": "Revogar Família de Tokens",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Destacar ID",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When clicking ‘Execute workflow’": {
+        "main": [
+          [
+            {
+              "node": "Extrai Refresh Token",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Ler Cache": {
+        "main": [
+          [
+            {
+              "node": "Reuso Detectado?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Revogar Família de Tokens": {
+        "main": [
+          [
+            {
+              "node": "Notificar Reuso",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Erro  6",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Marca Token Usado": {
+        "main": [
+          [
+            {
+              "node": "Notificar Token",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "find-user": {
+        "main": [
+          [
+            {
+              "node": "Usuário Encontrado?",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Erro  6",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "emit-jwt": {
+        "main": [
+          [
+            {
+              "node": "Marca Token Usado",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Upsert Token",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Erro  6",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Upsert Token": {
+        "main": [
+          [
+            {
+              "node": "Notificar Token",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Erro  6",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Notificar Reuso": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Destacar ID": {
+        "main": [
+          [
+            {
+              "node": "find-user",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Notificar Token": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Erro  6": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Usuário Encontrado?": {
+        "main": [
+          [
+            {
+              "node": "emit-jwt",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/auth/refresh": {
+        "main": [
+          [
+            {
+              "node": "Extrai Refresh Token",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {
+      "When clicking ‘Execute workflow’": [
+        {
+          "json": {
+            "headers": {
+              "host": "n8n.codrstudio.dev",
+              "user-agent": "PostmanRuntime/7.49.0",
+              "content-length": "64",
+              "accept": "*/*",
+              "accept-encoding": "gzip, deflate, br",
+              "content-type": "application/json",
+              "cookie": "refresh_token=c63c6baaeb7ce6db47cd3418aa02db08c39b363a951eecc744549e88e23b4f42;",
+              "postman-token": "a9005b11-c0a2-46c9-aa1e-6ecaa8dedf1a",
+              "x-forwarded-for": "185.203.218.239",
+              "x-forwarded-host": "n8n.codrstudio.dev",
+              "x-forwarded-port": "443",
+              "x-forwarded-proto": "https",
+              "x-forwarded-server": "f03fd09cc87d",
+              "x-real-ip": "185.203.218.239"
+            },
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook/api/1/auth/refresh",
+            "executionMode": "production"
+          }
+        }
+      ]
+    },
+    "versionId": "f629b181-03a7-4dcf-9423-b68df1c79085",
+    "activeVersionId": "f629b181-03a7-4dcf-9423-b68df1c79085",
+    "versionCounter": 22,
+    "triggerCount": 1,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-28T14:36:22.163Z",
+        "createdAt": "2025-11-28T14:36:22.163Z",
+        "role": "workflow:owner",
+        "workflowId": "yAMy6DWGK0fHKOva",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

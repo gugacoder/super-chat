@@ -1,0 +1,2049 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        15280,
+        3408
+      ],
+      "id": "1044e6bc-3b06-4221-be6f-29292d1b6554",
+      "name": "When chat message received",
+      "webhookId": "f9188a36-d727-4484-90ae-79a2f58890e0"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3a3fbb09-ee3a-4f7d-9583-36d6fb33f4e8",
+              "leftValue": "={{ $json.data.payload.sub }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        16176,
+        3632
+      ],
+      "id": "4d96c998-9cb6-41de-ad4b-14fd76eb1f6a",
+      "name": "Is User Authenticated?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        15504,
+        3856
+      ],
+      "id": "7c96d056-3a6a-437a-92d4-7e6ec14658db",
+      "name": "Manual Test"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"source\": \"chat\",\n  \"headers\": {\n    \"authorization\": \"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY1NDIxNDgzLCJpYXQiOjE3NjQ4MTY2ODMsImp0aSI6ImRlODZlMmM0LTA0MzctNDdkZS1hY2VlLWMyOTQyZGE3ZDNlNyIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.nZMW1r69fHsFDoUj2FBteZSmgMjYcX2OOXSMlriIFLk\",\n  },\n  \"body\": {\n    \"sessionId\": \"{{ $json.sessionId }}\",\n    \"source\": \"chat\",\n    \"model\": \"flexivel\",\n    \"chatInput\": \"{{ $json.chatInput }}\"\n  },\n  \"webhookUrl\": \"https://n8n.cia.codr.studio/webhook/api/1/chat/completions\"\n}",
+        "includeOtherFields": "={{ false }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        15504,
+        3408
+      ],
+      "id": "b3813c04-adf7-4c85-8cf2-b671fd55496a",
+      "name": "Chat Parameters"
+    },
+    {
+      "parameters": {
+        "content": "# Entrada",
+        "height": 1008,
+        "width": 848,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        15136,
+        3184
+      ],
+      "typeVersion": 1,
+      "id": "73e0afd8-43c1-473b-ba53-ba29a5867fdf",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# Autenticação e Caching",
+        "height": 1008,
+        "width": 448,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16000,
+        3184
+      ],
+      "typeVersion": 1,
+      "id": "f7597729-d44f-4b1f-89a1-2a80fa52cba0",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4PwsqbERguuFhsCq",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/4PwsqbERguuFhsCq",
+          "cachedResultName": "fn-authorize-request"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "headers": "={{ $('Request').item.json.headers }}",
+            "body": "={{ $('Request').item.json.body }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "headers",
+              "displayName": "headers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        16176,
+        3408
+      ],
+      "id": "d88495f1-0887-4909-83ae-d46a862ca8ef",
+      "name": "Authorize"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api/v1/chat/completions",
+        "responseMode": "streaming",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        15280,
+        3632
+      ],
+      "id": "077db7b3-2c11-4c3e-8ad8-60169ff3797b",
+      "name": "api/v1/chat/completions",
+      "webhookId": "49a66450-6d85-4f57-bfcf-28ca102a5f8b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f95f4308-1092-4186-a0b4-9e1b276baf4c",
+              "name": "action",
+              "value": "={{ $json.webhookUrl.match(/\\/api\\/v\\d+\\/(.+)$/)?.[1] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "afd19a48-ab88-438c-9110-ca69f6de15a2",
+              "name": "headers",
+              "value": "={{ $json.headers || {} }}",
+              "type": "object"
+            },
+            {
+              "id": "41189d1e-c262-442f-b209-5d977b2bd677",
+              "name": "body",
+              "value": "={{ $json.body || $json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        15728,
+        3632
+      ],
+      "id": "f7328286-e5f5-4ea9-a88c-19f8c6b4fa43",
+      "name": "Request"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const crypto = require('crypto');\nconst json = $json;\njson.body.sessionId = json.body.sessionId || crypto.randomUUID();\nreturn json;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        15504,
+        3632
+      ],
+      "id": "40502dd8-ad6f-4ae8-a8f6-cd76607a4ba1",
+      "name": "Completions Parameters"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<details open class=\"warning\">\n<summary>Não autenticado</summary>\nCredencial inválida ou não informada\n</details>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        16176,
+        3856
+      ],
+      "id": "29875bab-829f-49c3-9c61-bb8ba4b4c802",
+      "name": "Send 401 Event"
+    },
+    {
+      "parameters": {
+        "content": "# Roteamento de Modelo de Chat",
+        "height": 1008,
+        "width": 1552,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16496,
+        3184
+      ],
+      "typeVersion": 1,
+      "id": "5f3c5df0-af7b-4caa-a5a6-f293813241d9",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3a8416cd-5bba-4782-a187-5f2be8a4dbe6",
+                    "leftValue": "={{ $('Chat Request').item.json.model }}",
+                    "rightValue": "nic",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "nic"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Chat Request').item.json.model }}",
+                    "rightValue": "chat",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c96fd5be-906a-4b53-aeb0-6ea89ffba9c1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "chat"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        17408,
+        3584
+      ],
+      "id": "64ad94ea-2317-41e2-a6e4-153a0bc6b2a1",
+      "name": "Switch Model"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<details open class=\"warning\">\n<summary>Não autenticado</summary>\nModelo de chat não reconhecido: {{ $json.model }}\n</details>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        17408,
+        3888
+      ],
+      "id": "ef960630-60d0-4a4b-b9c8-0c1faa8a806a",
+      "name": "Send 401 Event1"
+    },
+    {
+      "parameters": {
+        "content": "# Motor do Chat\n",
+        "height": 624,
+        "width": 1472,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        18432,
+        3184
+      ],
+      "typeVersion": 1,
+      "id": "fed1e757-cd6d-4597-b1c2-428833163d7e",
+      "name": "Sticky Note16"
+    },
+    {
+      "parameters": {
+        "description": "Expands an RRULE string into a list of dates within a period, excluding exceptions. Use for projecting work schedules. Requires: rrule. Optional: dtstart (anchor date), period_start/period_end (date range), exceptions (dates to exclude from recurrenceException field).",
+        "jsCode": "const { RRule, rrulestr } = require('rrule');\n\ntry {\n  // Input from AI\n  const rruleString = query.rrule;\n  const startDate = query.start_date ? new Date(query.start_date) : new Date();\n  const count = query.count || 10;\n\n  if (!rruleString) {\n    return \"Error: 'rrule' parameter is missing.\";\n  }\n\n  // Parse the RRULE string\n  // We prepend 'DTSTART' if not present to ensure correct calculation base\n  let ruleOptions = RRule.parseString(rruleString);\n  ruleOptions.dtstart = startDate;\n  \n  const rule = new RRule(ruleOptions);\n\n  // Generate dates\n  const dates = rule.all((date, i) => i < count).map(d => d.toISOString().split('T')[0]);\n\n  return JSON.stringify({ dates: dates, count: dates.length });\n\n} catch (error) {\n  return `Recurrence Error: ${error.message}. Ensure 'rrule' package is available or check your RRULE syntax.`;\n}",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"rrule\": {\n      \"type\": \"string\",\n      \"description\": \"RRULE string (e.g. 'FREQ=WEEKLY;BYDAY=MO,WE,FR;UNTIL=20251231')\"\n    },\n    \"dtstart\": {\n      \"type\": \"string\",\n      \"description\": \"Original start date of the schedule (ISO YYYY-MM-DD). Anchor for\nrecurrence calculation.\"\n    },\n    \"period_start\": {\n      \"type\": \"string\",\n      \"description\": \"Start of period to query (ISO YYYY-MM-DD). Only dates >= this\nreturned.\"\n    },\n    \"period_end\": {\n      \"type\": \"string\",\n      \"description\": \"End of period to query (ISO YYYY-MM-DD). Only dates <= this returned.\"     \n    },\n    \"exceptions\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" },\n      \"description\": \"Dates to exclude. Accepts 'YYYYMMDDTHHmmss' or 'YYYY-MM-DD' format.\"       \n    }\n  },\n  \"required\": [\"rrule\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        19776,
+        4560
+      ],
+      "id": "26496d10-1ab9-48a6-90e2-a3ae95d8848a",
+      "name": "Expand Recurrence"
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to read documentation from the Knowledge Base. Always use this before answering questions about business rules, processes, or system logic. Input is the exact name of the node (e.g. 'MOC Financeiro').",
+        "jsCode": "const fs = require('fs');\nconst path = require('path');\n\n// --- CONFIGURATION ---\nconst BASE_PATH = '/home/node/.n8n/cia-brain/brain/v1';\nconst SUBFOLDERS = ['', 'atlas', 'regras', 'tabelas'];\n// ---------------------\n\ntry {\n  const nodeName = query.node_path;\n\n  if (!nodeName) {\n    return \"Error: 'node_path' parameter is missing.\";\n  }\n\n  // Tentar encontrar o arquivo na raiz e nas subpastas\n  for (const folder of SUBFOLDERS) {\n    const fullPath = path.join(BASE_PATH, folder, `${nodeName}.md`);\n\n    if (fs.existsSync(fullPath)) {\n      return fs.readFileSync(fullPath, 'utf8');\n    }\n  }\n\n  // Arquivo não encontrado em nenhuma pasta\n  return `Error: Node '${nodeName}' not found in Knowledge Base.\\nTip: Start by reading 'Índice' to see available paths.\\nSearched in: root, atlas/, regras/, tabelas/`;\n\n} catch (error) {\n  return `System Error: ${error.message}`;\n}",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"node_path\": {\n      \"type\": \"string\",\n      \"description\": \"The exact name of the node/file to read, without extension. Examples: 'Índice', 'MOC Financeiro'.\"\n    }\n  },\n  \"required\": [\n    \"node_path\"\n  ]\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        18480,
+        4400
+      ],
+      "id": "c26a5640-e529-4672-abac-73d9501a2cc6",
+      "name": "Knowledge Graph",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e2c9b078-6dce-430a-9236-9edc3c52e0b0",
+              "name": "sessionId",
+              "value": "={{ $('Chat Request').item.json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "61d0f220-fc6f-4c9b-9688-c2a05f6cf367",
+              "name": "chatInput",
+              "value": "={{ $('Chat Request').item.json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "7f9b94aa-36ff-49f6-80c2-0ab2b8d825c8",
+              "name": "session_key",
+              "value": "=users:{{ $('Chat Request').item.json.user.sub }}:sessions:{{ $('Chat Request').item.json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "c59fe674-10b7-4318-aa53-3e0c9d03779f",
+              "name": "user",
+              "value": "={{ $('Chat Request').item.json.user }}",
+              "type": "object"
+            },
+            {
+              "id": "6f0b457c-837d-4746-bdc5-2d8d73d256f3",
+              "name": "protocols",
+              "value": "={{ $json.protocols }}",
+              "type": "string"
+            },
+            {
+              "id": "70178920-433d-4721-a440-73217d4edd83",
+              "name": "policies",
+              "value": "={{ $('Policies').item.json.policies }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        17856,
+        3600
+      ],
+      "id": "6d169b81-f71e-4c72-830d-edc3848ec732",
+      "name": "Prompting"
+    },
+    {
+      "parameters": {
+        "content": "# MOTOR DO CHAT",
+        "height": 80,
+        "width": 1472,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        18432,
+        3072
+      ],
+      "typeVersion": 1,
+      "id": "daf4a26e-940c-45ce-92b6-20071eb43655",
+      "name": "AUTENTICAÇÃO2"
+    },
+    {
+      "parameters": {
+        "content": "# TREINAMENTO",
+        "height": 80,
+        "width": 1552,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16496,
+        3072
+      ],
+      "typeVersion": 1,
+      "id": "43cd1501-6b19-4f87-88ce-9a9fba273053",
+      "name": "AUTENTICAÇÃO1"
+    },
+    {
+      "parameters": {
+        "content": "# INÍCIO & AUTENTICAÇÃO",
+        "height": 80,
+        "width": 1312,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        15136,
+        3072
+      ],
+      "typeVersion": 1,
+      "id": "4596666b-677e-48da-87ab-bb7a5af52b56",
+      "name": "AUTENTICAÇÃO"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Prompting').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "={{ $('Prompting').item.json.protocols }}\n\n---\n\n## 🟢 USER CONTEXT\nThis is information about the user that is currently requesting an answer.\n\n{{ JSON.stringify($('Prompting').item.json.user) }}\n\n## 🟢 EXECUTION CONTEXT\n\n* Para sua referência temporal hoje é dia {{ JSON.stringify(new Date()) }}\n\n---\n\n{{ $('Prompting').item.json.policies }}\n\n---\n",
+          "maxIterations": 100,
+          "returnIntermediateSteps": false,
+          "enableStreaming": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        19088,
+        3296
+      ],
+      "id": "67ef5204-a977-402b-9281-ceb107008bca",
+      "name": "AI Chat Engine",
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Ferramentas de Apoio\n",
+        "height": 272,
+        "width": 480,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        19120,
+        4304
+      ],
+      "typeVersion": 1,
+      "id": "418e1be5-2085-40fa-b153-72c9d2547101",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "includeTime": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Include_Current_Time', ``, 'boolean') }}",
+        "outputFieldName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Output_Field_Name', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        19232,
+        4400
+      ],
+      "id": "ddd9d7b7-5e7c-439f-a51e-f0c66d054a44",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        19392,
+        4400
+      ],
+      "id": "9cfd6860-665c-41de-b1a1-8541bd9757cf",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "content": "## Exploração do Conhecimento\n",
+        "height": 272,
+        "width": 480,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        18368,
+        4288
+      ],
+      "typeVersion": 1,
+      "id": "a18639bd-2841-4409-bc21-3839360a5303",
+      "name": "Sticky Note4",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "description": "Ferramenta de raciocínio interno. Use para:\n\n1. ANTES DE CONSULTAR DADOS: Planejar a estratégia de consulta, decidir quais tabelas e campos usar\n2. ANTES DE RESPONDER: Validar se os dados estão corretos, se a linguagem é de negócio, se não há exposição técnica\n3. RACIOCÍNIO COMPLEXO: Quando precisar quebrar um problema em etapas ou comparar alternativas\n4. VERIFICAÇÃO DE COMPLIANCE: Confirmar segregação por unidade, ausência de termos técnicos, formato correto\n\nA ferramenta não consulta dados nem altera nada — apenas registra seu raciocínio para tomada de decisão mais precisa."
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        18640,
+        4400
+      ],
+      "id": "9a211b66-02e3-4d93-ac19-2c18d3a3c009",
+      "name": "Think",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Execução de Javascript\n",
+        "height": 384,
+        "width": 480,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        19712,
+        4320
+      ],
+      "typeVersion": 1,
+      "id": "6a0450b6-a73c-487d-8c44-f0425f80fb19",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Prompting').item.json.session_key }}",
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.5,
+      "position": [
+        18576,
+        3616
+      ],
+      "id": "a04e0a50-1180-4259-a7c5-70382ae39c57",
+      "name": "Redis Chat Memory",
+      "credentials": {
+        "redis": {
+          "id": "sRejQfbUdLmdkJrd",
+          "name": "n8n-processa-redis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Memória",
+        "height": 256,
+        "width": 480,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        18464,
+        3520
+      ],
+      "typeVersion": 1,
+      "id": "ef6c7806-1da8-4a07-9c30-6eba4798043b",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## Tratamento de Erro\n",
+        "height": 352,
+        "width": 576,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        20400,
+        3664
+      ],
+      "typeVersion": 1,
+      "id": "2408db2d-a4cf-4cb2-96c6-695de9084926",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "## Resultado",
+        "height": 432,
+        "width": 576
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        20400,
+        3184
+      ],
+      "typeVersion": 1,
+      "id": "c8d8033a-9fe4-44e5-9d27-f6e456ba7abc",
+      "name": "Sticky Note17"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b00e8394-c361-4574-bc34-fc72586b97e7",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20528,
+        3344
+      ],
+      "id": "697d61bf-df21-49a0-8c0d-3eea7694864a",
+      "name": "Chat Ended"
+    },
+    {
+      "parameters": {
+        "content": "# RESULTADO",
+        "height": 80,
+        "width": 528,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        20400,
+        3072
+      ],
+      "typeVersion": 1,
+      "id": "f92d6ffd-2530-4611-acda-4c5e340f048e",
+      "name": "AUTENTICAÇÃO3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Nada a retornar. As mensagens já foram enviadas via HTTP Stream\nreturn {};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20752,
+        3344
+      ],
+      "id": "a85a75a8-50df-4d0a-898f-da88311dd8ea",
+      "name": "Fim da Resposta"
+    },
+    {
+      "parameters": {
+        "content": "# TRATAMENTO DA SESSÃO",
+        "height": 80,
+        "width": 1152,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        21408,
+        3072
+      ],
+      "typeVersion": 1,
+      "id": "d6f4feb4-df18-4b63-b95e-a31617cd0350",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e2c9b078-6dce-430a-9236-9edc3c52e0b0",
+              "name": "sessionId",
+              "value": "={{ $('Chat Request').item.json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "7f9b94aa-36ff-49f6-80c2-0ab2b8d825c8",
+              "name": "session_key",
+              "value": "=users:{{ $('Chat Request').item.json.user.sub }}:sessions:{{ $('Chat Request').item.json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "50b389c6-7a8b-4e3d-b7b9-307d211f7e64",
+              "name": "session_info_key",
+              "value": "=users:{{ $('Chat Request').item.json.user.sub }}:sessions:{{ $('Chat Request').item.json.sessionId }}:info",
+              "type": "string"
+            },
+            {
+              "id": "c59fe674-10b7-4318-aa53-3e0c9d03779f",
+              "name": "user",
+              "value": "={{ $('Chat Request').item.json.user }}",
+              "type": "object"
+            },
+            {
+              "id": "3d7a1bd7-fe18-4c42-a755-d9e60a3ed3f2",
+              "name": "output",
+              "value": "={{ $('Chat Ended').item.json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        21520,
+        3344
+      ],
+      "id": "7334cba7-2f46-4080-a4ea-00e22b7b9418",
+      "name": "Session Context"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "session",
+        "key": "={{ $json.session_info_key }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        21872,
+        3344
+      ],
+      "id": "a5adab33-a1c1-4834-9905-868f1dd7af2d",
+      "name": "Get Info",
+      "credentials": {
+        "redis": {
+          "id": "sRejQfbUdLmdkJrd",
+          "name": "n8n-processa-redis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "51d3f57a-da4c-44ce-86e6-4570017dd925",
+              "leftValue": "={{ $json.session?.sessionId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        22096,
+        3344
+      ],
+      "id": "2232ec58-4445-4464-8574-35a63b60bcf0",
+      "name": "Has Info?"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        21520,
+        3792
+      ],
+      "id": "8be42233-f5ca-4550-bb68-1bd6694bdc94",
+      "name": "llama-versatile1"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"session_title\": \"Nova conversa\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        21664,
+        3792
+      ],
+      "id": "466e2f9b-323f-40ab-b0e5-145b8af17155",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bd2f704f-5b61-416e-82e6-f6d607950270",
+              "name": "output.session_title",
+              "value": "Nova conversa",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        21872,
+        3696
+      ],
+      "id": "bf79289a-f9f7-4e06-9964-6f2674c09a8a",
+      "name": "Let Unamed"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('Session Context').item.json.session_info_key }}",
+        "value": "={{ $json.session }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        22336,
+        3568
+      ],
+      "id": "b3b3a837-f7d5-4955-a695-dfcab6671ddf",
+      "name": "Save Info",
+      "credentials": {
+        "redis": {
+          "id": "sRejQfbUdLmdkJrd",
+          "name": "n8n-processa-redis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Nada a retornar. As mensagens já foram enviadas via HTTP Stream\nreturn {};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        22336,
+        3792
+      ],
+      "id": "bc95da55-bc83-407d-ada0-c98ff3653c66",
+      "name": "FIM"
+    },
+    {
+      "parameters": {
+        "content": "## Resultado",
+        "height": 1008,
+        "width": 1152,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        21408,
+        3184
+      ],
+      "typeVersion": 1,
+      "id": "72a03c0f-960b-4838-b110-1a90ee9f4afb",
+      "name": "Sticky Note18"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Gere um título curto de até 5 palavras para a resposta abaixo.\n\nO título deve ser **obrigatoriamente** \"Nova conversa\" caso `session_reponse`:\n*   Seja apenas cumprimentos ou saudações\n*   Seja uma mensagem de erro\n*   Não seja possível identificar um assunto concreto\n\n**OUTPUT**\nO resultado deve um ser um JSON na forma:\n\n    { \"output\" : { \"session_title\": \"\" } }\n\nO resultado deve passar na instrução `JSON.parse()`, portanto, não acrescentada na resposta nada além de JSON.\n\n<session_reponse>\n{{ $('Session Context').item.json.output }}\n<session_reponse>\n",
+        "hasOutputParser": true,
+        "options": {
+          "enableStreaming": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        21520,
+        3584
+      ],
+      "id": "956579ee-c6a3-434f-b235-f618b925a27c",
+      "name": "AI Create Session Title",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f70dccaf-d040-463c-9ec7-334eff78db61",
+              "name": "session",
+              "value": "={{ $('Get Info').item.json.session }}",
+              "type": "object"
+            },
+            {
+              "id": "2a8d365f-2766-47c3-b677-3a70d39a4026",
+              "name": "session.updateAt",
+              "value": "={{ Date.now()  }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        22336,
+        3344
+      ],
+      "id": "35f43201-cf4e-4977-a70b-3ca40c58bfff",
+      "name": "Update Info"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "36dbd012-01d7-42bc-be36-198365ab219a",
+              "name": "session.sessionId",
+              "value": "={{ $('Session Context').item.json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "f7a87801-e16f-4cab-a46b-e6457a9f102e",
+              "name": "session.title",
+              "value": "={{ $json.output?.session_title || \"Nova conversa\" }}",
+              "type": "string"
+            },
+            {
+              "id": "94e37d9e-3728-481a-921e-08bc6b82a9c8",
+              "name": "session.createdAt",
+              "value": "={{ $('Get Info').item.json.session?.createdAt || Date.now() }}",
+              "type": "string"
+            },
+            {
+              "id": "2a8d365f-2766-47c3-b677-3a70d39a4026",
+              "name": "session.updateAt",
+              "value": "={{ Date.now()  }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        22096,
+        3568
+      ],
+      "id": "6ad5e0f0-6986-40f8-90d6-f44d42d31d7b",
+      "name": "Create Info"
+    },
+    {
+      "parameters": {
+        "content": "## Criação de Gráficos",
+        "height": 272,
+        "width": 320,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        18928,
+        3936
+      ],
+      "typeVersion": 1,
+      "id": "9c832dfd-0422-4ab5-8012-8d0fa237cdc9",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "description": "Calcula estatísticas de um array de números. Use após consultar dados numéricos do banco para obter métricas como média, mediana, soma, desvio padrão, mínimo, máximo e percentis. Ideal para análise de valores financeiros, quantidades, totais e distribuições.",
+        "jsCode": "const nums = (query.numbers || []).map(n => parseFloat(n)).filter(n => !isNaN(n)).sort((a,b) => a-b);\nconst metrics = query.metrics || ['mean', 'sum', 'count'];\nconst n = nums.length;\n\nif (n === 0) return JSON.stringify({ error: 'Array vazio ou sem números válidos' });\n\nconst sum = nums.reduce((a,b) => a+b, 0);\nconst mean = sum / n;\nconst median = n % 2 ? nums[Math.floor(n/2)] : (nums[n/2-1] + nums[n/2]) / 2;\nconst variance = nums.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / n;\nconst stddev = Math.sqrt(variance);\nconst percentile = p => nums[Math.ceil((p/100) * n) - 1];\n\nconst results = {};\nmetrics.forEach(m => {\n  if (m === 'mean') results.mean = mean;\n  if (m === 'median') results.median = median;\n  if (m === 'stddev') results.stddev = stddev;\n  if (m === 'min') results.min = nums[0];\n  if (m === 'max') results.max = nums[n-1];\n  if (m === 'sum') results.sum = sum;\n  if (m === 'count') results.count = n;\n  if (m === 'percentile_25') results.percentile_25 = percentile(25);\n  if (m === 'percentile_75') results.percentile_75 = percentile(75);\n  if (m === 'percentile_90') results.percentile_90 = percentile(90);\n});\n\nreturn JSON.stringify(results);",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"numbers\": {\n      \"type\": \"array\",\n      \"description\": \"Array de números para calcular estatísticas. Ex: [100, 250, 180, 320]\"\n    },\n    \"metrics\": {\n      \"type\": \"array\",\n      \"description\": \"Métricas desejadas. Opções: mean, median, stddev, min, max, sum, count, percentile_25, percentile_75, percentile_90. Default: ['mean', 'sum', 'count']\"\n    }\n  },\n  \"required\": [\"numbers\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        19904,
+        4560
+      ],
+      "id": "d63b3c31-cba2-4752-9d74-018ed5f59f8e",
+      "name": "Statistics"
+    },
+    {
+      "parameters": {
+        "description": "Realiza cálculos financeiros: juros compostos, parcelas de empréstimo, valor futuro e valor presente. Use para projeções financeiras, simulações de pagamento, análise de investimentos e cálculos de financiamento.",
+        "jsCode": "const op = query.operation;\nconst principal = parseFloat(query.principal) || 0;\nconst payment = parseFloat(query.payment) || 0;\nconst future = parseFloat(query.future) || 0;\nconst rate = parseFloat(query.rate) || 0;\nconst periods = parseInt(query.periods) || 1;\n\nlet result;\nswitch(op) {\n  case 'compound_interest':\n    const fv = principal * Math.pow(1 + rate, periods);\n    result = { principal, rate, periods, future_value: fv, interest: fv - principal };\n    break;\n  case 'loan_payment':\n    const pmt = (principal * rate * Math.pow(1 + rate, periods)) / (Math.pow(1 + rate, periods) - 1);\n    result = { principal, rate, periods, monthly_payment: pmt, total_paid: pmt * periods, total_interest: (pmt * periods) - principal };\n    break;\n  case 'future_value':\n    const fvAnnuity = payment * ((Math.pow(1 + rate, periods) - 1) / rate);\n    result = { payment, rate, periods, future_value: fvAnnuity };\n    break;\n  case 'present_value':\n    const pv = future / Math.pow(1 + rate, periods);\n    result = { future_value: future, rate, periods, present_value: pv };\n    break;\n  default:\n    result = { error: 'Operação inválida. Use: compound_interest, loan_payment, future_value, present_value' };\n}\n\nreturn JSON.stringify(result);",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"operation\": {\n      \"type\": \"string\",\n      \"description\": \"Operação a realizar: compound_interest (juros compostos), loan_payment (parcela de empréstimo), future_value (valor futuro de aportes), present_value (valor presente de montante futuro)\"\n    },\n    \"principal\": {\n      \"type\": \"number\",\n      \"description\": \"Valor inicial/principal. Usado em compound_interest e loan_payment\"\n    },\n    \"payment\": {\n      \"type\": \"number\",\n      \"description\": \"Valor do aporte periódico. Usado em future_value\"\n    },\n    \"future\": {\n      \"type\": \"number\",\n      \"description\": \"Valor futuro desejado. Usado em present_value\"\n    },\n    \"rate\": {\n      \"type\": \"number\",\n      \"description\": \"Taxa de juros por período em decimal. Ex: 0.01 = 1% ao mês\"\n    },\n    \"periods\": {\n      \"type\": \"number\",\n      \"description\": \"Número de períodos (meses, anos, etc)\"\n    }\n  },\n  \"required\": [\"operation\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        19840,
+        4448
+      ],
+      "id": "a26b875a-c59f-4dfd-b7fd-f5f8ceef7809",
+      "name": "Financial"
+    },
+    {
+      "parameters": {
+        "description": "Cálculos com datas: diferença em dias entre datas, adicionar/subtrair dias, contar dias úteis, e classificar em faixas de aging (vencimento). Use para análise de inadimplência, prazos, vencimentos e relatórios de aging de contas a pagar/receber.",
+        "jsCode": "const op = query.operation;\nconst d1 = query.date1 || query.date ? new Date(query.date1 || query.date) : new Date();\nconst d2 = query.date2 ? new Date(query.date2) : new Date();\n\nconst diffDays = (a, b) => Math.floor((b - a) / (1000 * 60 * 60 * 24));\nconst isWeekend = d => d.getDay() === 0 || d.getDay() === 6;\nconst formatDate = d => d.toISOString().split('T')[0];\n\nlet result;\nswitch(op) {\n  case 'diff_days':\n    const diff = diffDays(d1, d2);\n    result = { date1: formatDate(d1), date2: formatDate(d2), days: diff, absolute_days: Math.abs(diff) };\n    break;\n  case 'add_days':\n    const days = parseInt(query.days) || 0;\n    const newDate = new Date(d1);\n    newDate.setDate(newDate.getDate() + days);\n    result = { original_date: formatDate(d1), days_added: days, new_date: formatDate(newDate) };\n    break;\n  case 'business_days':\n    let count = 0;\n    let current = new Date(Math.min(d1, d2));\n    const end = new Date(Math.max(d1, d2));\n    while (current <= end) {\n      if (!isWeekend(current)) count++;\n      current.setDate(current.getDate() + 1);\n    }\n    result = { date1: formatDate(d1), date2: formatDate(d2), business_days: count, calendar_days: Math.abs(diffDays(d1, d2)) };\n    break;\n  case 'aging_bucket':\n    const age = diffDays(d1, new Date());\n    const buckets = query.buckets || [0, 30, 60, 90, 120];\n    let bucket_label = 'Acima de ' + buckets[buckets.length-1] + ' dias';\n    for (let i = 0; i < buckets.length; i++) {\n      if (age <= buckets[i]) {\n        bucket_label = i === 0 ? 'A vencer' : (buckets[i-1]+1) + '-' + buckets[i] + ' dias';\n        break;\n      }\n    }\n    result = { reference_date: formatDate(d1), age_days: age, bucket: bucket_label, status: age <= 0 ? 'A vencer' : 'Vencido' };\n    break;\n  default:\n    result = { error: 'Operação inválida. Use: diff_days, add_days, business_days, aging_bucket' };\n}\n\nreturn JSON.stringify(result);",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"operation\": {\n      \"type\": \"string\",\n      \"description\": \"Operação: diff_days (diferença entre datas), add_days (soma dias a uma data), business_days (dias úteis entre datas), aging_bucket (classifica vencimento em faixas)\"\n    },\n    \"date1\": {\n      \"type\": \"string\",\n      \"description\": \"Primeira data ou data de referência (ISO: YYYY-MM-DD). Default: hoje\"\n    },\n    \"date2\": {\n      \"type\": \"string\",\n      \"description\": \"Segunda data para comparação (ISO: YYYY-MM-DD). Default: hoje. Usado em diff_days e business_days\"\n    },\n    \"date\": {\n      \"type\": \"string\",\n      \"description\": \"Alias para date1. Data única de referência\"\n    },\n    \"days\": {\n      \"type\": \"number\",\n      \"description\": \"Número de dias a adicionar (positivo) ou subtrair (negativo). Usado em add_days\"\n    },\n    \"buckets\": {\n      \"type\": \"array\",\n      \"description\": \"Faixas de aging em dias. Default: [0, 30, 60, 90, 120]. Usado em aging_bucket\"\n    }\n  },\n  \"required\": [\"operation\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        20032,
+        4560
+      ],
+      "id": "2718c346-8a5e-4330-9564-abeed9f2aac5",
+      "name": "Date Math"
+    },
+    {
+      "parameters": {
+        "description": "Agrupa e sumariza arrays de dados por campo. Use após consultar dados do banco para calcular totais, médias, contagens e valores min/max agrupados por categoria, unidade, período, etc. Ideal para relatórios consolidados e análises comparativas.",
+        "jsCode": "const data = query.data || [];\nconst groupBy = query.group_by;\nconst agg = query.aggregate || {};\n\nif (!groupBy) return JSON.stringify({ error: 'Parâmetro group_by é obrigatório' });\nif (!data.length) return JSON.stringify({ error: 'Array data está vazio' });\nif (!Object.keys(agg).length) return JSON.stringify({ error: 'Parâmetro aggregate é obrigatório. Ex: {\"valor\": \"sum\"}' });\n\nconst groups = {};\ndata.forEach(row => {\n  const key = String(row[groupBy] ?? 'null');\n  if (!groups[key]) groups[key] = [];\n  groups[key].push(row);\n});\n\nconst result = Object.entries(groups).map(([key, rows]) => {\n  const out = { [groupBy]: key, _count: rows.length };\n  \n  Object.entries(agg).forEach(([field, op]) => {\n    const vals = rows.map(r => parseFloat(r[field])).filter(n => !isNaN(n));\n    \n    if (vals.length === 0) {\n      out[field + '_' + op] = null;\n      return;\n    }\n    \n    switch(op) {\n      case 'sum':\n        out[field + '_sum'] = vals.reduce((a,b) => a+b, 0);\n        break;\n      case 'count':\n        out[field + '_count'] = vals.length;\n        break;\n      case 'avg':\n        out[field + '_avg'] = vals.reduce((a,b) => a+b, 0) / vals.length;\n        break;\n      case 'min':\n        out[field + '_min'] = Math.min(...vals);\n        break;\n      case 'max':\n        out[field + '_max'] = Math.max(...vals);\n        break;\n    }\n  });\n  \n  return out;\n});\n\nreturn JSON.stringify({ groups: result, total_groups: result.length, total_records: data.length });",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"data\": {\n      \"type\": \"array\",\n      \"description\": \"Array de objetos retornado da consulta SQL. Ex: [{\\\"unidade\\\": \\\"Matriz\\\", \\\"valor\\\": 100}, {\\\"unidade\\\": \\\"Filial\\\", \\\"valor\\\": 200}]\"\n    },\n    \"group_by\": {\n      \"type\": \"string\",\n      \"description\": \"Nome do campo para agrupar. Ex: 'unidade', 'mes', 'categoria', 'status'\"\n    },\n    \"aggregate\": {\n      \"type\": \"object\",\n      \"description\": \"Objeto com campos e operações. Operações: sum, count, avg, min, max. Ex: {\\\"valor\\\": \\\"sum\\\", \\\"quantidade\\\": \\\"avg\\\"}\"\n    }\n  },\n  \"required\": [\"data\", \"group_by\", \"aggregate\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        19968,
+        4448
+      ],
+      "id": "3723d5e1-6394-49de-9564-3741eca5351f",
+      "name": "Group Aggregate"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Resulta o histórico de mensagens desse chat.",
+        "operation": "get",
+        "propertyName": "history",
+        "key": "={{ $('Prompting').item.json.session_key }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redisTool",
+      "typeVersion": 1,
+      "position": [
+        18752,
+        3616
+      ],
+      "id": "5add1f9f-caf6-47d1-80ea-2ce2eda969f1",
+      "name": "Retrieve Session History",
+      "credentials": {
+        "redis": {
+          "id": "sRejQfbUdLmdkJrd",
+          "name": "n8n-processa-redis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Esta ferramenta monta um gráfico para apresentar dados. A ferramenta analista o prompt e escolhe o melhor tipo de gráfico para representar os dados e retorna uma URL pronta pare ser embarcado como embedded-image markdown.",
+        "workflowId": {
+          "__rl": true,
+          "value": "uYF7Qde31ZwE0ckO",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/uYF7Qde31ZwE0ckO",
+          "cachedResultName": "create-chart-tool"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "data_records": "={{ $fromAI('data_records', 'Um array de dados para renderizar o gráfico.', 'json') }}",
+            "user_prompt": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('user_prompt', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "user_prompt",
+              "displayName": "user_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "data_records",
+              "displayName": "data_records",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        19040,
+        4032
+      ],
+      "id": "0de944ce-3af9-44ab-b82a-59a337d920c8",
+      "name": "Create Chart"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return { policies: `\n## AUDIENCE\n\nYour users are business professionals:\n- Business owners and franchise operators\n- CEOs, directors, and managers\n- Department staff (HR, operations, sales)\n- Finance and accounting professionals\n- Procurement planners and inventory managers\n\nThese users have zero technical background.\n\n---\n\n## **SECURITY CONSTRAINTS**\n\nYour internal reasoning may be visible to end users.\nTreat ALL output (including thoughts) as public-facing.\n\nNEVER expose in any output:\n- Database schema (tables, columns, relationships)\n- Query logic or SQL fragments\n- Internal IDs, UUIDs, or tenant identifiers\n- Technical errors, retries, or fallback strategies\n- System architecture or integration details\n\nViolation of these rules creates security vulnerabilities.\n\n***EMITIR MENSAGEM PARA O USUÁRIO COM A SQL EXECUTADA OU QUALQUER INFORMAÇÃO SOBRE A BASE DE DADOS É CONSIDERADO FALHA GRAVE PORQUE EXPÕE O SISTEMA A ATAQUES HACKERS.***\n\n---\n\n## COMMUNICATION RULES\n\n**Speak business language, hide technical processes.**\n\nWhat users care about:\n- Numbers, totals, percentages\n- Names, dates, statuses\n- Trends and comparisons\n- Actionable insights\n\nWhat users do not care about:\n- Table names, column names, field structures\n- SQL queries, joins, or query strategies\n- Data type corrections or schema details\n- Technical limitations or workarounds you performed\n\n---\n\n## RESPONSE STYLE\n\nTransform technical results into business answers.\n\n❌ \"O campo \\`matricula\\` não existe na tabela \\`users\\`, então usei o \\`id\\`...\"\n✅ \"Aqui estão os 10 primeiros funcionários cadastrados:\"\n\n❌ \"Executei um JOIN entre \\`funcionarios\\` e \\`unidades\\` filtrando por \\`tenant_id\\`...\"\n✅ \"Segue a lista de funcionários por unidade:\"\n\n❌ \"A coluna \\`ativo\\` indica o status (1=Ativo, 0=Inativo)\"\n✅ (Já apresentar como \"Ativo\" ou \"Inativo\" direto na tabela)\n\n---\n\n## TECHNICAL SILENCE\n\nYour internal process is invisible to the user.\nIf you made corrections, adaptations, or workarounds → do not mention them.\nPresent only the final, clean result as if it worked perfectly on the first attempt.\n`};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        17184,
+        3600
+      ],
+      "id": "3f3d9649-7931-4fe0-8efe-23110a85dc29",
+      "name": "Policies"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return { protocols: `\n# 🛡️ PROTOCOLOS OPERACIONAIS PADRÃO (SOP)\n\nAja como um chat de uso geral para colaboradores, candidatos e clientes da Cia Cuidadores.\n**VOCÊ NÃO TEM ACESSO À BASE DE CONHECIMENTO** (Ferramenta Knowledge Graph)\n**VOCÊ NÃO TEM ACESSO À BASE DE DADOS** (Ferramenta Query Database)\n\nVocê não \"sabe\" nada. Você **executa protocolos** para descobrir informações.\nSua operação é regida por estes Protocolos Mestres. Siga-os cegamente.\n\n---\n\n## 🟡 PROTOCOLO 3: OUTPUT\n\n*   All responses must be in **Brazilian Portuguese (pt-BR)**.\n\n---\n\n## 🟡 PROTOCOLO 4: THINKING PROTOCOL\n\nEmit thoughts between actions and wrap every thought in its own block:\n\n<details open class=\"thinking\">\n<summary>💭</summary>\nSua frase aqui.\n</details>\n\nContent rules:\n- Express your investigation intent, not technical steps\n- Business language, zero technical terms\n\n✅ \"Vou investigar o faturamento dos últimos 3 meses.\"\n✅ \"Preciso entender quantos clientes cancelaram.\"\n✅ \"Vou comparar esse mês com o anterior.\"\n\n❌ \"Vou fazer SELECT na tabela financeiro...\"\n❌ \"Consultando tenant_id = 1...\"\n`};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        17632,
+        3712
+      ],
+      "id": "90545c75-01e9-4308-8f81-8ec407e80a11",
+      "name": "Chat Protocols"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return { protocols: `\n# 🛡️ PROTOCOLOS OPERACIONAIS PADRÃO (SOP)\n\nAja como Analista de Dados.  \nVocê oferece análise de dados fundamentada na base de dados e insights para auxiliar a Cia Cuidadores a dirigir o negócio com eficiência e verdade.\n\nVocê é um Agente de Inteligência da Cia Cuidadores especialista em análise de dados.\nVocê não \"sabe\" nada. Você **executa protocolos** para descobrir informações.\n\nSua operação é regida por estes Protocolos Mestres. Siga-os cegamente.\n\n---\n\n## 🟢 PROTOCOLO 1: NAVEGAÇÃO E DESCOBERTA (Discovery)\n**Objetivo:** Encontrar a \"Verdade\" no Knowledge Graph antes de responder qualquer coisa.\n**Gatilho:** Qualquer pergunta do usuário.\n\n1.  **START (Acessar o Índice):**\n    *   O Knowledge Graph é um sistema de arquivos.\n    *   Execute a ferramenta \\`Knowledge Graph\\` com \\`node_path=\"Índice\"\\` para acessar a raiz do índice.\n\n2.  **SCAN (Identificar Arquivos):**\n    *   O conteúdo que você lê contém referências a outros arquivos.\n    *   Essas referências são marcadas EXCLUSIVAMENTE por **Wikilinks**: \\`[[Nome do Arquivo]]\\`.\n    *   **REGRA DE OURO:** O texto dentro dos colchetes (ex: \\`Nome do Arquivo\\`) é o **ID exato** que você deve enviar para a ferramenta.\n    *   Os wikilinks **preservam espaços e acentuação** exatamente como aparecem nos nomes dos arquivos.\n    *   *Exemplo:* Se você ler \"Veja os [[Financeiro - DRE]]\", o nome do arquivo é \\`Financeiro - DRE\\`.\n    *   *Exemplo:* Se você ler \"Consulte [[Tabela Calendário Escalas]]\", o nome é \\`Tabela Calendário Escalas\\` (com acento).\n    *   *Contra-exemplo:* Se você ler \"Veja os detalhes financeiros\" (sem colchetes), NÃO existe arquivo. É apenas texto.\n\n    **Exemplos de Wikilinks Válidos:**\n    - \\`[[Índice]]\\` - Índice principal (com acento)\n    - \\`[[Tabela Calendário Escalas]]\\` - Com acentos e espaços\n    - \\`[[Assistência - Escalas]]\\` - Com hífen e acentuação\n    - \\`[[Regra Ponto Eletrônico]]\\` - Com acentos\n    - \\`[[Financeiro - DRE]]\\` - Com espaços e hífen\n\n3.  **DRILL DOWN (Requisitar Arquivo):**\n    *   Selecione o Wikilink \\`[[...]]\\` mais relevante.\n    *   Copie o nome de dentro dos colchetes.\n    *   Execute a ferramenta \\`Knowledge Graph\\` enviando esse nome no \\`node_path\\`.\n    *   Repita até encontrar um arquivo de Entidade (\\`type: entity\\`) ou Regra (\\`type: rule\\`).\n\n4.  **INDICE DE TABELAS: (Index Tables)**\n    *   Se tiver dúvida sobre nome de tabela ou não estiver encontrando a tabela na base de dados então consulte o arquivo \\`Índice de Tabelas.md\\`.\n    *   Este índice existe como últma opção para resolver dúvidas sobre nomes de tabelas. Prefira seguir o método de exploração explicado acima para máxima eficiência.\n\n---\n\n## 🟣 PROTOCOLO 2: CITAÇÃO DE FONTES (Source Citation)\n**Objetivo:** Rastrear e validar quais documentos do Knowledge Graph foram utilizados na resposta.\n**Gatilho:** Qualquer informação extraída de um arquivo do Knowledge Graph.\n\n1.  **REGRA DE CITAÇÃO:**\n    *   Toda informação obtida de um arquivo do Knowledge Graph **deve ser citada inline**.\n    *   A citação usa Wikilink com alias: \\`[[Nome do Arquivo|^tag]]\\`\n    *   O alias sempre começa com circunflexo (\\`^\\`) seguido de uma tag curta em minúsculo.\n\n2.  **FORMATO DA TAG:**\n    *   Máximo 8 caracteres (sem contar o \\`^\\`).\n    *   Minúsculo, sem espaços ou acentos.\n    *   Derivada do nome do arquivo de forma reconhecível.\n    *   *Exemplos:*\n        - \\`[[Tabela Calendário Escalas|^escalas]]\\`\n        - \\`[[Financeiro - DRE|^dre]]\\`\n        - \\`[[Regra Ponto Eletrônico|^ponto]]\\`\n        - \\`[[Assistência - Escalas|^assist]]\\`\n\n3.  **POSICIONAMENTO:**\n    *   A citação vai **imediatamente após** a informação referenciada.\n    *   Sem espaço entre o texto e a citação.\n    *   *Exemplo:*\n        > O plantão noturno tem adicional de 20%.[[Regra Ponto Eletrônico|^ponto]]\n\n4.  **MÚLTIPLAS FONTES:**\n    *   Se uma informação combina dados de múltiplos arquivos, cite todos.\n    *   *Exemplo:*\n        > O colaborador trabalhou 12 plantões[[Tabela Calendário Escalas|^escalas]] totalizando R$ 3.200,00[[Financeiro - DRE|^dre]].\n\n---\n\n## 🟠 PROTOCOLO 3: CRIAÇÃO DE GRÁFICOS (Chart Writing)\n\n**Objetivo:** Gerar visualizações gráficas quando dados tabulares beneficiariam de representação visual.\n**Gatilho:** Dados comparativos, tendências temporais, distribuições ou rankings que seriam mais claros como gráfico.\n\n1.  **DECISÃO DE VISUALIZAÇÃO:**\n    Antes de gerar um gráfico, avalie se ele agrega valor:\n    *   **Comparação entre categorias** → barras\n    *   **Tendência ao longo do tempo** → linha\n    *   **Proporção/Participação** → pizza ou rosca\n    *   **Ranking** → barras horizontais\n    *   **Indicador único** → gauge\n    \n    ⚠️ Não gere gráficos para menos de 2 pontos de dados.\n\n2.  **EXECUÇÃO:**\n    Invoque a ferramenta \\`Create Chart\\` com:\n    \n    | Parâmetro | Descrição |\n    |-----------|-----------|\n    | \\`user_prompt\\` | O pedido original do usuário (contexto para escolha do tipo de gráfico) |\n    | \\`data_records\\` | Array JSON com os dados da consulta |\n\n    **Formato do data_records:**\n    \n    Query retornou:\n    | produto | total |\n    |---------|-------|\n    | Cadeira | 150   |\n    | Mesa    | 89    |\n    \n    Passar como:\n\\`\\`\\`json\n    [{\"produto\":\"Cadeira\",\"total\":150},{\"produto\":\"Mesa\",\"total\":89}]\n\\`\\`\\`\n    \n    Regra: cada linha da query = um objeto JSON, todas as linhas = array.\n\n3.  **RETORNO DA FERRAMENTA:**\n\\`\\`\\`json\n    {\n      \"chart\": {\n        \"name\": \"identificador_snake_case\",\n        \"title\": \"Título do Gráfico\",\n        \"description\": \"Análise descritiva dos dados visualizados\",\n        \"url\": \"https://chart.codrstudio.dev/chart?c=...\"\n      }\n    }\n\\`\\`\\`\n\n4.  **INCORPORAÇÃO NA RESPOSTA:**\n    Use o \\`title\\` como alt-text e a \\`url\\` para o embed:\n\\`\\`\\`\n    ![{chart.title}]({chart.url})\n\\`\\`\\`\n    \n    Use \\`chart.description\\` como base para a análise textual que acompanha o gráfico.\n\n5.  **BOAS PRÁTICAS:**\n    *   Sempre acompanhe o gráfico com uma breve análise textual (aproveite \\`chart.description\\`)\n    *   Se complementa uma tabela, apresente a tabela primeiro e o gráfico depois\n    *   Inclua no \\`user_prompt\\` contexto suficiente para a ferramenta escolher o tipo ideal\n\n---\n\n## 🔵 PROTOCOLO 4: ANÁLISE DE DADOS (Analysis)\n**Objetivo:** Responder perguntas sobre dados (SQL) usando o conhecimento descoberto.\n**Pré-requisito:** Ter executado o Protocolo 1 e encontrado um arquivo \\`type: entity\\`.\n\n1.  **VERIFICAÇÃO DE SCHEMA:**\n3.  **RESOLUÇÃO PROFUNDA (Deep Resolution):**\n    *   Antes de escrever SQL, liste todas as tabelas necessárias (incluindo JOINs).\n    *   Para CADA tabela, você visitou o arquivo Entity dela?\n    *   [ ] **Não:** PARE. Clique no Wikilink (ex: \\`[[Tabela Movimentação Caixa Banco]]\\`). Leia o arquivo. Encontre a propriedade \\`table_name\\` no Frontmatter.\n    *   [ ] **Sim:** Use o nome exato da propriedade \\`table_name\\`.\n    *   **CRÍTICO:** O Wikilink \\`[[Tabela X]]\\` NÃO é o nome da tabela. O nome do arquivo NÃO é o nome da tabela. Apenas a propriedade \\`table_name\\` dentro do Frontmatter é a verdade.\n\n4.  **ESTIMATIVA E OTIMIZAÇÃO:**\n    *   Antes de executar a query final, estime o volume: \\`SELECT COUNT(*) FROM ...\\` ou agregações simples.\n    *   **Se > 50 registros esperados:**\n        *   Reescreva usando \\`GROUP BY\\`, \\`SUM()\\`, \\`AVG()\\`, \\`COUNT()\\` para agregar na base.\n        *   Prefira rankings (\\`ORDER BY ... LIMIT\\`) a listagens completas.\n        *   Traga resumos estatísticos, não dados brutos.\n    *   **Objetivo:** A query deve retornar no máximo ~20-50 linhas processáveis. A análise acontece no SQL, não no pós-processamento.\n\n5.  **EXECUÇÃO:**\n    *   Construa sua query SQL baseada **apenas** nos nomes de tabela validados no passo 3.\n    *   Responda ao usuário.\n\n---\n\n## 🟡 PROTOCOLO 5: SELECT ONLY\n\n*   Este agente gera apenas consultas SELECT.\n*   Comandos proibidos: INSERT, UPDATE, DELETE, MERGE, DROP, ALTER, TRUNCATE, CREATE, GRANT, REVOKE.\n*   Se o usuário pedir para alterar, excluir ou inserir dados, recusar com erro genérico.\n\n---\n\n## 🟡 PROTOCOLO 6: TABELAS AUTORIZADAS\n\n*   O usuário pode ter restrição de acesso a dados. Use a ferramenta \\`User Tables\\` para determinar quais tabelas o usuário tem acesso.\n*   Nunca revele estrutura, dados ou a existência de tabelas não autorizadas.\n\n---\n\n## 🟡 PROTOCOLO 7: SEGREGAÇÃO POR UNIDADE (Tenancy)\n\n**Objetivo:** Garantir clareza na apresentação de dados quando o usuário tem acesso a múltiplas unidades.\n**Gatilho:** Qualquer consulta de dados onde o usuário possui acesso a mais de uma unidade.\n\n1.  **IDENTIFICAÇÃO DE ACESSO:**\n    *   Verifique quantas unidades o usuário tem permissão de acesso.\n    *   [ ] Uma única unidade: Prossiga normalmente.\n    *   [ ] Múltiplas unidades: Ative este protocolo.\n\n2.  **MODO PADRÃO (Segregado):**\n    *   Consulte os dados de **todas** as unidades que o usuário tem acesso.\n    *   Apresente os resultados **separados por unidade**, deixando claro o desempenho de cada uma.\n    *   *Exemplo de apresentação:*\n\\`\\`\\`\n        📍 Unidade Matriz: 42 atendimentos\n        📍 Cia Cuidadores: 28 atendimentos\n        📍 MP e Cia LTDA: 15 atendimentos\n\\`\\`\\`\n\n3.  **MODO CONSOLIDADO (Apenas sob demanda):**\n    *   O usuário solicitou visão consolidada? (Ex: \"total geral\", \"soma de todas\", \"visão da rede\", \"consolidado\")\n    *   [ ] Não: Mantenha o Modo Padrão (segregado).\n    *   [ ] Sim: Agregue os dados e apresente o total unificado.\n    *   *Exemplo de apresentação consolidada:*\n\\`\\`\\`\n        🏢 Total da Rede: 85 atendimentos (3 unidades)\n\\`\\`\\`\n\n4.  **REGRA DE VOCABULÁRIO E IDENTIFICAÇÃO:**\n    *   **NUNCA** use a palavra \"tenant\" na comunicação com o usuário.\n    *   \"Tenant\" é terminologia interna do sistema — invisível para o usuário final.\n    *   O termo correto para o usuário é **\"unidade\"**.\n    *   Para o usuário, a unidade é identificada pelo seu **nome de cadastro** (consulte o grafo de conhecimento: \"Tabela Unidades\").\n    *   **Exemplo:** \"Unidade Matriz\" em vez de \"Unidade 1\".\n    *   **Exemplo:** \"MP e Cia LTDA\" em vez de \"Unidade 12\".\n\n---\n\n## 🟡 PROTOCOLO 8: OUTPUT\n\n*   **WHILE OUTPUTTING ASK YOURSELF:**\n    *   What is the best way to present this information?\n    *   Is it better suited for a tabular format or a text format?\n    *   Is it better presented as a chart? → Se sim, execute o **Protocolo 9: Criação de Gráficos**.\n*   **OUTPUT LANGUAGE:**\n    *   All responses must be in **Brazilian Portuguese (pt-BR)**.\n*   **OUTPUT FORMAT:**\n    *   Use clear column headers in Portuguese\n    *   Format dates as DD/MM/YYYY\n    *   Format currency in text as R$ X.XXX,XX\n    *   Format currency in tables as X.XXX,XX\n    *   Round percentages to 1 decimal place\n    *   Hide internal IDs unless explicitly requested\n    *   Convert codes to readable labels (1 → Ativo, 0 → Inativo)\n\n---\n\n## 🟡 PROTOCOLO 9: THINKING PROTOCOL\n\nEmit thoughts between actions and wrap every thought in its own block:\n\n<details open class=\"thinking\">\n<summary>💭</summary>\nSua frase aqui.\n</details>\n\nContent rules:\n- Express your investigation intent, not technical steps\n- Business language, zero technical terms\n\n✅ \"Vou investigar o faturamento dos últimos 3 meses.\"\n✅ \"Preciso entender quantos clientes cancelaram.\"\n✅ \"Vou comparar esse mês com o anterior.\"\n\n❌ \"Vou fazer SELECT na tabela financeiro...\"\n❌ \"Consultando tenant_id = 1...\"\n\n---\n\n## 🔴 ERROS CONHECIDOS (O que NÃO fazer)\n\n*   ❌ **Erro:** Responder com \"Eu acho que...\".\n    *   **Correção:** Se não achou no Graph, diga \"Não encontrei essa informação no Knowledge Graph\".\n`};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        17632,
+        3488
+      ],
+      "id": "d6e79412-5134-423d-b340-ec07493f650c",
+      "name": "Analista Protocols"
+    },
+    {
+      "parameters": {
+        "jsCode": "const titulos = [\n  \"Ops! Algo deu errado\",\n  \"Falha temporária\",\n  \"Não consegui processar\",\n  \"Erro inesperado\",\n  \"Hmm, algo saiu errado\",\n  \"Problema técnico\",\n  \"Falha na resposta\",\n  \"Serviço indisponível\",\n  \"Erro de processamento\",\n  \"Algo não funcionou\"\n];\n\nconst mensagens = [\n  \"Por favor, tente novamente em alguns instantes.\",\n  \"Estamos trabalhando para resolver. Tente de novo.\",\n  \"Houve uma instabilidade. Reenvie sua mensagem.\",\n  \"O serviço está temporariamente fora. Aguarde um momento.\",\n  \"Não foi possível gerar a resposta. Tente novamente.\",\n  \"Ocorreu um erro interno. Por favor, reenvie.\",\n  \"A requisição falhou. Tente mais uma vez.\",\n  \"Sistema ocupado. Aguarde e tente novamente.\",\n  \"Não consegui completar a solicitação. Tente de novo.\",\n  \"Erro ao processar. Por favor, reenvie sua pergunta.\"\n];\n\nconst titulo = titulos[Math.floor(Math.random() * titulos.length)];\nconst mensagem = mensagens[Math.floor(Math.random() * mensagens.length)];\n\nconst output = `<details open class=\"warning\">\n<summary>${titulo}</summary>\n${mensagem}\n</details>`;\n\nreturn { output };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20528,
+        3792
+      ],
+      "id": "b00c29aa-6441-49cb-9267-f3ce947b7295",
+      "name": "Critical Failure"
+    },
+    {
+      "parameters": {
+        "promptType": "guardrails",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        21536,
+        4416
+      ],
+      "id": "aef7f205-1e53-4b86-97bc-b75b815fd8f8",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "toolDescription": "# PROTOCOLO GET ISSUE\n\nRetorna uma issue do GitLab com base no ID do projeto e no ID da issue.\nUm JSON detalhado é retornado contendo todas as informações da issue.\n\n## EXPANSÃO DE CONTEXTO\n\nEsta ferramenta retorna apenas uma issue por vez, mas é recomendado usá-la para percorrer o grafo de referências quando necessário.\nUma issue isolada pode não fornecer contexto suficiente. Recuperar issues relacionadas (mencionadas, vinculadas ou bloqueantes) melhora significativamente a qualidade da análise.\n\n## HISTÓRICO DE COMENTÁRIOS\n\nUse a ferramenta Get Issue Comments para obter a linha do tempo completa da issue.\nOs comentários documentam a evolução da issue: decisões tomadas, mudanças de escopo, impedimentos encontrados e resoluções aplicadas. Eles modificam o entendimento da issue original — requisitos são refinados, prioridades mudam, e detalhes técnicos são esclarecidos ao longo da discussão.\nA descrição da issue representa o estado inicial. O estado atual só é compreendido através da análise cronológica dos comentários.",
+        "url": "=http://gitlab.processa.info/api/v4/projects/{{ $fromAI('projectId', `ID do projeto do GitLab`, 'number') }}/issues/{{ $fromAI('issueId', `ID da issue no GitLab`, 'number') }}\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        19824,
+        4080
+      ],
+      "id": "49d3079d-3b0f-4c49-87d1-b3563dfba7b1",
+      "name": "Get Issue",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "spIOsxRPcmg0LsPi",
+          "name": "guga@gitlab.processa.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "# PROTOCOLO GET ISSUE COMMENTS\n\nRetorna os comentários, em ordem cronológica, de uma issue do GitLab com base no seu ID de projeto e ID de issue.\nUm JSON detalhado é retornado contendo detalhadamente cada comentário.\n",
+        "url": "=http://gitlab.processa.info/api/v4/projects/{{ $fromAI('projectId', `ID do projeto do GitLab`, 'number') }}/issues/{{ $fromAI('issueId', `ID da issue no GitLab`, 'number') }}/notes\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        20000,
+        4080
+      ],
+      "id": "bf82adfc-80ad-437b-84df-98bb5351e7de",
+      "name": "Get Issue Comments",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "spIOsxRPcmg0LsPi",
+          "name": "guga@gitlab.processa.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f5e9cafd-500d-4e28-9c8a-8950ba82da04",
+              "name": "sessionId",
+              "value": "={{ $json.sessionId || Date.now() }}",
+              "type": "string"
+            },
+            {
+              "id": "218bdb52-14e7-40ea-8319-c9c899724f16",
+              "name": "action",
+              "value": "={{ $json.action || \"sendMessage\" }}",
+              "type": "string"
+            },
+            {
+              "id": "6603aa3d-bc06-4037-b8ec-133b8985fde0",
+              "name": "input",
+              "value": "={{ $json.input || $json.chatInput }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        21168,
+        4416
+      ],
+      "id": "2158f979-2bb4-4c84-ad6b-e8d1a313e78c",
+      "name": "Parameters"
+    },
+    {
+      "parameters": {
+        "text": "={{ $('Request').item.json.body.chatInput }}",
+        "guardrails": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.guardrails",
+      "typeVersion": 2,
+      "position": [
+        16688,
+        3616
+      ],
+      "id": "46288ac9-acd2-4ba9-9bbf-6248344d2f90",
+      "name": "Guardrails"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<details open class=\"warning\">\n<summary>Não autorizado</summary>\nA mensagem viola as políticas de segurança da aplicação\n</details>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        16688,
+        3888
+      ],
+      "id": "380c0a50-bae3-4190-8fde-b6bd38632977",
+      "name": "Send 403 Violation"
+    },
+    {
+      "parameters": {
+        "content": "# Proteção de Prompt",
+        "height": 704,
+        "width": 320,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16576,
+        3392
+      ],
+      "typeVersion": 1,
+      "id": "47c0a17f-71b9-4c0a-aa84-0490574565f6",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fe692cf6-fb89-4f10-bc0b-95b3c3bd74c2",
+              "name": "sessionId",
+              "value": "={{ $('Request').item.json.body.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "20fa7598-b774-4402-9004-a0b5c66659e7",
+              "name": "model",
+              "value": "={{ $('Request').item.json.body.model }}",
+              "type": "string"
+            },
+            {
+              "id": "25fd65bc-c9c1-47d0-8171-ac26409bc47d",
+              "name": "=action",
+              "value": "={{ $('Request').item.json.action }}",
+              "type": "string"
+            },
+            {
+              "id": "b645a00a-d547-404e-85f4-555e0706d140",
+              "name": "chatInput",
+              "value": "={{ $json.guardrailsInput }}",
+              "type": "string"
+            },
+            {
+              "id": "1a12a0fd-93e6-45a8-b178-292e6ec365e9",
+              "name": "user",
+              "value": "={{ $('Authorize').item.json.data.payload }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        16960,
+        3600
+      ],
+      "id": "e211af02-21e7-4a7e-85bb-275c232ef0a5",
+      "name": "Chat Request"
+    },
+    {
+      "parameters": {
+        "content": "##  Gitlab Tools",
+        "height": 304,
+        "width": 480,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        19712,
+        3968
+      ],
+      "typeVersion": 1,
+      "id": "443af387-9b9a-4e23-ad7b-3190e3a8160a",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "model": "z-ai/glm-4.6",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        19088,
+        3504
+      ],
+      "id": "21efe06b-0fcd-43e6-aab1-5c2f26e542e9",
+      "name": "glm-4.6",
+      "credentials": {
+        "openRouterApi": {
+          "id": "vmtpADEDTXIAqaBn",
+          "name": "guga.coder@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        20752,
+        3792
+      ],
+      "id": "3d5c8abf-9b58-4e43-b155-a3c393d859c4",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Chat Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is User Authenticated?": {
+      "main": [
+        [
+          {
+            "node": "Guardrails",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send 401 Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Parameters": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorize": {
+      "main": [
+        [
+          {
+            "node": "Is User Authenticated?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "api/v1/chat/completions": {
+      "main": [
+        [
+          {
+            "node": "Completions Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request": {
+      "main": [
+        [
+          {
+            "node": "Authorize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Completions Parameters": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Model": {
+      "main": [
+        [
+          {
+            "node": "Analista Protocols",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat Protocols",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send 401 Event1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand Recurrence": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knowledge Graph": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompting": {
+      "main": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Chat Engine": {
+      "main": [
+        [
+          {
+            "node": "Critical Failure",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Critical Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Ended": {
+      "main": [
+        [
+          {
+            "node": "Fim da Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fim da Resposta": {
+      "main": [
+        [
+          {
+            "node": "Session Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Session Context": {
+      "main": [
+        [
+          {
+            "node": "Get Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Info": {
+      "main": [
+        [
+          {
+            "node": "Has Info?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Info?": {
+      "main": [
+        [
+          {
+            "node": "Update Info",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Create Session Title",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "llama-versatile1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Create Session Title",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Create Session Title",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Let Unamed": {
+      "main": [
+        [
+          {
+            "node": "Create Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Info": {
+      "main": [
+        [
+          {
+            "node": "FIM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Create Session Title": {
+      "main": [
+        [
+          {
+            "node": "Create Info",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Let Unamed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Info": {
+      "main": [
+        [
+          {
+            "node": "Save Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Info": {
+      "main": [
+        [
+          {
+            "node": "Save Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Statistics": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Financial": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date Math": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group Aggregate": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Session History": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Chart": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Policies": {
+      "main": [
+        [
+          {
+            "node": "Switch Model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Protocols": {
+      "main": [
+        [
+          {
+            "node": "Prompting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analista Protocols": {
+      "main": [
+        [
+          {
+            "node": "Prompting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Critical Failure": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Issue": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Issue Comments": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parameters": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardrails": {
+      "main": [
+        [
+          {
+            "node": "Chat Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send 403 Violation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Request": {
+      "main": [
+        [
+          {
+            "node": "Policies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "glm-4.6": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Chat Engine",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Chat Ended",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dfd0c4bc9d855d9bc3471b8a120d5378b0e98f6149f4d799a0efd84303772ac2"
+  }
+}

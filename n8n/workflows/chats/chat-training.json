@@ -1,0 +1,345 @@
+[
+  {
+    "updatedAt": "2025-12-09T20:34:24.590Z",
+    "createdAt": "2025-12-09T19:54:57.791Z",
+    "id": "4FVCFt3wtbK2a4Xy",
+    "name": "chat-training",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "afd19a48-ab88-438c-9110-ca69f6de15a2",
+                "name": "headers",
+                "value": "={{ $json.headers || {} }}",
+                "type": "object"
+              },
+              {
+                "id": "41189d1e-c262-442f-b209-5d977b2bd677",
+                "name": "body",
+                "value": "={{ $json.body || {} }}",
+                "type": "object"
+              },
+              {
+                "id": "6037ebbf-2d66-44a4-b441-21f451a34a2d",
+                "name": "query",
+                "value": "={{ $json.query || {} }}",
+                "type": "object"
+              },
+              {
+                "id": "086f4d6b-317b-4290-8c0d-cbd2e1f31b63",
+                "name": "document_name",
+                "value": "={{ $json.document_name }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3344,
+          1152
+        ],
+        "id": "c524d976-d0d3-4434-bcb5-c40c6d9aa5a3",
+        "name": "Request"
+      },
+      {
+        "parameters": {
+          "content": "# Autenticação e Caching",
+          "height": 592,
+          "width": 528,
+          "color": 3
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          3536,
+          992
+        ],
+        "typeVersion": 1,
+        "id": "4985b896-ba88-414e-8ac5-a7c00c9103b1",
+        "name": "Sticky Note3"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"code\": 401,\n  \"message\": \"Credencial inválida ou não informada\"\n}",
+          "options": {
+            "responseCode": 401
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          3824,
+          1392
+        ],
+        "id": "43218bda-ab55-4ce9-bf64-4724a64a37ac",
+        "name": "Send 401 Unauthorized"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "4PwsqbERguuFhsCq",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/4PwsqbERguuFhsCq",
+            "cachedResultName": "fn-authorize-request"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "headers": "={{ $json.headers }}",
+              "body": "={{ $json.body }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "headers",
+                "displayName": "headers",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "object",
+                "removed": false
+              },
+              {
+                "id": "body",
+                "displayName": "body",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "object",
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          3616,
+          1152
+        ],
+        "id": "8bd726f5-e42e-448e-b086-143d3a8d539f",
+        "name": "Call 'fn-authorize-request'"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "29add7f9-89d0-48df-bb5f-45d1a6997778",
+                "leftValue": "={{ $json.code }}",
+                "rightValue": 200,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          3824,
+          1152
+        ],
+        "id": "1a76efce-5939-4266-91f5-71316c024534",
+        "name": "Authorized?"
+      },
+      {
+        "parameters": {
+          "path": "5bf80274-55ad-4092-aeb2-3115f24be170",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          3120,
+          1152
+        ],
+        "id": "7e91b506-1615-4ae4-9511-c02fa540cd58",
+        "name": "api/v1/sessions",
+        "webhookId": "5bf80274-55ad-4092-aeb2-3115f24be170"
+      },
+      {
+        "parameters": {
+          "content": "# Consulta de Conhecimento",
+          "height": 400,
+          "width": 480,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          4080,
+          992
+        ],
+        "typeVersion": 1,
+        "id": "a1393de6-fcf2-4ea1-aced-d05129732f36",
+        "name": "Sticky Note"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const fs = require('fs');\nconst path = require('path');\n\nconst document_name =  $('Request').item.json.document_name || 'Índice';\n\n// --- CONFIGURATION ---\nconst BASE_PATH = '/home/node/.n8n/chat-brain/brain/v1';\nconst SUBFOLDERS = ['', 'atlas', 'regras', 'tabelas'];\n// ---------------------\n\ntry {\n  // Tentar encontrar o arquivo na raiz e nas subpastas\n  for (const folder of SUBFOLDERS) {\n    const fullPath = path.join(BASE_PATH, folder, `${document_name}.md`);\n\n    if (fs.existsSync(fullPath)) {\n      return {\n        code: 200,\n        data: {\n          document_content: fs.readFileSync(fullPath, 'utf8')\n        }\n      };\n    }\n  }\n\n  // Arquivo não encontrado em nenhuma pasta\n  return {\n    code: 404,\n    message: `Error: Node '${document_name}' not found in Knowledge Base.\\nTip: Start by reading 'Índice' to see available paths.\\nSearched in: root, atlas/, regras/, tabelas/`\n  };\n\n} catch (error) {\n  return {\n    code: 500,\n    message: `System Error: ${error.message}`\n  };\n}\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          4256,
+          1152
+        ],
+        "id": "d2e703b4-25c3-4986-ba41-83dec53dcafb",
+        "name": "Code in JavaScript"
+      },
+      {
+        "parameters": {
+          "content": "# Entrada",
+          "height": 400,
+          "width": 480,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          3040,
+          992
+        ],
+        "typeVersion": 1,
+        "id": "d18760e3-2d23-4610-9c05-fc3e54a3c5c9",
+        "name": "Sticky Note1"
+      }
+    ],
+    "connections": {
+      "Request": {
+        "main": [
+          [
+            {
+              "node": "Call 'fn-authorize-request'",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Call 'fn-authorize-request'": {
+        "main": [
+          [
+            {
+              "node": "Authorized?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Authorized?": {
+        "main": [
+          [
+            {
+              "node": "Code in JavaScript",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Send 401 Unauthorized",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/sessions": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "pinData": {
+      "api/v1/sessions": [
+        {
+          "json": {
+            "headers": {
+              "authorization": "Bearer sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+            },
+            "document_name": null
+          }
+        },
+        {
+          "json": {
+            "headers": {
+              "authorization": "Bearer sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+            },
+            "document_name": "Índice"
+          }
+        },
+        {
+          "json": {
+            "headers": {
+              "authorization": "Bearer sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+            },
+            "document_name": "Índice de Tabelas"
+          }
+        }
+      ]
+    },
+    "versionId": "c480f16e-e98e-4728-ac45-e484020c1eb4",
+    "activeVersionId": "c480f16e-e98e-4728-ac45-e484020c1eb4",
+    "versionCounter": 132,
+    "triggerCount": 1,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-12-09T19:54:57.791Z",
+        "createdAt": "2025-12-09T19:54:57.791Z",
+        "role": "workflow:owner",
+        "workflowId": "4FVCFt3wtbK2a4Xy",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

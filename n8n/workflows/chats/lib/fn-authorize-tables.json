@@ -1,0 +1,549 @@
+[
+  {
+    "updatedAt": "2025-12-09T14:31:48.250Z",
+    "createdAt": "2025-11-28T14:14:40.526Z",
+    "id": "EU2d1hjVfsLcYubg",
+    "name": "fn-authorize-tables",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "action"
+              },
+              {
+                "name": "user",
+                "type": "object"
+              },
+              {
+                "name": "table_names",
+                "type": "array"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          -768,
+          704
+        ],
+        "id": "5753f895-1d22-4cf3-89ae-95587cfebfd0",
+        "name": "Input"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -768,
+          512
+        ],
+        "id": "139e6e7e-90e3-4806-899d-352526b24569",
+        "name": "When clicking 'Execute workflow'",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "jsCode": "// Extrai os roles do usuário e cria array para busca\nconst roles = $input.first().json.user.roles;\nconst array = roles?.map(role_name => ({ role_name }));\nreturn array || [];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -320,
+          272
+        ],
+        "id": "26b590c2-4648-43e7-a1fa-465fe3430e67",
+        "name": "Extract User Roles",
+        "alwaysOutputData": true
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitInBatches",
+        "typeVersion": 3,
+        "position": [
+          -96,
+          272
+        ],
+        "id": "9f9f4a86-f9f9-4e6b-b8c7-4f88c3cdc3b9",
+        "name": "Loop Roles"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "value": "JR6sWrP6NhTbxC7W",
+            "mode": "list",
+            "cachedResultName": "database_table_permission",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/JR6sWrP6NhTbxC7W"
+          },
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "role_name",
+                "keyValue": "={{ $json.role_name }}"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          128,
+          336
+        ],
+        "id": "8a284e4a-0aea-4070-a19b-ad8fa717368f",
+        "name": "Find Tables by Role",
+        "alwaysOutputData": true,
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Coleta todas as tabelas únicas de todos os roles\nconst tables = $input.all();\nconst uniqueTables = [\n  ...new Set(tables.map(item => item.json.table_name))\n].filter(x => !!x);\nreturn { table_names: uniqueTables };"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          128,
+          144
+        ],
+        "id": "8b338ce4-999c-4759-b54e-c67b999c8742",
+        "name": "List Output"
+      },
+      {
+        "parameters": {
+          "content": "## Database Table Permission Checker\n\n**Descrição:** Valida permissões de acesso a tabelas do banco de dados baseado nos roles do usuário.\n\n**Actions disponíveis:**\n\n### 1. list\n- **Propósito:** Retorna todas as tabelas que o usuário tem permissão de acessar\n- **Parâmetros:**\n  - `action`: \"list\"\n  - `user`: objeto com informações do usuário (deve conter `roles`)\n  - `table_names`: null ou omitido\n- **Retorno:** `{ table_names: [\"tabela1\", \"tabela2\", ...] }`\n\n### 2. filter\n- **Propósito:** Valida quais tabelas específicas o usuário tem permissão\n- **Parâmetros:**\n  - `action`: \"filter\"\n  - `user`: objeto com informações do usuário (deve conter `roles`)\n  - `table_names`: array com nomes das tabelas a verificar\n- **Retorno:** `{ table_names: [\"tabelas_autorizadas\", ...] }`\n\n**Exemplo de uso:**\n```json\n{\n  \"action\": \"list\",\n  \"user\": {\n    \"roles\": [\"Dono de Franquia\", \"Admin\"]\n  },\n  \"table_names\": null\n}\n```",
+          "height": 736,
+          "width": 688
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -1488,
+          288
+        ],
+        "typeVersion": 1,
+        "id": "311acf3e-25c5-4563-8b12-7021fd7241ed",
+        "name": "Documentation"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Para filter: extrai roles e tabelas a validar\nconst input = $input.first().json;\nconst roles = input.user.roles;\nconst tablesToCheck = input.table_names || [];\n\nconst result = [];\nfor (const role of roles) {\n  for (const table of tablesToCheck) {\n    result.push({ role_name: role, table_name: table });\n  }\n}\n\nreturn result;"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -320,
+          800
+        ],
+        "id": "6bd48ee8-cc7c-4e0b-840f-a3a3bc998ebf",
+        "name": "Prepare Filter Check"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitInBatches",
+        "typeVersion": 3,
+        "position": [
+          -96,
+          800
+        ],
+        "id": "a7f6a864-9bf0-4fb0-9338-3e31dacef0de",
+        "name": "Loop Filter Checks"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "value": "JR6sWrP6NhTbxC7W",
+            "mode": "list",
+            "cachedResultName": "database_table_permission",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/JR6sWrP6NhTbxC7W"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "role_name",
+                "keyValue": "={{ $json.role_name }}"
+              },
+              {
+                "keyName": "table_name",
+                "keyValue": "={{ $json.table_name }}"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          128,
+          720
+        ],
+        "id": "ff8991af-06d1-4755-afee-c419ce9d0ce5",
+        "name": "Check Permission",
+        "alwaysOutputData": true,
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "string": [
+              {
+                "value1": "={{ $json.table_name }}",
+                "operation": "isNotEmpty"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 1,
+        "position": [
+          352,
+          800
+        ],
+        "id": "8ce94e2b-38cd-434c-8e35-95451d639a4c",
+        "name": "Has Permission?"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Coleta apenas as tabelas que passaram pela validação\nconst tables = $input.all();\nconst requestedTables = $('Prepare Filter Check').all().map(item => item.json.table_name);\n\n// Filtra apenas as tabelas que foram solicitadas E autorizadas\nconst authorized = tables\n  .map(item => item.json.table_name)\n  .filter(table => requestedTables.includes(table));\n\nconst filteredTables = [...new Set(authorized)];\nreturn { table_names: filteredTables };"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          128,
+          528
+        ],
+        "id": "dbe52bd5-b992-4b8d-8807-d0ef2aa9d8d0",
+        "name": "Filter Output"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Retorna um objeto vazio para continuar o loop sem adicionar dados\nreturn {};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          576,
+          864
+        ],
+        "id": "d4c81211-226d-4675-93e2-ac4301cf6508",
+        "name": "Continue Loop"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "list",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "e9ca6430-3c3a-4a56-bdf1-62ebf7805117"
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "list"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "e403a473-9a59-400b-a378-2445dc55f364",
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "filter",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "filter"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.3,
+        "position": [
+          -544,
+          608
+        ],
+        "id": "01ff88e4-4e53-4bd8-8a10-b955f13d569f",
+        "name": "Action Router"
+      },
+      {
+        "parameters": {
+          "jsCode": "return {\n  \"code\": 500,\n  \"message\": \"Erro ao determinar os acessos do usuário\",\n  \"data\": {\n    \"error\": $json.error\n  }\n}"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          352,
+          336
+        ],
+        "id": "83ead1a6-1c98-486e-863a-cafd39e8874a",
+        "name": "Error Response"
+      }
+    ],
+    "connections": {
+      "Input": {
+        "main": [
+          [
+            {
+              "node": "Action Router",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When clicking 'Execute workflow'": {
+        "main": [
+          [
+            {
+              "node": "Action Router",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract User Roles": {
+        "main": [
+          [
+            {
+              "node": "Loop Roles",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Loop Roles": {
+        "main": [
+          [
+            {
+              "node": "List Output",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Find Tables by Role",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Find Tables by Role": {
+        "main": [
+          [
+            {
+              "node": "Loop Roles",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Error Response",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare Filter Check": {
+        "main": [
+          [
+            {
+              "node": "Loop Filter Checks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Loop Filter Checks": {
+        "main": [
+          [
+            {
+              "node": "Filter Output",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Check Permission",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Check Permission": {
+        "main": [
+          [
+            {
+              "node": "Has Permission?",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Has Permission?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Has Permission?": {
+        "main": [
+          [
+            {
+              "node": "Loop Filter Checks",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Continue Loop",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Continue Loop": {
+        "main": [
+          [
+            {
+              "node": "Loop Filter Checks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Action Router": {
+        "main": [
+          [
+            {
+              "node": "Extract User Roles",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Prepare Filter Check",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {
+      "When clicking 'Execute workflow'": [
+        {
+          "json": {
+            "action": "list",
+            "user": {
+              "roles": [
+                "Administrador"
+              ],
+              "name": "Guga coder"
+            },
+            "table_names": null
+          }
+        },
+        {
+          "json": {
+            "action": "filter",
+            "table_names": [
+              "funcionarios",
+              "centros_de_custos",
+              "configs_dre",
+              "dependentes"
+            ],
+            "user": {
+              "roles": [
+                "Administrador"
+              ],
+              "name": "Guga coder"
+            }
+          }
+        }
+      ]
+    },
+    "versionId": "b09a82ee-3094-4369-bbf3-4a0bbd0e3a6a",
+    "activeVersionId": null,
+    "versionCounter": 3,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-28T14:14:40.529Z",
+        "createdAt": "2025-11-28T14:14:40.529Z",
+        "role": "workflow:owner",
+        "workflowId": "EU2d1hjVfsLcYubg",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

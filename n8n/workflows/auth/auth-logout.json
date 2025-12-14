@@ -1,0 +1,510 @@
+[
+  {
+    "updatedAt": "2025-11-30T12:26:52.000Z",
+    "createdAt": "2025-11-28T14:36:16.038Z",
+    "id": "tFUGeySnCSPYygxz",
+    "name": "auth-logout",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "jsCode": "const input = $input.first().json.body || $input.first().json;\nconst headers = $input.first().json.headers || {};\n\nfunction getRefreshTokenFromCookie(cookieHeader) {\n  if (!cookieHeader) return null;\n  const cookies = cookieHeader.split(\";\").reduce((acc, cookie) => {\n    const [name, value] = cookie.trim().split(\"=\");\n    acc[name] = value;\n    return acc;\n  }, {});\n  return cookies[\"refresh_token\"] || null;\n}\n\nlet refresh_token = input.refresh_token || getRefreshTokenFromCookie(headers?.cookie);\n\nif (!refresh_token) {\n  return {\n    code: 400,\n    message: 'Refresh token não fornecido'\n  };\n}\n\nconst crypto = require('crypto');\nconst token_hash = crypto.createHash('sha256').update(refresh_token).digest('hex');\n\nreturn {\n  code: 200,\n  data: {\n    refresh_token,\n    token_hash\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -800,
+          192
+        ],
+        "id": "a0d3ed2e-dfca-4457-822c-81711552e056",
+        "name": "Extrai Token",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "cond-1",
+                "leftValue": "={{ $json.data.token_hash }}",
+                "rightValue": 200,
+                "operator": {
+                  "type": "string",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -592,
+          192
+        ],
+        "id": "ae9294d1-a6d0-437b-b766-9ba8ccd5fd5a",
+        "name": "Token Válido?"
+      },
+      {
+        "parameters": {
+          "jsCode": "return {\n  code: 200,\n  message: 'Logout realizado com sucesso'\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          176,
+          112
+        ],
+        "id": "546ea6e6-e304-454a-989a-1d8106ca8ec7",
+        "name": "Formata Sucesso"
+      },
+      {
+        "parameters": {
+          "jsCode": "const { error } = $input.first().json;\nreturn {\n  code: 500,\n  message: error || 'Erro ao realizar logout'\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          0,
+          352
+        ],
+        "id": "a78356dc-5bae-41b2-a7b9-541a644fc90a",
+        "name": "Formata Erro"
+      },
+      {
+        "parameters": {
+          "respondWith": "allIncomingItems",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          400,
+          192
+        ],
+        "id": "a79ddf72-367e-4987-8e11-94ff7b4bdf4e",
+        "name": "Resposta Web"
+      },
+      {
+        "parameters": {
+          "content": "## Logout\n\nRevoga o refresh token atual, encerrando a sessão.\n\n**Input:**\n```json\n{\n  \"refresh_token\": \"token...\"\n}\n```\n\nOu via cookie `refresh_token`.\n\n**Output (sucesso):**\n```json\n{\n  \"code\": 200,\n  \"message\": \"Logout realizado com sucesso\"\n}\n```",
+          "height": 400,
+          "width": 400
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -1440,
+          48
+        ],
+        "typeVersion": 1,
+        "id": "06696298-b46b-4473-9be5-9e08cb6b2e4d",
+        "name": "Sticky Note"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -992,
+          112
+        ],
+        "id": "a82cc20c-ee87-4252-9e38-e63c8e568508",
+        "name": "When clicking ‘Execute workflow’"
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "dataTableId": {
+            "__rl": true,
+            "value": "2APsJDUAceJSjdGb",
+            "mode": "list",
+            "cachedResultName": "user_session",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/2APsJDUAceJSjdGb"
+          },
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "token_hash",
+                "keyValue": "={{ $json.token_hash }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "expires_at": "={{ $json.expires_at }}",
+              "token_hash": "={{ $json.token_hash }}",
+              "family_id": "={{ $json.family_id }}",
+              "user_id": "={{ $json.user_id }}",
+              "revoked": true,
+              "consumed_at": "={{ $json.consumed_at }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "token_hash",
+                "displayName": "token_hash",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "family_id",
+                "displayName": "family_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "user_id",
+                "displayName": "user_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "consumed_at",
+                "displayName": "consumed_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "expires_at",
+                "displayName": "expires_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "revoked",
+                "displayName": "revoked",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "boolean",
+                "readOnly": false,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          0,
+          0
+        ],
+        "id": "46b5ebec-6658-427b-9351-ec4cd4c76c74",
+        "name": "Revogação do Token"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "value": "2APsJDUAceJSjdGb",
+            "mode": "list",
+            "cachedResultName": "user_session",
+            "cachedResultUrl": "/projects/VXPeYciOnTvU7p4a/datatables/2APsJDUAceJSjdGb"
+          },
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "token_hash",
+                "keyValue": "={{ $json.data.token_hash }}"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1,
+        "position": [
+          -384,
+          112
+        ],
+        "id": "ca4f2403-1187-4377-ac2f-2c73e3117ea8",
+        "name": "Captura do Cache",
+        "alwaysOutputData": true,
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "ac47c144-dcd1-4c40-a9e5-046655fafbab",
+                "leftValue": "={{ $json.user_id }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -192,
+          112
+        ],
+        "id": "bf45dedb-fb93-41d3-b418-13f157b57a81",
+        "name": "If"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "api/v1/auth/logout",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -992,
+          272
+        ],
+        "id": "8b5952b4-8ea9-430b-8890-f357f1cbcd26",
+        "name": "api/v1/auth/logout",
+        "webhookId": "logout-webhook-id",
+        "onError": "continueErrorOutput"
+      }
+    ],
+    "connections": {
+      "Extrai Token": {
+        "main": [
+          [
+            {
+              "node": "Token Válido?",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Formata Erro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Token Válido?": {
+        "main": [
+          [
+            {
+              "node": "Captura do Cache",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Resposta Web",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Formata Sucesso": {
+        "main": [
+          [
+            {
+              "node": "Resposta Web",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Formata Erro": {
+        "main": [
+          [
+            {
+              "node": "Resposta Web",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When clicking ‘Execute workflow’": {
+        "main": [
+          [
+            {
+              "node": "Extrai Token",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Revogação do Token": {
+        "main": [
+          [
+            {
+              "node": "Formata Sucesso",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Captura do Cache": {
+        "main": [
+          [
+            {
+              "node": "If",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Formata Erro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If": {
+        "main": [
+          [
+            {
+              "node": "Revogação do Token",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Formata Sucesso",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/auth/logout": {
+        "main": [
+          [
+            {
+              "node": "Extrai Token",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Formata Erro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {
+      "When clicking ‘Execute workflow’": [
+        {
+          "json": {
+            "headers": {
+              "host": "n8n.codrstudio.dev",
+              "user-agent": "PostmanRuntime/7.49.0",
+              "content-length": "64",
+              "accept": "*/*",
+              "accept-encoding": "gzip, deflate, br",
+              "content-type": "application/json",
+              "cookie": "refresh_token=9875d77ec93c0fc240aef704674ed94d8c09dad3e9d4a6001e7e7ae8870d97ce",
+              "postman-token": "4ecef250-cbf5-41ed-8c61-2d45a0f7608f",
+              "x-forwarded-for": "185.203.218.239",
+              "x-forwarded-host": "n8n.codrstudio.dev",
+              "x-forwarded-port": "443",
+              "x-forwarded-proto": "https",
+              "x-forwarded-server": "f03fd09cc87d",
+              "x-real-ip": "185.203.218.239"
+            },
+            "params": {},
+            "query": {},
+            "body": {
+              "username": "admin@processa.com",
+              "password": "admin"
+            },
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook/api/1/auth/logout",
+            "executionMode": "production"
+          }
+        }
+      ]
+    },
+    "versionId": "f0c7746a-4d49-4094-931b-4646952f77ea",
+    "activeVersionId": "f0c7746a-4d49-4094-931b-4646952f77ea",
+    "versionCounter": 22,
+    "triggerCount": 1,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-28T14:36:16.042Z",
+        "createdAt": "2025-11-28T14:36:16.042Z",
+        "role": "workflow:owner",
+        "workflowId": "tFUGeySnCSPYygxz",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

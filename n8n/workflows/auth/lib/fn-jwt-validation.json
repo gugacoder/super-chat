@@ -1,0 +1,281 @@
+[
+  {
+    "updatedAt": "2025-12-09T14:31:51.714Z",
+    "createdAt": "2025-11-28T14:15:13.944Z",
+    "id": "taokvO557layMqV1",
+    "name": "fn-jwt-validation",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const crypto = require('crypto');\nconst SECRET_KEY = $env[\"SECRET_KEY\"] || '73kZtS56JFkRuRpfuUj08cmOMtDzH8ZGMaKsfcZewQMqMvRIojf70toDGajiDJPm';\nconst { access_token } = $json;\n\nfunction base64urlUnescape(str) {\n  str += new Array(5 - str.length % 4).join('=');\n  return str.replace(/\\-/g, '+').replace(/_/g, '/');\n}\n\nfunction verifyJWT(access_token, secret) {\n  try {\n    const parts = access_token.split('.')\n    \n    if (parts.length !== 3) {\n      return { isValid: false, error: 'Token malformado' };\n    }\n    \n    const [encodedHeader, encodedPayload, signature] = parts;\n    \n    const expectedSignature = crypto\n      .createHmac('sha256', secret)\n      .update(encodedHeader + '.' + encodedPayload)\n      .digest('base64')\n      .replace(/\\+/g, '-')\n      .replace(/\\//g, '_')\n      .replace(/=/g, '');\n    \n    if (signature !== expectedSignature) {\n      return { isValid: false, error: 'Assinatura inválida' };\n    }\n    \n    const payload = JSON.parse(\n      Buffer.from(base64urlUnescape(encodedPayload), 'base64').toString()\n    );\n    \n    const now = Math.floor(Date.now() / 1000);\n    if (payload.exp && payload.exp < now) {\n      return { isValid: false, error: 'Token expirado' };\n    }\n    \n    return { isValid: true, payload };\n  } catch (error) {\n    return { isValid: false, error: 'Erro ao processar access_token' };\n  }\n}\n\ntry {\n  return verifyJWT(access_token, SECRET_KEY);\n} catch (error) {\n  return {\n    isValid: false,\n    access_token,\n    error\n  }\n}\n//const { access_token } = item.json;\n//const result = verifyJWT(access_token, SECRET_KEY);\n//return result;\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          464,
+          64
+        ],
+        "id": "2a58aca7-2c97-48b5-b641-10b85ef15979",
+        "name": "Valida JWT e Extrai ID",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const item = $json;\nconst access_token = \n      item.access_token\n   || item.payload?.access_token\n   || item.data?.access_token\n   || item.data?.payload?.access_token;\nreturn { access_token };"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          240,
+          64
+        ],
+        "id": "4aaf504d-8ac9-48aa-b257-1fe126f92673",
+        "name": "Extrai Token"
+      },
+      {
+        "parameters": {
+          "inputSource": "jsonExample",
+          "jsonExample": "{\n  \"access_token\": \"\",\n  \"payload\": { \"access_token\": \"\" },\n  \"data\": { \"access_token\": \"\" },\n  \"data\": { \"payload\":{ \"access_token\": \"\" }}\n}"
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          16,
+          160
+        ],
+        "id": "f1135aed-afeb-4a9c-918a-0d0daa46bdb3",
+        "name": "Invocação Externa"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          16,
+          -32
+        ],
+        "id": "963ad2ea-4190-4022-a7b9-be2bb68ed540",
+        "name": "Invocação Manual",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "8a95e59e-e69f-42b8-9791-f2e8ca96a8f4",
+                "name": "isValid",
+                "value": false,
+                "type": "boolean"
+              },
+              {
+                "id": "cb464818-6615-4830-8869-d80e2a07c7ab",
+                "name": "error",
+                "value": "={{ $json.error || \"Erro validando autenticação do usuário\" }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          688,
+          160
+        ],
+        "id": "937eb8b1-c335-49bf-8539-c7078d643544",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "UhFZSnbqayz13qH0",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/UhFZSnbqayz13qH0",
+            "cachedResultName": "fn-find-user"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          688,
+          -32
+        ],
+        "id": "f673b3fc-d376-4f81-97f9-40300ae0ccc9",
+        "name": "Call 'fn-find-user'"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "c163cc17-7fa0-4caf-b326-89cc59857027",
+                "name": "isValid",
+                "value": "={{ $('Valida JWT e Extrai ID').item.json.isValid }}",
+                "type": "boolean"
+              },
+              {
+                "id": "4023e9d3-3c1e-49bb-bcfd-0e025958d305",
+                "name": "payload",
+                "value": "={{ $json.data.payload }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          912,
+          -32
+        ],
+        "id": "33dbbb45-d371-4e44-ae0b-550f46272687",
+        "name": "Output"
+      }
+    ],
+    "connections": {
+      "Valida JWT e Extrai ID": {
+        "main": [
+          [
+            {
+              "node": "Call 'fn-find-user'",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extrai Token": {
+        "main": [
+          [
+            {
+              "node": "Valida JWT e Extrai ID",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Invocação Externa": {
+        "main": [
+          [
+            {
+              "node": "Extrai Token",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Invocação Manual": {
+        "main": [
+          [
+            {
+              "node": "Extrai Token",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Call 'fn-find-user'": {
+        "main": [
+          [
+            {
+              "node": "Output",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {
+      "Invocação Manual": [
+        {
+          "json": {
+            "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY0OTU1MzM0LCJpYXQiOjE3NjQzNTA1MzQsImp0aSI6IjdlMDU1MDdhLTEzMTktNGFiYS1hOWYwLWRmZmI0MGU5MWIyMCIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.NEmkyJIrn2raRrjgKlh0m8yVvs0RhwIIXDYMB2dIWYU"
+          }
+        },
+        {
+          "json": {
+            "payload": {
+              "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY0OTU1MzM0LCJpYXQiOjE3NjQzNTA1MzQsImp0aSI6IjdlMDU1MDdhLTEzMTktNGFiYS1hOWYwLWRmZmI0MGU5MWIyMCIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.NEmkyJIrn2raRrjgKlh0m8yVvs0RhwIIXDYMB2dIWYU"
+            }
+          }
+        },
+        {
+          "json": {
+            "data": {
+              "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY0OTU1MzM0LCJpYXQiOjE3NjQzNTA1MzQsImp0aSI6IjdlMDU1MDdhLTEzMTktNGFiYS1hOWYwLWRmZmI0MGU5MWIyMCIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.NEmkyJIrn2raRrjgKlh0m8yVvs0RhwIIXDYMB2dIWYU"
+            }
+          }
+        },
+        {
+          "json": {
+            "data": {
+              "payload": {
+                "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY0OTU1MzM0LCJpYXQiOjE3NjQzNTA1MzQsImp0aSI6IjdlMDU1MDdhLTEzMTktNGFiYS1hOWYwLWRmZmI0MGU5MWIyMCIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.NEmkyJIrn2raRrjgKlh0m8yVvs0RhwIIXDYMB2dIWYU"
+              }
+            }
+          }
+        },
+        {
+          "json": {}
+        }
+      ]
+    },
+    "versionId": "9487a932-61bd-435d-9774-3586fa11732b",
+    "activeVersionId": null,
+    "versionCounter": 3,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-28T14:15:13.947Z",
+        "createdAt": "2025-11-28T14:15:13.947Z",
+        "role": "workflow:owner",
+        "workflowId": "taokvO557layMqV1",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

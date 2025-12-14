@@ -1,0 +1,405 @@
+[
+  {
+    "updatedAt": "2025-12-09T14:31:46.167Z",
+    "createdAt": "2025-11-28T14:14:55.419Z",
+    "id": "UhFZSnbqayz13qH0",
+    "name": "fn-find-user",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "inputSource": "passthrough"
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          -592,
+          176
+        ],
+        "id": "e715436a-9a48-4e36-91d9-9455ed87f77b",
+        "name": "Autenticação via Workflow"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "// ==========================================\n// Constrói o Payload JWT\n// ==========================================\n// Transforma dados do MySQL em payload JWT RFC 7519\n// com claims customizados para multi-tenancy\n\nconst user = $json;\nconst now = Math.floor(Date.now() / 1000);\n\n// Gerar UUID v4 para jti (JWT ID)\nfunction generateUUID() {\n  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {\n    const r = Math.random() * 16 | 0;\n    const v = c === 'x' ? r : (r & 0x3 | 0x8);\n    return v.toString(16);\n  });\n}\n\nreturn {\n  json: {\n    code: 200,\n    data: {\n      senha_hash: user.password,\n      payload: {\n        // Registered Claims (RFC 7519)\n        sub: user.id,                    // Subject: ID do usuário\n        iss: 'superchat',              // Issuer: Emissor do token\n        aud: 'superchat',                  // Audience: Destinatário\n        exp: now + (24 * 60 * 60),         // Expiration: 24 horas\n        iat: now,                          // Issued At: timestamp criação\n        jti: generateUUID(),               // JWT ID: identificador único\n        \n        // Custom Claims\n        tenant_id: $json.tenant_id,\n        tenant: user.tenant_ids,         // Multi-tenancy: array de tenants\n        roles: user.roles,               // Papéis do usuário\n        name: user.name,                 // Nome de exibição\n        email: user.email                // Email\n      }\n    }\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          416,
+          -496
+        ],
+        "id": "c1332969-16a3-4b76-b6fd-ddddd6f7a8f7",
+        "name": "Constrói o Payload de Usuário em JSON",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": "-- ============================================\n-- Consulta Dados do Usuário para JWT\n-- ============================================\n-- Retorna campos necessários para gerar JWT\n-- RFC 7519 + custom claims (multi-tenancy + roles)\n-- ============================================\n\nSELECT\n  -- ==========================================\n  -- Registered Claims (RFC 7519)\n  -- ==========================================\n  users.id,                           -- Subject: ID do usuário\n  users.email,                        -- Email\n  users.name,                         -- Nome de exibição\n  users.password,                     -- Hash bcrypt (validação senha)\n  users.perfil,                       -- Código numérico do perfil\n  users.ativo,                        -- Status (1=ativo, 0=inativo)\n\n  -- ==========================================\n  -- Role Name (mapeamento perfil → nome)\n  -- ==========================================\n  CASE users.perfil\n    WHEN 1  THEN 'Administrador'\n    -- WHEN 2  THEN 'Administrador da Franquia'\n    WHEN 3  THEN 'Guardião'\n    -- WHEN 4  THEN 'Assistido'\n    -- WHEN 5  THEN 'Familiar'\n    WHEN 6  THEN 'Financeiro'\n    WHEN 7  THEN 'Recursos Humanos'\n    WHEN 8  THEN 'Suporte'\n    WHEN 9  THEN 'Marketing'\n    WHEN 10 THEN 'Supervisor'\n    WHEN 11 THEN 'Administrador de Curso'\n    WHEN 12 THEN 'Assistente Administrativo'\n    WHEN 13 THEN 'Financeiro Matriz'\n    ELSE 'Desconhecido'\n  END AS role_name,\n\n  -- Array com o papel do usuário (para compatibilidade com n8n)\n  JSON_ARRAY(\n    CASE users.perfil\n      WHEN 1  THEN 'Administrador'\n      -- WHEN 2  THEN 'Administrador da Franquia'\n      WHEN 3  THEN 'Guardião'\n      -- WHEN 4  THEN 'Assistido'\n      -- WHEN 5  THEN 'Familiar'\n      WHEN 6  THEN 'Financeiro'\n      WHEN 7  THEN 'Recursos Humanos'\n      WHEN 8  THEN 'Suporte'\n      WHEN 9  THEN 'Marketing'\n      WHEN 10 THEN 'Supervisor'\n      WHEN 11 THEN 'Administrador de Curso'\n      WHEN 12 THEN 'Assistente Administrativo'\n      WHEN 13 THEN 'Financeiro Matriz'\n      ELSE 'Desconhecido'\n    END\n  ) AS roles,\n\n  -- ==========================================\n  -- Multi-Tenancy (Custom Claims)\n  -- ==========================================\n  users.tenant_id,                    -- Tenant primário\n\n  -- Array de TODOS os tenants do usuário\n  CASE\n    WHEN users.perfil = 1 THEN\n      JSON_ARRAY(1,8,12,13,18,19)  \n    WHEN COUNT(unidades_users.tenant_id) > 0 THEN\n      JSON_ARRAYAGG(unidades_users.tenant_id)\n    ELSE\n      JSON_ARRAY(users.tenant_id)\n  END AS tenant_ids\n\nFROM\n  users\n\n  -- Left join para tenants adicionais\n  LEFT JOIN unidades_users\n    ON unidades_users.user_id = users.id\n\nWHERE ( $1 IS NOT NULL AND users.id = $1 )\n   OR ( $2 IS NOT NULL AND users.email = $2 )\n\nGROUP BY\n  users.id, users.email, users.name,\n  users.password, users.perfil,\n  users.ativo, users.tenant_id;\n",
+          "options": {
+            "queryReplacement": "={{ $json.id || null }}, {{ $json.email || $json.username }}"
+          }
+        },
+        "type": "n8n-nodes-base.mySql",
+        "typeVersion": 2.5,
+        "position": [
+          -144,
+          176
+        ],
+        "id": "cb45f40c-3c5f-4a7f-a5cb-cd4ec761823d",
+        "name": "Execute a SQL query",
+        "alwaysOutputData": true,
+        "credentials": {
+          "mySql": {
+            "id": "3phY7ISL2VBQkdB7",
+            "name": "produção"
+          }
+        },
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "3de3a0c4-a092-4690-8d24-85b113978df6",
+                "leftValue": "={{ $json.id }}",
+                "rightValue": 200,
+                "operator": {
+                  "type": "string",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          64,
+          80
+        ],
+        "id": "7b22219e-44af-4fff-8efd-b1a28a7811cb",
+        "name": "Se Usuário Encontrado"
+      },
+      {
+        "parameters": {
+          "content": "Versão revisada e ampliada:\n\n---\n\n## Obtém Usuário por ID, E-mail ou Username\n\n**Uso interno apenas.**\n**Não exponha este fluxo em rotas públicas.**\n\n### Estrutura de Requisição\n\nA API aceita o identificador do usuário diretamente no corpo da requisição ou dentro da propriedade `data`.\n\n#### Exemplos válidos\n\n**Com `id` diretamente:**\n```json\n{\n  \"id\": \"h32hdsauui2\"\n}\n```\n\n**Com `email` diretamente:**\n```json\n{\n  \"email\": \"guga.coder@gmail.com\"\n}\n```\n\n**Com `username` diretamente:**\n```json\n{\n  \"username\": \"gugacoder\"\n}\n```\n\n**Encapsulados em `data` ou `payload`:**\n```json\n{ \"data\": { \"id\": \"h32hdsauui2\" } }\n```\n```json\n{ \"payload\": { \"id\": \"h32hdsauui2\" } }\n```\n```json\n{ \"data\": { \"payload\": { \"id\": \"h32hdsauui2\" } } }\n```",
+          "height": 1520,
+          "width": 944,
+          "color": 3
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -688,
+          -1120
+        ],
+        "typeVersion": 1,
+        "id": "0aeab506-02a7-4ced-a0a9-a24c5b29e27b",
+        "name": "Sticky Note"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "5acdbafa-f740-4470-bf03-4078ce2caaf5",
+                "name": "code",
+                "value": 404,
+                "type": "number"
+              },
+              {
+                "id": "1ff5b9e9-d9e5-4d6d-8268-5f193021ff2a",
+                "name": "message",
+                "value": "Usuário não encontrado",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          608,
+          128
+        ],
+        "id": "bff865c7-71e6-4bd2-af83-d4390d7bdfec",
+        "name": "Usuário Não Encontrado"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "5acdbafa-f740-4470-bf03-4078ce2caaf5",
+                "name": "code",
+                "value": 500,
+                "type": "number"
+              },
+              {
+                "id": "1ff5b9e9-d9e5-4d6d-8268-5f193021ff2a",
+                "name": "message",
+                "value": "Não foi possível pesquisar o usuário",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          448,
+          240
+        ],
+        "id": "8a3a2c5d-271e-4655-8cdd-d8dd80311a15",
+        "name": "Falha Ocorrida"
+      },
+      {
+        "parameters": {
+          "content": "## Resposta\n\n```json\n{\n  \"code\": 200,\n  \"data\": {\n    \"senha_hash\": \"$2y$10$rkr0jRu...\",\n    \"payload\": {\n      \"sub\": \"5bba249e-56a0-47ca-998f-55f4301a24e1\",\n      \"iss\": \"superchat\",\n      \"aud\": \"superchat\",\n      \"exp\": 1761781594,\n      \"iat\": 1761695194,\n      \"jti\": \"6204125c-bea4-4aa3-8104-ee99c238de3d\",\n      \"tenant\": [\n        1,\n        18,\n        19,\n        12,\n        8,\n        13\n      ],\n      \"roles\": [\n        null\n      ],\n      \"name\": \"GUGA CODER\",\n      \"email\": \"guga.coder@gmail.com\"\n    }\n  }\n}\n```",
+          "height": 832,
+          "width": 544,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          304,
+          -1120
+        ],
+        "typeVersion": 1,
+        "id": "343ce2e6-7935-4c11-a974-4be5bba6cec0",
+        "name": "Sticky Note1"
+      },
+      {
+        "parameters": {
+          "content": "## Respostas de Falha\n\n```json\n{\n  \"code\": 404,\n  \"message\": \"Usuário Não Encontrado\"\n}\n```\n\n\n```json\n{\n  \"code\": 500,\n  \"message\": \"Não foi possível pesquisar o usuário\"\n}\n```\n",
+          "height": 640,
+          "width": 544,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          304,
+          -240
+        ],
+        "typeVersion": 1,
+        "id": "b9bdc69a-db88-474a-b82a-cdacd18d12d4",
+        "name": "Sticky Note2"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "// ==========================================\n// Converte Hash PHP para Node.js\n// ==========================================\n// PHP usa $2y$ no bcrypt\n// Node.js usa $2a$ no bcrypt\n// Algoritmos idênticos, apenas prefixo difere\n\nconst item = $json;\nconst data = item.data;\ndata.senha_hash = data.senha_hash.replace(/^\\$2y\\$/, '$2a$')\n\nreturn { ...item, data };"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          624,
+          -496
+        ],
+        "id": "36bbe19b-e129-4672-aa14-94b9f9b78ddf",
+        "name": "PHP Hash para NodeJS Hash"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -592,
+          -16
+        ],
+        "id": "7a0b6acb-53bf-49cb-80f4-3704980cf51d",
+        "name": "Teste Manual",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "5cdbfe88-91dc-4367-8992-478157da36e0",
+                "name": "id",
+                "value": "={{ ($json.data?.payload || $json.user || $json.data || $json.payload || $json)?.id }}",
+                "type": "string"
+              },
+              {
+                "id": "26233adb-2fab-4ee6-91f0-bca6347cada6",
+                "name": "username",
+                "value": "={{ ($json.data?.payload || $json.user || $json.data || $json.payload || $json)?.email }}",
+                "type": "string"
+              },
+              {
+                "id": "f8e479ef-6092-4709-bd75-ca4670a1ffea",
+                "name": "email",
+                "value": "={{ ($json.data?.payload || $json.user || $json.data || $json.payload || $json)?.username }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -368,
+          80
+        ],
+        "id": "c29069a5-19a8-4f6f-97f3-8315fb4e64e4",
+        "name": "Parameters"
+      }
+    ],
+    "connections": {
+      "Autenticação via Workflow": {
+        "main": [
+          [
+            {
+              "node": "Parameters",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Constrói o Payload de Usuário em JSON": {
+        "main": [
+          [
+            {
+              "node": "PHP Hash para NodeJS Hash",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Falha Ocorrida",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Execute a SQL query": {
+        "main": [
+          [
+            {
+              "node": "Se Usuário Encontrado",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Falha Ocorrida",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Se Usuário Encontrado": {
+        "main": [
+          [
+            {
+              "node": "Constrói o Payload de Usuário em JSON",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Usuário Não Encontrado",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Teste Manual": {
+        "main": [
+          [
+            {
+              "node": "Parameters",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parameters": {
+        "main": [
+          [
+            {
+              "node": "Execute a SQL query",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "pinData": {
+      "Teste Manual": [
+        {
+          "json": {
+            "email": "guga.coder@gmail.com"
+          }
+        },
+        {
+          "json": {
+            "email": "rachel@codrstudio.dev"
+          }
+        },
+        {
+          "json": {
+            "email": "financeiro@codrstudio.dev"
+          }
+        }
+      ]
+    },
+    "versionId": "4a6b285f-3762-4226-862a-45bab44d7637",
+    "activeVersionId": null,
+    "versionCounter": 13,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-28T14:14:55.423Z",
+        "createdAt": "2025-11-28T14:14:55.423Z",
+        "role": "workflow:owner",
+        "workflowId": "UhFZSnbqayz13qH0",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

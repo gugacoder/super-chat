@@ -1,0 +1,2610 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Entrada",
+        "height": 1504,
+        "width": 800,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2848,
+        3728
+      ],
+      "typeVersion": 1,
+      "id": "a7b16bce-0055-4aca-a831-84c5cf737f9b",
+      "name": "Sticky Note - Entrada"
+    },
+    {
+      "parameters": {
+        "content": "# Autenticação",
+        "height": 576,
+        "width": 800,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3696,
+        4304
+      ],
+      "typeVersion": 1,
+      "id": "1b3cbc51-f1da-45a4-8252-379fc9fc6da4",
+      "name": "Sticky Note - Auth"
+    },
+    {
+      "parameters": {
+        "content": "# Roteamento",
+        "height": 768,
+        "width": 352,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4544,
+        4208
+      ],
+      "typeVersion": 1,
+      "id": "cd536bd7-144e-4806-a00c-85eabff02886",
+      "name": "Sticky Note - Router"
+    },
+    {
+      "parameters": {
+        "content": "# Operações",
+        "height": 3232,
+        "width": 1478,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4960,
+        2944
+      ],
+      "typeVersion": 1,
+      "id": "2853109d-dfaa-43e0-b882-899d73c92964",
+      "name": "Sticky Note - Operations"
+    },
+    {
+      "parameters": {
+        "path": "api/v1/api-keys",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2976,
+        3856
+      ],
+      "id": "16378641-f400-44d2-819c-cb92d66c535c",
+      "name": "GET List",
+      "webhookId": "api-keys-crud"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=list",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "4",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3200,
+        3856
+      ],
+      "id": "9998bc9e-3f13-4562-8234-1e1d8c737af4",
+      "name": "List Args"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api/v1/api-keys",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2976,
+        4048
+      ],
+      "id": "65e558ff-ad44-4c6e-bd24-e7b8e2c6a8b0",
+      "name": "POST Create",
+      "webhookId": "api-keys-crud"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=create",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "4",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3200,
+        4048
+      ],
+      "id": "267413d0-909f-4fc1-9a42-39f5b83ef4b9",
+      "name": "Create Args"
+    },
+    {
+      "parameters": {
+        "httpMethod": "PATCH",
+        "path": "api/v1/api-keys",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2976,
+        4240
+      ],
+      "id": "7715f529-d73c-42ba-adfd-b300570fd5e5",
+      "name": "PATCH Update",
+      "webhookId": "api-keys-crud"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=update",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "4",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3200,
+        4240
+      ],
+      "id": "22fff222-662f-4ced-88a1-61c91146587e",
+      "name": "Update Args"
+    },
+    {
+      "parameters": {
+        "httpMethod": "DELETE",
+        "path": "api/v1/api-keys",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2976,
+        4432
+      ],
+      "id": "ef5a9609-bd81-46a1-9a28-351972dd0231",
+      "name": "DELETE Remove",
+      "webhookId": "api-keys-crud"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=delete",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "4",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3200,
+        4432
+      ],
+      "id": "3d0e63f0-13c8-41d4-b81d-efe23372731f",
+      "name": "Delete Args"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api/v1/api-keys/revoke",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2976,
+        4624
+      ],
+      "id": "1c3a8eaf-3683-4490-95c6-872f74eba54d",
+      "name": "POST Revoke",
+      "webhookId": "api-keys-revoke"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=revoke",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "4",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3200,
+        4624
+      ],
+      "id": "9c16d03a-0b3d-4e97-8c7e-3bd1f927de2c",
+      "name": "Revoke Args"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api/v1/api-keys/regenerate",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2976,
+        4816
+      ],
+      "id": "d42d7151-c05a-45cc-ad28-6d08010802a1",
+      "name": "POST Regenerate",
+      "webhookId": "api-keys-regenerate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=regenerate",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "4",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3200,
+        4816
+      ],
+      "id": "507d3fb2-a453-46df-83f8-0459b0c8f6d8",
+      "name": "Regenerate Args"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api/v1/api-keys/validate",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2976,
+        5008
+      ],
+      "id": "82dcd426-9222-465e-b06c-93eb36906236",
+      "name": "POST Validate",
+      "webhookId": "api-keys-validate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=validate",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "4",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3200,
+        5008
+      ],
+      "id": "233a9465-9bd2-4b4b-ae5e-4e1303997bb9",
+      "name": "Validate Args"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "={{ $json.action }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "4",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3424,
+        4432
+      ],
+      "id": "9fd6bc91-acf2-47d3-9e57-45089e391dfd",
+      "name": "Request"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4PwsqbERguuFhsCq",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/4PwsqbERguuFhsCq",
+          "cachedResultName": "fn-authorize-request"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "headers": "={{ $json.headers }}",
+            "body": "={{ $json.body }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "headers",
+              "displayName": "headers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        3824,
+        4432
+      ],
+      "id": "6c73de68-9c0e-4882-9bb5-ec1146dff726",
+      "name": "Call 'fn-authorize-request'"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.data.payload.sub }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4048,
+        4432
+      ],
+      "id": "08dac9e6-aae8-490c-903b-63fe6b223716",
+      "name": "Authorized?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 401, \"message\": \"Credencial inválida ou não informada\" }",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        4048,
+        4656
+      ],
+      "id": "c1325227-e11a-4967-a5e0-529c8f73edf0",
+      "name": "Send 401"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "user",
+              "value": "={{ $json.data.payload }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4272,
+        4432
+      ],
+      "id": "7dde0a16-c7c4-4cd9-8e10-ceb58a1fd7ed",
+      "name": "User"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "list",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "list"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "create",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "create"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "update",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "update"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "delete",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "delete"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "revoke",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "revoke"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "regenerate",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "regenerate"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "validate",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "validate"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        4672,
+        4336
+      ],
+      "id": "fe8c255e-df88-4999-bed1-853e638eb081",
+      "name": "Router"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 400, \"message\": \"Operação não suportada\" }",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        4672,
+        4752
+      ],
+      "id": "80dad088-0c5f-48ba-b93a-d45e14384fef",
+      "name": "Send 400"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QfG230a4hYP9yfgf",
+          "mode": "list",
+          "cachedResultName": "api_keys"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "username",
+              "keyValue": "={{ $('User').item.json.user.sub }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        5088,
+        3072
+      ],
+      "id": "3be80e44-3bd9-49bb-b2e0-66db072397e6",
+      "name": "List: Get All",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const query = $('Request').item.json.query || {};\nlet items = $input.all().map(i => i.json);\n\nif (query.id) {\n  const id = parseInt(query.id);\n  items = items.filter(item => item.id === id);\n}\n\nif (query.name) {\n  items = items.filter(item => \n    item.name?.toLowerCase().includes(query.name.toLowerCase())\n  );\n}\n\nif (query.revoked !== undefined) {\n  const revoked = query.revoked === 'true';\n  items = items.filter(item => item.revoked === revoked);\n}\n\nif (query.expired !== undefined) {\n  const expired = query.expired === 'true';\n  const now = new Date();\n  items = items.filter(item => {\n    const isExpired = new Date(item.expiration_date) < now;\n    return expired ? isExpired : !isExpired;\n  });\n}\n\nconst masked = items.map(item => ({\n  id: item.id,\n  username: item.username,\n  name: item.name,\n  api_key_suffix: '...' + (item.api_key || '').slice(-12),\n  expiration_date: item.expiration_date,\n  revoked: item.revoked,\n  is_expired: new Date(item.expiration_date) < new Date(),\n  createdAt: item.createdAt,\n  updatedAt: item.updatedAt\n}));\n\nreturn [{ json: { code: 200, data: masked } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5312,
+        3072
+      ],
+      "id": "a6825fbb-4180-46ba-8230-8d2875738560",
+      "name": "List: Filter & Mask"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        5536,
+        3072
+      ],
+      "id": "8a8f1c0c-7cdb-46c6-b8b6-29e030006603",
+      "name": "List: Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Request').item.json.body || {};\nconst user = $('User').item.json.user;\n\nif (!body.name || body.name.trim() === '') {\n  return [{ json: { \n    valid: false, \n    error: { code: 400, message: 'Campo \"name\" é obrigatório' }\n  }}];\n}\n\nconst uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {\n  const r = Math.random() * 16 | 0;\n  const v = c === 'x' ? r : (r & 0x3 | 0x8);\n  return v.toString(16);\n});\nconst apiKey = `nic-sk-${uuid}`;\n\nconst defaultExpiration = new Date();\ndefaultExpiration.setFullYear(defaultExpiration.getFullYear() + 1);\n\nconst expirationDate = body.expiration_date \n  ? new Date(body.expiration_date).toISOString()\n  : defaultExpiration.toISOString();\n\nreturn [{ json: { \n  valid: true,\n  data: {\n    username: user.sub,\n    name: body.name.trim(),\n    api_key: apiKey,\n    expiration_date: expirationDate,\n    revoked: false\n  }\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5088,
+        3392
+      ],
+      "id": "1dd28674-26a7-4875-bd05-f9ecd8fa9a68",
+      "name": "Create: Validate & Generate"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5312,
+        3392
+      ],
+      "id": "ad08f1d7-f2c4-4e37-9546-31fb647cbcc4",
+      "name": "Create: Valid?"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QfG230a4hYP9yfgf",
+          "mode": "list",
+          "cachedResultName": "api_keys"
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        5536,
+        3296
+      ],
+      "id": "c5794475-522d-4428-a3b8-1721c96f7a67",
+      "name": "Create: Insert"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"code\": 201,\n  \"data\": {\n    \"id\": {{ $json.id }},\n    \"username\": \"{{ $json.username }}\",\n    \"name\": \"{{ $json.name }}\",\n    \"api_key\": \"{{ $json.api_key }}\",\n    \"expiration_date\": \"{{ $json.expiration_date }}\",\n    \"revoked\": {{ $json.revoked }},\n    \"message\": \"Guarde esta chave, ela não será exibida novamente.\"\n  }\n}",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        5760,
+        3296
+      ],
+      "id": "f3af0bae-903a-481f-96d8-5dd9f87e2e9d",
+      "name": "Create: Response 201"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": {{ $json.error.code }}, \"message\": \"{{ $json.error.message }}\" }",
+        "options": {
+          "responseCode": "={{ $json.error.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        5536,
+        3488
+      ],
+      "id": "b08ed0c7-ab6a-4313-89c4-e8f5cfece635",
+      "name": "Create: Error"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Request').item.json.body || {};\n\nif (!body.id) {\n  return [{ json: { \n    valid: false, \n    error: { code: 400, message: 'Campo \"id\" é obrigatório' }\n  }}];\n}\n\nif (!body.name && !body.expiration_date) {\n  return [{ json: { \n    valid: false, \n    error: { code: 400, message: 'Informe \"name\" ou \"expiration_date\" para atualizar' }\n  }}];\n}\n\nconst updates = {};\nif (body.name) updates.name = body.name.trim();\nif (body.expiration_date) updates.expiration_date = new Date(body.expiration_date).toISOString();\n\nreturn [{ json: { valid: true, id: body.id, updates } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5088,
+        3904
+      ],
+      "id": "b52d1b4e-2aa6-4ea3-83cd-4da0da1890c7",
+      "name": "Update: Validate"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5312,
+        3904
+      ],
+      "id": "62a277ff-1d30-45bc-aede-ef2485d25cf2",
+      "name": "Update: Valid?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QfG230a4hYP9yfgf",
+          "mode": "list",
+          "cachedResultName": "api_keys"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.id }}"
+            },
+            {
+              "keyName": "username",
+              "keyValue": "={{ $('User').item.json.user.sub }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        5536,
+        3808
+      ],
+      "id": "e7bb67a8-7e8f-4fdb-943d-2314adb8fe71",
+      "name": "Update: Find",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5760,
+        3808
+      ],
+      "id": "d3e2abca-40a2-4ef1-8a9a-0d00a2f725ea",
+      "name": "Update: Exists?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QfG230a4hYP9yfgf",
+          "mode": "list",
+          "cachedResultName": "api_keys"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('Update: Validate').item.json.updates.name || $json.name }}",
+            "expiration_date": "={{ $('Update: Validate').item.json.updates.expiration_date || $json.expiration_date }}"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        5984,
+        3712
+      ],
+      "id": "648c1601-8221-4b82-b78d-844f89f2c4a4",
+      "name": "Update: Save"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"code\": 200,\n  \"data\": {\n    \"id\": {{ $json.id }},\n    \"name\": \"{{ $json.name }}\",\n    \"expiration_date\": \"{{ $json.expiration_date }}\"\n  }\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        6208,
+        3712
+      ],
+      "id": "962b81ae-090a-4878-8d13-e8070a686553",
+      "name": "Update: Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 404, \"message\": \"API Key não encontrada\" }",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        5984,
+        3904
+      ],
+      "id": "faf7becb-4dad-4655-ac4a-b656f7d46a3f",
+      "name": "Update: 404"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": {{ $json.error.code }}, \"message\": \"{{ $json.error.message }}\" }",
+        "options": {
+          "responseCode": "={{ $json.error.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        5536,
+        4000
+      ],
+      "id": "86a268c8-4f42-4b37-a2a4-e9aa214cfbd3",
+      "name": "Update: Error"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Request').item.json.body || {};\n\nif (!body.id) {\n  return [{ json: { \n    valid: false, \n    error: { code: 400, message: 'Campo \"id\" é obrigatório' }\n  }}];\n}\n\nreturn [{ json: { valid: true, id: body.id } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5088,
+        4416
+      ],
+      "id": "7f54917f-5e82-40a5-8596-c8ed79a1b12c",
+      "name": "Delete: Validate"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5312,
+        4416
+      ],
+      "id": "4d9ee816-e42a-42cc-a763-818cf922d1b1",
+      "name": "Delete: Valid?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QfG230a4hYP9yfgf",
+          "mode": "list",
+          "cachedResultName": "api_keys"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.id }}"
+            },
+            {
+              "keyName": "username",
+              "keyValue": "={{ $('User').item.json.user.sub }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        5536,
+        4320
+      ],
+      "id": "e3d977fc-da42-4cd8-9f1e-f2d276c66ce6",
+      "name": "Delete: Find",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5760,
+        4320
+      ],
+      "id": "15170960-99c9-4ba8-ad2b-36887fa40ca5",
+      "name": "Delete: Exists?"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QfG230a4hYP9yfgf",
+          "mode": "list",
+          "cachedResultName": "api_keys"
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        5984,
+        4224
+      ],
+      "id": "fc8d5f05-7c5a-4b99-9d36-7077812dace8",
+      "name": "Delete: Remove"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 200, \"data\": { \"message\": \"API Key removida com sucesso\" } }",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        6208,
+        4224
+      ],
+      "id": "c8594d6f-1fe5-4ce3-bf01-65ba4999fbd0",
+      "name": "Delete: Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 404, \"message\": \"API Key não encontrada\" }",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        5984,
+        4416
+      ],
+      "id": "1cfe9ed5-110f-472a-81ff-ab58205b05c2",
+      "name": "Delete: 404"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": {{ $json.error.code }}, \"message\": \"{{ $json.error.message }}\" }",
+        "options": {
+          "responseCode": "={{ $json.error.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        5536,
+        4512
+      ],
+      "id": "a74cff80-fe0a-4eb5-89b7-1111942290c7",
+      "name": "Delete: Error"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Request').item.json.body || {};\n\nif (!body.id) {\n  return [{ json: { \n    valid: false, \n    error: { code: 400, message: 'Campo \"id\" é obrigatório' }\n  }}];\n}\n\nreturn [{ json: { valid: true, id: body.id } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5088,
+        4928
+      ],
+      "id": "166e2c27-96dc-4698-bb36-27c9730874d5",
+      "name": "Revoke: Validate"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5312,
+        4928
+      ],
+      "id": "c32fad3b-08b3-4147-add4-e14a1c868676",
+      "name": "Revoke: Valid?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QfG230a4hYP9yfgf",
+          "mode": "list",
+          "cachedResultName": "api_keys"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.id }}"
+            },
+            {
+              "keyName": "username",
+              "keyValue": "={{ $('User').item.json.user.sub }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        5536,
+        4832
+      ],
+      "id": "cb50a8d2-14e8-4780-929d-f083f030597d",
+      "name": "Revoke: Find",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5760,
+        4832
+      ],
+      "id": "12f6f4c1-2cdd-4fa7-9bbb-d45b90a97c7d",
+      "name": "Revoke: Exists?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QfG230a4hYP9yfgf",
+          "mode": "list",
+          "cachedResultName": "api_keys"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "revoked": "=true"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        5984,
+        4736
+      ],
+      "id": "a3d7cd68-be04-4ab4-9b73-cfa60bfa920c",
+      "name": "Revoke: Save"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 200, \"data\": { \"message\": \"API Key revogada com sucesso\" } }",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        6208,
+        4736
+      ],
+      "id": "df2e68ca-27e8-49b2-ad65-181714872f77",
+      "name": "Revoke: Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 404, \"message\": \"API Key não encontrada\" }",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        5984,
+        4928
+      ],
+      "id": "66fa40b5-d156-40dc-ab1d-77bf278229d5",
+      "name": "Revoke: 404"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": {{ $json.error.code }}, \"message\": \"{{ $json.error.message }}\" }",
+        "options": {
+          "responseCode": "={{ $json.error.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        5536,
+        5024
+      ],
+      "id": "f717c62e-b3a4-4ba0-9062-9b6afbaef119",
+      "name": "Revoke: Error"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Request').item.json.body || {};\n\nif (!body.id) {\n  return [{ json: { \n    valid: false, \n    error: { code: 400, message: 'Campo \"id\" é obrigatório' }\n  }}];\n}\n\nconst uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {\n  const r = Math.random() * 16 | 0;\n  const v = c === 'x' ? r : (r & 0x3 | 0x8);\n  return v.toString(16);\n});\nconst newApiKey = `nic-sk-${uuid}`;\n\nreturn [{ json: { valid: true, id: body.id, newApiKey } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5088,
+        5440
+      ],
+      "id": "6d08a9fb-3c9a-4962-8225-e1b56c7f002b",
+      "name": "Regenerate: Validate"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5312,
+        5440
+      ],
+      "id": "33fd4646-24ed-41dc-a182-d8cb13bbc1ed",
+      "name": "Regenerate: Valid?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QfG230a4hYP9yfgf",
+          "mode": "list",
+          "cachedResultName": "api_keys"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.id }}"
+            },
+            {
+              "keyName": "username",
+              "keyValue": "={{ $('User').item.json.user.sub }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        5536,
+        5344
+      ],
+      "id": "fade1827-a4aa-48dd-a915-7bd7bf00cef0",
+      "name": "Regenerate: Find",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5760,
+        5344
+      ],
+      "id": "380ef8ab-8f38-40a3-ae01-d1c2a25e7ea7",
+      "name": "Regenerate: Exists?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QfG230a4hYP9yfgf",
+          "mode": "list",
+          "cachedResultName": "api_keys"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "api_key": "={{ $('Regenerate: Validate').item.json.newApiKey }}",
+            "revoked": "=false"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        5984,
+        5248
+      ],
+      "id": "3ab9d146-faa1-4fab-bba5-ec7f6d38b9b1",
+      "name": "Regenerate: Save"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"code\": 200,\n  \"data\": {\n    \"id\": {{ $json.id }},\n    \"api_key\": \"{{ $('Regenerate: Validate').item.json.newApiKey }}\",\n    \"message\": \"Guarde esta chave, ela não será exibida novamente.\"\n  }\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        6208,
+        5248
+      ],
+      "id": "4a6ec4c4-96c8-4a06-a852-7035ee825813",
+      "name": "Regenerate: Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 404, \"message\": \"API Key não encontrada\" }",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        5984,
+        5440
+      ],
+      "id": "8e4e7249-6497-4e00-ae45-3f1720baf733",
+      "name": "Regenerate: 404"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": {{ $json.error.code }}, \"message\": \"{{ $json.error.message }}\" }",
+        "options": {
+          "responseCode": "={{ $json.error.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        5536,
+        5536
+      ],
+      "id": "c69bcc11-a093-4d71-aa41-051c72808dbc",
+      "name": "Regenerate: Error"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Request').item.json.body || {};\n\nif (!body.api_key) {\n  return [{ json: { \n    valid: false, \n    error: { code: 400, message: 'Campo \"api_key\" é obrigatório' }\n  }}];\n}\n\nreturn [{ json: { valid: true, api_key: body.api_key } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5088,
+        5856
+      ],
+      "id": "fa0105c3-abfe-49a9-bea5-fa8e7db4a9aa",
+      "name": "Validate: Input"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5312,
+        5856
+      ],
+      "id": "d4645c11-0099-4a97-86d5-ff35d358c55c",
+      "name": "Validate: Valid Input?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QfG230a4hYP9yfgf",
+          "mode": "list",
+          "cachedResultName": "api_keys"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "api_key",
+              "keyValue": "={{ $json.api_key }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        5536,
+        5760
+      ],
+      "id": "7371f7fd-82de-4a79-9a9e-c00eb45e5dd9",
+      "name": "Validate: Find",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first()?.json;\n\nif (!item || !item.id) {\n  return [{ json: {\n    code: 200,\n    data: {\n      valid: false,\n      reason: 'API Key não encontrada'\n    }\n  }}];\n}\n\nconst now = new Date();\nconst expDate = new Date(item.expiration_date);\n\nif (item.revoked) {\n  return [{ json: {\n    code: 200,\n    data: {\n      valid: false,\n      reason: 'API Key foi revogada'\n    }\n  }}];\n}\n\nif (expDate < now) {\n  return [{ json: {\n    code: 200,\n    data: {\n      valid: false,\n      reason: 'API Key expirada'\n    }\n  }}];\n}\n\nreturn [{ json: {\n  code: 200,\n  data: {\n    valid: true,\n    username: item.username,\n    name: item.name,\n    expiration_date: item.expiration_date\n  }\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5760,
+        5760
+      ],
+      "id": "309dc029-4463-41c6-a63f-ca3e723343e6",
+      "name": "Validate: Check Status"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        5984,
+        5760
+      ],
+      "id": "6374bb74-3a12-44de-96c7-fa724c0d110d",
+      "name": "Validate: Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": {{ $json.error.code }}, \"message\": \"{{ $json.error.message }}\" }",
+        "options": {
+          "responseCode": "={{ $json.error.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        5536,
+        5952
+      ],
+      "id": "d43ceb5f-8b95-4974-a895-d0cd97e0b099",
+      "name": "Validate: Error"
+    }
+  ],
+  "connections": {
+    "GET List": {
+      "main": [
+        [
+          {
+            "node": "List Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST Create": {
+      "main": [
+        [
+          {
+            "node": "Create Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PATCH Update": {
+      "main": [
+        [
+          {
+            "node": "Update Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DELETE Remove": {
+      "main": [
+        [
+          {
+            "node": "Delete Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST Revoke": {
+      "main": [
+        [
+          {
+            "node": "Revoke Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revoke Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST Regenerate": {
+      "main": [
+        [
+          {
+            "node": "Regenerate Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regenerate Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST Validate": {
+      "main": [
+        [
+          {
+            "node": "Validate Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request": {
+      "main": [
+        [
+          {
+            "node": "Call 'fn-authorize-request'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'fn-authorize-request'": {
+      "main": [
+        [
+          {
+            "node": "Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized?": {
+      "main": [
+        [
+          {
+            "node": "User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User": {
+      "main": [
+        [
+          {
+            "node": "Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router": {
+      "main": [
+        [
+          {
+            "node": "List: Get All",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create: Validate & Generate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update: Validate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete: Validate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Revoke: Validate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Regenerate: Validate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validate: Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List: Get All": {
+      "main": [
+        [
+          {
+            "node": "List: Filter & Mask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List: Filter & Mask": {
+      "main": [
+        [
+          {
+            "node": "List: Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create: Validate & Generate": {
+      "main": [
+        [
+          {
+            "node": "Create: Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create: Valid?": {
+      "main": [
+        [
+          {
+            "node": "Create: Insert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create: Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create: Insert": {
+      "main": [
+        [
+          {
+            "node": "Create: Response 201",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update: Validate": {
+      "main": [
+        [
+          {
+            "node": "Update: Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update: Valid?": {
+      "main": [
+        [
+          {
+            "node": "Update: Find",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update: Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update: Find": {
+      "main": [
+        [
+          {
+            "node": "Update: Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update: Exists?": {
+      "main": [
+        [
+          {
+            "node": "Update: Save",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update: 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update: Save": {
+      "main": [
+        [
+          {
+            "node": "Update: Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete: Validate": {
+      "main": [
+        [
+          {
+            "node": "Delete: Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete: Valid?": {
+      "main": [
+        [
+          {
+            "node": "Delete: Find",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete: Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete: Find": {
+      "main": [
+        [
+          {
+            "node": "Delete: Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete: Exists?": {
+      "main": [
+        [
+          {
+            "node": "Delete: Remove",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete: 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete: Remove": {
+      "main": [
+        [
+          {
+            "node": "Delete: Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revoke: Validate": {
+      "main": [
+        [
+          {
+            "node": "Revoke: Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revoke: Valid?": {
+      "main": [
+        [
+          {
+            "node": "Revoke: Find",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Revoke: Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revoke: Find": {
+      "main": [
+        [
+          {
+            "node": "Revoke: Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revoke: Exists?": {
+      "main": [
+        [
+          {
+            "node": "Revoke: Save",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Revoke: 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revoke: Save": {
+      "main": [
+        [
+          {
+            "node": "Revoke: Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regenerate: Validate": {
+      "main": [
+        [
+          {
+            "node": "Regenerate: Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regenerate: Valid?": {
+      "main": [
+        [
+          {
+            "node": "Regenerate: Find",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Regenerate: Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regenerate: Find": {
+      "main": [
+        [
+          {
+            "node": "Regenerate: Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regenerate: Exists?": {
+      "main": [
+        [
+          {
+            "node": "Regenerate: Save",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Regenerate: 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regenerate: Save": {
+      "main": [
+        [
+          {
+            "node": "Regenerate: Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate: Input": {
+      "main": [
+        [
+          {
+            "node": "Validate: Valid Input?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate: Valid Input?": {
+      "main": [
+        [
+          {
+            "node": "Validate: Find",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validate: Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate: Find": {
+      "main": [
+        [
+          {
+            "node": "Validate: Check Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate: Check Status": {
+      "main": [
+        [
+          {
+            "node": "Validate: Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "GET List": [
+      {
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWdhQHByb2Nlc3NhLmNvbSIsImlzcyI6InByb2Nlc3NhLmNvbSIsImF1ZCI6InByb2Nlc3NhLmNvbSIsImV4cCI6MTc2NjI3NjIzOCwiaWF0IjoxNzY1NjcxNDM4LCJqdGkiOiJiM2FjYjQ4MC05NzE3LTQxMDEtYTA2YS05ZDFmNDBiZmNiYmIiLCJuYW1lIjoiR3VnYSBDb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20iLCJwaG9uZV9udW1iZXIiOiIzMjk5ODA1NTAyMiIsInJvbGVfaWQiOiJhZG1pbiIsInRlbmFudF9pZCI6InByb2Nlc3NhIiwiZ3JhbnRlZF9yb2xlX2lkcyI6WyJhZG1pbiJdLCJncmFudGVkX3RlbmFudF9pZHMiOlsicHJvY2Vzc2EiXX0.gqF3DptKBnJGQI_XDQ7DzDMgy4Z_fzCqTAKWh6IzogA"
+        },
+        "params": {},
+        "query": {},
+        "body": {}
+      }
+    ],
+    "POST Create": [
+      {
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWdhQHByb2Nlc3NhLmNvbSIsImlzcyI6InByb2Nlc3NhLmNvbSIsImF1ZCI6InByb2Nlc3NhLmNvbSIsImV4cCI6MTc2NjI3NjIzOCwiaWF0IjoxNzY1NjcxNDM4LCJqdGkiOiJiM2FjYjQ4MC05NzE3LTQxMDEtYTA2YS05ZDFmNDBiZmNiYmIiLCJuYW1lIjoiR3VnYSBDb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20iLCJwaG9uZV9udW1iZXIiOiIzMjk5ODA1NTAyMiIsInJvbGVfaWQiOiJhZG1pbiIsInRlbmFudF9pZCI6InByb2Nlc3NhIiwiZ3JhbnRlZF9yb2xlX2lkcyI6WyJhZG1pbiJdLCJncmFudGVkX3RlbmFudF9pZHMiOlsicHJvY2Vzc2EiXX0.gqF3DptKBnJGQI_XDQ7DzDMgy4Z_fzCqTAKWh6IzogA"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "name": "test-key",
+          "expiration_date": "2026-12-31T23:59:59.000Z"
+        }
+      }
+    ],
+    "PATCH Update": [
+      {
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWdhQHByb2Nlc3NhLmNvbSIsImlzcyI6InByb2Nlc3NhLmNvbSIsImF1ZCI6InByb2Nlc3NhLmNvbSIsImV4cCI6MTc2NjI3NjIzOCwiaWF0IjoxNzY1NjcxNDM4LCJqdGkiOiJiM2FjYjQ4MC05NzE3LTQxMDEtYTA2YS05ZDFmNDBiZmNiYmIiLCJuYW1lIjoiR3VnYSBDb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20iLCJwaG9uZV9udW1iZXIiOiIzMjk5ODA1NTAyMiIsInJvbGVfaWQiOiJhZG1pbiIsInRlbmFudF9pZCI6InByb2Nlc3NhIiwiZ3JhbnRlZF9yb2xlX2lkcyI6WyJhZG1pbiJdLCJncmFudGVkX3RlbmFudF9pZHMiOlsicHJvY2Vzc2EiXX0.gqF3DptKBnJGQI_XDQ7DzDMgy4Z_fzCqTAKWh6IzogA"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "id": 1,
+          "name": "updated-key-name",
+          "expiration_date": "2027-06-30T23:59:59.000Z"
+        }
+      }
+    ],
+    "DELETE Remove": [
+      {
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWdhQHByb2Nlc3NhLmNvbSIsImlzcyI6InByb2Nlc3NhLmNvbSIsImF1ZCI6InByb2Nlc3NhLmNvbSIsImV4cCI6MTc2NjI3NjIzOCwiaWF0IjoxNzY1NjcxNDM4LCJqdGkiOiJiM2FjYjQ4MC05NzE3LTQxMDEtYTA2YS05ZDFmNDBiZmNiYmIiLCJuYW1lIjoiR3VnYSBDb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20iLCJwaG9uZV9udW1iZXIiOiIzMjk5ODA1NTAyMiIsInJvbGVfaWQiOiJhZG1pbiIsInRlbmFudF9pZCI6InByb2Nlc3NhIiwiZ3JhbnRlZF9yb2xlX2lkcyI6WyJhZG1pbiJdLCJncmFudGVkX3RlbmFudF9pZHMiOlsicHJvY2Vzc2EiXX0.gqF3DptKBnJGQI_XDQ7DzDMgy4Z_fzCqTAKWh6IzogA"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "id": 2
+        }
+      }
+    ],
+    "POST Revoke": [
+      {
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWdhQHByb2Nlc3NhLmNvbSIsImlzcyI6InByb2Nlc3NhLmNvbSIsImF1ZCI6InByb2Nlc3NhLmNvbSIsImV4cCI6MTc2NjI3NjIzOCwiaWF0IjoxNzY1NjcxNDM4LCJqdGkiOiJiM2FjYjQ4MC05NzE3LTQxMDEtYTA2YS05ZDFmNDBiZmNiYmIiLCJuYW1lIjoiR3VnYSBDb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20iLCJwaG9uZV9udW1iZXIiOiIzMjk5ODA1NTAyMiIsInJvbGVfaWQiOiJhZG1pbiIsInRlbmFudF9pZCI6InByb2Nlc3NhIiwiZ3JhbnRlZF9yb2xlX2lkcyI6WyJhZG1pbiJdLCJncmFudGVkX3RlbmFudF9pZHMiOlsicHJvY2Vzc2EiXX0.gqF3DptKBnJGQI_XDQ7DzDMgy4Z_fzCqTAKWh6IzogA"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "id": 1
+        }
+      }
+    ],
+    "POST Regenerate": [
+      {
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWdhQHByb2Nlc3NhLmNvbSIsImlzcyI6InByb2Nlc3NhLmNvbSIsImF1ZCI6InByb2Nlc3NhLmNvbSIsImV4cCI6MTc2NjI3NjIzOCwiaWF0IjoxNzY1NjcxNDM4LCJqdGkiOiJiM2FjYjQ4MC05NzE3LTQxMDEtYTA2YS05ZDFmNDBiZmNiYmIiLCJuYW1lIjoiR3VnYSBDb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20iLCJwaG9uZV9udW1iZXIiOiIzMjk5ODA1NTAyMiIsInJvbGVfaWQiOiJhZG1pbiIsInRlbmFudF9pZCI6InByb2Nlc3NhIiwiZ3JhbnRlZF9yb2xlX2lkcyI6WyJhZG1pbiJdLCJncmFudGVkX3RlbmFudF9pZHMiOlsicHJvY2Vzc2EiXX0.gqF3DptKBnJGQI_XDQ7DzDMgy4Z_fzCqTAKWh6IzogA"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "id": 1
+        }
+      }
+    ],
+    "POST Validate": [
+      {
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWdhQHByb2Nlc3NhLmNvbSIsImlzcyI6InByb2Nlc3NhLmNvbSIsImF1ZCI6InByb2Nlc3NhLmNvbSIsImV4cCI6MTc2NjI3NjIzOCwiaWF0IjoxNzY1NjcxNDM4LCJqdGkiOiJiM2FjYjQ4MC05NzE3LTQxMDEtYTA2YS05ZDFmNDBiZmNiYmIiLCJuYW1lIjoiR3VnYSBDb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20iLCJwaG9uZV9udW1iZXIiOiIzMjk5ODA1NTAyMiIsInJvbGVfaWQiOiJhZG1pbiIsInRlbmFudF9pZCI6InByb2Nlc3NhIiwiZ3JhbnRlZF9yb2xlX2lkcyI6WyJhZG1pbiJdLCJncmFudGVkX3RlbmFudF9pZHMiOlsicHJvY2Vzc2EiXX0.gqF3DptKBnJGQI_XDQ7DzDMgy4Z_fzCqTAKWh6IzogA"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "api_key": "nic-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+        }
+      }
+    ]
+  },
+  "meta": {
+    "instanceId": "dfd0c4bc9d855d9bc3471b8a120d5378b0e98f6149f4d799a0efd84303772ac2"
+  }
+}

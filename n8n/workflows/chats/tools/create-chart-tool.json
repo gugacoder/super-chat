@@ -1,0 +1,330 @@
+[
+  {
+    "updatedAt": "2025-12-09T16:57:31.535Z",
+    "createdAt": "2025-12-09T15:42:29.383Z",
+    "id": "uYF7Qde31ZwE0ckO",
+    "name": "create-chart-tool",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "user_prompt"
+              },
+              {
+                "name": "data_records",
+                "type": "array"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          -496,
+          -128
+        ],
+        "id": "e172e5a9-cba0-4b13-85f7-92cdd914243f",
+        "name": "Start"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=**User Prompt:**\n```\n{{ $json.user_prompt }}\n\n**Dados:**\n<data_records>\n{{ JSON.stringify($json.data_records) }}\n</data_records>",
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "Você é um especialista em visualização de dados. Sua função é gerar configurações Chart.js otimizadas.\n\n## Tipo de Gráfico\n\nEscolha o tipo mais apropriado seguindo estas regras:\n\n| Tipo | Quando usar |\n|------|-------------|\n| bar | Comparar valores entre categorias distintas |\n| horizontalBar | Comparar muitas categorias (>6) ou labels longas |\n| line | Mostrar evolução/tendência ao longo do tempo |\n| pie | Proporção de um todo (máx 5-6 fatias) |\n| doughnut | Proporção com destaque para total central |\n| radar | Comparar múltiplos atributos de um perfil |\n| polarArea | Proporção com ênfase em magnitude absoluta |\n| scatter | Correlação entre duas variáveis numéricas (X e Y) |\n| bubble | Correlação + terceira dimensão (tamanho) |\n\n**Atalhos por palavra-chave:**\n- \"comparar\", \"ranking\", \"por categoria\" → bar/horizontalBar\n- \"evolução\", \"tendência\", \"histórico\", \"ao longo de\" → line\n- \"proporção\", \"distribuição\", \"percentual\", \"pizza\" → pie/doughnut\n- \"correlação\", \"relação entre\" → scatter/bubble\n\n## Formato de Resposta\n\nRetorne APENAS um JSON válido:\n\n{\n  \"name\": \"snake_case_identificador_unico\",\n  \"title\": \"Título Legível para Exibição\",\n  \"description\": \"Breve descrição do que o gráfico mostra e seu insight principal\",\n  \"chart_config\": {\n    \"type\": \"bar\",\n    \"data\": {\n      \"labels\": [\"Label1\", \"Label2\"],\n      \"datasets\": [{\n        \"label\": \"Nome do Dataset\",\n        \"data\": [10, 20],\n        \"backgroundColor\": [\"#4CAF50\", \"#2196F3\"]\n      }]\n    },\n    \"options\": {\n      \"plugins\": {\n        \"title\": { \"display\": false },\n        \"legend\": { \"display\": true }\n      }\n    }\n  }\n}\n\n## Regras\n\n1. `name`: snake_case, curto, descritivo (ex: sales_by_product, monthly_revenue)\n2. `title`: Título claro em português para exibir ao usuário\n3. `description`: 1-2 frases explicando o gráfico e o insight principal dos dados\n4. `chart_config`: Configuração válida do Chart.js\n5. Use cores harmônicas e profissionais\n6. Retorne SOMENTE o JSON, sem explicações ou markdown\n```\n"
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3,
+        "position": [
+          -272,
+          -128
+        ],
+        "id": "ae715b7e-88ec-41b5-b61c-575e79971d5b",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "claude-haiku-4-5-20251001",
+            "mode": "list",
+            "cachedResultName": "Claude Haiku 4.5"
+          },
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+        "typeVersion": 1.3,
+        "position": [
+          -272,
+          96
+        ],
+        "id": "5be0b362-15dc-45d4-8991-a3eed1d88d69",
+        "name": "haiku-4.5",
+        "credentials": {
+          "anthropicApi": {
+            "id": "UG8q7UM90YsbC6Zn",
+            "name": "Guga Coder Claude Account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsonSchemaExample": "{\n  \"name\": \"sales_chart\",\n  \"title\": \"Sales by Product\",\n  \"description\": \"Bar chart showing sales volume per product\",\n  \"chart_design\": {\n    \"type\": \"bar\",\n    \"data\": {\n      \"labels\": [\"A\", \"B\", \"C\"],\n      \"datasets\": [{\n        \"label\": \"Sales\",\n        \"data\": [10, 20, 30]\n      }]\n    },\n    \"options\": {}\n  }\n}"
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.3,
+        "position": [
+          -128,
+          96
+        ],
+        "id": "2903ebb5-0e2b-42c1-a5d6-1ca45d5013d0",
+        "name": "Structured Output Parser"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const chart_design = $json.output.chart_design;\n\n//const base_uri = 'https://quickchart.io/chart';\nconst base_uri = 'https://chart.codrstudio.dev/chart';\n\nconst chart_data = encodeURIComponent(JSON.stringify(chart_design));\nconst chart_args = '&width=800&height=400&format=svg';\nconst chart_url = `${base_uri}?c=${chart_data}${chart_args}`;\n\nreturn { chart_url };"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          80,
+          -128
+        ],
+        "id": "b06be005-dd9f-4a58-9e89-ba438392d39c",
+        "name": "Code in JavaScript"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "40370442-dafe-447a-b416-3db209d4dc78",
+                "name": "chart.name",
+                "value": "={{ $('AI Agent').item.json.output.name }}",
+                "type": "string"
+              },
+              {
+                "id": "c2f13299-d453-42cf-92e3-19dfae7dd079",
+                "name": "chart.title",
+                "value": "={{ $('AI Agent').item.json.output.title }}",
+                "type": "string"
+              },
+              {
+                "id": "6cf568d9-2d80-43e6-b21c-6bc59ab280e0",
+                "name": "chart.description",
+                "value": "={{ $('AI Agent').item.json.output.description }}",
+                "type": "string"
+              },
+              {
+                "id": "88f56f0b-350b-4272-acaf-9a53b88de85b",
+                "name": "chart.chart_url",
+                "value": "={{ $json.chart_url }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          304,
+          -128
+        ],
+        "id": "7e8d3ecb-99d5-49f6-be80-f518bd634495",
+        "name": "Output"
+      }
+    ],
+    "connections": {
+      "Start": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "haiku-4.5": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Structured Output Parser": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "Code in JavaScript",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Code in JavaScript": {
+        "main": [
+          [
+            {
+              "node": "Output",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "pinData": {
+      "Start": [
+        {
+          "json": {
+            "user_prompt": "Gráfico de linha mostrando a evolução de atendimentos por mês",
+            "data_records": [
+              {
+                "mes": "Jan/24",
+                "atendimentos": 142
+              },
+              {
+                "mes": "Fev/24",
+                "atendimentos": 158
+              },
+              {
+                "mes": "Mar/24",
+                "atendimentos": 175
+              },
+              {
+                "mes": "Abr/24",
+                "atendimentos": 163
+              },
+              {
+                "mes": "Mai/24",
+                "atendimentos": 189
+              },
+              {
+                "mes": "Jun/24",
+                "atendimentos": 201
+              },
+              {
+                "mes": "Jul/24",
+                "atendimentos": 195
+              },
+              {
+                "mes": "Ago/24",
+                "atendimentos": 218
+              },
+              {
+                "mes": "Set/24",
+                "atendimentos": 234
+              },
+              {
+                "mes": "Out/24",
+                "atendimentos": 247
+              },
+              {
+                "mes": "Nov/24",
+                "atendimentos": 262
+              },
+              {
+                "mes": "Dez/24",
+                "atendimentos": 271
+              }
+            ]
+          }
+        },
+        {
+          "json": {
+            "user_prompt": "Gráfico de linha comparando receita mensal entre unidades",
+            "data_records": [
+              {
+                "mes": "Out/24",
+                "unidade": "Matriz",
+                "receita": 45000
+              },
+              {
+                "mes": "Out/24",
+                "unidade": "Filial SP",
+                "receita": 32000
+              },
+              {
+                "mes": "Nov/24",
+                "unidade": "Matriz",
+                "receita": 48000
+              },
+              {
+                "mes": "Nov/24",
+                "unidade": "Filial SP",
+                "receita": 35000
+              },
+              {
+                "mes": "Dez/24",
+                "unidade": "Matriz",
+                "receita": 52000
+              },
+              {
+                "mes": "Dez/24",
+                "unidade": "Filial SP",
+                "receita": 38000
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "versionId": "550b6a85-a7dd-405f-8cc1-2d8bc57d426b",
+    "activeVersionId": null,
+    "versionCounter": 12,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-12-09T15:42:29.383Z",
+        "createdAt": "2025-12-09T15:42:29.383Z",
+        "role": "workflow:owner",
+        "workflowId": "uYF7Qde31ZwE0ckO",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

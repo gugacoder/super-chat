@@ -1,0 +1,224 @@
+[
+  {
+    "updatedAt": "2025-12-09T14:31:55.877Z",
+    "createdAt": "2025-11-28T14:14:32.546Z",
+    "id": "sD89CksBWllo8Hi8",
+    "name": "fn-authorize-single-table",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "content": "## Database Table Permission Checker\n\n**Descrição:** Valida permissões de acesso a tabela do banco de dados baseado nos roles do usuário.\n\n**Actions disponíveis:**\n\n- **Propósito:** Retorna todas as tabelas que o usuário tem permissão de acessar\n- **Parâmetros:**\n  - `user`: objeto com informações do usuário (deve conter `roles`)\n  - `table_name`: nome da tabela pesquisada\n\n**Exemplo de uso:**\n```json\n{\n  \"user\": {\n    \"roles\": [\"Dono de Franquia\", \"Admin\"]\n  },\n  \"table_name\": \"\"\n}\n```",
+          "height": 416,
+          "width": 688
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          288,
+          -16
+        ],
+        "typeVersion": 1,
+        "id": "48327c7c-b488-440b-9884-cee09c36be41",
+        "name": "Documentation"
+      },
+      {
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "user",
+                "type": "object"
+              },
+              {
+                "name": "table_name"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          1072,
+          240
+        ],
+        "id": "9f6f9311-a439-437b-a79e-19f502bb779c",
+        "name": "Input"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "EU2d1hjVfsLcYubg",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/EU2d1hjVfsLcYubg",
+            "cachedResultName": "fn-authorize-tables"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "action": "filter",
+              "user": "={{ $json.user }}",
+              "table_names": "={{ [ $json.table_name ] }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "action",
+                "displayName": "action",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "user",
+                "displayName": "user",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "object"
+              },
+              {
+                "id": "table_names",
+                "displayName": "table_names",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "array"
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          1296,
+          144
+        ],
+        "id": "1a176810-1956-482d-bb15-5480bce77aa8",
+        "name": "Authorize Table"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          1072,
+          48
+        ],
+        "id": "63164591-45d8-406f-82e4-b64c07c6064d",
+        "name": "Test",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "4f85a3e0-d3d2-4c52-8705-699ee9d2b39e",
+                "name": "authorized",
+                "value": "={{ !!$json.table_names.length }}",
+                "type": "boolean"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          1520,
+          144
+        ],
+        "id": "14b7bf36-ca72-45dd-8847-88036333a8ec",
+        "name": "Edit Fields"
+      }
+    ],
+    "connections": {
+      "Input": {
+        "main": [
+          [
+            {
+              "node": "Authorize Table",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Test": {
+        "main": [
+          [
+            {
+              "node": "Authorize Table",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Authorize Table": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {
+      "Test": [
+        {
+          "json": {
+            "table_name": "funcionarios",
+            "user": {
+              "roles": [
+                "Administrador"
+              ],
+              "name": "Guga coder"
+            }
+          }
+        }
+      ]
+    },
+    "versionId": "33266bf9-1b16-43ff-b1ca-153ae0656e19",
+    "activeVersionId": null,
+    "versionCounter": 3,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-28T14:14:32.553Z",
+        "createdAt": "2025-11-28T14:14:32.553Z",
+        "role": "workflow:owner",
+        "workflowId": "sD89CksBWllo8Hi8",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

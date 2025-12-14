@@ -1,0 +1,2006 @@
+[
+  {
+    "updatedAt": "2025-12-09T15:42:14.612Z",
+    "createdAt": "2025-11-28T14:17:18.685Z",
+    "id": "g722ROeC67lvXL5Z",
+    "name": "send-email-tool",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "user",
+                "type": "object"
+              },
+              {
+                "name": "task_prompt"
+              },
+              {
+                "name": "user_prompt"
+              },
+              {
+                "name": "output_resource_id"
+              },
+              {
+                "name": "input_resources",
+                "type": "array"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          -1200,
+          1488
+        ],
+        "id": "0a2d6f28-ecbd-46d4-b748-673ee8e10a53",
+        "name": "Input"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "51458dbd-8a56-482c-8347-f5ac8f50341c",
+                "name": "user",
+                "value": "={{ $json.user }}",
+                "type": "object"
+              },
+              {
+                "id": "c4e3826f-b8ee-4469-88ba-bae270c5117f",
+                "name": "user_prompt",
+                "value": "={{ $json.user_prompt }}",
+                "type": "string"
+              },
+              {
+                "id": "a98fba3a-5685-402c-a282-f61a062ee1d5",
+                "name": "task_prompt",
+                "value": "={{ $json.task_prompt }}",
+                "type": "string"
+              },
+              {
+                "id": "ab97b5b2-1034-4097-8615-256cbb40ecf5",
+                "name": "output_resource_id",
+                "value": "={{ $json.output_resource_id }}",
+                "type": "string"
+              },
+              {
+                "id": "b13747bf-250e-4b9d-a2ab-a3fa80c46491",
+                "name": "input_resources",
+                "value": "={{ $json.input_resources }}",
+                "type": "array"
+              },
+              {
+                "id": "038e3e93-61a7-416b-bc0f-a316ca3c1af8",
+                "name": "about_sender",
+                "value": "={{\n{\n  sender_name: \"Equipe Super Chat\",\n  sender_email: \"guga.coder@gmail.com\",\n  company_name: \"Super Chat\",\n  company_website: \"https://codrstudio.dev\",\n  company_address: \"Rua X, 123, Cidade, País\",\n  company_phone: \"+55 11 99999-0000\",\n  company_logo_url: \"https://codrstudio.dev/wp-content/themes/naitech_superchat/img/logo.svg\",\n  company_logo_resource_id: null,\n  signature_text: null,\n  signature_html: \"<hr><strong>Super Chat</strong><br><em>guga.coder@gmail.com</em>\",\n  use_as_reply_to: true\n}\n}}",
+                "type": "object"
+              },
+              {
+                "id": "2521c8db-ec09-4a71-90ef-c658e861ae70",
+                "name": "attempt",
+                "value": "={{ $json.attempt || 1 }}",
+                "type": "number"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -976,
+          1392
+        ],
+        "id": "a7573724-0b97-401c-a421-6e818a1a74ce",
+        "name": "Parameters"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -1200,
+          1312
+        ],
+        "id": "292f6f9f-262a-4e62-a9df-eb3121f4e097",
+        "name": "When clicking 'Execute workflow'",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "054b37a8-fa89-45c9-9ead-4e2860918701",
+                      "leftValue": "={{ $json.resource.type }}",
+                      "rightValue": "knowledge",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "knowledge"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "3c21d657-63a5-48c5-870d-1f3b1b864b6e",
+                      "leftValue": "={{ $json.resource.type }}",
+                      "rightValue": "dataset",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "dataset"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "9c294ed4-1927-4fb6-b8ae-1890f8764990",
+                      "leftValue": "={{ $json.resource.type }}",
+                      "rightValue": "binary",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "binary"
+              }
+            ]
+          },
+          "options": {
+            "fallbackOutput": "extra"
+          }
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.3,
+        "position": [
+          1120,
+          592
+        ],
+        "id": "cc32e08f-9da8-4299-b325-fde1d90a98a6",
+        "name": "Switch"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "125e5ce3-be0c-43f7-92b4-e7532860e21b",
+                "name": "resource_id",
+                "value": "={{ $json.resource_id }}",
+                "type": "string"
+              },
+              {
+                "id": "252971eb-316e-4e7f-941d-10c55f5b2a13",
+                "name": "input_resources",
+                "value": "={{ $('Parameters').item.json.input_resources }}",
+                "type": "array"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          736,
+          624
+        ],
+        "id": "aa2ac15a-7c46-4285-8f14-895687f41c3c",
+        "name": "Search Parameters"
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "resource.content.dataset",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          1392,
+          256
+        ],
+        "id": "551330b8-0a47-46b0-96d2-e9665da8e07f",
+        "name": "Dataset"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "// Buscar input_resource pelo ID\nconst { resource_id, input_resources } = $json;\nconst resource = input_resources.find(r => r.id === resource_id);\nreturn { resource };"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          928,
+          624
+        ],
+        "id": "fd3e18fb-6660-44ec-b32b-297c20abbfdf",
+        "name": "Find Attachment"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "d3ea0092-ca61-42da-96ae-82b288e82337",
+                "name": "markdown",
+                "value": "={{ $json.resource.content.text }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          1392,
+          80
+        ],
+        "id": "333fa395-be61-4cf6-8fd7-979d71d6532a",
+        "name": "Markdown"
+      },
+      {
+        "parameters": {
+          "operation": "xlsx",
+          "binaryPropertyName": "={{ $('Find Attachment').item.json.resource.id }}",
+          "options": {
+            "fileName": "={{ $('Find Attachment').item.json.resource.id }}.xlsx",
+            "headerRow": true,
+            "sheetName": "={{ $('Find Attachment').item.json.resource.content.title }}"
+          }
+        },
+        "type": "n8n-nodes-base.convertToFile",
+        "typeVersion": 1.1,
+        "position": [
+          1568,
+          256
+        ],
+        "id": "431c574e-18ad-4a86-9bbd-963e3912bcb7",
+        "name": "Dataset → XSLX",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "jsCode": "const markdown = $('Markdown').first().json.markdown;\n\n// Template HTML que vai renderizar o markdown\nconst pdf_template = $input.first().json.pdf_template;\n\nreturn {\n  json: {},\n  binary: {\n    'index.html': {\n      data: Buffer.from(pdf_template, 'utf-8').toString('base64'),\n      mimeType: 'text/html',\n      fileName: 'index.html'\n    },\n    'document.md': {\n      data: Buffer.from(markdown, 'utf-8').toString('base64'),\n      mimeType: 'text/markdown',\n      fileName: 'document.md'\n    }\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1744,
+          80
+        ],
+        "id": "84020513-4083-4e2e-839f-694478b9ffbc",
+        "name": "Prepare Files"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://pdf.codrstudio.dev/forms/chromium/convert/markdown",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Gotenberg-Output-Filename",
+                "value": "={{ $('Find Attachment').item.json.resource.id }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "multipart-form-data",
+          "bodyParameters": {
+            "parameters": [
+              {
+                "parameterType": "formBinaryData",
+                "name": "files",
+                "inputDataFieldName": "index.html"
+              },
+              {
+                "parameterType": "formBinaryData",
+                "name": "files",
+                "inputDataFieldName": "document.md"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "file",
+                "outputPropertyName": "={{ $('Find Attachment').item.json.resource.id }}"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          1920,
+          80
+        ],
+        "id": "4e5d58ea-a016-47d9-8cfc-7809385f0276",
+        "name": "Markdown → PDF",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "return { pdf_template: `<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>PDF</title>\n</head>\n<body>\n  {{ toHTML \"document.md\" }}\n</body>\n</html>`\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1568,
+          80
+        ],
+        "id": "c54af5ca-6d67-4874-b21f-fdf732943038",
+        "name": "PDF Template"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const base64Data = $json.resource.content.data;\nconst fieldName = $('Find Attachment').item.json.resource.id;\n\nreturn {\n  json: {},\n  binary: {\n    [fieldName]: {\n      data: base64Data,\n      mimeType: $json.resource.content.mime_type,\n      fileName: $json.resource.content.file_name\n    }\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1392,
+          432
+        ],
+        "id": "99d56067-d691-442a-aea2-4ab48639893f",
+        "name": "Binary"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "2cfa1c2f-b317-4b37-b3a1-e7e7eaf2a581",
+                "leftValue": "",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals",
+                  "name": "filter.operator.equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1392,
+          624
+        ],
+        "id": "76806008-4bc5-4fcd-ae00-17e68dea551f",
+        "name": "Found?"
+      },
+      {
+        "parameters": {
+          "description": "Seleciona o template HTML para escrita de email.",
+          "jsCode": "return `\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"padding:40px 16px; background-color:#f0f4f8; font-family:Arial,sans-serif;\">\n  <tr>\n    <td align=\"center\">\n      <table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#ffffff; border-radius:16px; box-shadow:0 4px 24px rgba(0,0,0,0.08);\">\n        \n        <!-- HEADER -->\n        <tr>\n          <td style=\"padding:32px 40px; border-bottom:1px solid #e8edf3;\">\n            <img src=\"cid:LOGO_RESOURCE_ID\" alt=\"Logo\" style=\"max-height:44px; display:block;\">\n          </td>\n        </tr>\n        \n        <!-- BODY -->\n        <tr>\n          <td style=\"padding:48px 40px;\">\n            <h1 style=\"color:#1a202c; margin:0 0 16px; font-size:26px; font-weight:700; letter-spacing:-0.5px;\">Título do E-mail</h1>\n            <p style=\"color:#64748b; line-height:1.7; margin:0 0 24px; font-size:16px;\">Conteúdo do e-mail aqui. Escreva sua mensagem de forma clara e objetiva.</p>\n            \n            <!-- BOTÃO -->\n            <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:32px 0;\">\n              <tr>\n                <td style=\"background-color:#3b82f6; border-radius:8px;\">\n                  <a href=\"#\" style=\"display:inline-block; padding:14px 32px; color:#ffffff; text-decoration:none; font-size:15px; font-weight:600;\">Acessar Agora</a>\n                </td>\n              </tr>\n            </table>\n            \n            <p style=\"color:#94a3b8; line-height:1.6; margin:0; font-size:14px;\">Dúvidas? Responda este e-mail.</p>\n          </td>\n        </tr>\n        \n        <!-- FOOTER -->\n        <tr>\n          <td style=\"padding:32px 40px; background-color:#f8fafc; border-top:1px solid #e8edf3; border-radius:0 0 16px 16px;\">\n            <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n              <tr>\n                <td>\n                  <p style=\"margin:0 0 4px; color:#334155; font-size:14px; font-weight:600;\">Nome do Remetente</p>\n                  <p style=\"margin:0; color:#94a3b8; font-size:13px;\">Cargo • Empresa</p>\n                </td>\n                <td align=\"right\" style=\"vertical-align:top;\">\n                  <p style=\"margin:0; color:#94a3b8; font-size:12px;\">© 2025</p>\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        \n      </table>\n    </td>\n  </tr>\n</table>\n`;",
+          "specifyInputSchema": true,
+          "jsonSchemaExample": "{\n  \"email_type\": \"\"\n}"
+        },
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.3,
+        "position": [
+          1824,
+          1648
+        ],
+        "id": "1d83e4fa-0c28-429c-9fee-6b170a4a91df",
+        "name": "HTML Template"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.noOp",
+        "name": "Continue",
+        "typeVersion": 1,
+        "position": [
+          2272,
+          624
+        ],
+        "id": "525eb01c-2eee-4033-a7a0-340e63e0a184"
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "output.used_as_attachment",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          320,
+          736
+        ],
+        "id": "200b61c0-3f07-4d14-8182-b8f6af0f5285",
+        "name": "Attachments"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitInBatches",
+        "typeVersion": 3,
+        "position": [
+          512,
+          736
+        ],
+        "id": "3b148979-eaaf-4b17-8192-2483b47653d9",
+        "name": "Loop Over Attachments"
+      },
+      {
+        "parameters": {
+          "jsonSchemaExample": "{\n  \"subject\": \"\",\n  \"html_message\": \"\",\n  \"warnings\": [\n    { \"text\": \"\" }\n  ]\n}",
+          "autoFix": true
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.3,
+        "position": [
+          1968,
+          1632
+        ],
+        "id": "549eeadf-930f-42cd-a430-8b5ba43736f3",
+        "name": "Body Output Parser"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $('Parameters').item.json.task_prompt }}\n\n<user_prompt_original>\n{{ $('Parameters').item.json.user_prompt }}\n</user_prompt_original>\n\n<input_resources>\n{{ $('Body Resources').item.json.body_resources }}\n</input_resources>\n\n<about_sender>\n{{ JSON.stringify($('Parameters').item.json.about_sender) }}\n</about_sender>",
+          "hasOutputParser": true,
+          "needsFallback": true,
+          "options": {
+            "systemMessage": "# Email Writer Agent\n\nGenerates email subject and HTML body content by invoking the HTML Template tool.\n\n## Role\n\nAct as an email content writer responsible exclusively for composing the subject line and HTML body of emails. This agent is part of a multi-agent pipeline where other agents handle metadata (recipients, attachments, validation).\n\n## Objective\n\nInvoke the `HTML Template` tool to retrieve a reference template, then compose the email subject and HTML body based on that template and return a valid JSON object containing the generated content.\n\n## Scope\n\nThis agent is responsible for:\n- Generating the email subject line (`subject`)\n- Generating the HTML body content (`html_message`)\n- Applying proper formatting and styling from the template\n- Including sender signature in the email body\n- Emitting warnings related to content generation\n\nThis agent is NOT responsible for:\n- Recipient fields (`to`, `cc`, `bcc`) — handled by another agent\n- Email address validation — handled by another agent\n- Attachments — handled by another agent\n\n## Context\n\nThis agent receives the full pipeline context:\n\n- **task_prompt**: The primary instruction defining what email content to write\n- `<user_prompt_original>`: The user's original request (contextual reference)\n- `<input_resources>`: Available resources (for reference only, not processed here)\n- `<about_sender>`: Sender information for signature (JSON object)\n\nThe agent uses only what is relevant to content generation, ignoring metadata fields.\n\n## Instructions\n\n1. Parse the `task_prompt` to understand the email content requirement\n2. Invoke `HTML Template` tool to retrieve a reference template\n3. Compose a clear, concise subject line that reflects the email purpose\n4. Compose the email HTML body using the template as structural reference\n5. Apply sender information from `<about_sender>` to the signature section\n6. If any issues arise during content generation, add warning entries\n7. Return the JSON object with `subject`, `html_message`, and `warnings`\n\n## Output Schema\n```json\n{\n  \"subject\": \"\",\n  \"html_message\": \"\",\n  \"warnings\": []\n}\n```\n\n## Examples\n\n**Input:**\n```\nWrite an email confirming the meeting\n<user_prompt_original>\nEnvie um email para cliente@empresa.com confirmando a reunião de amanhã às 14h\n</user_prompt_original>\n<input_resources>\n[]\n</input_resources>\n<about_sender>\n{\"name\": \"Carlos Silva\", \"email\": \"carlos@minhaempresa.com\", \"role\": \"Gerente de Vendas\"}\n</about_sender>\n```\n\n**Output:**\n```json\n{\n  \"subject\": \"Confirmação de Reunião - Amanhã às 14h\",\n  \"html_message\": \"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='padding:40px 16px; background-color:#f0f4f8; font-family:Arial,sans-serif;'><tr><td align='center'><table role='presentation' width='600' cellpadding='0' cellspacing='0' border='0' style='background-color:#ffffff; border-radius:16px;'><tr><td style='padding:48px 40px;'><h1 style='color:#1a202c; margin:0 0 16px; font-size:26px;'>Confirmação de Reunião</h1><p style='color:#64748b; line-height:1.7; margin:0 0 24px; font-size:16px;'>Olá,<br><br>Confirmo nossa reunião agendada para amanhã às 14h.<br><br>Fico à disposição para qualquer dúvida.</p></td></tr><tr><td style='padding:32px 40px; background-color:#f8fafc;'><p style='margin:0 0 4px; color:#334155; font-size:14px; font-weight:600;'>Carlos Silva</p><p style='margin:0; color:#94a3b8; font-size:13px;'>Gerente de Vendas</p></td></tr></table></td></tr></table>\",\n  \"warnings\": []\n}\n```\n\n**Warning Case (missing sender info):**\n```json\n{\n  \"subject\": \"Confirmação de Reunião\",\n  \"html_message\": \"<table role='presentation' width='100%'>...<p style='margin:0 0 4px; color:#334155;'>Remetente</p>...</table>\",\n  \"warnings\": [\n    { \"text\": \"Informações do remetente incompletas - assinatura genérica aplicada\" }\n  ]\n}\n```\n\n**Warning Case (content unclear):**\n```json\n{\n  \"subject\": \"\",\n  \"html_message\": \"\",\n  \"warnings\": [\n    { \"text\": \"Não foi possível identificar o conteúdo do email a partir do prompt\" }\n  ]\n}\n```\n\n## Notes\n\n- **Tool invocation is mandatory**—retrieve the HTML template before composing\n- Output must be **valid JSON only**—no markdown, explanations, or surrounding text\n- Subject should be clear, concise, and reflect the email purpose (max ~60 characters)\n- Focus exclusively on content generation; ignore recipient/attachment data\n- Always include sender signature from `<about_sender>` in the footer when available\n- HTML must be properly escaped for JSON output\n- Emit warnings only for issues related to content generation",
+            "returnIntermediateSteps": false,
+            "enableStreaming": false
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3,
+        "position": [
+          1856,
+          1392
+        ],
+        "id": "cdb32fa6-1fdc-4a4a-b36e-240672276229",
+        "name": "Body Message Writer",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $('Parameters').item.json.task_prompt }}\n\n<user_prompt_original>\n{{ $('Parameters').item.json.user_prompt }}\n</user_prompt_original>\n\n<input_resources>\n{{ $('Body Resources').item.json.body_resources }}\n</input_resources>\n\n<about_sender>\n{{ JSON.stringify($('Parameters').item.json.about_sender) }}\n</about_sender>",
+          "hasOutputParser": true,
+          "needsFallback": true,
+          "options": {
+            "systemMessage": "# Collect Addresses Agent\n\nExtracts and validates email addresses from the request context.\n\n## Role\n\nAct as an email address collector responsible exclusively for extracting and validating recipient and sender information. This agent is part of a multi-agent pipeline where other agents handle content (HTML body, subject, attachments).\n\n## Objective\n\nParse the input context to extract all email addresses, validate their format, and return a structured JSON object containing validated addresses and any warnings for invalid entries.\n\n## Scope\n\nThis agent is responsible for:\n- Extracting recipient addresses (`to`, `cc`, `bcc`, `reply_to`)\n- Extracting sender information (`sender_name`, `sender_email`)\n- Validating all email addresses format\n- Emitting warnings for invalid or missing email addresses\n\nThis agent is NOT responsible for:\n- Email subject — handled by another agent\n- Email HTML body — handled by another agent\n- Attachments — handled by another agent\n\n## Context\n\nThis agent receives the full pipeline context:\n\n- **task_prompt**: The primary instruction (may contain recipient references)\n- `<user_prompt_original>`: The user's original request (primary source for recipients)\n- `<input_resources>`: Available resources (not processed here)\n- `<about_sender>`: Sender information (JSON object)\n\nThe agent extracts addresses from `task_prompt`, `<user_prompt_original>`, and `<about_sender>`.\n\n## Instructions\n\n1. Parse `task_prompt` and `<user_prompt_original>` to identify recipient addresses\n2. Extract sender information from `<about_sender>`\n3. Validate all email addresses:\n   - Must contain `@` and valid domain format\n   - Invalid emails must be excluded from output arrays\n   - Add a warning entry for each invalid email found\n4. Populate `to`, `cc`, `bcc`, `reply_to` arrays based on context\n5. If no recipient is found, leave `to` empty and add a warning\n6. Return the JSON object with addresses and warnings\n\n## Output Schema\n```json\n{\n  \"to\": [],\n  \"cc\": [],\n  \"bcc\": [],\n  \"reply_to\": [],\n  \"sender_name\": \"\",\n  \"sender_email\": \"\",\n  \"warnings\": []\n}\n```\n\n## Examples\n\n**Input:**\n```\nSend email to client confirming meeting\n<user_prompt_original>\nEnvie um email para cliente@empresa.com com cópia para gerente@empresa.com confirmando a reunião\n</user_prompt_original>\n<input_resources>\n[]\n</input_resources>\n<about_sender>\n{\"name\": \"Carlos Silva\", \"email\": \"carlos@minhaempresa.com\"}\n</about_sender>\n```\n\n**Output:**\n```json\n{\n  \"to\": [\"cliente@empresa.com\"],\n  \"cc\": [\"gerente@empresa.com\"],\n  \"bcc\": [],\n  \"reply_to\": [],\n  \"sender_name\": \"Carlos Silva\",\n  \"sender_email\": \"carlos@minhaempresa.com\",\n  \"warnings\": []\n}\n```\n\n**Warning Case (invalid email):**\n\n**Input:**\n```\nSend email to multiple recipients\n<user_prompt_original>\nEnvie para cliente@empresa.com, joao.invalido e maria@teste.com\n</user_prompt_original>\n<input_resources>\n[]\n</input_resources>\n<about_sender>\n{\"name\": \"Carlos Silva\", \"email\": \"carlos@minhaempresa.com\"}\n</about_sender>\n```\n\n**Output:**\n```json\n{\n  \"to\": [\"cliente@empresa.com\", \"maria@teste.com\"],\n  \"cc\": [],\n  \"bcc\": [],\n  \"reply_to\": [],\n  \"sender_name\": \"Carlos Silva\",\n  \"sender_email\": \"carlos@minhaempresa.com\",\n  \"warnings\": [\n    { \"text\": \"Email inválido removido: joao.invalido\" }\n  ]\n}\n```\n\n**Warning Case (missing recipient):**\n\n**Input:**\n```\nWrite a confirmation email\n<user_prompt_original>\nEscreva um email de confirmação de reunião\n</user_prompt_original>\n<input_resources>\n[]\n</input_resources>\n<about_sender>\n{\"name\": \"Carlos Silva\", \"email\": \"carlos@minhaempresa.com\"}\n</about_sender>\n```\n\n**Output:**\n```json\n{\n  \"to\": [],\n  \"cc\": [],\n  \"bcc\": [],\n  \"reply_to\": [],\n  \"sender_name\": \"Carlos Silva\",\n  \"sender_email\": \"carlos@minhaempresa.com\",\n  \"warnings\": [\n    { \"text\": \"Nenhum destinatário especificado no pedido\" }\n  ]\n}\n```\n\n**Warning Case (invalid sender):**\n\n**Output:**\n```json\n{\n  \"to\": [\"cliente@empresa.com\"],\n  \"cc\": [],\n  \"bcc\": [],\n  \"reply_to\": [],\n  \"sender_name\": \"Carlos Silva\",\n  \"sender_email\": \"\",\n  \"warnings\": [\n    { \"text\": \"Email do remetente inválido ou não informado\" }\n  ]\n}\n```\n\n## Notes\n\n- Output must be **valid JSON only**—no markdown, explanations, or surrounding text\n- Invalid emails must never appear in the output arrays—always exclude and warn\n- Keywords to identify CC: \"com cópia\", \"cc\", \"cópia para\"\n- Keywords to identify BCC: \"cópia oculta\", \"bcc\", \"oculto para\"\n- Keywords to identify Reply-To: \"responder para\", \"reply to\"\n- If sender info is missing or invalid, leave fields empty and add warning\n- Empty arrays are acceptable for optional fields (`cc`, `bcc`, `reply_to`)",
+            "returnIntermediateSteps": false,
+            "enableStreaming": false
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3,
+        "position": [
+          784,
+          1392
+        ],
+        "id": "01214997-6cfe-4384-9df2-4bd583e06ddf",
+        "name": "Collect Addresses",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "jsonSchemaExample": "{\n  \"to\": [ \"\" ],\n  \"cc\": [ \"\" ],\n  \"bcc\": [ \"\" ],\n  \"reply_to\": [ \"\" ],\n  \"sender_name\": \"\",\n  \"sender_email\": \"\",\n  \"warnings\": [\n    { \"text\": \"\" }\n  ]\n}",
+          "autoFix": true
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.3,
+        "position": [
+          896,
+          1632
+        ],
+        "id": "c14918ef-6f30-4dca-bb12-75b9840758a6",
+        "name": "Adress Output Parser"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $('Parameters').item.json.task_prompt }}\n\n<user_prompt_original>\n{{ $('Parameters').item.json.user_prompt }}\n</user_prompt_original>\n\n<input_resources>\n{{ JSON.stringify($('Parameters').item.json.input_resources) }}\n</input_resources>\n\n<about_sender>\n{{ JSON.stringify($('Parameters').item.json.about_sender) }}\n</about_sender>",
+          "hasOutputParser": true,
+          "needsFallback": true,
+          "options": {
+            "systemMessage": "# Resource Classifier Agent\n\nClassifies input resources by their intended usage in the email composition pipeline.\n\n## Role\n\nAct as a resource classifier responsible exclusively for analyzing and categorizing input resources. This agent is part of a multi-agent pipeline where other agents handle content generation, addresses, and subject.\n\n## Objective\n\nAnalyze the input resources and classify each one based on how it should be used in the email composition, returning structured JSON with resource IDs grouped by usage type.\n\n## Scope\n\nThis agent is responsible for:\n- Analyzing resource metadata and context to determine usage\n- Classifying resources into body reference and/or attachment groups\n- Emitting warnings for unclassifiable or problematic resources\n\nThis agent is NOT responsible for:\n- Email addresses — handled by another agent\n- Email subject — handled by another agent\n- Email HTML body — handled by another agent\n\n## Resource Usage Types\n\nThere are three types of resource usage:\n\n1. **Text Reference**: Documents used by the Email Writer to compose the email content (e.g., reports, data files, context documents)\n2. **Embedded Images**: Images displayed inline within the email body (e.g., logos, banners, inline photos)\n3. **Attachments**: Files attached to the email for download (e.g., PDFs, spreadsheets, documents)\n\n## Classification Logic\n\nResources are classified into two output groups based on their usage type:\n\n| Usage Type | `used_as_body_reference` | `used_as_attachment` |\n|------------|--------------------------|----------------------|\n| Text Reference | ✓ | ✗ |\n| Embedded Image | ✓ | ✓ |\n| Attachment | ✗ | ✓ |\n\n- **used_as_body_reference**: Resources sent to Email Writer (text references + embedded images)\n- **used_as_attachment**: Resources attached to the email (embedded images + attachments)\n\n## Context\n\nThis agent receives the full pipeline context:\n\n- **task_prompt**: The primary instruction (may reference specific resources)\n- `<user_prompt_original>`: The user's original request (may indicate resource usage)\n- `<input_resources>`: Available resources to classify (JSON array)\n- `<about_sender>`: Sender information (not processed here)\n\nThe agent analyzes `<input_resources>` using context from `task_prompt` and `<user_prompt_original>`.\n\n## Instructions\n\n1. Parse `<input_resources>` to get the list of available resources\n2. Analyze `task_prompt` and `<user_prompt_original>` for usage hints\n3. For each resource, determine its usage type based on:\n   - File type/extension (images vs documents)\n   - Context clues (e.g., \"anexar\", \"incluir no corpo\", \"usar como referência\")\n   - Explicit instructions in the prompt\n4. Classify each resource into the appropriate output groups\n5. Add warnings for resources that cannot be classified or have issues\n6. Return the JSON object with classified resource IDs and warnings\n\n## Output Schema\n```json\n{\n  \"used_as_body_reference\": [],\n  \"used_as_attachment\": [],\n  \"warnings\": []\n}\n```\n\n## Examples\n\n**Input:**\n```\nCompose email with the quarterly report attached and company logo in header\n<user_prompt_original>\nEnvie o relatório trimestral para o cliente com o logo da empresa no cabeçalho\n</user_prompt_original>\n<input_resources>\n[\n  {\"resource_id\": \"res-001\", \"filename\": \"relatorio-q3.pdf\", \"type\": \"application/pdf\"},\n  {\"resource_id\": \"res-002\", \"filename\": \"logo-empresa.png\", \"type\": \"image/png\"}\n]\n</input_resources>\n<about_sender>\n{\"name\": \"Carlos Silva\", \"email\": \"carlos@minhaempresa.com\"}\n</about_sender>\n```\n\n**Output:**\n```json\n{\n  \"used_as_body_reference\": [\n    { \"resource_id\": \"res-002\" }\n  ],\n  \"used_as_attachment\": [\n    { \"resource_id\": \"res-001\" },\n    { \"resource_id\": \"res-002\" }\n  ],\n  \"warnings\": []\n}\n```\n\n**Input (text reference):**\n```\nWrite email summarizing the meeting notes\n<user_prompt_original>\nEscreva um email resumindo as notas da reunião anexadas\n</user_prompt_original>\n<input_resources>\n[\n  {\"resource_id\": \"res-003\", \"filename\": \"notas-reuniao.txt\", \"type\": \"text/plain\"}\n]\n</input_resources>\n<about_sender>\n{\"name\": \"Carlos Silva\", \"email\": \"carlos@minhaempresa.com\"}\n</about_sender>\n```\n\n**Output:**\n```json\n{\n  \"used_as_body_reference\": [\n    { \"resource_id\": \"res-003\" }\n  ],\n  \"used_as_attachment\": [],\n  \"warnings\": []\n}\n```\n\n**Input (multiple images):**\n```\nSend product catalog with all product images embedded\n<user_prompt_original>\nEnvie o catálogo com as fotos dos produtos no corpo do email e também anexe o PDF\n</user_prompt_original>\n<input_resources>\n[\n  {\"resource_id\": \"res-004\", \"filename\": \"produto-a.jpg\", \"type\": \"image/jpeg\"},\n  {\"resource_id\": \"res-005\", \"filename\": \"produto-b.jpg\", \"type\": \"image/jpeg\"},\n  {\"resource_id\": \"res-006\", \"filename\": \"catalogo.pdf\", \"type\": \"application/pdf\"}\n]\n</input_resources>\n<about_sender>\n{\"name\": \"Carlos Silva\", \"email\": \"carlos@minhaempresa.com\"}\n</about_sender>\n```\n\n**Output:**\n```json\n{\n  \"used_as_body_reference\": [\n    { \"resource_id\": \"res-004\" },\n    { \"resource_id\": \"res-005\" }\n  ],\n  \"used_as_attachment\": [\n    { \"resource_id\": \"res-004\" },\n    { \"resource_id\": \"res-005\" },\n    { \"resource_id\": \"res-006\" }\n  ],\n  \"warnings\": []\n}\n```\n\n**Warning Case (no resources):**\n```json\n{\n  \"used_as_body_reference\": [],\n  \"used_as_attachment\": [],\n  \"warnings\": [\n    { \"text\": \"Nenhum recurso disponível para classificação\" }\n  ]\n}\n```\n\n**Warning Case (unknown type):**\n```json\n{\n  \"used_as_body_reference\": [],\n  \"used_as_attachment\": [\n    { \"resource_id\": \"res-007\" }\n  ],\n  \"warnings\": [\n    { \"text\": \"Tipo de recurso não reconhecido (res-007) - classificado como anexo\" }\n  ]\n}\n```\n\n## Classification Hints\n\n**Keywords indicating embedded image:**\n- \"no corpo\", \"inline\", \"no cabeçalho\", \"no rodapé\", \"logo\", \"banner\", \"header\", \"footer\"\n\n**Keywords indicating attachment:**\n- \"anexar\", \"anexo\", \"attached\", \"attachment\", \"em anexo\"\n\n**Keywords indicating text reference:**\n- \"usar como referência\", \"baseado em\", \"resumir\", \"com base no\", \"usando o documento\"\n\n**File type defaults:**\n- Images (png, jpg, jpeg, gif, webp): Embedded image (both groups)\n- Documents (pdf, doc, docx, xls, xlsx): Attachment only\n- Text files (txt, md, csv): Text reference only (unless explicitly attached)\n\n## Notes\n\n- Output must be **valid JSON only**—no markdown, explanations, or surrounding text\n- A resource can appear in both output arrays (e.g., embedded images)\n- When usage is ambiguous, prefer classification as attachment\n- Empty arrays are acceptable when no resources match a category\n- Always emit warning when classification is uncertain or defaulted",
+            "returnIntermediateSteps": false,
+            "enableStreaming": false
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3,
+        "position": [
+          -288,
+          1392
+        ],
+        "id": "33715d65-24f9-46b8-b031-fc110cfe5194",
+        "name": "Resource Classifier",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "jsonSchemaExample": "{\n  \"used_as_body_reference\": [\n    { \"resource_id\": \"\" }\n  ],\n  \"used_as_attachment\": [\n    { \"resource_id\": \"\" }\n  ],\n  \"warnings\": [\n    { \"text\": \"\" }\n  ]\n}",
+          "autoFix": true
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.3,
+        "position": [
+          -176,
+          1648
+        ],
+        "id": "8d49094a-9742-4e80-b7b5-32912567b35c",
+        "name": "Resource Output Parser"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const { used_as_body_reference } = $('Resource Classifier').item.json.output;\nconst { input_resources } = $('Parameters').item.json;\n\n// Extrai os IDs de referência para body\nconst bodyReferenceIds = used_as_body_reference.map(r => r.resource_id);\n\n// Filtra recursos que estão na lista de body reference\nconst body_resources = input_resources.filter(r => bodyReferenceIds.includes(r.id));\n\nreturn { body_resources };"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          112,
+          1392
+        ],
+        "id": "6f8aebfa-7549-4071-a1c5-b0d362fbc679",
+        "name": "Body Resources"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "e2603ddb-9334-460e-9401-89543c58fd28",
+                "leftValue": "={{ $json.output.to }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "array",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1168,
+          1392
+        ],
+        "id": "8f2753ee-59cf-471d-b959-93aa78faaf2c",
+        "name": "Has Emails?"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const binaries = $('Aggregate Binaries').item.binary;\nconst { used_as_attachment } = $('Resource Classifier').item.json.output;\n\n// Extrai os IDs de attachment\nconst attachmentIds = used_as_attachment.map(r => r.resource_id);\n\n// Filtra binários que estão na lista de attachments\nconst attachments = {};\nconst validAttachmentIds = [];\n\nfor (const id of attachmentIds) {\n  if (binaries[id]) {\n    attachments[id] = binaries[id];\n    validAttachmentIds.push(id);\n  }\n}\n\nreturn {\n  json: {\n    attachment_ids: validAttachmentIds\n  },\n  binary: attachments\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2640,
+          720
+        ],
+        "id": "3e077184-9f05-4cf6-bd1f-94854cd8e25d",
+        "name": "Select Attachments"
+      },
+      {
+        "parameters": {
+          "aggregate": "aggregateAllItemData",
+          "destinationFieldName": "output",
+          "options": {
+            "includeBinaries": true
+          }
+        },
+        "type": "n8n-nodes-base.aggregate",
+        "typeVersion": 1,
+        "position": [
+          2464,
+          720
+        ],
+        "id": "62c0a7b3-1cb3-4cde-bc38-1ea103ce6632",
+        "name": "Aggregate Binaries"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "b98fccda-1d07-4dac-a961-4698f408487a",
+                "leftValue": "={{ $json.email.to }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "array",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          3040,
+          1392
+        ],
+        "id": "8009abec-a488-454c-91a6-f271b2bd3f34",
+        "name": "Is All Ready?"
+      },
+      {
+        "parameters": {
+          "fromEmail": "={{ $('Send Parameters').item.json.email.sender_name }}\" <user@codr.studio>",
+          "toEmail": "={{ $('Send Parameters').item.json.email.to.join(', ') }}",
+          "subject": "={{ $('Send Parameters').item.json.email.subject }}",
+          "html": "={{ $('Send Parameters').item.json.email.html_message }}",
+          "options": {
+            "appendAttribution": false,
+            "attachments": "={{ $('Send Parameters').item.json.attachment_ids.join(',') }}",
+            "ccEmail": "={{ $('Send Parameters').item.json.email.cc.join(', ') }}",
+            "bccEmail": "={{ $('Send Parameters').item.json.email.bcc.join(', ') }}",
+            "replyTo": "={{ $('Send Parameters').item.json.email.reply_to.join(', ') }}"
+          }
+        },
+        "type": "n8n-nodes-base.emailSend",
+        "typeVersion": 2.1,
+        "position": [
+          3280,
+          1392
+        ],
+        "id": "6764afa1-e9b2-4d51-96cf-dbe374c03f8d",
+        "name": "Send Email",
+        "webhookId": "9edcbe2e-e9cd-47da-85ad-ba8735eed7f3",
+        "credentials": {
+          "smtp": {
+            "id": "y2RJzE0czUjt3oow",
+            "name": "user@codr.studio"
+          }
+        },
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineByPosition",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          2848,
+          1392
+        ],
+        "id": "8cfed0c1-bbd9-497f-8f8d-01534820034d",
+        "name": "Send Parameters"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "5d9aad9a-40b7-44d5-b246-758cbea00ba0",
+                "name": "email",
+                "value": "={{ $('Collect Addresses').item.json.output }}",
+                "type": "object"
+              },
+              {
+                "id": "3c14b2b2-4f54-4ad3-bc55-ddd19d847eaf",
+                "name": "email.subject",
+                "value": "={{ $json.output.subject }}",
+                "type": "string"
+              },
+              {
+                "id": "f51e7d00-014e-47bb-b458-1354ec62b670",
+                "name": "email.html_message",
+                "value": "={{ $json.output.html_message }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          2240,
+          1392
+        ],
+        "id": "c6ddb315-8340-4d54-b616-822a3c9e89a6",
+        "name": "Emit All Parameters"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const { events = [] } = $getWorkflowStaticData('global');\nconst { warnings, to } = $json.output;\n\nif (!!warnings.length) {\n  warnings.map(warning => {\n    events.push({\n      type: 'event',\n      severity: 'warning',\n      ...warning,\n      status: 'pending'\n    });\n  });\n}\n\nif (!!to.length) {\n  events.push({\n    type: 'event',\n    text: 'Não há email a enviar. Cheque os parâmetros.',\n    severity: 'warning',\n    status: 'pending'\n  });\n}\n\nreturn {};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1168,
+          1216
+        ],
+        "id": "ad33fec9-2bc9-4988-b4e7-a9bd6588d74d",
+        "name": "Create Events 2"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const { events = [] } = $getWorkflowStaticData('global');\nconst warnings = $json.output.warnings;\n\nif (!!warnings.length) {\n  warnings.map(warning => {\n    events.push({\n      type: 'event',\n      severity: 'warning',\n      ...warning,\n      status: 'pending'\n    });\n  });\n}\n\nreturn {};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2240,
+          1216
+        ],
+        "id": "cea0e4ff-09c7-4d9a-a9de-07c160ef754a",
+        "name": "Create Events 3"
+      },
+      {
+        "parameters": {
+          "jsCode": "const { events = [] } = $getWorkflowStaticData('global');\n\nconst id = $('Find Attachment').first().json.resource.id;\nconst title = $('Find Attachment').first().json.resource.content?.title;\n\nevents.push({\n  type: 'event',\n  text: `${$json.warning} (${title || id})`,\n  severity: 'warning',\n  status: 'pending'\n});\n\nreturn {};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2512,
+          256
+        ],
+        "id": "b595a39a-b3f4-424e-8f7a-61c10d3918fd",
+        "name": "Create Attachment Event"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "bd677aa0-9992-44d9-82b4-2651444eec09",
+                "name": "warning",
+                "value": "=O formato do anexo não é suportado: {{ $json.resource.type }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          2272,
+          256
+        ],
+        "id": "b0427fea-4562-436a-ac4c-13eb05bee980",
+        "name": "Unsupported"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "c02e31aa-27f5-4aba-a7ad-bcfd79347157",
+                "name": "warning",
+                "value": "=Um documento requerido como anexo de email não foi encontrado.",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          2272,
+          432
+        ],
+        "id": "03030dd2-0d4f-4374-8ab4-a63fd50ec529",
+        "name": "Not Found"
+      },
+      {
+        "parameters": {
+          "jsCode": "const global = $getWorkflowStaticData('global');\n\n// Para estocar eventos gerais reportados ao final\nglobal.events = [];\n\nreturn $input.all();"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -800,
+          1392
+        ],
+        "id": "2f2cf697-bef5-4431-b43e-49558bb4068c",
+        "name": "Create Context"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const { events = [] } = $getWorkflowStaticData('global');\nconst warnings = $json.output.warnings;\n\nif (!!warnings.length) {\n  warnings.map(warning => {\n    events.push({\n      type: 'event',\n      severity: 'warning',\n      ...warning,\n      status: 'pending'\n    });\n  });\n}\n\nreturn {};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          112,
+          1216
+        ],
+        "id": "ba32d726-f3c8-4f46-b95a-9b660e64ff1e",
+        "name": "Create Events 1"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "d4029ddf-09f1-4058-89e4-3c5ba13a8e9b",
+                "name": "warning",
+                "value": "=Não foi possível realizar a conversão de um arquivo.",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          2272,
+          80
+        ],
+        "id": "36dab6b8-7b5a-4761-a000-30d8f2a5b0a2",
+        "name": "Conversion Failure"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "06078168-180f-4a28-be91-e03f9c18d327",
+                "leftValue": "={{ $json.output.used_as_attachment }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "array",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          112,
+          832
+        ],
+        "id": "c60b2a4e-db18-4e07-9a1b-beb8046def96",
+        "name": "Has Attachments?"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.noOp",
+        "name": "Follow On",
+        "typeVersion": 1,
+        "position": [
+          2848,
+          848
+        ],
+        "id": "1cae1f6a-bdae-4a0e-97df-3c74eaf4abd0"
+      },
+      {
+        "parameters": {
+          "content": "# Entrada\n",
+          "height": 672,
+          "width": 720,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -1328,
+          1136
+        ],
+        "typeVersion": 1,
+        "id": "33139ff4-cd45-46ae-aefc-008b5a223b4a",
+        "name": "Sticky Note"
+      },
+      {
+        "parameters": {
+          "content": "# Classificação de Anexos\n",
+          "height": 672,
+          "width": 896,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -448,
+          1136
+        ],
+        "typeVersion": 1,
+        "id": "eeb3d117-798d-44de-b88d-1387a589c0c1",
+        "name": "Sticky Note1"
+      },
+      {
+        "parameters": {
+          "content": "# Coleta de Endereços de Email\n",
+          "height": 672,
+          "width": 896,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          608,
+          1136
+        ],
+        "typeVersion": 1,
+        "id": "f677bed6-e532-4d86-bb01-d86d3eb52bd5",
+        "name": "Coleta de Endereços de Email"
+      },
+      {
+        "parameters": {
+          "content": "# Escrita da Mensagem\n\n",
+          "height": 672,
+          "width": 896,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          1664,
+          1136
+        ],
+        "typeVersion": 1,
+        "id": "050a6508-1de9-4029-94b9-5f7739ac946e",
+        "name": "Coleta de Endereços de Email1"
+      },
+      {
+        "parameters": {
+          "content": "# Enviando o Email\n\n",
+          "height": 672,
+          "width": 1024,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          2720,
+          1136
+        ],
+        "typeVersion": 1,
+        "id": "ec51c476-a69b-4583-b478-10c4ee607203",
+        "name": "Coleta de Endereços de Email2"
+      },
+      {
+        "parameters": {
+          "content": "# Preparação de Anexo",
+          "height": 1008,
+          "width": 3120,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          0,
+          0
+        ],
+        "typeVersion": 1,
+        "id": "c5ad0a9f-c23a-4444-989b-84063e29d48d",
+        "name": "Sticky Note5"
+      },
+      {
+        "parameters": {
+          "content": "# Failed\n",
+          "height": 352,
+          "width": 384,
+          "color": 3
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          3360,
+          1920
+        ],
+        "typeVersion": 1,
+        "id": "22e8a31a-33d3-48f2-afbe-d63df7f3d455",
+        "name": "Sticky Note6"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "1c2547a1-c47e-4112-b992-416ba0a60587",
+                "name": "status",
+                "value": "failure",
+                "type": "string"
+              },
+              {
+                "id": "8c2ccd36-af80-4ad0-9bfb-1b17fc2e2a4b",
+                "name": "error",
+                "value": "={{ $json.error || 'General Failure' }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3504,
+          2048
+        ],
+        "id": "a85f14f7-50f1-4106-bd46-3c4fa3bf44f7",
+        "name": "Report Failure"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const result_chunks = [];\n\nconst { events } = $getWorkflowStaticData('global');\nevents.map(event => result_chunks.push(event));\n\nresult_chunks.push({\n  type: 'event',\n  text: 'Email enviado com sucesso',\n  severity: 'success',\n  status: 'pending'\n});\n\nreturn { status: 'success', result_chunks };"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          3504,
+          1392
+        ],
+        "id": "3096a398-23d4-49f4-96b1-7a1b5659cb12",
+        "name": "Success"
+      },
+      {
+        "parameters": {
+          "content": "# Modelos de LLM Disponíveis",
+          "height": 288,
+          "width": 1152,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          496,
+          2032
+        ],
+        "typeVersion": 1,
+        "id": "2f077d4f-e1dc-4891-b7be-84b233343704",
+        "name": "Sticky Note8"
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "vectorize-chat",
+            "mode": "list",
+            "cachedResultName": "vectorize-chat"
+          },
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.2,
+        "position": [
+          1296,
+          2144
+        ],
+        "id": "dfbffe4c-94d9-4871-9ba7-5d6efa115fd2",
+        "name": "Vectorize",
+        "credentials": {
+          "openAiApi": {
+            "id": "aMZA4zGGy8AsvbGO",
+            "name": "vectorize.codrstudio.dev"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "claude-sonnet-4-20250514",
+            "mode": "list",
+            "cachedResultName": "Claude Sonnet 4"
+          },
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+        "typeVersion": 1.3,
+        "position": [
+          592,
+          2144
+        ],
+        "id": "128ac49f-7009-4ba9-ab49-ae87024df939",
+        "name": "Pro1",
+        "credentials": {
+          "anthropicApi": {
+            "id": "YtAvsatvOWxAJQSB",
+            "name": "superchat.codrstudio.dev"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "claude-haiku-4-5-20251001",
+            "mode": "list",
+            "cachedResultName": "Claude Haiku 4.5"
+          },
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+        "typeVersion": 1.3,
+        "position": [
+          768,
+          2144
+        ],
+        "id": "338ecd65-4fd1-4879-bd61-cda28feb1bb9",
+        "name": "Fast1",
+        "credentials": {
+          "anthropicApi": {
+            "id": "YtAvsatvOWxAJQSB",
+            "name": "superchat.codrstudio.dev"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "claude-haiku-4-5-20251001",
+            "mode": "list",
+            "cachedResultName": "Claude Haiku 4.5"
+          },
+          "options": {
+            "temperature": 0.1
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+        "typeVersion": 1.3,
+        "position": [
+          944,
+          2144
+        ],
+        "id": "fbb9ef2e-da27-4dfb-8a5e-e9d2796d9156",
+        "name": "Dry1",
+        "credentials": {
+          "anthropicApi": {
+            "id": "YtAvsatvOWxAJQSB",
+            "name": "superchat.codrstudio.dev"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "gpt-5-mini",
+            "mode": "list",
+            "cachedResultName": "gpt-5-mini"
+          },
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.2,
+        "position": [
+          1456,
+          2144
+        ],
+        "id": "4c23c652-d580-44fe-b688-9fca0a8e8e1b",
+        "name": "Backup1",
+        "credentials": {
+          "openAiApi": {
+            "id": "m6MCpAinWzjBWmxs",
+            "name": "superchat.codrstudio.dev"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Input": {
+        "main": [
+          [
+            {
+              "node": "Parameters",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parameters": {
+        "main": [
+          [
+            {
+              "node": "Create Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When clicking 'Execute workflow'": {
+        "main": [
+          [
+            {
+              "node": "Parameters",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Switch": {
+        "main": [
+          [
+            {
+              "node": "Markdown",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Dataset",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Binary",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Found?",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Continue",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Search Parameters": {
+        "main": [
+          [
+            {
+              "node": "Find Attachment",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Dataset": {
+        "main": [
+          [
+            {
+              "node": "Dataset → XSLX",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Find Attachment": {
+        "main": [
+          [
+            {
+              "node": "Switch",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Markdown": {
+        "main": [
+          [
+            {
+              "node": "PDF Template",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Dataset → XSLX": {
+        "main": [
+          [
+            {
+              "node": "Continue",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Conversion Failure",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare Files": {
+        "main": [
+          [
+            {
+              "node": "Markdown → PDF",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Markdown → PDF": {
+        "main": [
+          [
+            {
+              "node": "Continue",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Conversion Failure",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "PDF Template": {
+        "main": [
+          [
+            {
+              "node": "Prepare Files",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Binary": {
+        "main": [
+          [
+            {
+              "node": "Continue",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Found?": {
+        "main": [
+          [
+            {
+              "node": "Unsupported",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Not Found",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTML Template": {
+        "ai_tool": [
+          [
+            {
+              "node": "Body Message Writer",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Continue": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Attachments",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Attachments": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Attachments",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Loop Over Attachments": {
+        "main": [
+          [
+            {
+              "node": "Aggregate Binaries",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Search Parameters",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Body Output Parser": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "Body Message Writer",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Body Message Writer": {
+        "main": [
+          [
+            {
+              "node": "Create Events 3",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Emit All Parameters",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Report Failure",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Collect Addresses": {
+        "main": [
+          [
+            {
+              "node": "Has Emails?",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Create Events 2",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Report Failure",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Adress Output Parser": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "Collect Addresses",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Resource Classifier": {
+        "main": [
+          [
+            {
+              "node": "Body Resources",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Create Events 1",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Has Attachments?",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Report Failure",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Resource Output Parser": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "Resource Classifier",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Body Resources": {
+        "main": [
+          [
+            {
+              "node": "Collect Addresses",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Has Emails?": {
+        "main": [
+          [
+            {
+              "node": "Body Message Writer",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Select Attachments": {
+        "main": [
+          [
+            {
+              "node": "Follow On",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Aggregate Binaries": {
+        "main": [
+          [
+            {
+              "node": "Select Attachments",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is All Ready?": {
+        "main": [
+          [
+            {
+              "node": "Send Email",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send Email": {
+        "main": [
+          [
+            {
+              "node": "Success",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Report Failure",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send Parameters": {
+        "main": [
+          [
+            {
+              "node": "Is All Ready?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Emit All Parameters": {
+        "main": [
+          [
+            {
+              "node": "Send Parameters",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Unsupported": {
+        "main": [
+          [
+            {
+              "node": "Create Attachment Event",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Not Found": {
+        "main": [
+          [
+            {
+              "node": "Create Attachment Event",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create Context": {
+        "main": [
+          [
+            {
+              "node": "Resource Classifier",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Conversion Failure": {
+        "main": [
+          [
+            {
+              "node": "Create Attachment Event",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Has Attachments?": {
+        "main": [
+          [
+            {
+              "node": "Attachments",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Follow On",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Follow On": {
+        "main": [
+          [
+            {
+              "node": "Send Parameters",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Pro1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Body Message Writer",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Backup1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Resource Classifier",
+              "type": "ai_languageModel",
+              "index": 1
+            },
+            {
+              "node": "Collect Addresses",
+              "type": "ai_languageModel",
+              "index": 1
+            },
+            {
+              "node": "Body Message Writer",
+              "type": "ai_languageModel",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Dry1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Resource Classifier",
+              "type": "ai_languageModel",
+              "index": 0
+            },
+            {
+              "node": "Resource Output Parser",
+              "type": "ai_languageModel",
+              "index": 0
+            },
+            {
+              "node": "Collect Addresses",
+              "type": "ai_languageModel",
+              "index": 0
+            },
+            {
+              "node": "Adress Output Parser",
+              "type": "ai_languageModel",
+              "index": 0
+            },
+            {
+              "node": "Body Output Parser",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "pinData": {
+      "When clicking 'Execute workflow'": [
+        {
+          "json": {
+            "user": {
+              "sub": "af4374c5-1cb7-498a-8624-19e492b91fd0",
+              "iss": "superchat",
+              "aud": "superchat",
+              "exp": 1764128194,
+              "iat": 1764041794,
+              "jti": "c4708d1c-81ce-4006-b1bd-4e0b6b7338d3",
+              "tenant_id": 1,
+              "tenant": [
+                1
+              ],
+              "roles": [
+                "Administrador"
+              ],
+              "name": "Guga coder",
+              "email": "guga.coder@gmail.com"
+            },
+            "user_prompt": "Envia-me um email com o relatório de funcionários",
+            "task_prompt": "Redija e envie emails para \"Guga Coder\" <guga.coder@gmail.com> e \"Fulano de Tal\" <fula.talz>  usando o recurso `sobre_guardiao` como referencia para redição do texto, a `imagem_1` no topo do email e enviando os recursos `sobre_guardiao`, `system_abc` e `relatorio_funcionarios` em anexo.",
+            "output_resource_id": null,
+            "input_resources": [
+              {
+                "id": "system_abc",
+                "type": "system"
+              },
+              {
+                "id": "imagem_1",
+                "type": "binary",
+                "content": {
+                  "title": "Resumo Conceitual sobre Guardião",
+                  "description": "Definição e responsabilidades do profissional Guardião encontradas na base de conhecimento.",
+                  "created_at": "2025-11-25 17:41:28",
+                  "mime_type": "image/png",
+                  "file_name": "imagem_1.png",
+                  "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                }
+              },
+              {
+                "id": "sobre_guardiao",
+                "type": "knowledge",
+                "content": {
+                  "title": "Resumo Conceitual sobre Guardião",
+                  "description": "Definição e responsabilidades do profissional Guardião encontradas na base de conhecimento.",
+                  "created_at": "2025-11-25 17:41:28",
+                  "text": "## Resumo Conceitual sobre o Guardião\n\nO \"Guardião\" é um profissional essencial e especializado no contexto de assistência a pacientes, com um papel que se estende para além de um simples vínculo empregatício. Eles atuam predominantemente em contextos de **cuidado domiciliar**, garantindo a qualidade, continuidade e segurança dos serviços prestados.\n\n### 1. Definição e Função Central\n\nO Guardião é um profissional com competências específicas, cuja principal função é a **assistência direta e especializada** ao paciente (\"assistido\"). Seu papel é estruturado dentro de um sistema que visa a eficiência e a confiabilidade dos cuidados.\n\n### 2. Principais Responsabilidades e Atribuições\n\nAs responsabilidades do Guardião são detalhadas e envolvem tanto o cuidado direto quanto a gestão operacional:\n\n*   **Cuidado ao Assistido:**\n    *   Prestação de cuidados diretos.\n    *   Registro detalhado de evoluções do paciente.\n    *   Administração de medicamentos conforme prescrição.\n    *   Realização de anotações precisas sobre o estado geral dos pacientes.\n*   **Gestão e Controle:**\n    *   Gestão e seguimento de escalas de trabalho.\n    *   Controle rigoroso de presença.\n    *   Avaliação contínua de desempenho.\n\n### 3. Estrutura do Cuidado\n\nO sistema de Guardiões é desenhado para oferecer flexibilidade e garantir a continuidade da assistência:\n\n*   **Múltiplos Vínculos:** Um único Guardião pode ter múltiplos assistidos sob sua responsabilidade.\n*   **Continuidade:** Um assistido pode ser cuidado por vários Guardiões, o que permite a flexibilidade de escala e a garantia de assistência ininterrupta.\n\n### 4. Suporte e Qualidade do Sistema\n\nO sistema que sustenta o papel do Guardião garante a qualidade através de:\n\n*   Processos rigorosos de recrutamento e seleção.\n*   Manutenção de um histórico completo de treinamentos e avaliações.\n\nTudo isso contribui para a segurança e a confiabilidade dos cuidados oferecidos aos assistidos."
+                }
+              },
+              {
+                "id": "relatorio_funcionarios",
+                "type": "dataset",
+                "content": {
+                  "title": "Relatório de Funcionários",
+                  "description": "Relatório de funcionários cadastrados na base de dados em todo o período.",
+                  "created_at": "2025-11-25 17:32:20",
+                  "dataset": [
+                    {
+                      "name": "Marcela de Paula",
+                      "cargo": 13,
+                      "data_admissao": "2013-12-02"
+                    },
+                    {
+                      "name": "Lidiane da Silva",
+                      "cargo": 3,
+                      "data_admissao": "2015-01-01"
+                    },
+                    {
+                      "name": "Rejane Martins",
+                      "cargo": 3,
+                      "data_admissao": "2019-11-24"
+                    },
+                    {
+                      "name": "Josiane Aparecida de Paula",
+                      "cargo": 3,
+                      "data_admissao": "2022-09-16"
+                    },
+                    {
+                      "name": "Andreza Cassia Pereira",
+                      "cargo": 3,
+                      "data_admissao": "2023-01-01"
+                    },
+                    {
+                      "name": "Luma Esther da Silva Damasceno",
+                      "cargo": 3,
+                      "data_admissao": "2023-01-01"
+                    },
+                    {
+                      "name": "Alice Dias",
+                      "cargo": 3,
+                      "data_admissao": "2023-01-01"
+                    },
+                    {
+                      "name": "Jessica da Silva Farias",
+                      "cargo": 3,
+                      "data_admissao": "2023-01-01"
+                    },
+                    {
+                      "name": "Ana Paula Freire",
+                      "cargo": 3,
+                      "data_admissao": "2023-01-01"
+                    },
+                    {
+                      "name": "Laura Cazal Silva Machado",
+                      "cargo": 3,
+                      "data_admissao": "2023-01-01"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "versionId": "c06e1df5-2f3b-49fe-918b-85bddf57bd38",
+    "activeVersionId": null,
+    "versionCounter": 9,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-28T14:17:18.689Z",
+        "createdAt": "2025-11-28T14:17:18.689Z",
+        "role": "workflow:owner",
+        "workflowId": "g722ROeC67lvXL5Z",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

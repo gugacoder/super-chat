@@ -1,0 +1,765 @@
+[
+  {
+    "updatedAt": "2025-12-09T14:31:47.730Z",
+    "createdAt": "2025-11-29T00:50:34.833Z",
+    "id": "4PwsqbERguuFhsCq",
+    "name": "fn-authorize-request",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "// CHECANDO AUTORIZACAO VIA HEADER\n//\nfunction fromAuthorization() {\n  const { authorization } = $('Request').item.json.headers;\n  if (!authorization) {\n    return null;\n  }\n  const match = authorization.match(/^Bearer\\s+(.+)$/i);\n  const token = match ? match[1] : authorization;\n  return token;\n}\n\n// CHECANDO AUTORIZACAO VIA API-KEY\n//\nfunction fromApiKey() {\n  return $('Request').item.json.headers[\"x-api-key\"];\n}\n\n// DETECTANDO AUTORIZACAO VIA COOKIE\n//\nfunction fromCookie() {\n  const { cookie } = $json.headers;\n  if (!cookie) {\n    return null;\n  }\n\n  const entries = cookie.split(\";\").reduce((acc, entry) => {\n    const [name, value] = entry.trim().split(\"=\");\n    acc[name] = value;\n    return acc;\n  }, {});\n  \n  return entries[\"authorization\"] || entries[\"access_token\"] || null;  \n}\n\nconst auth_token = \n  fromAuthorization() ||\n  fromApiKey() ||\n  fromCookie();\n\nif (!auth_token) {\n  return {\n    code: 401,\n    message: 'Usuário não autenticado'\n  };\n}\n\nreturn { auth_token };"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1888,
+          -96
+        ],
+        "id": "14d96e81-b7fa-4eff-ab40-87a08dacecca",
+        "name": "Auth Parameters",
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+                "name": "user",
+                "value": "={{ $json.user || $json.payload || $json.data.payload }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -320,
+          -112
+        ],
+        "id": "3cd71cb4-e79c-4ec7-9e45-0c604beb7449",
+        "name": "User"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "3a3fbb09-ee3a-4f7d-9583-36d6fb33f4e8",
+                "leftValue": "={{ $json.user.sub }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -112,
+          -112
+        ],
+        "id": "8c6ab990-5cca-49fc-ab16-af3289dc1d64",
+        "name": "Is User Authenticated?"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "584dadd6-5048-45b2-ad87-78a63c9f2e73",
+                      "leftValue": "={{ $('Auth Parameters').item.json.auth_token }}",
+                      "rightValue": "=^(?:[a-z]+-)?sk-.*",
+                      "operator": {
+                        "type": "string",
+                        "operation": "regex"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "USE_API_KEY"
+              }
+            ]
+          },
+          "options": {
+            "fallbackOutput": "extra"
+          }
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.3,
+        "position": [
+          -864,
+          80
+        ],
+        "id": "b00c9a87-cba2-43db-a86b-836ca007f51d",
+        "name": "Auth Model"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "propertyName": "user",
+          "key": "={{ $('Redis Cache Key').item.json.redis_cache_key }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          -1488,
+          -96
+        ],
+        "id": "14ad78aa-8b84-4bf8-a65a-c099b142626e",
+        "name": "Cached User",
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "8093c10b-f008-49d7-bd19-129bf095537b",
+                "leftValue": "={{ $('Cached User').item.json.user.sub }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -1040,
+          -96
+        ],
+        "id": "af2d11ec-d545-4597-932c-a2dfa3a81d45",
+        "name": "Is Cached"
+      },
+      {
+        "parameters": {
+          "operation": "delete",
+          "key": "={{ $('Redis Cache Key').item.json.redis_cache_key }}"
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          -320,
+          224
+        ],
+        "id": "987cadf9-46aa-4ed3-ac98-4a7e41606a31",
+        "name": "Revoke Cache",
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+                "name": "=redis_cache_key",
+                "value": "=cache:auth_token:{{ $json.auth_token }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -1680,
+          -96
+        ],
+        "id": "90c15030-51da-4946-8df8-60fca890229d",
+        "name": "Redis Cache Key"
+      },
+      {
+        "parameters": {
+          "operation": "set",
+          "key": "={{ $('Redis Cache Key').item.json.redis_cache_key }}",
+          "value": "={{ $('User').item.json.user }}",
+          "expire": true
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          128,
+          -128
+        ],
+        "id": "6837d1bd-f0d1-475e-98bc-9cdd6604709d",
+        "name": "Cache Token",
+        "credentials": {
+          "redis": {
+            "id": "RfudynFPAhHphxUr",
+            "name": "redis"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "taokvO557layMqV1",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/taokvO557layMqV1",
+            "cachedResultName": "fn-jwt-validation"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "access_token": "={{ $('Auth Parameters').item.json.auth_token }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "access_token",
+                "displayName": "access_token",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "payload",
+                "displayName": "payload",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "object"
+              },
+              {
+                "id": "data",
+                "displayName": "data",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "object"
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          -608,
+          176
+        ],
+        "id": "eff518ce-4626-4ef3-9fd3-ead2808c5b24",
+        "name": "Call 'fn-jwt-validation'",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -2256,
+          -208
+        ],
+        "id": "e4641781-b7d7-40b0-83de-62bbb7ac5c06",
+        "name": "When clicking ‘Execute workflow’",
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "headers",
+                "type": "object"
+              },
+              {
+                "name": "body",
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          -2256,
+          0
+        ],
+        "id": "9c3e4766-d424-48fe-b4b0-55fbb2ffb3bb",
+        "name": "When Executed by Another Workflow"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "afd19a48-ab88-438c-9110-ca69f6de15a2",
+                "name": "headers",
+                "value": "={{ $json.headers || {} }}",
+                "type": "object"
+              },
+              {
+                "id": "41189d1e-c262-442f-b209-5d977b2bd677",
+                "name": "body",
+                "value": "={{ $json.body || $json }}",
+                "type": "object"
+              },
+              {
+                "id": "77af3f97-3330-4463-a51f-731417cf89e3",
+                "name": "webhookUrl",
+                "value": "={{ $json.webhookUrl }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -2080,
+          -96
+        ],
+        "id": "f9839e90-3699-4f0c-a2ee-db24b19aae83",
+        "name": "Request"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "97009f1f-91c8-4568-8158-b21a2a2b7ea7",
+                "name": "code",
+                "value": 200,
+                "type": "number"
+              },
+              {
+                "id": "85f86c60-8404-4fbd-9aae-65a63b4460af",
+                "name": "data.payload",
+                "value": "={{ $json.user }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          336,
+          -128
+        ],
+        "id": "f46d6e1c-d1a4-4dfd-a090-706cedd67c7f",
+        "name": "Output"
+      },
+      {
+        "parameters": {
+          "jsCode": "return {\n  code: 401, \n  message: \"Não autenticado. Credencial inválida ou não informada\"\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          336,
+          224
+        ],
+        "id": "81bb52fe-c78d-4fce-bda8-feb0ffe10d6e",
+        "name": "401 Unauthorized"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "JRbw4idRVbW7UnLG",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/JRbw4idRVbW7UnLG",
+            "cachedResultName": "fn-authorize-api-key"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "api_key": "={{ $('Auth Parameters').item.json.auth_token }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "api_key",
+                "displayName": "api_key",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string",
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          -608,
+          -16
+        ],
+        "id": "beb40425-0bbf-4a32-b491-4617dd4ba293",
+        "name": "Call 'fn-authorize-api-key'",
+        "alwaysOutputData": true,
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const { user } = $json;\nif (user && typeof user.roles === 'string') {\n  user.roles = [ user.roles ];\n}\nreturn { user };"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1280,
+          -96
+        ],
+        "id": "5e36a427-01b8-4868-8d9f-790a9a153658",
+        "name": "Sanitize User"
+      }
+    ],
+    "connections": {
+      "Auth Parameters": {
+        "main": [
+          [
+            {
+              "node": "Redis Cache Key",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "User": {
+        "main": [
+          [
+            {
+              "node": "Is User Authenticated?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is User Authenticated?": {
+        "main": [
+          [
+            {
+              "node": "Cache Token",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "401 Unauthorized",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Auth Model": {
+        "main": [
+          [
+            {
+              "node": "Call 'fn-authorize-api-key'",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Call 'fn-jwt-validation'",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Cached User": {
+        "main": [
+          [
+            {
+              "node": "Sanitize User",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is Cached": {
+        "main": [
+          [
+            {
+              "node": "User",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Auth Model",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Revoke Cache": {
+        "main": [
+          [
+            {
+              "node": "401 Unauthorized",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Redis Cache Key": {
+        "main": [
+          [
+            {
+              "node": "Cached User",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Call 'fn-jwt-validation'": {
+        "main": [
+          [
+            {
+              "node": "User",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Revoke Cache",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When Executed by Another Workflow": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When clicking ‘Execute workflow’": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Request": {
+        "main": [
+          [
+            {
+              "node": "Auth Parameters",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Cache Token": {
+        "main": [
+          [
+            {
+              "node": "Output",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "401 Unauthorized": {
+        "main": [
+          []
+        ]
+      },
+      "Call 'fn-authorize-api-key'": {
+        "main": [
+          [
+            {
+              "node": "User",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Revoke Cache",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Sanitize User": {
+        "main": [
+          [
+            {
+              "node": "Is Cached",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {
+      "When clicking ‘Execute workflow’": [
+        {
+          "json": {
+            "headers": {
+              "x-api-key": "sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+            },
+            "body": {
+              "sessionId": "9250f1f8-2c32-466a-bee5-47c329200077",
+              "action": "sendMessage",
+              "chatInput": "me de um insight sobre entradas e saidas ocorridas nesse mes e como deve ser mes que vem",
+              "model": "chat"
+            },
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook/api/1/chat/completions",
+            "executionMode": "production"
+          }
+        },
+        {
+          "json": {
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY1MTA5NDk5LCJpYXQiOjE3NjQ1MDQ2OTksImp0aSI6ImJkNGI3NzU1LTNmY2ItNDI4Ni05NWNjLTRhN2I2MDQ5ZTEwNiIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.UfAFcGqsWe2f6z8VYyjsO_jLfVeC2l5TmVKYeogqAYo"
+            },
+            "body": {
+              "sessionId": "9250f1f8-2c32-466a-bee5-47c329200077",
+              "action": "sendMessage",
+              "chatInput": "me de um insight sobre entradas e saidas ocorridas nesse mes e como deve ser mes que vem",
+              "model": "chat"
+            },
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook/api/1/chat/completions",
+            "executionMode": "production"
+          }
+        },
+        {
+          "json": {
+            "headers": {
+              "cookie": "access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY0OTgzMjE3LCJpYXQiOjE3NjQzNzg0MTcsImp0aSI6IjRmMDgzNjNkLWEwNTEtNDZhMC05YWUyLWFlZGM1ZjdlNzk2YiIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.OOOsu6rRf6xvjVMP7xEPDGqkGuflAAySSlGi2c_Wsls;refresh_token=4aec9f9ee01c2997204545d0087725e287a4c26a0e1af47f72a8b0f41b0fe31a"
+            },
+            "body": {
+              "sessionId": "9250f1f8-2c32-466a-bee5-47c329200077",
+              "action": "sendMessage",
+              "chatInput": "me de um insight sobre entradas e saidas ocorridas nesse mes e como deve ser mes que vem",
+              "model": "chat"
+            },
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook/api/1/chat/completions",
+            "executionMode": "production"
+          }
+        },
+        {
+          "json": {}
+        }
+      ]
+    },
+    "versionId": "5c7d798b-dca8-4597-a436-0e8528c84137",
+    "activeVersionId": null,
+    "versionCounter": 3,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-29T00:50:34.835Z",
+        "createdAt": "2025-11-29T00:50:34.835Z",
+        "role": "workflow:owner",
+        "workflowId": "4PwsqbERguuFhsCq",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]

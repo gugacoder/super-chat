@@ -1,0 +1,1854 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "path": "api/v1/connectors/healthcheck",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -5472,
+        1152
+      ],
+      "id": "2bad1aa7-f536-4ac0-8043-c48d56cd2a9f",
+      "name": "/healthcheck",
+      "webhookId": "connectors-crud"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"healthy\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -5248,
+        1152
+      ],
+      "id": "82d57df4-74cf-410c-aed4-e6851382de05",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "# Entrada",
+        "height": 928,
+        "width": 800,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -5552,
+        1408
+      ],
+      "typeVersion": 1,
+      "id": "fd26a18a-81b7-4e49-b8d3-99f459719c19",
+      "name": "Sticky Note - Entrada"
+    },
+    {
+      "parameters": {
+        "content": "# Autenticação",
+        "height": 576,
+        "width": 800,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -4704,
+        1696
+      ],
+      "typeVersion": 1,
+      "id": "53257955-5073-4300-8794-c36ce12710a0",
+      "name": "Sticky Note - Auth"
+    },
+    {
+      "parameters": {
+        "content": "# Roteamento",
+        "height": 672,
+        "width": 352,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3856,
+        1648
+      ],
+      "typeVersion": 1,
+      "id": "7054705b-ad45-4730-892d-710ad61b5977",
+      "name": "Sticky Note - Router"
+    },
+    {
+      "parameters": {
+        "path": "api/v1/connectors",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -5424,
+        1536
+      ],
+      "id": "e3a7e39a-dbb7-4f20-8a96-85518423b0ad",
+      "name": "GET List",
+      "webhookId": "connectors-list"
+    },
+    {
+      "parameters": {
+        "httpMethod": "PATCH",
+        "path": "api/v1/connectors",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -5424,
+        1728
+      ],
+      "id": "ea4c4ffd-5ae6-444e-99bd-7b7e2c02c16c",
+      "name": "PATCH Connector",
+      "webhookId": "connectors-upsert"
+    },
+    {
+      "parameters": {
+        "httpMethod": "DELETE",
+        "path": "api/v1/connectors",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -5424,
+        1920
+      ],
+      "id": "dea8b569-c68c-4ba9-b984-4f4e1bb252e5",
+      "name": "DELETE Connector",
+      "webhookId": "connectors-delete"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api/v1/connectors/test",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -5424,
+        2112
+      ],
+      "id": "8c91ced0-1087-4612-a197-6474d35d826c",
+      "name": "POST Connector Test",
+      "webhookId": "connectors-test"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=list",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "4",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -5200,
+        1536
+      ],
+      "id": "5bcc9e7f-3b76-41b0-a62f-834f8f39bf5b",
+      "name": "List Args"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=upsert",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "4",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -5200,
+        1728
+      ],
+      "id": "241616fa-9ab3-446f-811a-7d4d4c5738d1",
+      "name": "Upsert Args"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=delete",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "4",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -5200,
+        1920
+      ],
+      "id": "063fd0e6-ef5e-4b1d-9ca3-60bfa91b67f5",
+      "name": "Delete Args"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=test",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "4",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -5200,
+        2112
+      ],
+      "id": "70b2d5b1-f8bc-40d7-8295-8a162c3e259a",
+      "name": "Test Args"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "={{ $json.action }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "4",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -4976,
+        1824
+      ],
+      "id": "acc58c08-403c-4579-9df1-d6a351d4d6ae",
+      "name": "Request"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4PwsqbERguuFhsCq",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/4PwsqbERguuFhsCq",
+          "cachedResultName": "fn-authorize-request"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "headers": "={{ $json.headers }}",
+            "body": "={{ $json.body }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "headers",
+              "displayName": "headers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -4576,
+        1824
+      ],
+      "id": "0bf87466-f344-403c-a1f3-c94e15612485",
+      "name": "Call 'fn-authorize-request'"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.data.payload.sub }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -4352,
+        1824
+      ],
+      "id": "a5c369ba-cccd-456c-9eab-3c56cedeb6e4",
+      "name": "Authorized?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 401, \"message\": \"Credencial inválida ou não informada\" }",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -4352,
+        2048
+      ],
+      "id": "a0f137cf-9f28-4549-8ced-ec9cd1934833",
+      "name": "Send 401"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "user",
+              "value": "={{ $json.data.payload }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -4128,
+        1824
+      ],
+      "id": "e413c052-8a95-4c58-a62c-dde070abe395",
+      "name": "User"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "list",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "list"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "upsert",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "upsert"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "delete",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "delete"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "test",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "test"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -3728,
+        1776
+      ],
+      "id": "8e46ef50-a7db-41d0-8879-fad3fc103869",
+      "name": "Router"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 400, \"message\": \"Operação não suportada\" }",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -3728,
+        2096
+      ],
+      "id": "8421d488-c5f7-400d-a1d6-46acae0707f7",
+      "name": "Send 400"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "bqThQB5nxyQHaokc",
+          "mode": "list",
+          "cachedResultName": "available_connectors",
+          "cachedResultUrl": "/projects/3Ec9H0wsHAJXhkiz/datatables/bqThQB5nxyQHaokc"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "available",
+              "condition": "isTrue"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        -3328,
+        1376
+      ],
+      "id": "c13fc519-ac80-4f43-bee4-e84ffe4f1236",
+      "name": "List: Get Available",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "wgYAYVqFYBpHJxyz",
+          "mode": "list",
+          "cachedResultName": "user_connectors",
+          "cachedResultUrl": "/projects/3Ec9H0wsHAJXhkiz/datatables/wgYAYVqFYBpHJxyz"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "username",
+              "keyValue": "={{ $('User').item.json.user.sub }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        -3104,
+        1376
+      ],
+      "id": "ac2b4823-2d31-4be3-b792-90d588b976c2",
+      "name": "List: Get User",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const availableConnectors = $('List: Get Available').all().map(i => i.json);\nconst userConnectors = $('List: Get User').all().map(i => i.json);\n\nconst result = [];\n\nfor (const connector of availableConnectors) {\n  if (!connector.available) continue;\n  \n  const userConn = userConnectors.find(u => u.connector_name === connector.name);\n  \n  result.push({\n    name: connector.name,\n    access_token: userConn?.access_token \n      ? '...' + userConn.access_token.slice(-8) \n      : null\n  });\n}\n\nreturn [{ json: { code: 200, data: result } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2880,
+        1376
+      ],
+      "id": "7afc0f88-7215-4f46-8ba9-7a091a21a6be",
+      "name": "List: Format"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -2656,
+        1376
+      ],
+      "id": "d9613d91-ff9e-4ae2-905e-a21d127c0d44",
+      "name": "List: Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Request').item.json.body || {};\n\nif (!body.connector_name || body.connector_name.trim() === '') {\n  return [{ json: { \n    valid: false, \n    error: { code: 400, message: 'Campo \"connector_name\" é obrigatório' }\n  }}];\n}\n\nif (!body.access_token || body.access_token.trim() === '') {\n  return [{ json: { \n    valid: false, \n    error: { code: 400, message: 'Campo \"access_token\" é obrigatório' }\n  }}];\n}\n\nreturn [{ json: { \n  valid: true, \n  connector_name: body.connector_name.trim(),\n  access_token: body.access_token.trim() \n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3328,
+        1616
+      ],
+      "id": "b9529b96-ccdc-4a15-8565-781d545ab27b",
+      "name": "Upsert: Validate"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -3104,
+        1616
+      ],
+      "id": "d95d446d-53ee-4333-b54c-10897733663c",
+      "name": "Upsert: Valid?"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "wgYAYVqFYBpHJxyz",
+          "mode": "list",
+          "cachedResultName": "user_connectors",
+          "cachedResultUrl": "/projects/3Ec9H0wsHAJXhkiz/datatables/wgYAYVqFYBpHJxyz"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "username",
+              "keyValue": "={{ $('User').item.json.user.sub }}"
+            },
+            {
+              "keyName": "connector_name",
+              "keyValue": "={{ $json.connector_name }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "username": "={{ $('User').item.json.user.sub }}",
+            "connector_name": "={{ $json.connector_name }}",
+            "access_token": "={{ $json.access_token }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "connector_name",
+              "displayName": "connector_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "access_token",
+              "displayName": "access_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        -2880,
+        1520
+      ],
+      "id": "368cf12b-245c-45d0-ae08-2abb3323818c",
+      "name": "Upsert: Save"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 200, \"message\": \"Token salvo com sucesso\" }",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -2656,
+        1520
+      ],
+      "id": "f67835ee-7ef4-4840-93a4-ddf235829b7f",
+      "name": "Upsert: Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": {{ $json.error.code }}, \"message\": \"{{ $json.error.message }}\" }",
+        "options": {
+          "responseCode": "={{ $json.error.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -2880,
+        1712
+      ],
+      "id": "af50344f-76dc-49b7-af2f-32b494f7c47f",
+      "name": "Upsert: Error"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Request').item.json.body || {};\n\nif (!body.connector_name || body.connector_name.trim() === '') {\n  return [{ json: { \n    valid: false, \n    error: { code: 400, message: 'Campo \"connector_name\" é obrigatório' }\n  }}];\n}\n\nreturn [{ json: { valid: true, connector_name: body.connector_name.trim() } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3328,
+        1936
+      ],
+      "id": "2e20fdee-0f96-46e5-8362-ee54d078e189",
+      "name": "Delete: Validate"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -3104,
+        1936
+      ],
+      "id": "4324b99d-f5a4-4520-9cd7-751495a46374",
+      "name": "Delete: Valid?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "wgYAYVqFYBpHJxyz",
+          "mode": "list",
+          "cachedResultName": "user_connectors",
+          "cachedResultUrl": "/projects/3Ec9H0wsHAJXhkiz/datatables/wgYAYVqFYBpHJxyz"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "username",
+              "keyValue": "={{ $('User').item.json.user.sub }}"
+            },
+            {
+              "keyName": "connector_name",
+              "keyValue": "={{ $json.connector_name }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        -2880,
+        1840
+      ],
+      "id": "cd9e62ca-89f3-4ec8-a247-2b7ce9d1142a",
+      "name": "Delete: Find",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2656,
+        1840
+      ],
+      "id": "d7a8dc31-9cb2-4f83-a7d2-905f330b4836",
+      "name": "Delete: Exists?"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "wgYAYVqFYBpHJxyz",
+          "mode": "list",
+          "cachedResultName": "user_connectors",
+          "cachedResultUrl": "/projects/3Ec9H0wsHAJXhkiz/datatables/wgYAYVqFYBpHJxyz"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "username",
+              "keyValue": "={{ $('User').item.json.user.sub }}"
+            },
+            {
+              "keyName": "connector_name",
+              "keyValue": "={{ $('Delete: Validate').item.json.connector_name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        -2432,
+        1744
+      ],
+      "id": "cf783903-45e3-4b06-9732-c450342d6182",
+      "name": "Delete: Remove"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 200, \"message\": \"Token removido\" }",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -2208,
+        1744
+      ],
+      "id": "fd743ec0-bbd6-4ce9-ba6d-c302997e16f0",
+      "name": "Delete: Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 404, \"message\": \"Token não encontrado\" }",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -2432,
+        1936
+      ],
+      "id": "6414759d-18a2-4309-8ee0-d93b2f806efc",
+      "name": "Delete: 404"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": {{ $json.error.code }}, \"message\": \"{{ $json.error.message }}\" }",
+        "options": {
+          "responseCode": "={{ $json.error.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -2880,
+        2032
+      ],
+      "id": "dd64f7be-ab61-4a1a-bd33-ebe37f3ff3fe",
+      "name": "Delete: Error"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Request').item.json.body || {};\n\nif (!body.connector_name || body.connector_name.trim() === '') {\n  return [{ json: { \n    valid: false, \n    error: { code: 400, message: 'Campo \"connector_name\" é obrigatório' }\n  }}];\n}\n\nreturn [{ json: { valid: true, connector_name: body.connector_name.trim() } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3328,
+        2272
+      ],
+      "id": "98c156f0-262b-4417-af64-cebe52d73534",
+      "name": "Test: Validate"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -3104,
+        2272
+      ],
+      "id": "b2bc5d74-0999-433f-9505-a54dc2a0355d",
+      "name": "Test: Valid?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "bqThQB5nxyQHaokc",
+          "mode": "list",
+          "cachedResultName": "available_connectors",
+          "cachedResultUrl": "/projects/3Ec9H0wsHAJXhkiz/datatables/bqThQB5nxyQHaokc"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "keyValue": "={{ $json.connector_name }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        -2880,
+        2176
+      ],
+      "id": "8d5da95f-914d-4398-a7c8-b9a978e492b5",
+      "name": "Test: Get Connector",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.endpoint }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2656,
+        2176
+      ],
+      "id": "18005972-9bf5-420d-be4f-2b9277f1033f",
+      "name": "Test: Has Endpoint?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "wgYAYVqFYBpHJxyz",
+          "mode": "list",
+          "cachedResultName": "user_connectors",
+          "cachedResultUrl": "/projects/3Ec9H0wsHAJXhkiz/datatables/wgYAYVqFYBpHJxyz"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "username",
+              "keyValue": "={{ $('User').item.json.user.sub }}"
+            },
+            {
+              "keyName": "connector_name",
+              "keyValue": "={{ $('Test: Validate').item.json.connector_name }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        -2432,
+        2080
+      ],
+      "id": "70c06027-615e-4dbd-b7f1-1c5191aa824e",
+      "name": "Test: Get Token",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.access_token }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2208,
+        2080
+      ],
+      "id": "4cd89f33-1960-44e0-a481-0153269f6925",
+      "name": "Test: Has Token?"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Test: Get Connector').item.json.endpoint }}{{ $('Test: Get Connector').item.json.health_check_path }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "PRIVATE-TOKEN",
+              "value": "={{ $json.access_token }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1984,
+        1984
+      ],
+      "id": "0f0dc9e3-8a43-4cc5-a15e-0db27da70a95",
+      "name": "Test: API Call"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first()?.json;\nconst property = $('Test: Get Connector').item.json.health_check_property;\n\nif (response && response[property]) {\n  return [{ json: {\n    code: 200,\n    data: {\n      valid: true\n    }\n  }}];\n}\n\nreturn [{ json: {\n  code: 200,\n  data: {\n    valid: false,\n    reason: 'Token inválido ou expirado'\n  }\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1760,
+        1984
+      ],
+      "id": "6503bf1f-da8d-483a-a4e4-7ba31b76230b",
+      "name": "Test: Check Response"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -1536,
+        1984
+      ],
+      "id": "2ed321d7-bd96-4b72-8d49-eda15b71acb6",
+      "name": "Test: Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 404, \"message\": \"Connector não encontrado\" }",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -2432,
+        2272
+      ],
+      "id": "bf79aa73-20f0-4bca-a410-0db380d688ca",
+      "name": "Test: Connector 404"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 404, \"message\": \"Token não configurado\" }",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -1984,
+        2176
+      ],
+      "id": "b7ef3bae-ca28-4d51-bc2b-c685156d5ccc",
+      "name": "Test: Token 404"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": {{ $json.error.code }}, \"message\": \"{{ $json.error.message }}\" }",
+        "options": {
+          "responseCode": "={{ $json.error.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -2880,
+        2368
+      ],
+      "id": "28acdd3c-1eb1-4923-8ac7-3a2e77b3fafc",
+      "name": "Test: Error"
+    },
+    {
+      "parameters": {
+        "content": "# Operações",
+        "height": 1344,
+        "width": 2148,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3456,
+        1248
+      ],
+      "typeVersion": 1,
+      "id": "f76bdefb-2021-4f69-975e-d9d1d6f18320",
+      "name": "Sticky Note - Operations1"
+    }
+  ],
+  "connections": {
+    "/healthcheck": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET List": {
+      "main": [
+        [
+          {
+            "node": "List Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PATCH Connector": {
+      "main": [
+        [
+          {
+            "node": "Upsert Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DELETE Connector": {
+      "main": [
+        [
+          {
+            "node": "Delete Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST Connector Test": {
+      "main": [
+        [
+          {
+            "node": "Test Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request": {
+      "main": [
+        [
+          {
+            "node": "Call 'fn-authorize-request'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'fn-authorize-request'": {
+      "main": [
+        [
+          {
+            "node": "Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized?": {
+      "main": [
+        [
+          {
+            "node": "User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User": {
+      "main": [
+        [
+          {
+            "node": "Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router": {
+      "main": [
+        [
+          {
+            "node": "List: Get Available",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert: Validate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete: Validate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Test: Validate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List: Get Available": {
+      "main": [
+        [
+          {
+            "node": "List: Get User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List: Get User": {
+      "main": [
+        [
+          {
+            "node": "List: Format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List: Format": {
+      "main": [
+        [
+          {
+            "node": "List: Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert: Validate": {
+      "main": [
+        [
+          {
+            "node": "Upsert: Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert: Valid?": {
+      "main": [
+        [
+          {
+            "node": "Upsert: Save",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert: Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert: Save": {
+      "main": [
+        [
+          {
+            "node": "Upsert: Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete: Validate": {
+      "main": [
+        [
+          {
+            "node": "Delete: Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete: Valid?": {
+      "main": [
+        [
+          {
+            "node": "Delete: Find",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete: Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete: Find": {
+      "main": [
+        [
+          {
+            "node": "Delete: Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete: Exists?": {
+      "main": [
+        [
+          {
+            "node": "Delete: Remove",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete: 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete: Remove": {
+      "main": [
+        [
+          {
+            "node": "Delete: Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test: Validate": {
+      "main": [
+        [
+          {
+            "node": "Test: Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test: Valid?": {
+      "main": [
+        [
+          {
+            "node": "Test: Get Connector",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Test: Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test: Get Connector": {
+      "main": [
+        [
+          {
+            "node": "Test: Has Endpoint?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test: Has Endpoint?": {
+      "main": [
+        [
+          {
+            "node": "Test: Get Token",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Test: Connector 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test: Get Token": {
+      "main": [
+        [
+          {
+            "node": "Test: Has Token?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test: Has Token?": {
+      "main": [
+        [
+          {
+            "node": "Test: API Call",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Test: Token 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test: API Call": {
+      "main": [
+        [
+          {
+            "node": "Test: Check Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test: Check Response": {
+      "main": [
+        [
+          {
+            "node": "Test: Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "/healthcheck": [
+      {
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWdhQHByb2Nlc3NhLmNvbSIsImlzcyI6InByb2Nlc3NhLmNvbSIsImF1ZCI6InByb2Nlc3NhLmNvbSIsImV4cCI6MTc2NjI3NjIzOCwiaWF0IjoxNzY1NjcxNDM4LCJqdGkiOiJiM2FjYjQ4MC05NzE3LTQxMDEtYTA2YS05ZDFmNDBiZmNiYmIiLCJuYW1lIjoiR3VnYSBDb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20iLCJwaG9uZV9udW1iZXIiOiIzMjk5ODA1NTAyMiIsInJvbGVfaWQiOiJhZG1pbiIsInRlbmFudF9pZCI6InByb2Nlc3NhIiwiZ3JhbnRlZF9yb2xlX2lkcyI6WyJhZG1pbiJdLCJncmFudGVkX3RlbmFudF9pZHMiOlsicHJvY2Vzc2EiXX0.gqF3DptKBnJGQI_XDQ7DzDMgy4Z_fzCqTAKWh6IzogA"
+        },
+        "params": {},
+        "query": {},
+        "body": {}
+      }
+    ],
+    "GET List": [
+      {
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWdhQHByb2Nlc3NhLmNvbSIsImlzcyI6InByb2Nlc3NhLmNvbSIsImF1ZCI6InByb2Nlc3NhLmNvbSIsImV4cCI6MTc2NjI3NjIzOCwiaWF0IjoxNzY1NjcxNDM4LCJqdGkiOiJiM2FjYjQ4MC05NzE3LTQxMDEtYTA2YS05ZDFmNDBiZmNiYmIiLCJuYW1lIjoiR3VnYSBDb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20iLCJwaG9uZV9udW1iZXIiOiIzMjk5ODA1NTAyMiIsInJvbGVfaWQiOiJhZG1pbiIsInRlbmFudF9pZCI6InByb2Nlc3NhIiwiZ3JhbnRlZF9yb2xlX2lkcyI6WyJhZG1pbiJdLCJncmFudGVkX3RlbmFudF9pZHMiOlsicHJvY2Vzc2EiXX0.gqF3DptKBnJGQI_XDQ7DzDMgy4Z_fzCqTAKWh6IzogA"
+        },
+        "params": {},
+        "query": {},
+        "body": {}
+      }
+    ],
+    "PATCH Connector": [
+      {
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWdhQHByb2Nlc3NhLmNvbSIsImlzcyI6InByb2Nlc3NhLmNvbSIsImF1ZCI6InByb2Nlc3NhLmNvbSIsImV4cCI6MTc2NjI3NjIzOCwiaWF0IjoxNzY1NjcxNDM4LCJqdGkiOiJiM2FjYjQ4MC05NzE3LTQxMDEtYTA2YS05ZDFmNDBiZmNiYmIiLCJuYW1lIjoiR3VnYSBDb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20iLCJwaG9uZV9udW1iZXIiOiIzMjk5ODA1NTAyMiIsInJvbGVfaWQiOiJhZG1pbiIsInRlbmFudF9pZCI6InByb2Nlc3NhIiwiZ3JhbnRlZF9yb2xlX2lkcyI6WyJhZG1pbiJdLCJncmFudGVkX3RlbmFudF9pZHMiOlsicHJvY2Vzc2EiXX0.gqF3DptKBnJGQI_XDQ7DzDMgy4Z_fzCqTAKWh6IzogA"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "connector_name": "gitlab",
+          "access_token": "glpat-xxxxxxxxxxxxxxxxxxxx"
+        }
+      }
+    ],
+    "DELETE Connector": [
+      {
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWdhQHByb2Nlc3NhLmNvbSIsImlzcyI6InByb2Nlc3NhLmNvbSIsImF1ZCI6InByb2Nlc3NhLmNvbSIsImV4cCI6MTc2NjI3NjIzOCwiaWF0IjoxNzY1NjcxNDM4LCJqdGkiOiJiM2FjYjQ4MC05NzE3LTQxMDEtYTA2YS05ZDFmNDBiZmNiYmIiLCJuYW1lIjoiR3VnYSBDb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20iLCJwaG9uZV9udW1iZXIiOiIzMjk5ODA1NTAyMiIsInJvbGVfaWQiOiJhZG1pbiIsInRlbmFudF9pZCI6InByb2Nlc3NhIiwiZ3JhbnRlZF9yb2xlX2lkcyI6WyJhZG1pbiJdLCJncmFudGVkX3RlbmFudF9pZHMiOlsicHJvY2Vzc2EiXX0.gqF3DptKBnJGQI_XDQ7DzDMgy4Z_fzCqTAKWh6IzogA"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "connector_name": "gitlab"
+        }
+      }
+    ],
+    "POST Connector Test": [
+      {
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWdhQHByb2Nlc3NhLmNvbSIsImlzcyI6InByb2Nlc3NhLmNvbSIsImF1ZCI6InByb2Nlc3NhLmNvbSIsImV4cCI6MTc2NjI3NjIzOCwiaWF0IjoxNzY1NjcxNDM4LCJqdGkiOiJiM2FjYjQ4MC05NzE3LTQxMDEtYTA2YS05ZDFmNDBiZmNiYmIiLCJuYW1lIjoiR3VnYSBDb2RlciIsImVtYWlsIjoiZ3VnYS5jb2RlckBnbWFpbC5jb20iLCJwaG9uZV9udW1iZXIiOiIzMjk5ODA1NTAyMiIsInJvbGVfaWQiOiJhZG1pbiIsInRlbmFudF9pZCI6InByb2Nlc3NhIiwiZ3JhbnRlZF9yb2xlX2lkcyI6WyJhZG1pbiJdLCJncmFudGVkX3RlbmFudF9pZHMiOlsicHJvY2Vzc2EiXX0.gqF3DptKBnJGQI_XDQ7DzDMgy4Z_fzCqTAKWh6IzogA"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "connector_name": "gitlab"
+        }
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dfd0c4bc9d855d9bc3471b8a120d5378b0e98f6149f4d799a0efd84303772ac2"
+  }
+}

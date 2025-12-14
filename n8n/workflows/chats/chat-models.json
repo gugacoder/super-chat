@@ -1,0 +1,949 @@
+[
+  {
+    "updatedAt": "2025-12-01T04:59:22.000Z",
+    "createdAt": "2025-11-29T01:36:13.358Z",
+    "id": "Oa1iWP0Hc5jlaIJF",
+    "name": "chat-models",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $('Request').item.json.action }}",
+                      "rightValue": "openapi.json",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "0c2adeb1-e295-41ee-883c-34c867d305f8"
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "openapi.json"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "c96d2067-54ad-4b11-8feb-5c4f54adfd91",
+                      "leftValue": "={{ $('Request').item.json.action }}",
+                      "rightValue": "policy.html",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "policy.html"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "b62aef8c-9eaf-4b2c-b23e-749943b7dd6e",
+                      "leftValue": "={{ $('Request').item.json.action }}",
+                      "rightValue": "=models",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "models"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "50204981-2aa2-484b-926c-a6153527a6d8",
+                      "leftValue": "={{ $('Request').item.json.action }}",
+                      "rightValue": "suggestions",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "suggestions"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.3,
+        "position": [
+          -10272,
+          1888
+        ],
+        "id": "a2d64daa-ece5-4275-bdec-25a63a94bd20",
+        "name": "Router"
+      },
+      {
+        "parameters": {
+          "options": {
+            "responseMode": "lastNode"
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          -11888,
+          1632
+        ],
+        "id": "079989ef-ba48-4c0f-9b7c-f427797df708",
+        "name": "When chat message received",
+        "webhookId": "fe14d16c-2f70-498a-8bfd-93438bb813c0"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+                "name": "user",
+                "value": "={{ $json.data.payload }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -10640,
+          1696
+        ],
+        "id": "3d3c6ba0-d287-4db9-b1c0-d210732f8326",
+        "name": "User"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "f95f4308-1092-4186-a0b4-9e1b276baf4c",
+                "name": "action",
+                "value": "={{ $json.webhookUrl.match(/\\/api\\/v\\d+\\/(.+)$/)?.[1] || '' }}",
+                "type": "string"
+              },
+              {
+                "id": "afd19a48-ab88-438c-9110-ca69f6de15a2",
+                "name": "headers",
+                "value": "={{ $json.headers || {} }}",
+                "type": "object"
+              },
+              {
+                "id": "41189d1e-c262-442f-b209-5d977b2bd677",
+                "name": "body",
+                "value": "={{ $json.body || $json }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -11440,
+          1904
+        ],
+        "id": "0015cb14-42a4-4290-85ef-58cdfb83137b",
+        "name": "Request"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"openapi\": \"3.1.0\",\n  \"info\": {\n    \"title\": \"Super Chat Webhook API\",\n    \"version\": \"1.0.0\",\n    \"description\": \"Esquema OpenAPI para o webhook RAG do Super Chat.\",\n    \"termsOfService\": \"https://n8n.codrstudio.dev/webhook/api/v1/policy.html\",\n    \"contact\": {\n      \"name\": \"Super Chat\",\n      \"url\": \"https://superchat.codrstudio.dev\",\n      \"email\": \"suporte@superchat.codrstudio.dev\"\n    }\n  },\n  \"servers\": [\n    {\n      \"url\": \"https://n8n.codrstudio.dev\"\n    }\n  ],\n  \"paths\": {\n    \"https://n8n.codrstudio.dev/webhook/api/v1/chat/completions\": {\n      \"post\": {\n        \"summary\": \"Consulta RAG no Super Chat\",\n        \"operationId\": \"consultaRAG\",\n        \"requestBody\": {\n          \"required\": true,\n          \"content\": {\n            \"application/json\": {\n              \"schema\": {\n                \"type\": \"object\",\n                \"properties\": {\n                  \"question\": {\n                    \"type\": \"string\",\n                    \"description\": \"Pergunta ou instrução natural para o mecanismo RAG.\"\n                  },\n                  \"numResults\": {\n                    \"type\": \"number\",\n                    \"description\": \"Quantidade de resultados desejados.\"\n                  }\n                },\n                \"required\": [\"question\"]\n              }\n            }\n          }\n        },\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Lista de documentos retornados pelo RAG.\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"array\",\n                  \"items\": {\n                    \"type\": \"object\",\n                    \"properties\": {\n                      \"documents\": {\n                        \"type\": \"array\",\n                        \"items\": {\n                          \"type\": \"object\",\n                          \"additionalProperties\": true\n                        }\n                      },\n                      \"average_relevancy\": {\n                        \"type\": \"number\"\n                      },\n                      \"ndcg\": {\n                        \"type\": \"number\"\n                      },\n                      \"question\": {\n                        \"type\": \"string\"\n                      }\n                    },\n                    \"required\": [\"documents\"]\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          -10048,
+          1616
+        ],
+        "id": "936d14d6-a90a-48c8-b6c6-6946c7433f5f",
+        "name": "openapi.json"
+      },
+      {
+        "parameters": {
+          "respondWith": "text",
+          "responseBody": "=<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Política de Privacidade - Super Chat</title>\n    <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown.min.css\">\n    <script src=\"https://cdn.jsdelivr.net/npm/marked/marked.min.js\"></script>\n    <style>\n        body {\n            margin: 0;\n            padding: 20px;\n            background: #f6f8fa;\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;\n        }\n        .container {\n            max-width: 900px;\n            margin: 0 auto;\n            background: white;\n            padding: 40px 60px;\n            border-radius: 8px;\n            box-shadow: 0 2px 8px rgba(0,0,0,0.1);\n        }\n        .markdown-body {\n            box-sizing: border-box;\n            min-width: 200px;\n        }\n        @media (max-width: 767px) {\n            .container {\n                padding: 20px;\n            }\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <div id=\"content\" class=\"markdown-body\"></div>\n    </div>\n\n    <script>\n        const markdown = `# **POLÍTICA DE PRIVACIDADE — Super Chat Integrations (LGPD)**\n\n**Última atualização: 2025/11/18**\n\nEsta Política de Privacidade descreve como os serviços de integração do **Super Chat**, utilizados por meio do ChatGPT e processados via automações n8n, tratam os dados pessoais de acordo com a **Lei Geral de Proteção de Dados Pessoais – Lei nº 13.709/2018 (LGPD)**.\n\n---\n\n# **1. Controlador dos Dados**\n\nPara fins da LGPD, o controlador responsável pelo tratamento de dados é:\n\n**Super Chat / CODR Studio**\nE-mail para contato: **[suporte@superchat.codrstudio.dev](mailto:suporte@superchat.codrstudio.dev)**\n\n---\n\n# **2. Dados Coletados**\n\nO serviço coleta exclusivamente os dados enviados **voluntariamente pelo usuário** por meio do ChatGPT, incluindo:\n\n* Perguntas, instruções e comandos de texto\n* Parâmetros adicionais fornecidos pelo usuário\n* Dados pessoais eventualmente contidos nessas mensagens\n* Identificadores necessários à operação da automação (ex: IDs de registros)\n\n**Nenhum dado é coletado de forma automática ou oculta.**\n\n---\n\n# **3. Finalidade do Tratamento**\n\nO tratamento dos dados tem como finalidades:\n\n1. **Responder às solicitações enviadas pelo usuário**\n2. **Consultar informações cadastradas no sistema Super Chat**, conforme solicitado\n3. Executar fluxos automatizados no n8n para **pesquisa, organização ou retorno de dados**\n4. **Gerar respostas contextuais** via ChatGPT\n5. Cumprir obrigações legais quando aplicável\n\nOs dados nunca são utilizados para:\n\n* Publicidade\n* Perfilhamento\n* Venda de dados\n* Envio de comunicações não solicitadas\n\n---\n\n# **4. Base Legal**\n\nO tratamento se fundamenta nas seguintes bases legais da LGPD:\n\n* **Art. 7º, I — Consentimento**, dado de forma explícita ao enviar comandos voluntariamente\n* **Art. 7º, V — Execução de contrato** ou procedimentos preliminares a pedido do titular\n* **Art. 7º, IX — Legítimo interesse**, quando necessário para garantir a funcionalidade e segurança da operação\n\n---\n\n# **5. Compartilhamento de Dados**\n\nOs dados **NÃO** são compartilhados com terceiros, exceto:\n\n* Infraestrutura técnica necessária (ex.: servidores, n8n)\n* Plataformas envolvidas de forma direta na operação (como a API do ChatGPT)\n\n**Nenhuma informação é vendida, cedida ou repassada a terceiros alheios à operação.**\n\n---\n\n# **6. Armazenamento e Retenção**\n\n* Os dados **não são armazenados permanentemente** pelo webhook n8n.\n* Podem ser mantidos temporariamente **apenas durante a execução do fluxo**.\n* Dados inseridos ou existentes no sistema Super Chat seguem as políticas internas de retenção do próprio sistema.\n* Logs técnicos podem ser retidos por segurança, conforme boas práticas.\n\n---\n\n# **7. Segurança da Informação**\n\nMedidas implementadas:\n\n* Conexões criptografadas (HTTPS)\n* Controle de acesso\n* Logs de auditoria\n* Ambiente seguro para fluxos n8n\n* Mínimo necessário de tratamento de dados\n\n---\n\n# **8. Direitos do Titular (LGPD – Art. 18)**\n\nO usuário pode, a qualquer momento, solicitar:\n\n* Confirmação do tratamento\n* Acesso aos dados tratados\n* Correção de dados incompletos ou desatualizados\n* Anonimização, bloqueio ou eliminação de dados desnecessários\n* Revogação do consentimento\n* Portabilidade quando aplicável\n* Informação sobre compartilhamento\n\nSolicitações devem ser enviadas para:\n**[suporte@superchat.codrstudio.dev](mailto:suporte@superchat.codrstudio.dev)**\n\n---\n\n# **9. Transferência Internacional**\n\nOs dados podem trafegar por infraestrutura de terceiros com servidores no exterior, sempre em conformidade com o capítulo internacional da LGPD e medidas de segurança adequadas.\n\n---\n\n# **10. Uso por Menores**\n\nEste serviço não é destinado a menores de 18 anos.\nNão coletamos intencionalmente dados de menores.\n\n---\n\n# **11. Alterações desta Política**\n\nA política pode ser alterada a qualquer momento.\nA versão vigente estará sempre disponível no endereço público onde for publicada.\n\n---\n\n# **12. Contato**\n\nDúvidas ou solicitações relacionadas à privacidade:\n**[suporte@superchat.codrstudio.dev](mailto:suporte@superchat.codrstudio.dev)**`;\n\n        document.getElementById('content').innerHTML = marked.parse(markdown);\n    </script>\n</body>\n</html>",
+          "options": {
+            "responseHeaders": {
+              "entries": [
+                {
+                  "name": "Content-Type",
+                  "value": "text/html"
+                }
+              ]
+            }
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          -10048,
+          1808
+        ],
+        "id": "2d28e629-61f3-4f04-a5d6-e857e2eb97ba",
+        "name": "policy.html"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          -9648,
+          2000
+        ],
+        "id": "4acad522-8f37-41ac-9a01-729c8351dbf4",
+        "name": "models"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -11440,
+          1632
+        ],
+        "id": "b560ae3e-d716-43f2-8ad4-418900bedfe8",
+        "name": "Manual Test"
+      },
+      {
+        "parameters": {
+          "mode": "raw",
+          "jsonOutput": "={\n  \"source\": \"chat\",\n  \"headers\": {\n    \"authorization\": \"Bearer sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf\"\n  },\n  \"body\": {\n    \"sessionId\": \"{{ $json.sessionId }}\",\n    \"source\": \"chat\",\n    \"model\": \"chat\",\n    \"chatInput\": \"{{ $json.chatInput }}\"\n  },\n  \"webhookUrl\": \"https://n8n.codrstudio.dev/webhook/api/v1/chat/completions\"\n}",
+          "includeOtherFields": "={{ false }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -11664,
+          1632
+        ],
+        "id": "3b748548-a616-4fd0-ae85-260fa4c252e8",
+        "name": "Chat Parameters"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "21cc7c5b-3275-4427-8f24-0d49580eca00",
+                "leftValue": "={{ $('Request').item.json.action }}",
+                "rightValue": "chat/completions",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals",
+                  "name": "filter.operator.equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -11056,
+          2048
+        ],
+        "id": "c4cd8d4f-2d0b-472e-9d7f-cf1ea36e8d28",
+        "name": "Is This a Chat?"
+      },
+      {
+        "parameters": {
+          "jsCode": "return [{\n  type: \"event\", \n  text: \"Não autenticado. Credencial inválida ou não informada\",\n  severity: \"warning\"\n}];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -10848,
+          1952
+        ],
+        "id": "4c2d5d70-f16c-4cb8-918c-7e3ed211c920",
+        "name": "Create 401 Event"
+      },
+      {
+        "parameters": {
+          "content": "# Entrada",
+          "height": 1008,
+          "width": 752,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -11984,
+          1536
+        ],
+        "typeVersion": 1,
+        "id": "f1d6418a-134e-4bec-8f96-7d6b77829b2d",
+        "name": "Sticky Note1"
+      },
+      {
+        "parameters": {
+          "content": "# Autenticação e Caching",
+          "height": 832,
+          "width": 784,
+          "color": 3
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -11200,
+          1536
+        ],
+        "typeVersion": 1,
+        "id": "b269afed-7aca-43d6-8a82-ab70862e5e68",
+        "name": "Sticky Note3"
+      },
+      {
+        "parameters": {
+          "respondWith": "allIncomingItems",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          -10640,
+          1952
+        ],
+        "id": "bc461b6d-d081-49ab-9c3f-39957bd3a6b2",
+        "name": "Send 401 Event"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"code\": 401,\n  \"message\": \"Credencial inválida ou não informada\"\n}",
+          "options": {
+            "responseCode": 401
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          -10848,
+          2160
+        ],
+        "id": "8a037cbd-42c1-4d15-b027-f8ae54d9e84f",
+        "name": "Send 401 Unauthorized"
+      },
+      {
+        "parameters": {
+          "content": "# Roteamento",
+          "height": 832,
+          "width": 992,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -10384,
+          1536
+        ],
+        "typeVersion": 1,
+        "id": "44565788-c7d2-4c97-beb3-216b82b05e3d",
+        "name": "Sticky Note4"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "4PwsqbERguuFhsCq",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/4PwsqbERguuFhsCq",
+            "cachedResultName": "fn-authorize-request"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "headers": "={{ $json.headers }}",
+              "body": "={{ $json.body }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "headers",
+                "displayName": "headers",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "object",
+                "removed": false
+              },
+              {
+                "id": "body",
+                "displayName": "body",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "object",
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          -11056,
+          1696
+        ],
+        "id": "4aadb03a-eda9-4e8c-acde-2b7ffae1401b",
+        "name": "Call 'fn-authorize-request'"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "29add7f9-89d0-48df-bb5f-45d1a6997778",
+                "leftValue": "={{ $json.code }}",
+                "rightValue": 200,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -10848,
+          1696
+        ],
+        "id": "ccd53404-40a0-49e3-a55e-9db5643c47fb",
+        "name": "Authorized?"
+      },
+      {
+        "parameters": {
+          "path": "api/v1/suggestions",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -11664,
+          2368
+        ],
+        "id": "2e0e3b08-3b36-4d89-8ea9-900ea3fb3337",
+        "name": "api/v1/suggestions",
+        "webhookId": "0cc78852-7504-42bb-9026-b4c85c7c370a"
+      },
+      {
+        "parameters": {
+          "path": "api/v1/openapi.json",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -11664,
+          1824
+        ],
+        "id": "73ab23ef-4255-43b8-ad90-970df78143cc",
+        "name": "api/v1/openapi.json",
+        "webhookId": "4978a905-3ba8-429b-acea-d659fc0de19b"
+      },
+      {
+        "parameters": {
+          "path": "api/v1/models",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -11664,
+          2000
+        ],
+        "id": "f680a6fa-8917-4bb3-8ac1-e7c7d04a8512",
+        "name": "api/v1/models",
+        "webhookId": "84daec59-21b0-4d18-9eb9-26e99eadd34e"
+      },
+      {
+        "parameters": {
+          "path": "api/v1/policy.html",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -11664,
+          2176
+        ],
+        "id": "7caad733-ae2b-4bbb-bd32-4d8185debd1c",
+        "name": "api/v1/policy.html",
+        "webhookId": "0cc78852-7504-42bb-9026-b4c85c7c370a"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          -9840,
+          2192
+        ],
+        "id": "c17895c2-35a0-4ac8-bb58-95118fa1a77d",
+        "name": "suggestions"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const suggestions = [\n  {\n    id: \"utilization\",\n    title: \"Taxa de Utilização dos Cuidadores\",\n    description: \"Identificar cuidadores ociosos e otimizar recursos\",\n    prompt: `## Qual a Taxa de Utilização Real dos Cuidadores?\n\n**O que queremos descobrir:**\n- Quantas horas cada cuidador trabalha vs quantas horas está disponível\n- Identificar cuidadores com baixa utilização (ociosos)\n- Entender se há desperdício de recursos humanos contratados\n\n**Por que é relevante:**\n- A empresa tem margem baixa e 150 funcionários CLT\n- Cuidadores ociosos representam custo fixo sem geração de receita\n- Pode revelar necessidade de otimização do quadro ou melhor distribuição de escalas\n\n**Hipótese a testar:**\n\"Existe um percentual significativo de cuidadores com utilização abaixo de 70%\"`\n  },\n  {\n    id: \"matching\",\n    title: \"Correlação Matching x Permanência\",\n    description: \"Entender fatores que afetam retenção de cuidadores\",\n    prompt: `## Existe Correlação Entre Características do Matching e Tempo de Permanência?\n\n**O que queremos descobrir:**\n- Se a distância entre residência do cuidador e local de trabalho afeta permanência\n- Se experiência prévia correlaciona com maior retenção\n- Se tipo de cuidado (idoso, pós-cirúrgico, etc) influencia rotatividade\n\n**Por que é relevante:**\n- Alto turnover é uma das principais dores (reentrevistas frequentes)\n- Matching melhor pode reduzir custos de recrutamento e treinamento\n- Necessidade de ter cuidador operando em até 48h\n\n**Hipótese a testar:**\n\"Cuidadores que moram mais próximos ao local de trabalho permanecem 2x mais tempo\"`\n  },\n  {\n    id: \"churn\",\n    title: \"Padrões de Cancelamento\",\n    description: \"Identificar sinais que precedem perda de clientes\",\n    prompt: `## Quais Padrões Precedem o Cancelamento de Clientes?\n\n**O que queremos descobrir:**\n- Se atrasos de pagamento são indicadores de cancelamento futuro\n- Se existem reclamações ou eventos específicos antes do churn\n- Qual o tempo médio entre primeiro sinal e cancelamento efetivo\n\n**Por que é relevante:**\n- Perder cliente é perder receita recorrente (500+ famílias atendidas)\n- Ação preventiva pode salvar relacionamentos\n- Empresa depende de receita recorrente para sustentar estrutura CLT\n\n**Hipótese a testar:**\n\"Clientes que atrasam pagamento 2x têm alta probabilidade de cancelar em 60 dias\"`\n  },\n  {\n    id: \"pricing\",\n    title: \"Diferenciação de Preços\",\n    description: \"Identificar oportunidades de aumento de margem\",\n    prompt: `## Há Espaço para Diferenciação de Preços?\n\n**O que queremos descobrir:**\n- Distribuição atual de valores pagos pelos clientes\n- Se clientes antigos e sem reclamações aceitariam aumento\n- Se existe segmentação natural de clientes por valor/serviço\n\n**Por que é relevante:**\n- Margem baixa requer otimização de receita\n- Empresa tem diferencial competitivo (único com CLT na região)\n- Pode haver clientes dispostos a pagar mais por qualidade\n\n**Hipótese a testar:**\n\"30% dos clientes mais antigos e satisfeitos aceitariam aumento de 10-15% sem cancelar\"`\n  }\n];\n\nconst crypto = require('crypto');\nconst hash = crypto\n  .createHash('sha256')\n  .update(JSON.stringify(suggestions))\n  .digest('hex');\n\nreturn {\n  code: 200,\n  data: {\n    hash,\n    suggestions\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -10048,
+          2192
+        ],
+        "id": "e9045c28-541c-4395-b7fe-800b2c5bc329",
+        "name": "Create Suggestions"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "0bf4840e-a0d9-49e6-9190-2f7554c9089d",
+                "name": "show_all",
+                "value": "={{ $('Request').item.json.body.show_all }}",
+                "type": "boolean"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -10048,
+          2000
+        ],
+        "id": "60276c47-4ed4-44f7-a410-874ad91a9e7c",
+        "name": "Models Parameters"
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const { show_all } = $json;\n\nconst model = [\n  {\n    \"id\": \"chat\",\n    \"object\": \"model\",\n    \"created\": 1728518400,\n    \"owned_by\": \"codrstudio.dev\",\n    \"metadata\": {\n      \"icon\": [\"message-circle\", \"fa-comment\", \"mdi-message\", \"luc-message-circle\", \"emoji-message\", \"💬\"],\n      \"title\": \"Chat\",\n      \"description\": \"Conversa livre e interação direta com o assistente de IA.\"\n    }\n  },\n  {\n    \"id\": \"assistente\",\n    \"object\": \"model\",\n    \"created\": 1728518400,\n    \"owned_by\": \"codrstudio.dev\",\n    \"metadata\": {\n      \"icon\": [\"sparkles\", \"fa-magic\", \"mdi-creation\", \"luc-sparkles\", \"emoji-sparkles\", \"✨\"],\n      \"title\": \"Assistente\",\n      \"description\": \"Assistente virtual para atendimento e suporte geral ao usuário.\"\n    }\n  },\n  {\n    \"id\": \"analista\",\n    \"object\": \"model\",\n    \"created\": 1728518400,\n    \"owned_by\": \"codrstudio.dev\",\n    \"metadata\": {\n      \"icon\": [\"chart-bar\", \"fa-chart-bar\", \"mdi-chart-bar\", \"luc-chart-bar\", \"emoji-chart\", \"📊\"],\n      \"title\": \"Analista de Dados\",\n      \"description\": \"Especialista em consultas, métricas e análise de dados operacionais.\"\n    }\n  }\n];\n\nif (!!show_all) {\n  model.push(...[\n    {\n      \"id\": \"explorer\",\n      \"object\": \"model\",\n      \"created\": 1728518400,\n      \"owned_by\": \"codrstudio.dev\",\n      \"metadata\": {\n        \"icon\": [\"database\", \"fa-database\", \"mdi-database-search\", \"luc-database\", \"emoji-database\", \"🔍\"],\n        \"title\": \"Explorador de Dados\",\n        \"description\": \"Consulte informações do banco de dados usando linguagem natural.\"\n      }\n    }\n  ]);\n}\n\n// Temporariamente\n// {\n//   \"id\": \"simulador\",\n//   \"object\": \"model\",\n//   \"created\": 1728518400,\n//   \"owned_by\": \"codrstudio.dev\",\n//   \"metadata\": {\n//     \"icon\": [\"flask\", \"fa-flask\", \"mdi-flask\", \"luc-flask-conical\", \"emoji-flask\", \"🧪\"],\n//     \"title\": \"Simulador\",\n//     \"description\": \"Ferramenta para simulação de cenários e projeções operacionais.\"\n//   }\n// }\n\nreturn {\n  object: \"list\",\n  data: model\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -9840,
+          2000
+        ],
+        "id": "18f345dd-dbe2-42f5-aa80-96fbd981d246",
+        "name": "Filter"
+      }
+    ],
+    "connections": {
+      "Router": {
+        "main": [
+          [
+            {
+              "node": "openapi.json",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "policy.html",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Models Parameters",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Create Suggestions",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When chat message received": {
+        "main": [
+          [
+            {
+              "node": "Chat Parameters",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "User": {
+        "main": [
+          [
+            {
+              "node": "Router",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Request": {
+        "main": [
+          [
+            {
+              "node": "Call 'fn-authorize-request'",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Manual Test": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Chat Parameters": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is This a Chat?": {
+        "main": [
+          [
+            {
+              "node": "Create 401 Event",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Send 401 Unauthorized",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create 401 Event": {
+        "main": [
+          [
+            {
+              "node": "Send 401 Event",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Call 'fn-authorize-request'": {
+        "main": [
+          [
+            {
+              "node": "Authorized?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Authorized?": {
+        "main": [
+          [
+            {
+              "node": "User",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Is This a Chat?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/suggestions": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/openapi.json": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/models": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "api/v1/policy.html": {
+        "main": [
+          [
+            {
+              "node": "Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create Suggestions": {
+        "main": [
+          [
+            {
+              "node": "suggestions",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Models Parameters": {
+        "main": [
+          [
+            {
+              "node": "Filter",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Filter": {
+        "main": [
+          [
+            {
+              "node": "models",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": {
+      "global": {
+        "context": {
+          "plan": [],
+          "resources": [
+            {
+              "id": "financial_data",
+              "type": "dataset",
+              "content": {
+                "title": "Acesso negado às informações financeiras",
+                "description": "Tentativa de consulta às movimentações financeiras (entradas e saídas) do mês atual e últimos 3 meses",
+                "dataset": [
+                  {
+                    "info": "A consulta não produziu resultado"
+                  }
+                ],
+                "insight": "Não foi possível acessar os dados financeiros solicitados. As tabelas relacionadas a movimentações financeiras (contas_receber, contas_pagar, movimentacaos_caixa_bancos, contratos e outras tabelas financeiras) não estão autorizadas para consulta com as permissões atuais do usuário. Para obter insights sobre entradas e saídas financeiras, será necessário contatar o administrador do sistema para verificar as permissões de acesso aos módulos financeiros.",
+                "created_at": "2025-11-28 23:26:32"
+              }
+            }
+          ],
+          "result_chunks": [
+            {
+              "type": "block",
+              "text": "**RELATÓRIO EXECUTIVO — ENTRADAS E SAÍDAS**\n\n---\n\n**Administrador:** Guga\n\n**Status:** ⚠️ Dados indisponíveis\n\n---\n\n**Situação:**\n\nNão há registros de entradas e saídas disponíveis na base de dados para gerar o relatório solicitado.\n\nPara compilar um relatório executivo completo contendo:\n- Resumo executivo do mês atual\n- Principais insights e análises\n- Projeções para fevereiro\n- Recomendações estratégicas\n- Visualizações\n\n**Ação necessária:** Forneça os dados de entradas e saídas do período para análise e estruturação do relatório.",
+              "status": "sent"
+            }
+          ]
+        }
+      }
+    },
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "pinData": {
+      "Manual Test": [
+        {
+          "json": {
+            "headers": {
+              "authorization": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjQzNzRjNS0xY2I3LTQ5OGEtODYyNC0xOWU0OTJiOTFmZDAiLCJpc3MiOiJjaWFjdWlkYWRvcmVzIiwiYXVkIjoicHJpbWVjYXJlIiwiZXhwIjoxNzY1MDMwMTU4LCJpYXQiOjE3NjQ0MjUzNTgsImp0aSI6IjIyMTgyMjhkLTNhOTAtNDBmMS1hZDQzLTVjNmIyNGRiZTAyNiIsInRlbmFudF9pZCI6MSwidGVuYW50IjpbMV0sInJvbGVzIjpbIkFkbWluaXN0cmFkb3IiXSwibmFtZSI6Ikd1Z2EgY29kZXIiLCJlbWFpbCI6Imd1Z2EuY29kZXJAZ21haWwuY29tIn0.nVIj1nhUznI7KjmMkOoFQbO-EhUMhULWaYLgw9hFhcg"
+            },
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook-test/api/v1/suggestions"
+          }
+        }
+      ],
+      "api/v1/openapi.json": [
+        {
+          "json": {
+            "headers": {
+              "x-api-key": "sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+            },
+            "body": {},
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook-test/api/v1/openapi.json"
+          }
+        }
+      ],
+      "api/v1/models": [
+        {
+          "json": {
+            "headers": {
+              "x-api-key": "sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+            },
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook-test/api/v1/models"
+          }
+        },
+        {
+          "json": {
+            "headers": {
+              "x-api-key": "sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+            },
+            "body": {
+              "show_all": true
+            },
+            "webhookUrl": "https://n8n.codrstudio.dev/webhook-test/api/v1/models"
+          }
+        }
+      ]
+    },
+    "versionId": "9384ab00-4731-46d4-9949-c919c592f78b",
+    "activeVersionId": "9384ab00-4731-46d4-9949-c919c592f78b",
+    "versionCounter": 22,
+    "triggerCount": 5,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-29T01:36:13.365Z",
+        "createdAt": "2025-11-29T01:36:13.365Z",
+        "role": "workflow:owner",
+        "workflowId": "Oa1iWP0Hc5jlaIJF",
+        "projectId": "VXPeYciOnTvU7p4a",
+        "project": {
+          "updatedAt": "2025-11-10T14:36:34.754Z",
+          "createdAt": "2025-11-10T14:34:19.559Z",
+          "id": "VXPeYciOnTvU7p4a",
+          "name": "Super Chat <user@codr.studio>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]
