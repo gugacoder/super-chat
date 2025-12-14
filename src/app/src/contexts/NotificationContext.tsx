@@ -3,11 +3,9 @@
 import { createContext, useState, useEffect, useRef, ReactNode } from 'react'
 import { Notification, NotificationContextType } from '@/types/notifications'
 import * as notificationService from '@/services/notificationService'
-import { useToast } from '@/components/admin/Toast'
+import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/hooks/useAuth'
-
-// Feature flag para desativar sistema de notificações (código legado)
-const NOTIFICATIONS_ENABLED = import.meta.env.VITE_NOTIFICATIONS_ENABLED === 'true'
+import { NOTIFICATIONS_ENABLED } from '@/lib/featureFlags'
 
 export const NotificationContext = createContext<NotificationContextType | undefined>(undefined)
 

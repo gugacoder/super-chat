@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { authService } from '@/services/auth.service';
 import { tokenManager } from '@/lib/tokenManager';
+import { executeLogoutCleanup, clearUserStorage } from '@/lib/logoutCleanup';
 import type {
   AuthContextType,
   AuthState,
@@ -74,7 +75,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       } catch (error) {
         // Sessão inválida (cookie expirou ou não existe)
         // Limpar localStorage e marcar como não autenticado
-        console.log('Session validation failed, clearing auth state');
         localStorage.removeItem('user');
         setState({
           user: null,
@@ -166,6 +166,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
+      // Execute registered cleanup functions (contexts, etc.)
+      await executeLogoutCleanup();
+
+      // Clear all user-specific storage data
+      clearUserStorage();
+
       // Clear local user data (cookies are cleared by backend)
       localStorage.removeItem('user');
       setState({
@@ -185,6 +191,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } catch (error) {
       console.error('Logout all error:', error);
     } finally {
+      // Execute registered cleanup functions (contexts, etc.)
+      await executeLogoutCleanup();
+
+      // Clear all user-specific storage data
+      clearUserStorage();
+
       // Clear local user data (cookies are cleared by backend)
       localStorage.removeItem('user');
       setState({
@@ -233,7 +245,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Tela de loading enquanto valida sessão
   if (state.isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-surface-subtle flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="animate-spin text-primary" size={48} />
           <p className="text-gray-600 dark:text-gray-400 text-sm">Carregando...</p>

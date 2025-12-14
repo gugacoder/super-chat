@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { isAuthorized } from '../utils/jwt';
+import { isAuthorized } from '../utils/jwt.utils';
 
 const ALLOWED_ROLES = (process.env.ALLOWED_ROLES || '').split(',').filter(Boolean);
 const ALLOWED_EMAILS = (process.env.ALLOWED_EMAILS || '').split(',').filter(Boolean);
@@ -54,8 +54,7 @@ export function validateLoginAuthorization(
         // Return 403 Forbidden
         return originalJson({
           code: 403,
-          message:
-            'Acesso negado. Apenas usuários com perfil Administrador ou Dono da Franquia podem acessar este sistema.',
+          message: 'Acesso negado.',
           error: 'access_denied_by_role',
         });
       }

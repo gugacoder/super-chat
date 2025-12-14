@@ -12,24 +12,13 @@
 import { useState, useEffect, useCallback } from 'react'
 import { apiClient } from '@/lib/apiClient'
 import { useAuth } from '@/hooks/useAuth'
+import { Model } from '@/types/models'
 
-const CACHE_KEY = 'ciaprime:models:cache'
-const SELECTED_MODEL_KEY = 'ciaprime:models:selected'
+// Re-exporta Model para manter retrocompatibilidade
+export type { Model, ModelMetadata } from '@/types/models'
 
-export interface ModelMetadata {
-  icon?: string[]
-  title?: string
-  description?: string
-}
-
-export interface Model {
-  id: string
-  name: string
-  description: string
-  provider?: string
-  capabilities?: string[]
-  metadata?: ModelMetadata
-}
+const CACHE_KEY = 'superchat:models:cache'
+const SELECTED_MODEL_KEY = 'superchat:models:selected'
 
 interface CachedData {
   models: Model[]

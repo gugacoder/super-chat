@@ -8,7 +8,9 @@
 import jwt from 'jsonwebtoken';
 
 interface JWTPayload {
-  exp?: number; // Expiration timestamp (Unix seconds)
+  exp?: number;      // Expiration timestamp (Unix seconds)
+  email?: string;    // User email
+  roles?: string[];  // User roles
   [key: string]: any;
 }
 
@@ -83,4 +85,30 @@ export function getExpirationDate(token: string | undefined | null): Date | null
   }
 
   return new Date(payload.exp * 1000);
+}
+
+/**
+ * Check if user has required role or is in email whitelist
+ */
+export function isAuthorized(
+  payload: JWTPayload,
+  allowedRoles: string[],
+  allowedEmails: string[]
+): boolean {
+  // Check if email is in whitelist
+  if (payload.email && allowedEmails.length > 0 && allowedEmails.includes(payload.email)) {
+    return true;
+  }
+
+  // If no role restrictions are configured, allow everyone
+  if (allowedRoles.length === 0 && allowedEmails.length === 0) {
+    return true;
+  }
+
+  // Check if user has any of the allowed roles
+  if (payload.roles && payload.roles.length > 0 && allowedRoles.length > 0) {
+    return payload.roles.some((role) => allowedRoles.includes(role));
+  }
+
+  return false;
 }

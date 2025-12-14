@@ -1,6 +1,5 @@
 import axios, { AxiosError } from 'axios';
-import { AppError, BackboneError } from '../utils/errors';
-import { joinUrl } from '../utils/url.js';
+import { BackboneError } from '../utils/errors';
 import type {
   LoginRequest,
   LoginResponse,

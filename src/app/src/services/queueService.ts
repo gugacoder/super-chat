@@ -6,7 +6,7 @@
 import { QueueItem, QueueAction, QueueMetrics, Priority, QueueItemType, QueueItemStatus } from '@/types/queue'
 
 const API_BASE = '/api'
-const QUEUE_HISTORY_KEY = 'cia_queue_history'
+const QUEUE_HISTORY_KEY = 'superchat_queue_history'
 
 /**
  * Executa query no MongoDB através do proxy /api/query

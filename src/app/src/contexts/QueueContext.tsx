@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { QueueItem, QueueAction, QueueItemStatus } from '@/types/queue'
 import * as queueService from '@/services/queueService'
-import { useToast } from '@/components/admin/Toast'
+import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/hooks/useAuth'
 
 interface QueueContextType {

@@ -239,24 +239,3 @@ export async function closeMockDatabase(): Promise<void> {
   console.log('Mock Database fechado');
   mockDb = null;
 }
-
-/**
- * Valid collections for mock database
- */
-export const VALID_COLLECTIONS = [
-  'notificacoes',
-  'fila_aprovacoes',
-  'conversas_chat',
-  'metricas_dashboard',
-  'candidatos',
-  'funcionarios',
-  'assistidos',
-  'contratos'
-];
-
-/**
- * Validate if collection name is allowed
- */
-export function isValidCollection(name: string): boolean {
-  return VALID_COLLECTIONS.includes(name);
-}

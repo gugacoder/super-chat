@@ -1,6 +1,6 @@
 /**
  * Authentication Types - Backend
- * Tipos para autenticação baseados em cia-primecare-specs
+ * Tipos para autenticação baseados em superchatcare-specs
  */
 
 // ============================================================================
@@ -95,20 +95,6 @@ export class ValidationError extends AppError {
   constructor(message: string, details?: any) {
     super(400, message, 'validation_error', details);
     this.name = 'ValidationError';
-  }
-}
-
-export class UnauthorizedError extends AppError {
-  constructor(message: string = 'Não autorizado', details?: any) {
-    super(401, message, 'unauthorized', details);
-    this.name = 'UnauthorizedError';
-  }
-}
-
-export class ForbiddenError extends AppError {
-  constructor(message: string = 'Acesso negado', details?: any) {
-    super(403, message, 'forbidden', details);
-    this.name = 'ForbiddenError';
   }
 }
 
