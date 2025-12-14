@@ -44,7 +44,7 @@ export function QueueMetrics({ metrics }: QueueMetricsProps) {
   ], [metrics])
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-lg p-6">
+    <div className="bg-surface-elevated rounded-lg p-6">
       <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-4">
         Métricas da Fila
       </h3>
@@ -73,7 +73,7 @@ export function QueueMetrics({ metrics }: QueueMetricsProps) {
       </div>
 
       {/* Taxa de aprovação */}
-      <div className="pt-4 dark:border-slate-700">
+      <div className="pt-4 border-surface-border">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-gray-700 dark:text-slate-300">
             Taxa de Aprovação
@@ -82,7 +82,7 @@ export function QueueMetrics({ metrics }: QueueMetricsProps) {
             {metrics.approvalRate.toFixed(1)}%
           </span>
         </div>
-        <div className="mt-2 w-full bg-gray-200 dark:bg-slate-700 rounded-full h-2">
+        <div className="mt-2 w-full bg-gray-200 dark:bg-surface-muted rounded-full h-2">
           <div
             className="bg-green-600 dark:bg-green-500 h-2 rounded-full transition-all"
             style={{ width: `${metrics.approvalRate}%` }}

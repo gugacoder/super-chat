@@ -1,7 +1,7 @@
 // src/components/queue/DelegateModal.tsx
 
 import { useState } from 'react'
-import { Modal } from '@/components/admin/Modal'
+import { Modal } from '@/components/ui/Modal'
 import { AlertDialog } from '@/components/ui/AlertDialog'
 
 interface DelegateModalProps {
@@ -69,7 +69,7 @@ export function DelegateModal({ isOpen, onClose, onDelegate }: DelegateModalProp
             Delegar para *
           </label>
           <select
-            className="w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100"
+            className="w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-surface-muted text-gray-900 dark:text-slate-100"
             value={selectedUser}
             onChange={(e) => setSelectedUser(e.target.value)}
           >
@@ -88,7 +88,7 @@ export function DelegateModal({ isOpen, onClose, onDelegate }: DelegateModalProp
             Comentário *
           </label>
           <textarea
-            className="w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100"
+            className="w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-surface-muted text-gray-900 dark:text-slate-100"
             rows={4}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
@@ -100,7 +100,7 @@ export function DelegateModal({ isOpen, onClose, onDelegate }: DelegateModalProp
         <div className="flex justify-end gap-3 pt-4">
           <button
             onClick={handleCancel}
-            className="px-4 py-2 bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-300 rounded-lg font-medium transition-colors"
+            className="px-4 py-2 bg-gray-200 dark:bg-surface-muted hover:bg-interactive-hover text-gray-700 dark:text-slate-300 rounded-lg font-medium transition-colors"
           >
             Cancelar
           </button>

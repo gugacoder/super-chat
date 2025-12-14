@@ -1,11 +1,9 @@
 import { ReactNode, useState } from 'react'
-// import { useEffect } from 'react'
-// import { useLocation } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
 import { Footer } from './Footer'
-// import { useJourneyProgress } from '@/hooks/useJourneyProgress'
-// import { identifyJourneyStep } from '@/utils/journeyMap'
+import { FloatingActionStack } from './FloatingActionStack'
+import { FAB_ENABLED } from '@/lib/featureFlags'
 
 interface LayoutProps {
   children: ReactNode
@@ -15,27 +13,15 @@ interface LayoutProps {
  * Layout principal com Sidebar
  * Desktop: Sidebar colapsável à esquerda
  * Mobile: Header com hamburger menu que abre sidebar overlay
- * NOTA: Sistema de tracking de jornada desativado temporariamente
+ *
+ * O tracking de jornada é feito automaticamente pelo NextStepWidget
+ * quando VITE_JOURNEY_ENABLED=true
  */
 export function Layout({ children }: LayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-  // Sistema de jornada desativado temporariamente
-  // const location = useLocation()
-  // const { markPageVisited } = useJourneyProgress()
-
-  // Tracking automático ao trocar de página
-  // useEffect(() => {
-  //   const currentPath = location.pathname
-  //   const currentSection = location.hash.replace('#', '')
-  //   const stepId = identifyJourneyStep(currentPath, currentSection)
-  //   if (stepId) {
-  //     markPageVisited(stepId)
-  //   }
-  // }, [location.pathname, location.hash, markPageVisited])
-
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-900 flex">
+    <div className="min-h-screen bg-surface-subtle flex">
       {/* Sidebar - Desktop always visible, Mobile overlay */}
       <Sidebar
         mobileMenuOpen={mobileMenuOpen}
@@ -57,6 +43,9 @@ export function Layout({ children }: LayoutProps) {
 
         <Footer />
       </div>
+
+      {/* Botões flutuantes (Chat, Índice, Guia) */}
+      {FAB_ENABLED && <FloatingActionStack />}
     </div>
   )
 }

@@ -15,7 +15,7 @@ interface QueueListProps {
 export function QueueList({ items, onPreview }: QueueListProps) {
   if (items.length === 0) {
     return (
-      <div className="bg-white dark:bg-slate-800 rounded-lg p-12 text-center">
+      <div className="bg-surface-elevated rounded-lg p-12 text-center">
         <Inbox className="w-16 h-16 mx-auto mb-4 text-gray-300 dark:text-slate-600" />
         <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-2">
           Nenhum item na fila

@@ -10,6 +10,12 @@ interface AlertDialogProps {
   title?: string
   message: string
   variant?: 'info' | 'warning' | 'error'
+  /** Callback para diálogos de confirmação. Se fornecido, mostra botão "Confirmar" */
+  onConfirm?: () => void
+  /** Texto do botão de confirmação */
+  confirmLabel?: string
+  /** Texto do botão de cancelamento (quando onConfirm é fornecido) */
+  cancelLabel?: string
 }
 
 /**
@@ -22,22 +28,25 @@ export function AlertDialog({
   title = 'Atenção',
   message,
   variant = 'warning',
+  onConfirm,
+  confirmLabel = 'Confirmar',
+  cancelLabel = 'Cancelar',
 }: AlertDialogProps) {
   const variantStyles = {
     info: {
-      icon: 'text-blue-600 dark:text-blue-400',
-      title: 'text-blue-900 dark:text-blue-100',
-      bg: 'bg-blue-50 dark:bg-blue-900/20',
+      icon: 'text-semantic-info',
+      title: 'text-semantic-info-text',
+      bg: 'bg-semantic-info-bg',
     },
     warning: {
-      icon: 'text-amber-600 dark:text-amber-400',
-      title: 'text-amber-900 dark:text-amber-100',
-      bg: 'bg-amber-50 dark:bg-amber-900/20',
+      icon: 'text-semantic-warning',
+      title: 'text-semantic-warning-text',
+      bg: 'bg-semantic-warning-bg',
     },
     error: {
-      icon: 'text-red-600 dark:text-red-400',
-      title: 'text-red-900 dark:text-red-100',
-      bg: 'bg-red-50 dark:bg-red-900/20',
+      icon: 'text-semantic-error',
+      title: 'text-semantic-error-text',
+      bg: 'bg-semantic-error-bg',
     },
   }
 
@@ -71,7 +80,7 @@ export function AlertDialog({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-white dark:bg-slate-800 p-6 text-left align-middle shadow-xl transition-all">
+              <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-surface-elevated p-6 text-left align-middle shadow-xl transition-all">
                 {/* Icon and Title */}
                 <div className={`flex items-start gap-4 mb-4 p-4 rounded-lg ${styles.bg}`}>
                   <AlertCircle className={`w-6 h-6 flex-shrink-0 ${styles.icon}`} />
@@ -89,15 +98,35 @@ export function AlertDialog({
                 </div>
 
                 {/* Actions */}
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    className="px-4 py-2 bg-gray-900 dark:bg-slate-700 hover:bg-gray-800 dark:hover:bg-slate-600 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
-                    onClick={onClose}
-                    autoFocus
-                  >
-                    OK
-                  </button>
+                <div className="flex justify-end gap-3">
+                  {onConfirm ? (
+                    <>
+                      <button
+                        type="button"
+                        className="px-4 py-2 bg-surface-muted hover:bg-interactive-hover text-gray-700 dark:text-slate-300 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-interactive-focus"
+                        onClick={onClose}
+                      >
+                        {cancelLabel}
+                      </button>
+                      <button
+                        type="button"
+                        className="px-4 py-2 bg-semantic-error hover:bg-semantic-error-hover text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-semantic-error"
+                        onClick={onConfirm}
+                        autoFocus
+                      >
+                        {confirmLabel}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="px-4 py-2 bg-surface-elevated hover:bg-interactive-hover text-gray-900 dark:text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-interactive-focus"
+                      onClick={onClose}
+                      autoFocus
+                    >
+                      OK
+                    </button>
+                  )}
                 </div>
               </Dialog.Panel>
             </Transition.Child>

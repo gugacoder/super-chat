@@ -23,7 +23,7 @@ export function GlobalErrorFallback({ error, resetError }: GlobalErrorFallbackPr
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center p-4">
       <div className="max-w-2xl w-full">
         {/* Card principal */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden">
+        <div className="bg-surface-base rounded-2xl shadow-2xl overflow-hidden">
           {/* Header com gradiente */}
           <div className="bg-gradient-to-r from-red-500 to-red-600 dark:from-red-600 dark:to-red-700 p-8 text-white">
             <div className="flex items-center gap-4">
@@ -60,7 +60,7 @@ export function GlobalErrorFallback({ error, resetError }: GlobalErrorFallbackPr
                   <summary className="cursor-pointer text-sm font-medium text-gray-700 dark:text-slate-300 hover:text-gray-900 dark:hover:text-slate-100 transition-colors">
                     Detalhes técnicos do erro
                   </summary>
-                  <div className="mt-3 p-4 bg-gray-100 dark:bg-slate-800 rounded-lg">
+                  <div className="mt-3 p-4 bg-gray-100 dark:bg-surface-elevated rounded-lg">
                     <p className="text-sm font-semibold text-red-600 dark:text-red-400 mb-2">
                       {error.name}: {error.message}
                     </p>
@@ -85,7 +85,7 @@ export function GlobalErrorFallback({ error, resetError }: GlobalErrorFallbackPr
 
                 <button
                   onClick={handleGoHome}
-                  className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-gray-200 hover:bg-gray-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-gray-800 dark:text-slate-100 font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+                  className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-gray-200 hover:bg-interactive-hover dark:bg-surface-muted text-gray-800 dark:text-slate-100 font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
                 >
                   <Home className="w-4 h-4" />
                   Ir para Início
@@ -95,7 +95,7 @@ export function GlobalErrorFallback({ error, resetError }: GlobalErrorFallbackPr
           </div>
 
           {/* Footer com informações de suporte */}
-          <div className="bg-gray-50 dark:bg-slate-800/50 px-8 py-4 border-t border-gray-200 dark:border-slate-700">
+          <div className="bg-gray-50 dark:bg-surface-elevated/50 px-8 py-4 border-t border-surface-border">
             <p className="text-xs text-gray-600 dark:text-slate-400 text-center">
               Se o problema persistir, entre em contato com o suporte ou tente limpar o cache do navegador.
             </p>
@@ -106,15 +106,15 @@ export function GlobalErrorFallback({ error, resetError }: GlobalErrorFallbackPr
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-600 dark:text-slate-400">
             Você pode pressionar{' '}
-            <kbd className="px-2 py-1 text-xs font-semibold text-gray-800 dark:text-slate-200 bg-gray-200 dark:bg-slate-700 border border-gray-300 dark:border-slate-600 rounded">
+            <kbd className="px-2 py-1 text-xs font-semibold text-gray-800 dark:text-slate-200 bg-gray-200 dark:bg-surface-muted border border-surface-border rounded">
               Ctrl
             </kbd>
             {' + '}
-            <kbd className="px-2 py-1 text-xs font-semibold text-gray-800 dark:text-slate-200 bg-gray-200 dark:bg-slate-700 border border-gray-300 dark:border-slate-600 rounded">
+            <kbd className="px-2 py-1 text-xs font-semibold text-gray-800 dark:text-slate-200 bg-gray-200 dark:bg-surface-muted border border-surface-border rounded">
               Shift
             </kbd>
             {' + '}
-            <kbd className="px-2 py-1 text-xs font-semibold text-gray-800 dark:text-slate-200 bg-gray-200 dark:bg-slate-700 border border-gray-300 dark:border-slate-600 rounded">
+            <kbd className="px-2 py-1 text-xs font-semibold text-gray-800 dark:text-slate-200 bg-gray-200 dark:bg-surface-muted border border-surface-border rounded">
               R
             </kbd>
             {' '}

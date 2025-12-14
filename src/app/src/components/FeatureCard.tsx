@@ -15,7 +15,7 @@ export function FeatureCard({ icon: Icon, title, description, gradient = false, 
       group relative p-8 rounded-2xl transition-all duration-300 hover:scale-105 hover:shadow-2xl
       ${gradient
         ? 'bg-gradient-to-br from-primary to-purple-600 dark:from-primary-dark dark:to-purple-800 text-white dark:text-slate-100'
-        : 'bg-white dark:bg-slate-800 border-2 hover:border-primary/30 dark:hover:border-primary-light/30'
+        : 'bg-surface-elevated border-2 hover:border-primary/30 dark:hover:border-primary-light/30'
       }
     `}>
       {/* Icon container */}

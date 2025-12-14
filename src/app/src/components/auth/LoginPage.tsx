@@ -1,13 +1,12 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { useTheme } from '@/contexts/ThemeContext';
 import { LoginForm } from './LoginForm';
 import { Loader2 } from 'lucide-react';
+import { ThemeAwareLogo } from '@/components/ui/ThemeAwareLogo';
 
 export function LoginPage() {
   const { isAuthenticated, isLoading } = useAuth();
-  const { theme } = useTheme();
   const navigate = useNavigate();
 
   // Redirect if already authenticated
@@ -20,20 +19,20 @@ export function LoginPage() {
   // Show loading while checking authentication
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-surface-subtle flex items-center justify-center">
         <Loader2 className="animate-spin text-primary" size={48} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-surface-subtle flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8">
         {/* Logo */}
         <div className="text-center">
-          <img
-            src={theme === 'dark' ? '/logo-white.svg' : '/logo-white.svg'}
-            alt="Cia Cuidadores"
+          <ThemeAwareLogo
+            variant="auto"
+            alt={window.__THEME__?.branding?.title || 'Logo'}
             className="mx-auto h-16 w-auto"
           />
           <h2 className="mt-6 text-3xl font-bold text-gray-900 dark:text-gray-100">
@@ -45,7 +44,7 @@ export function LoginPage() {
         </div>
 
         {/* Login Form */}
-        <div className="bg-white dark:bg-gray-800 py-8 px-6 shadow-lg rounded-lg dark:border-gray-700">
+        <div className="bg-surface-elevated py-8 px-6 shadow-lg rounded-lg border border-surface-border">
           <LoginForm />
         </div>
 

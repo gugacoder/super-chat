@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   Home,
   MessageSquare,
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   Bell,
@@ -29,7 +30,10 @@ import { useVersion } from '@/contexts/VersionContext'
  * - Badges for notifications and chat
  * - Theme switcher
  * - Responsive design (Desktop: fixed, Mobile: overlay)
+ * - Persists collapsed state to localStorage
  */
+
+const SIDEBAR_COLLAPSED_KEY = 'superchat:sidebar:collapsed'
 
 interface MenuItem {
   id: string
@@ -46,7 +50,10 @@ interface SidebarProps {
 }
 
 export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
-  const [isCollapsed, setIsCollapsed] = useState(false)
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    const saved = localStorage.getItem(SIDEBAR_COLLAPSED_KEY)
+    return saved !== null ? saved === 'true' : true
+  })
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
   const [hoveredIcon, setHoveredIcon] = useState(false)
   const userMenuRef = useRef<HTMLDivElement>(null)
@@ -75,6 +82,11 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
     }
   }, [isUserMenuOpen])
 
+  // Persist collapsed state to localStorage
+  useEffect(() => {
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(isCollapsed))
+  }, [isCollapsed])
+
   // Menu items
   const menuItems: MenuItem[] = [
     {
@@ -90,6 +102,14 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
       subtitle: 'Chat analítico',
       icon: MessageSquare,
       href: '/dashboard/chat'
+    },
+    // Docs - sempre disponível (backend controla se está habilitado)
+    {
+      id: 'docs',
+      label: 'Docs',
+      subtitle: 'Documentação LYT',
+      icon: BookOpen,
+      href: '/dashboard/docs'
     }
   ]
 
@@ -123,13 +143,20 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
   const isActive = (itemId: string) => {
     if (itemId === 'home') return location.pathname === '/'
     if (itemId === 'chat') return location.pathname.includes('/chat')
+    if (itemId === 'docs') return location.pathname.includes('/docs')
     return false
   }
 
-  // Favicon path based on theme
+  // Brand info from theme
+  const brandTheme = window.__THEME__
+  const brandTitle = brandTheme?.branding?.title || 'App'
+  const brandSlogan = brandTheme?.branding?.slogan || ''
+
+  // Favicon path based on theme (usando SVGs)
+  // Em dark mode usa ícone dark (claro), em light mode usa ícone light (escuro)
   const faviconPath = theme === 'dark'
-    ? '/favicon-light.png'
-    : '/favicon-dark.png'
+    ? `/${brandTheme?.assets?.faviconDark || 'icon-dark.svg'}`
+    : `/${brandTheme?.assets?.faviconLight || 'icon-light.svg'}`
 
   if (!isAuthenticated) {
     return null
@@ -150,7 +177,7 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
       <aside
         className={`
           fixed left-0 top-0 bottom-0 z-50
-          bg-white dark:bg-slate-900
+          bg-surface-muted
            transition-all duration-200 ease-in-out
           flex flex-col
 
@@ -164,20 +191,20 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
         `}
       >
         {/* Header - Brand + Toggle */}
-        <div className="p-4 dark:border-slate-700">
+        <div className="p-4 border-surface-border">
           <div className="flex items-center gap-3">
             {/* Brand Icon - Toggle Button */}
             <button
               onClick={() => setIsCollapsed(!isCollapsed)}
               onMouseEnter={() => setHoveredIcon(true)}
               onMouseLeave={() => setHoveredIcon(false)}
-              className="relative flex-shrink-0 w-8 h-8 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center group"
+              className="relative flex-shrink-0 w-8 h-8 rounded-lg hover:bg-surface-elevated transition-colors flex items-center justify-center group"
               aria-label={isCollapsed ? 'Expandir sidebar' : 'Colapsar sidebar'}
             >
               {/* Favicon */}
               <img
                 src={faviconPath}
-                alt="Cia Cuidadores"
+                alt={brandTitle}
                 className={`w-5 h-5 object-contain transition-opacity ${hoveredIcon ? 'opacity-0' : 'opacity-100'}`}
               />
 
@@ -197,10 +224,10 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
             {!isCollapsed && (
               <div className="flex-1 min-w-0">
                 <h2 className="text-sm font-bold text-gray-900 dark:text-white truncate">
-                  Cia Cuidadores
+                  {brandTitle}
                 </h2>
                 <p className="text-xs text-gray-500 dark:text-slate-400 truncate">
-                  Sua história tem valor
+                  {brandSlogan}
                 </p>
               </div>
             )}
@@ -211,9 +238,9 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
         {hasUpdate && !isCollapsed && (
           <button
             onClick={reload}
-            className="mx-3 mb-2 px-3 py-2 bg-blue-50 dark:bg-blue-900/30
-                       text-blue-700 dark:text-blue-300 text-xs rounded-lg
-                       hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors
+            className="mx-3 mb-2 px-3 py-2 bg-semantic-info-bg
+                       text-semantic-info-text text-xs rounded-lg
+                       hover:opacity-90 transition-colors
                        flex items-center gap-2"
           >
             <RefreshCw className="w-3 h-3" />
@@ -233,8 +260,8 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
                 transition-colors group relative
                 ${isCollapsed ? 'justify-center' : 'justify-start gap-3'}
                 ${active
-                  ? 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light'
-                  : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
+                  ? 'bg-interactive-selected text-primary'
+                  : 'text-gray-700 dark:text-slate-300 hover:bg-interactive-hover'
                 }
               `
 
@@ -290,37 +317,35 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
         </nav>
 
         {/* Footer - Badges + User Menu */}
-        <div className="border-t border-gray-200 dark:border-slate-700/50 p-3">
-          {/* Badges Row */}
-          {!isCollapsed && (
-            <div className="flex items-center gap-2 mb-3 px-1">
-              {/* Notifications Badge - DISABLED */}
-              <div
-                className="p-2 rounded-lg opacity-40 cursor-not-allowed"
-                title="Funcionalidade desabilitada"
-              >
-                <Bell className="w-4 h-4 text-gray-400 dark:text-slate-600" />
-              </div>
-
-              {/* Tasks Badge - DISABLED */}
-              <div
-                className="p-2 rounded-lg opacity-40 cursor-not-allowed"
-                title="Funcionalidade desabilitada"
-              >
-                <ClipboardCheck className="w-4 h-4 text-gray-400 dark:text-slate-600" />
-              </div>
-
-              {/* Chat Badge - ACTIVE */}
-              <Link
-                to="/dashboard/chat"
-                className="relative p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
-                aria-label="Chat Analítico"
-              >
-                <MessageSquare className="w-4 h-4 text-gray-600 dark:text-slate-400" />
-                <ChatBadge />
-              </Link>
+        <div className="border-t border-surface-border p-3">
+          {/* Badges Row/Column */}
+          <div className={`mb-3 ${isCollapsed ? 'flex flex-col items-center gap-2' : 'flex items-center gap-2 px-1'}`}>
+            {/* Notifications Badge - DISABLED */}
+            <div
+              className="p-2 rounded-lg opacity-40 cursor-not-allowed"
+              title="Funcionalidade desabilitada"
+            >
+              <Bell className="w-4 h-4 text-gray-400 dark:text-slate-600" />
             </div>
-          )}
+
+            {/* Tasks Badge - DISABLED */}
+            <div
+              className="p-2 rounded-lg opacity-40 cursor-not-allowed"
+              title="Funcionalidade desabilitada"
+            >
+              <ClipboardCheck className="w-4 h-4 text-gray-400 dark:text-slate-600" />
+            </div>
+
+            {/* Chat Badge - ACTIVE */}
+            <Link
+              to="/dashboard/chat"
+              className="relative p-2 hover:bg-interactive-hover rounded-lg transition-colors"
+              aria-label="Chat Analítico"
+            >
+              <MessageSquare className="w-4 h-4 text-gray-600 dark:text-slate-400" />
+              <ChatBadge />
+            </Link>
+          </div>
 
           {/* User Menu */}
           <div className="relative" ref={userMenuRef}>
@@ -328,7 +353,7 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
               className={`
                 w-full flex items-center gap-3 p-2 rounded-lg
-                hover:bg-gray-100 dark:hover:bg-slate-700
+                hover:bg-interactive-hover
                 transition-colors
                 ${isCollapsed ? 'justify-center' : ''}
               `}
@@ -357,7 +382,7 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
                 className={`
                   absolute bottom-full mb-2
                   ${isCollapsed ? 'left-full ml-2' : 'left-0'}
-                  w-72 bg-white dark:bg-slate-800
+                  w-72 bg-surface-elevated
                   rounded-xl shadow-2xl                   py-2 z-50
                   animate-in slide-in-from-bottom-2 duration-200
                 `}
@@ -380,9 +405,9 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
                 {/* Theme Switcher */}
                 <button
                   onClick={handleToggleTheme}
-                  className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors"
+                  className="w-full px-4 py-3 flex items-center gap-3 hover:bg-interactive-hover transition-colors"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-slate-700 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-surface-muted flex items-center justify-center">
                     {theme === 'light' ? (
                       <Moon className="w-4 h-4 text-gray-600 dark:text-slate-400" />
                     ) : (
@@ -394,10 +419,11 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
                   </span>
                 </button>
 
-                {/* Settings - DISABLED */}
-                <div
-                  className="px-4 py-3 flex items-center gap-3 opacity-40 cursor-not-allowed"
-                  title="Funcionalidade desabilitada"
+                {/* Settings */}
+                <Link
+                  to="/configuracoes"
+                  onClick={() => setIsUserMenuOpen(false)}
+                  className="px-4 py-3 flex items-center gap-3 hover:bg-interactive-hover transition-colors"
                 >
                   <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
                     <Settings className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -405,15 +431,15 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
                   <span className="text-sm font-medium text-gray-700 dark:text-slate-300">
                     Configurações
                   </span>
-                </div>
+                </Link>
 
                 {/* Logout */}
                 <div className="border-t pt-2 mt-2">
                   <button
                     onClick={handleLogout}
-                    className="w-full px-4 py-3 flex items-center gap-3 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors text-red-600 dark:text-red-400"
+                    className="w-full px-4 py-3 flex items-center gap-3 hover:bg-semantic-error-bg transition-colors text-semantic-error"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-lg bg-semantic-error-bg flex items-center justify-center">
                       <LogOut className="w-4 h-4" />
                     </div>
                     <span className="text-sm font-medium">

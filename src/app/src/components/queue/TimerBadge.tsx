@@ -17,7 +17,7 @@ export function TimerBadge({ deadline, showIcon = true }: TimerBadgeProps) {
   // Configuração de cor baseada em urgência
   const urgencyConfig = {
     expired: {
-      className: 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400',
+      className: 'bg-gray-100 text-gray-700 dark:bg-surface-base/30 dark:text-gray-400',
       icon: Clock,
     },
     critical: {

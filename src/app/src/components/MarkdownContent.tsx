@@ -21,14 +21,14 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
                     prose-pre:bg-gray-900 prose-pre:text-gray-100 prose-pre:p-4 prose-pre:rounded-lg prose-pre:overflow-x-auto
                     prose-table:border-collapse prose-table:w-full
                     prose-th:bg-primary prose-th:text-white prose-th:p-3 prose-th:text-left
-                    prose-td:border prose-td:border-gray-300 prose-td:p-3
+                    prose-td:border prose-td:border-surface-border prose-td:p-3
                     prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-4 prose-blockquote:italic
                     prose-ul:list-disc prose-ul:ml-6
                     prose-ol:list-decimal prose-ol:ml-6
                     prose-li:mb-2
                     prose-strong:text-gray-900 prose-strong:font-semibold
                     prose-em:italic
-                    prose-hr:border-gray-300 prose-hr:my-8">
+                    prose-hr:border-surface-border prose-hr:my-8">
       <ReactMarkdown remarkPlugins={[remarkGfm]}>
         {content}
       </ReactMarkdown>

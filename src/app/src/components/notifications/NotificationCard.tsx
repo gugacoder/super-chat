@@ -16,21 +16,21 @@ export function NotificationCard({ notification }: Props) {
   const priorityConfig = {
     critica: {
       icon: AlertCircle,
-      color: 'text-red-600 dark:text-red-400',
-      bg: 'bg-red-50 dark:bg-red-900/20',
-      border: 'border-red-300 dark:border-red-700'
+      color: 'text-semantic-error',
+      bg: 'bg-semantic-error-bg',
+      border: 'border-semantic-error-border'
     },
     media: {
       icon: AlertTriangle,
-      color: 'text-yellow-600 dark:text-yellow-400',
-      bg: 'bg-yellow-50 dark:bg-yellow-900/20',
-      border: 'border-yellow-300 dark:border-yellow-700'
+      color: 'text-semantic-warning',
+      bg: 'bg-semantic-warning-bg',
+      border: 'border-semantic-warning-border'
     },
     baixa: {
       icon: Info,
-      color: 'text-blue-600 dark:text-blue-400',
-      bg: 'bg-blue-50 dark:bg-blue-900/20',
-      border: 'border-blue-300 dark:border-blue-700'
+      color: 'text-semantic-info',
+      bg: 'bg-semantic-info-bg',
+      border: 'border-semantic-info-border'
     }
   }
 
@@ -77,7 +77,7 @@ export function NotificationCard({ notification }: Props) {
 
           {/* Source badge */}
           <div className="mb-3">
-            <span className="text-xs px-2 py-1 rounded-md bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400">
+            <span className="text-xs px-2 py-1 rounded-md bg-gray-100 dark:bg-surface-muted text-gray-600 dark:text-slate-400">
               {notification.source}
             </span>
           </div>
@@ -86,7 +86,7 @@ export function NotificationCard({ notification }: Props) {
             {!notification.read && (
               <button
                 onClick={() => markAsRead(notification.id)}
-                className="text-xs px-3 py-1 bg-white dark:bg-slate-700 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-600 flex items-center gap-1 transition-colors"
+                className="text-xs px-3 py-1 bg-surface-elevated rounded-lg hover:bg-interactive-hover flex items-center gap-1 transition-colors"
               >
                 <Check className="w-3 h-3" />
                 Marcar como lida
@@ -96,7 +96,7 @@ export function NotificationCard({ notification }: Props) {
             {notification.actionLabel && (
               <button
                 onClick={handleAction}
-                className={`text-xs px-3 py-1 ${config.color} bg-white dark:bg-slate-700 ${config.border} rounded-lg hover:opacity-80 font-semibold flex items-center gap-1 transition-opacity`}
+                className={`text-xs px-3 py-1 ${config.color} bg-surface-elevated ${config.border} rounded-lg hover:opacity-80 font-semibold flex items-center gap-1 transition-opacity`}
               >
                 <ExternalLink className="w-3 h-3" />
                 {notification.actionLabel}
@@ -105,7 +105,7 @@ export function NotificationCard({ notification }: Props) {
 
             <button
               onClick={handleDelete}
-              className="text-xs px-2 py-1 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+              className="text-xs px-2 py-1 text-semantic-error hover:bg-semantic-error-bg rounded-lg transition-colors"
               aria-label="Deletar notificação"
             >
               <Trash2 className="w-3 h-3" />

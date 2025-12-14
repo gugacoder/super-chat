@@ -4,7 +4,7 @@ import { DragDropContext, DropResult } from '@hello-pangea/dnd'
 import { QueueItem, QueueItemStatus } from '@/types/queue'
 import { KanbanColumn } from './KanbanColumn'
 import { useQueue } from '@/contexts/QueueContext'
-import { useToast } from '@/components/admin/Toast'
+import { useToast } from '@/components/ui/Toast'
 
 interface KanbanBoardProps {
   items: QueueItem[]

@@ -11,8 +11,8 @@ interface SectionProps {
 
 export function Section({ id, title, subtitle, children, background = 'white', className = '' }: SectionProps) {
   const bgClasses = {
-    white: 'bg-white dark:bg-slate-900',
-    gray: 'bg-gray-50 dark:bg-slate-800',
+    white: 'bg-surface-base',
+    gray: 'bg-gray-50 dark:bg-surface-elevated',
     gradient: 'bg-gradient-to-br from-purple-50 via-white to-indigo-50 dark:from-slate-800 dark:via-slate-900 dark:to-slate-800'
   }
 

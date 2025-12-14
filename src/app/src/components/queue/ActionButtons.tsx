@@ -65,7 +65,7 @@ export function ActionButtons({
       <div className="flex flex-wrap gap-3">
         <button
           onClick={handleApprove}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-semantic-success hover:bg-semantic-success-hover text-white rounded-lg font-medium transition-colors"
         >
           <CheckCircle className="w-4 h-4" />
           Aprovar
@@ -73,7 +73,7 @@ export function ActionButtons({
 
         <button
           onClick={() => setShowRejectInput(!showRejectInput)}
-          className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-semantic-error hover:bg-semantic-error-hover text-white rounded-lg font-medium transition-colors"
         >
           <XCircle className="w-4 h-4" />
           Rejeitar
@@ -81,7 +81,7 @@ export function ActionButtons({
 
         <button
           onClick={handleRetry}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-semantic-info hover:bg-semantic-info-hover text-white rounded-lg font-medium transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           Reenviar para IA
@@ -89,7 +89,7 @@ export function ActionButtons({
 
         <button
           onClick={() => setShowDelegateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-lg font-medium transition-colors"
         >
           <UserPlus className="w-4 h-4" />
           Delegar
@@ -98,13 +98,13 @@ export function ActionButtons({
 
       {/* Input de motivo da rejeição */}
       {showRejectInput && (
-        <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg space-y-3">
+        <div className="p-4 bg-semantic-error-bg rounded-lg space-y-3">
           <div>
-            <label className="block text-sm font-medium text-red-900 dark:text-red-300 mb-2">
+            <label className="block text-sm font-medium text-semantic-error-text mb-2">
               Motivo da Rejeição *
             </label>
             <textarea
-              className="w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100"
+              className="w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-semantic-error bg-surface-elevated text-gray-900 dark:text-slate-100"
               rows={3}
               value={rejectComment}
               onChange={(e) => setRejectComment(e.target.value)}
@@ -114,7 +114,7 @@ export function ActionButtons({
           <div className="flex gap-2">
             <button
               onClick={handleReject}
-              className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors"
+              className="px-4 py-2 bg-semantic-error hover:bg-semantic-error-hover text-white rounded-lg font-medium transition-colors"
             >
               Confirmar Rejeição
             </button>
@@ -123,7 +123,7 @@ export function ActionButtons({
                 setShowRejectInput(false)
                 setRejectComment('')
               }}
-              className="px-4 py-2 bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-300 rounded-lg font-medium transition-colors"
+              className="px-4 py-2 bg-surface-muted hover:bg-interactive-hover text-gray-700 dark:text-slate-300 rounded-lg font-medium transition-colors"
             >
               Cancelar
             </button>

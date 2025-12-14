@@ -86,7 +86,7 @@ export function ConfirmDialog({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-white dark:bg-slate-800 p-6 text-left align-middle shadow-xl transition-all">
+              <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-surface-elevated p-6 text-left align-middle shadow-xl transition-all">
                 {/* Icon and Title */}
                 <div className={`flex items-start gap-4 mb-4 p-4 rounded-lg ${styles.bg}`}>
                   <AlertCircle className={`w-6 h-6 flex-shrink-0 ${styles.icon}`} />
@@ -107,7 +107,7 @@ export function ConfirmDialog({
                 <div className="flex justify-end gap-3">
                   <button
                     type="button"
-                    className="px-4 py-2 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-900 dark:text-slate-100 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400"
+                    className="px-4 py-2 bg-gray-100 dark:bg-surface-muted hover:bg-interactive-hover text-gray-900 dark:text-slate-100 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400"
                     onClick={onClose}
                   >
                     {cancelText}

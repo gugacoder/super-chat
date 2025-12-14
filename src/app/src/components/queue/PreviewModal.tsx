@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { QueueItem } from '@/types/queue'
-import { Modal } from '@/components/admin/Modal'
+import { Modal } from '@/components/ui/Modal'
 import { DiffViewer } from './DiffViewer'
 import { TimerBadge } from './TimerBadge'
 import { ActionButtons } from './ActionButtons'
@@ -74,7 +74,7 @@ export function PreviewModal({
     <Modal isOpen={isOpen} onClose={onClose} title={item.title} size="xl">
       <div className="space-y-6">
         {/* Metadata */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-gray-50 dark:bg-slate-900/50 rounded-lg">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-surface-subtle/50 rounded-lg">
           <div className="flex items-start gap-2">
             <AlertCircle className="w-4 h-4 mt-0.5 text-gray-500 dark:text-slate-400" />
             <div>
@@ -161,7 +161,7 @@ export function PreviewModal({
         )}
 
         {/* Actions */}
-        <div className="pt-4 dark:border-slate-700">
+        <div className="pt-4 border-surface-border">
           <ActionButtons
             itemId={item.id}
             onApprove={onApprove}

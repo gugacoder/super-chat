@@ -16,11 +16,11 @@ export function ViewToggle({ viewMode, onChange }: ViewToggleProps) {
     `p-2 rounded-lg transition-colors ${
       viewMode === mode
         ? 'bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400'
-        : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400 hover:bg-gray-200 dark:hover:bg-slate-600'
+        : 'bg-gray-100 dark:bg-surface-muted text-gray-600 dark:text-slate-400 hover:bg-interactive-hover'
     }`
 
   return (
-    <div className="flex items-center gap-2 bg-gray-50 dark:bg-slate-800 p-1 rounded-lg">
+    <div className="flex items-center gap-2 bg-gray-50 dark:bg-surface-elevated p-1 rounded-lg">
       <button
         onClick={() => onChange('list')}
         className={buttonClass('list')}

@@ -23,7 +23,7 @@ export function DiffViewer({ originalContent, proposedContent, onEdit, isSaving 
             Original
           </div>
         </div>
-        <div className="p-4 bg-white dark:bg-slate-800 min-h-[200px]">
+        <div className="p-4 bg-surface-elevated min-h-[200px]">
           <p className="text-sm text-gray-700 dark:text-slate-300 whitespace-pre-wrap">
             {originalContent}
           </p>
@@ -46,7 +46,7 @@ export function DiffViewer({ originalContent, proposedContent, onEdit, isSaving 
             )}
           </div>
         </div>
-        <div className="p-4 bg-white dark:bg-slate-800 min-h-[200px]">
+        <div className="p-4 bg-surface-elevated min-h-[200px]">
           {onEdit ? (
             <textarea
               className="w-full min-h-[168px] text-sm text-gray-700 dark:text-slate-300 bg-transparent border-none focus:outline-none focus:ring-0 resize-none"
