@@ -11,20 +11,24 @@ import {
   MessageContent,
   StreamChunk,
   ThinkingBlock,
-  parseThinkingBlock,
+  parseDetailsBlock,
+  parseThinkingTag,
   hasThinkingStart,
   hasThinkingEnd,
-  generateThinkingBlockId
+  endsWithPartialDetailsTag,
+  generateThinkingBlockId,
+  parseContentWithDetails
 } from '@/types/streaming'
 import * as chatService from '@/services/chatService'
 import * as n8nChatService from '@/services/n8nChatService'
 import * as sessionService from '@/services/sessionService'
 import { useSession } from '@/hooks/useSession'
-import { useModels, Model } from '@/hooks/useModels'
-import { useToast } from '@/components/admin/Toast'
+import { useModels } from '@/hooks/useModels'
+import { useToast } from '@/components/ui/Toast'
 import { normalizeStreamChunk, normalizeArtifactMetadata } from '@/utils/normalizeData'
 import { isValidStreamChunk } from '@/utils/typeGuards'
 import { logWarning } from '@/utils/errorLogger'
+import { registerLogoutCleanup, unregisterLogoutCleanup } from '@/lib/logoutCleanup'
 
 export const ChatContext = createContext<ChatContextType | undefined>(undefined)
 
@@ -60,77 +64,108 @@ function createEmptyThinkingBuffer(): ThinkingBufferState {
 
 /**
  * Helper para converter string para MessageContent (migração de mensagens antigas)
+ * Processa <details> para criar ThinkingBlocks apropriados
  */
 function migrateStringToMessageContent(content: string): MessageContent {
   return {
     thinking: null,
-    blocks: [{ type: 'block', text: content }]
+    blocks: parseContentWithDetails(content)
   }
 }
 
 /**
  * Processa texto acumulado do buffer de thinking e adiciona ao MessageContent
- * Acumula pensamentos consecutivos no mesmo ThinkingBlock
+ * Roteia para ThinkingBlock ou EventBlock baseado na classe do <details>
+ * Também suporta tag <thinking> inválida enviada pelo servidor
  */
 function processThinkingBuffer(
   currentContent: MessageContent,
   bufferText: string
 ): MessageContent {
-  const parsed = parseThinkingBlock(bufferText)
+  // Tentar parsear como <details> primeiro, depois como <thinking>
+  const parsed = parseDetailsBlock(bufferText) || parseThinkingTag(bufferText)
   if (!parsed) {
-    // Não é um thinking válido, trata como texto normal
+    // Não é um <details> nem <thinking> válido, trata como texto normal
     return processTextContent(currentContent, bufferText)
   }
 
   const newContent = { ...currentContent }
   const lastBlock = newContent.blocks[newContent.blocks.length - 1]
 
-  // Se o último bloco é um thinking ativo, acumular nele
-  if (lastBlock?.type === 'thinking' && lastBlock.thinkingBlock?.isActive) {
-    newContent.blocks = [
-      ...newContent.blocks.slice(0, -1),
-      {
-        ...lastBlock,
-        thinkingBlock: {
-          ...lastBlock.thinkingBlock,
-          thoughts: [...lastBlock.thinkingBlock.thoughts, parsed.text]
-        }
-      }
-    ]
-  } else {
-    // Fechar thinking anterior se existir
-    if (lastBlock?.type === 'thinking' && lastBlock.thinkingBlock) {
+  // ROTEAMENTO baseado em parsed.type
+  if (parsed.type === 'thinking') {
+    // === THINKINGBLOCK ===
+    // Se o último bloco é um thinking ativo, ACUMULAR nele
+    if (lastBlock?.type === 'thinking' &&
+        lastBlock.thinkingBlock?.isActive) {
       newContent.blocks = [
         ...newContent.blocks.slice(0, -1),
         {
           ...lastBlock,
           thinkingBlock: {
             ...lastBlock.thinkingBlock,
-            isActive: false
+            thoughts: [...lastBlock.thinkingBlock.thoughts, parsed.text]
+          }
+        }
+      ]
+    } else {
+      // Fechar thinking anterior se existir (não ativo)
+      if (lastBlock?.type === 'thinking' && lastBlock.thinkingBlock) {
+        newContent.blocks = [
+          ...newContent.blocks.slice(0, -1),
+          {
+            ...lastBlock,
+            thinkingBlock: { ...lastBlock.thinkingBlock, isActive: false }
+          }
+        ]
+      }
+      // Criar novo ThinkingBlock
+      newContent.blocks = [
+        ...newContent.blocks,
+        {
+          type: 'thinking',
+          text: '',
+          thinkingBlock: {
+            id: generateThinkingBlockId(),
+            thoughts: [parsed.text],
+            isActive: true,
+            severity: parsed.severity === 'default' ? undefined : parsed.severity
           }
         }
       ]
     }
-
-    // Criar novo ThinkingBlock
-    const newThinkingBlock: ThinkingBlock = {
-      id: generateThinkingBlockId(),
-      thoughts: [parsed.text],
-      isActive: true
+  } else {
+    // === EVENTBLOCK ===
+    // Fechar thinking anterior se existir
+    if (lastBlock?.type === 'thinking' && lastBlock.thinkingBlock?.isActive) {
+      newContent.blocks = [
+        ...newContent.blocks.slice(0, -1),
+        {
+          ...lastBlock,
+          thinkingBlock: { ...lastBlock.thinkingBlock, isActive: false }
+        }
+      ]
     }
-
+    // Criar EventBlock com summary se existir
+    const eventText = parsed.summary
+      ? `**${parsed.summary}**\n\n${parsed.text}`
+      : parsed.text
     newContent.blocks = [
       ...newContent.blocks,
       {
-        type: 'thinking',
-        text: '', // Texto fica no thinkingBlock
-        thinkingBlock: newThinkingBlock
+        type: 'event',
+        text: eventText,
+        severity: parsed.severity
       }
     ]
   }
 
-  // Se sobrou texto após o thinking, processar como texto normal
+  // Processar texto restante
   if (parsed.remainingText) {
+    // Verificar se tem outro <details> no restante
+    if (hasThinkingStart(parsed.remainingText)) {
+      return processThinkingBuffer(newContent, parsed.remainingText)
+    }
     return processTextContent(newContent, parsed.remainingText)
   }
 
@@ -145,7 +180,7 @@ function processTextContent(
   currentContent: MessageContent,
   text: string
 ): MessageContent {
-  if (!text.trim()) return currentContent
+  if (text === '') return currentContent
 
   const newContent = { ...currentContent }
   const lastBlock = newContent.blocks[newContent.blocks.length - 1]
@@ -302,7 +337,31 @@ export function ChatProvider({ children }: ChatProviderProps) {
   const [messages, setMessages] = useState<Message[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [conversationId, setConversationId] = useState<string | undefined>()
-  const [sessionId, setSessionId] = useState<string>(() => generateSessionId())
+
+  // === SESSÃO: FONTE ÚNICA DE VERDADE ===
+  // useRef garante sincronicidade (sem race conditions de useState)
+  const sessionIdRef = useRef<string>(generateSessionId())
+  // Versão para trigger de re-render quando sessionId muda
+  const [sessionIdVersion, setSessionIdVersion] = useState(0)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  void sessionIdVersion // Usado para trigger de re-render
+  // Derivar sessionId do ref (re-calcula em cada render quando sessionIdVersion muda)
+  const sessionId = sessionIdRef.current
+
+  // Setter síncrono com logging de transições
+  const setSessionIdSync = useCallback((newSessionId: string, reason: string) => {
+    sessionIdRef.current = newSessionId
+    setSessionIdVersion(v => v + 1)
+    setCurrentSessionId(newSessionId)
+  }, [setCurrentSessionId])
+
+  // Gerar novo sessionId para nova conversa
+  const generateNewSession = useCallback((reason: string) => {
+    const newId = generateSessionId()
+    setSessionIdSync(newId, reason)
+    return newId
+  }, [setSessionIdSync])
+
   const abortControllerRef = useRef<AbortController | null>(null)
   const thinkingBufferRef = useRef<ThinkingBufferState>(createEmptyThinkingBuffer())
   // Flag para detectar se é a primeira mensagem da sessão
@@ -328,6 +387,24 @@ export function ChatProvider({ children }: ChatProviderProps) {
   useEffect(() => {
     loadHistory()
   }, [])
+
+  // Registrar cleanup para logout
+  useEffect(() => {
+    const cleanup = () => {
+      setMessages([])
+      generateNewSession('logout')
+      setConversationId(undefined)
+      setIsLoading(false)
+      isFirstMessageRef.current = true
+      thinkingBufferRef.current = createEmptyThinkingBuffer()
+    }
+
+    registerLogoutCleanup(cleanup)
+
+    return () => {
+      unregisterLogoutCleanup(cleanup)
+    }
+  }, [generateNewSession])
 
   // Salvar histórico quando messages mudar
   useEffect(() => {
@@ -398,15 +475,14 @@ export function ChatProvider({ children }: ChatProviderProps) {
   /**
    * Inicia um novo chat: gera novo sessionId e limpa histórico
    */
-  const startNewChat = () => {
+  const startNewChat = useCallback(() => {
     // Abortar streaming atual se houver
     if (abortControllerRef.current) {
       abortControllerRef.current.abort()
     }
 
-    // Gerar novo sessionId
-    const newSessionId = generateSessionId()
-    setSessionId(newSessionId)
+    // Gerar novo sessionId (síncrono + log)
+    generateNewSession('startNewChat')
 
     // Resetar flag de primeira mensagem
     isFirstMessageRef.current = true
@@ -417,7 +493,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
     setIsLoading(false)
     chatService.clearHistory()
     // Chat inicia vazio - usuário pode perguntar ou clicar em sugestões
-  }
+  }, [generateNewSession])
 
   /**
    * Cancela a mensagem em streaming atual
@@ -429,15 +505,14 @@ export function ChatProvider({ children }: ChatProviderProps) {
     }
   }
 
-  const clearHistory = async () => {
+  const clearHistory = useCallback(async () => {
     // Abortar streaming atual se houver
     if (abortControllerRef.current) {
       abortControllerRef.current.abort()
     }
 
-    // Gerar novo sessionId para nova conversa
-    const newSessionId = generateSessionId()
-    setSessionId(newSessionId)
+    // Gerar novo sessionId para nova conversa (síncrono + log)
+    generateNewSession('clearHistory')
 
     // Resetar flag de primeira mensagem
     isFirstMessageRef.current = true
@@ -448,7 +523,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
     setIsLoading(false)
     chatService.clearHistory()
     // Chat inicia vazio - usuário pode perguntar ou clicar em sugestões
-  }
+  }, [generateNewSession])
 
   /**
    * Retorna apenas as mensagens do usuário
@@ -478,7 +553,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
     }))
 
     setMessages(migratedMessages)
-    setSessionId(newSessionId)
+    setSessionIdSync(newSessionId, 'loadFromHistory')
     setConversationId(undefined) // Limpar conversationId local
     setIsLoading(false)
 
@@ -491,23 +566,24 @@ export function ChatProvider({ children }: ChatProviderProps) {
 
     // Sessão carregada do histórico não é "primeira mensagem"
     isFirstMessageRef.current = false
-  }, [])
+  }, [setSessionIdSync])
 
   /**
    * Define apenas o sessionId (sem alterar mensagens)
    * Usado para sincronizar com SessionContext
    */
   const handleSetSessionId = useCallback((newSessionId: string) => {
-    setSessionId(newSessionId)
-  }, [])
+    setSessionIdSync(newSessionId, 'manualSet')
+  }, [setSessionIdSync])
 
   /**
    * Carrega mais mensagens antigas (paginação)
    * Chamado quando usuário clica em "Carregar mais"
    */
   const loadMoreHistoryMessages = useCallback(async () => {
+    const currentSessionId = sessionIdRef.current
     // Validações
-    if (!sessionId || historyState.isLoadingMore || !historyState.hasMore) {
+    if (!currentSessionId || historyState.isLoadingMore || !historyState.hasMore) {
       return
     }
 
@@ -516,7 +592,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
     try {
       // Buscar próximo batch de mensagens
       const olderMessages = await sessionService.getSessionHistory(
-        sessionId,
+        currentSessionId,
         HISTORY_BATCH_SIZE,
         historyState.totalLoaded // offset = já carregadas
       )
@@ -561,7 +637,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
       setHistoryState(prev => ({ ...prev, isLoadingMore: false }))
       showToast('error', 'Erro ao carregar mensagens anteriores')
     }
-  }, [sessionId, historyState, showToast])
+  }, [historyState, showToast])
 
   const addMessage = (role: MessageRole, content: string | MessageContent, modelId?: string) => {
     const newMessage: Message = {
@@ -576,6 +652,14 @@ export function ChatProvider({ children }: ChatProviderProps) {
 
   const sendMessage = async (content: string) => {
     if (!content.trim()) return
+
+    // Capturar sessionId NO INÍCIO (fonte única de verdade via ref)
+    const currentSessionId = sessionIdRef.current
+    if (!currentSessionId) {
+      console.error('[Chat] Tentando enviar mensagem sem sessionId!')
+      showToast('error', 'Erro interno: sessão não inicializada')
+      return
+    }
 
     // Verificar se já está processando
     if (isLoading) {
@@ -616,8 +700,9 @@ export function ChatProvider({ children }: ChatProviderProps) {
 
     try {
       // TODAS as mensagens vão para o n8n streaming
+      // Usa currentSessionId capturado no início (garantia de consistência)
       for await (const event of n8nChatService.streamChatCompletion(
-        sessionId,
+        currentSessionId,
         content,
         effectiveModel,
         abortControllerRef.current.signal
@@ -633,11 +718,42 @@ export function ChatProvider({ children }: ChatProviderProps) {
           if (chunk.type === 'block') {
             const buffer = thinkingBufferRef.current
 
-            // Se já está bufferizando ou encontrou início de <details
-            if (buffer.isBuffering || hasThinkingStart(chunkText)) {
+            // Caso 1: Já está bufferizando - continuar acumulando
+            // Caso 2: Encontrou <details completo - iniciar buffer
+            // Caso 3: Texto termina com prefixo parcial de <details (ex: "<" ou "<d")
+            const shouldBuffer = buffer.isBuffering ||
+                                 hasThinkingStart(chunkText) ||
+                                 endsWithPartialDetailsTag(chunkText)
+
+            if (shouldBuffer) {
               // Acumular no buffer
               buffer.buffer += chunkText
               buffer.isBuffering = true
+
+              // Após acumular, verificar se agora temos <details completo
+              // Se não, mas também não é prefixo válido, pode ser falso positivo
+              if (!hasThinkingStart(buffer.buffer) && buffer.buffer.length > 20) {
+                // Buffer cresceu sem formar <details - provavelmente não é tag
+                // Verificar se ainda termina com prefixo parcial
+                if (!endsWithPartialDetailsTag(buffer.buffer)) {
+                  // Não é mais candidato a <details - processar como texto
+                  setMessages(prev =>
+                    prev.map(msg => {
+                      if (msg.id === assistantMsgId) {
+                        const currentContent = msg.content as MessageContent
+                        return {
+                          ...msg,
+                          content: processTextContent(currentContent, buffer.buffer)
+                        }
+                      }
+                      return msg
+                    })
+                  )
+                  buffer.buffer = ''
+                  buffer.isBuffering = false
+                  continue
+                }
+              }
 
               // Verificar se fechou </details>
               if (hasThinkingEnd(buffer.buffer)) {
@@ -694,6 +810,36 @@ export function ChatProvider({ children }: ChatProviderProps) {
         }
       }
 
+      // Processar buffer pendente ao final do streaming
+      // Se o streaming terminou com conteúdo no buffer (ex: Fault Event incompleto)
+      const finalBuffer = thinkingBufferRef.current
+      if (finalBuffer.isBuffering && finalBuffer.buffer) {
+        // Processar o buffer mesmo sem </details> - pode ser malformado
+        setMessages(prev =>
+          prev.map(msg => {
+            if (msg.id === assistantMsgId) {
+              const currentContent = msg.content as MessageContent
+              // Se tem </details>, processar normalmente
+              if (hasThinkingEnd(finalBuffer.buffer)) {
+                return {
+                  ...msg,
+                  content: processThinkingBuffer(currentContent, finalBuffer.buffer)
+                }
+              }
+              // Se não tem </details>, tratar como texto normal (malformado)
+              return {
+                ...msg,
+                content: processTextContent(currentContent, finalBuffer.buffer)
+              }
+            }
+            return msg
+          })
+        )
+        // Limpar buffer
+        finalBuffer.buffer = ''
+        finalBuffer.isBuffering = false
+      }
+
       // Ao terminar o streaming, marcar todos os ThinkingBlocks como inativos
       setMessages(prev =>
         prev.map(msg => {
@@ -726,14 +872,14 @@ export function ChatProvider({ children }: ChatProviderProps) {
       if (isFirstMessageRef.current) {
         isFirstMessageRef.current = false
 
-        // Função para buscar info com retry
+        // Função para buscar info com retry (usa currentSessionId capturado no início de sendMessage)
         const fetchSessionInfoWithRetry = async (retries = 3, delay = 1500) => {
           for (let i = 0; i < retries; i++) {
             // Aguardar antes de cada tentativa (backend precisa processar)
             await new Promise(resolve => setTimeout(resolve, delay))
 
             try {
-              const info = await getSessionInfo(sessionId)
+              const info = await getSessionInfo(currentSessionId)
               if (info) {
                 // Usar timestamps do backend se disponíveis
                 const createdAt = info.createdAt
@@ -744,28 +890,26 @@ export function ChatProvider({ children }: ChatProviderProps) {
                   : Date.now()
 
                 addSessionToList({
-                  id: sessionId,
+                  id: currentSessionId,
                   title: info.title || 'Nova conversa',
                   createdAt,
                   updatedAt
                 })
-                setCurrentSessionId(sessionId)
-                console.log('[Chat] Sessão adicionada ao histórico:', { sessionId, title: info.title })
+                setCurrentSessionId(currentSessionId)
+                console.log('[Chat] Sessão adicionada ao histórico:', { sessionId: currentSessionId, title: info.title })
                 return // Sucesso, sair do retry
               }
-            } catch (err) {
-              console.warn(`[Chat] Tentativa ${i + 1}/${retries} falhou ao obter info da sessão:`, err)
+            } catch {
+              // Silencioso - última tentativa usa fallback
               if (i === retries - 1) {
-                // Última tentativa falhou, usar fallback
                 const now = Date.now()
                 addSessionToList({
-                  id: sessionId,
+                  id: currentSessionId,
                   title: 'Nova conversa',
                   createdAt: now,
                   updatedAt: now
                 })
-                setCurrentSessionId(sessionId)
-                console.log('[Chat] Sessão adicionada com título fallback')
+                setCurrentSessionId(currentSessionId)
               }
             }
           }
@@ -776,7 +920,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
       } else {
         // Não é primeira mensagem - verificar se título ainda é "Nova conversa"
         // O backend pode ter gerado um título real após a resposta
-        const currentSession = sessions.find(s => s.id === sessionId)
+        const currentSession = sessions.find(s => s.id === currentSessionId)
         if (currentSession?.title === 'Nova conversa') {
           // Aguardar um pouco e atualizar info da sessão
           setTimeout(() => {

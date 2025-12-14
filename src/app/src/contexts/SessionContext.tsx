@@ -39,9 +39,8 @@ export function SessionProvider({ children }: SessionProviderProps) {
       const freshSessions = await sessionService.listSessions()
       setSessions(freshSessions)
       sessionService.saveSessionsCache(freshSessions)
-    } catch (error) {
-      console.error('Error loading sessions:', error)
-      // Mantém cache se falhar
+    } catch {
+      // Silencioso - mantém cache se falhar
     } finally {
       setIsLoadingSessions(false)
     }
@@ -74,12 +73,7 @@ export function SessionProvider({ children }: SessionProviderProps) {
    * Obtém informações de uma sessão
    */
   const getSessionInfo = useCallback(async (sessionId: string): Promise<SessionInfo> => {
-    try {
-      return await sessionService.getSessionInfo(sessionId)
-    } catch (error) {
-      console.error('Error getting session info:', error)
-      throw error
-    }
+    return await sessionService.getSessionInfo(sessionId)
   }, [])
 
   /**
@@ -187,6 +181,22 @@ export function SessionProvider({ children }: SessionProviderProps) {
       loadSessions()
     }
   }, [loadSessions, isAuthenticated, isAuthLoading])
+
+  // Auto-refresh quando a página ganha foco (visibilitychange)
+  // Garante que a lista de sessões esteja atualizada ao voltar para a aba
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && isAuthenticated && !isAuthLoading) {
+        loadSessions()
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
+  }, [isAuthenticated, isAuthLoading, loadSessions])
 
   // Limpa sessões ao fazer logout
   useEffect(() => {

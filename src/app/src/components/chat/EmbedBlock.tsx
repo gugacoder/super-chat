@@ -31,7 +31,7 @@ export function EmbedBlock({ text }: EmbedBlockProps) {
   if (!imageData) {
     // Se não conseguir fazer parse, mostra texto plano
     return (
-      <div className="my-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+      <div className="my-3 p-3 bg-gray-50 dark:bg-surface-elevated rounded-lg">
         <p className="text-sm text-gray-600 dark:text-gray-400">{text}</p>
       </div>
     )
@@ -42,7 +42,7 @@ export function EmbedBlock({ text }: EmbedBlockProps) {
   return (
     <>
       <div className="my-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
+        <div className="bg-white dark:bg-surface-elevated rounded-lg shadow-md overflow-hidden">
           {/* Imagem */}
           {!imageError ? (
             <div
@@ -53,7 +53,7 @@ export function EmbedBlock({ text }: EmbedBlockProps) {
                 src={url}
                 alt={alt}
                 loading="lazy"
-                className="w-full h-auto max-h-96 object-contain bg-gray-50 dark:bg-gray-900"
+                className="w-full h-auto max-h-96 object-contain bg-surface-subtle"
                 onError={() => setImageError(true)}
               />
 
@@ -66,7 +66,7 @@ export function EmbedBlock({ text }: EmbedBlockProps) {
             </div>
           ) : (
             // Fallback de erro
-            <div className="flex items-center justify-center gap-2 p-8 bg-gray-50 dark:bg-gray-900">
+            <div className="flex items-center justify-center gap-2 p-8 bg-surface-subtle">
               <ImageIcon className="w-6 h-6 text-gray-400" />
               <p className="text-sm text-gray-500">Não foi possível carregar a imagem</p>
             </div>
@@ -74,7 +74,7 @@ export function EmbedBlock({ text }: EmbedBlockProps) {
 
           {/* Caption (se houver alt text) */}
           {alt && (
-            <div className="px-4 py-2 bg-gray-50 dark:bg-gray-900 dark:border-gray-700">
+            <div className="px-4 py-2 bg-surface-subtle border-t border-surface-border">
               <p className="text-xs text-gray-600 dark:text-gray-400 text-center">
                 {alt}
               </p>

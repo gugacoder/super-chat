@@ -34,7 +34,7 @@ export function SuggestedQuestions({ questions, onSelect, isDisabled = false }: 
             className="w-full text-left p-3 rounded-lg                        hover:border-primary dark:hover:border-primary-light
                        hover:bg-primary/5 dark:hover:bg-primary-light/5
                        transition-all group
-                       disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-gray-200 dark:disabled:hover:border-slate-700"
+                       disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-surface-border"
           >
             <div className="flex items-start gap-2">
               <MessageSquare className="w-4 h-4 text-gray-400 dark:text-slate-500 group-hover:text-primary dark:group-hover:text-primary-light flex-shrink-0 mt-0.5" />

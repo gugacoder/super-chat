@@ -35,7 +35,7 @@ function getSeverityColors(severity?: EventSeverity): {
   switch (severity) {
     case 'trace':
       return {
-        bg: 'bg-gray-100 dark:bg-gray-800/30',
+        bg: 'bg-gray-100 dark:bg-surface-elevated/30',
         bgHover: 'hover:bg-gray-200 dark:hover:bg-gray-800/50',
         bgBar: 'bg-gray-200/50 dark:bg-gray-700/30',
         text: 'text-gray-600 dark:text-gray-400',
@@ -91,13 +91,13 @@ function getSeverityColors(severity?: EventSeverity): {
       }
     case 'default':
     default:
-      // Roxo padrão
+      // Cor primary do tema
       return {
-        bg: 'bg-purple-100 dark:bg-purple-900/30',
-        bgHover: 'hover:bg-purple-200 dark:hover:bg-purple-900/50',
-        bgBar: 'bg-purple-200/50 dark:bg-purple-800/30',
-        text: 'text-purple-700 dark:text-purple-300',
-        icon: 'text-purple-600 dark:text-purple-400'
+        bg: 'bg-primary/10 dark:bg-primary-light/20',
+        bgHover: 'hover:bg-primary/20 dark:hover:bg-primary-light/30',
+        bgBar: 'bg-primary/20 dark:bg-primary-light/20',
+        text: 'text-primary dark:text-primary-light',
+        icon: 'text-primary dark:text-primary-light'
       }
   }
 }
@@ -192,7 +192,7 @@ export function InlineThinkingWidget({ thoughts, isActive, isStreaming, severity
                   className={`flex items-start gap-2 text-xs ${colors.text}
                              ${isLast && isActive ? 'animate-pulse' : ''}`}
                 >
-                  <span className="text-gray-400 dark:text-gray-600 select-none mt-0.5 flex-shrink-0">
+                  <span className={`${colors.icon} opacity-50 select-none mt-0.5 flex-shrink-0`}>
                     {index === thoughts.length - 1 ? '└' : '├'}
                   </span>
                   <span className="flex-1 min-w-0 break-words">{thought}</span>

@@ -97,7 +97,7 @@ export interface ContentBlock {
 
 /**
  * Estrutura do pensamento com severity opcional
- * @deprecated Use ThinkingBlock para pensamentos inline
+ * Mantido para retrocompatibilidade com dados legados
  */
 export interface ThinkingContent {
   text: string
@@ -153,55 +153,182 @@ export function parseStreamChunk(chunk: string): StreamChunk {
 }
 
 /**
- * Regex para detectar e extrair conteúdo de <details class="thinking">
- * Captura o texto entre <summary>...</summary> e </details>
+ * Regex para detectar e extrair conteúdo de qualquer <details>
+ * Versão simplificada em 3 partes para maior robustez
  */
-const THINKING_DETAILS_REGEX = /<details[^>]*class="thinking"[^>]*>\s*<summary>[^<]*<\/summary>\s*([\s\S]*?)\s*<\/details>/g
+const DETAILS_REGEX = /<details([^>]*)>([\s\S]*?)<\/details>/gi
+const CLASS_REGEX = /class=["']([^"']+)["']/i
+const SUMMARY_REGEX = /<summary([^>]*)>([\s\S]*?)<\/summary>/i
 
 /**
- * Resultado do parsing de thinking
+ * Regex para detectar e extrair conteúdo de <thinking> (tag inválida enviada pelo servidor)
+ * Tratamos como equivalente a <details class="thinking">
  */
-export interface ParsedThinking {
-  isThinking: boolean
-  text: string
-  remainingText: string  // Texto que sobrou após remover o thinking
+const THINKING_TAG_REGEX = /<thinking>([\s\S]*?)<\/thinking>/gi
+
+/**
+ * Resultado do parsing de <details> com roteamento para thinking ou event
+ */
+export interface ParsedDetails {
+  type: 'thinking' | 'event'  // Tipo de bloco a criar
+  className: string            // Classe extraída (vazio se não houver)
+  summary: string              // Conteúdo do <summary> (vazio se não houver)
+  text: string                 // Conteúdo principal
+  severity: EventSeverity      // Severity mapeada da classe
+  remainingText: string        // Texto após o </details>
 }
 
 /**
- * Extrai texto de um bloco <details class="thinking">
- * Retorna null se não encontrar o padrão
+ * Mapeia nome de classe para EventSeverity
+ * Usado para determinar cor/ícone de eventos baseado na classe do <details>
  */
-export function parseThinkingBlock(text: string): ParsedThinking | null {
-  // Reset regex lastIndex para garantir busca desde o início
-  THINKING_DETAILS_REGEX.lastIndex = 0
+export function mapClassToSeverity(className: string): EventSeverity {
+  if (!className) return 'default'
 
-  const match = THINKING_DETAILS_REGEX.exec(text)
-  if (!match) {
-    return null
+  const normalized = className.toLowerCase().trim()
+  const severityMap: Record<string, EventSeverity> = {
+    'thinking': 'default',
+    'trace': 'trace',
+    'info': 'information',
+    'information': 'information',
+    'highlight': 'highlight',
+    'success': 'success',
+    'warning': 'warning',
+    'error': 'error',
+    'critical': 'critical'
   }
 
-  const thinkingText = match[1].trim()
-  const remainingText = text.replace(match[0], '').trim()
+  return severityMap[normalized] || 'default'
+}
+
+/**
+ * Extrai e processa um bloco <thinking>...</thinking> (tag inválida do servidor)
+ * Trata como equivalente a <details class="thinking">
+ * Retorna ParsedDetails ou null se não encontrar
+ */
+export function parseThinkingTag(htmlText: string): ParsedDetails | null {
+  // Reset regex lastIndex para garantir busca desde o início
+  THINKING_TAG_REGEX.lastIndex = 0
+
+  const match = THINKING_TAG_REGEX.exec(htmlText)
+  if (!match) return null
+
+  const content = match[1]?.trim() || ''
+  if (!content) return null
+
+  // Limpar tags HTML internas (p, ol, li, ul, strong, etc.) e extrair apenas o texto
+  const cleanText = content
+    .replace(/<[^>]+>/g, ' ')  // Remove todas as tags HTML
+    .replace(/\s+/g, ' ')       // Normaliza espaços
+    .trim()
+
+  if (!cleanText) return null
+
+  // Texto restante após remover o <thinking> completo
+  const remainingText = htmlText.replace(match[0], '').trim()
 
   return {
-    isThinking: true,
-    text: thinkingText,
+    type: 'thinking',
+    className: 'thinking',
+    summary: '',
+    text: cleanText,
+    severity: 'default',
     remainingText
   }
 }
 
 /**
- * Verifica se o texto contém início de tag <details (para buffering)
+ * Extrai e processa um bloco <details> completo
+ * Retorna ParsedDetails com type, className, summary, text e severity
+ * Usa novo sistema de roteamento: thinking vs event
  */
-export function hasThinkingStart(text: string): boolean {
-  return text.includes('<details')
+export function parseDetailsBlock(htmlText: string): ParsedDetails | null {
+  // Reset regex lastIndex para garantir busca desde o início
+  DETAILS_REGEX.lastIndex = 0
+
+  const match = DETAILS_REGEX.exec(htmlText)
+  if (!match) return null
+
+  const detailsAttrs = match[1] || ''
+  const fullContent = match[2] || ''
+
+  // Tentar extrair <summary> do conteúdo
+  const summaryMatch = SUMMARY_REGEX.exec(fullContent)
+
+  // Extrair classe (prioridade: summary > details)
+  let className = ''
+  if (summaryMatch) {
+    const summaryAttrs = summaryMatch[1]
+    const summaryClassMatch = CLASS_REGEX.exec(summaryAttrs)
+    className = summaryClassMatch?.[1]?.trim() || ''
+  }
+  if (!className) {
+    const detailsClassMatch = CLASS_REGEX.exec(detailsAttrs)
+    className = detailsClassMatch?.[1]?.trim() || ''
+  }
+
+  // Extrair summary (removendo emojis comuns)
+  const summaryText = summaryMatch?.[2]?.trim().replace(/^[💭⚠️✅❌🚨ℹ️⭐🔍]\s*/, '') || ''
+
+  // Extrair conteúdo (removendo o <summary> se existir)
+  let content = summaryMatch
+    ? fullContent.replace(summaryMatch[0], '').trim()
+    : fullContent.trim()
+
+  // Remover emojis comuns do conteúdo também
+  content = content.replace(/^[💭⚠️✅❌🚨ℹ️⭐🔍]\s*/, '')
+
+  // Decidir qual texto usar (conteúdo ou summary se não houver conteúdo)
+  const text = content || summaryText
+  if (!text) return null
+
+  // Texto restante após remover o <details> completo
+  const remainingText = htmlText.replace(match[0], '').trim()
+
+  // Determinar tipo e severity baseado na classe
+  const isThinking = !className || className.toLowerCase() === 'thinking'
+  const severity = mapClassToSeverity(className)
+
+  return {
+    type: isThinking ? 'thinking' : 'event',
+    className,
+    summary: isThinking ? '' : summaryText,  // Events usam summary, thinking não
+    text,
+    severity,
+    remainingText
+  }
 }
 
 /**
- * Verifica se o texto contém fechamento de </details>
+ * Verifica se o texto contém início de tag <details ou <thinking (para buffering)
+ */
+export function hasThinkingStart(text: string): boolean {
+  return text.includes('<details') || text.includes('<thinking')
+}
+
+/**
+ * Verifica se o texto termina com um prefixo potencial de <details ou <thinking
+ * Usado para detectar fragmentação extrema como "<" ou "<d" ou "<det" ou "<th" etc
+ */
+export function endsWithPartialDetailsTag(text: string): boolean {
+  const tags = ['<details', '<thinking']
+  // Verificar se termina com qualquer prefixo de <details ou <thinking
+  for (const tag of tags) {
+    for (let i = 1; i <= tag.length; i++) {
+      const prefix = tag.substring(0, i)
+      if (text.endsWith(prefix)) {
+        return true
+      }
+    }
+  }
+  return false
+}
+
+/**
+ * Verifica se o texto contém fechamento de </details> ou </thinking>
  */
 export function hasThinkingEnd(text: string): boolean {
-  return text.includes('</details>')
+  return text.includes('</details>') || text.includes('</thinking>')
 }
 
 /**
@@ -209,4 +336,100 @@ export function hasThinkingEnd(text: string): boolean {
  */
 export function generateThinkingBlockId(): string {
   return `thinking-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+}
+
+/**
+ * Processa texto e extrai todos os <details> e <thinking> como ThinkingBlocks ou EventBlocks
+ * Usado para migrar conteúdo do histórico
+ */
+export function parseContentWithDetails(text: string): ContentBlock[] {
+  const blocks: ContentBlock[] = []
+  let remaining = text
+
+  while (remaining) {
+    // Encontrar próximo <details> ou <thinking> (o que vier primeiro)
+    const detailsStart = remaining.indexOf('<details')
+    const thinkingTagStart = remaining.indexOf('<thinking')
+
+    // Determinar qual tag vem primeiro
+    let tagStart = -1
+    let isThinkingTag = false
+
+    if (detailsStart === -1 && thinkingTagStart === -1) {
+      // Não há mais tags, adicionar texto restante como bloco
+      if (remaining.trim()) {
+        blocks.push({ type: 'block', text: remaining })
+      }
+      break
+    } else if (detailsStart === -1) {
+      tagStart = thinkingTagStart
+      isThinkingTag = true
+    } else if (thinkingTagStart === -1) {
+      tagStart = detailsStart
+      isThinkingTag = false
+    } else {
+      // Ambas existem, usar a que vem primeiro
+      if (thinkingTagStart < detailsStart) {
+        tagStart = thinkingTagStart
+        isThinkingTag = true
+      } else {
+        tagStart = detailsStart
+        isThinkingTag = false
+      }
+    }
+
+    // Texto antes da tag
+    const beforeTag = remaining.substring(0, tagStart)
+    if (beforeTag.trim()) {
+      blocks.push({ type: 'block', text: beforeTag })
+    }
+
+    // Tentar parsear a tag
+    const parsed = isThinkingTag
+      ? parseThinkingTag(remaining.substring(tagStart))
+      : parseDetailsBlock(remaining.substring(tagStart))
+
+    if (!parsed) {
+      // Tag incompleta ou malformada, adicionar resto como bloco
+      if (remaining.substring(tagStart).trim()) {
+        blocks.push({ type: 'block', text: remaining.substring(tagStart) })
+      }
+      break
+    }
+
+    // Rotear baseado no tipo
+    if (parsed.type === 'thinking') {
+      // ThinkingBlock
+      blocks.push({
+        type: 'thinking',
+        text: '',
+        thinkingBlock: {
+          id: generateThinkingBlockId(),
+          thoughts: [parsed.text],
+          isActive: false, // Histórico = inativo
+          severity: parsed.severity === 'default' ? undefined : parsed.severity
+        }
+      })
+    } else {
+      // EventBlock
+      const eventText = parsed.summary
+        ? `**${parsed.summary}**\n\n${parsed.text}`
+        : parsed.text
+
+      blocks.push({
+        type: 'event',
+        text: eventText,
+        severity: parsed.severity
+      })
+    }
+
+    remaining = parsed.remainingText
+  }
+
+  // Se não encontrou nenhum bloco, retornar texto original
+  if (blocks.length === 0 && text.trim()) {
+    return [{ type: 'block', text }]
+  }
+
+  return blocks
 }

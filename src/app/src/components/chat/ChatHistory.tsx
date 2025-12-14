@@ -4,7 +4,7 @@
  */
 
 import { Message } from '@/types/chat'
-import { MessageContent } from '@/types/streaming'
+import { MessageContent, ContentBlock } from '@/types/streaming'
 import { ChatMessage } from './ChatMessage'
 import { useAutoScroll } from '@/hooks/useAutoScroll'
 import { ArrowDown, ArrowUp, AlertTriangle, Loader2 } from 'lucide-react'
@@ -16,6 +16,7 @@ interface ChatHistoryProps {
   isLoading: boolean
   compact?: boolean // Modo compacto para chat flutuante
   onOpenArtifact?: (artifactId: string) => void // Callback para abrir artifact no painel
+  onCreateArtifact?: (artifact: ContentBlock) => void // Callback para criar artifact dinâmico
   onResendMessage?: (text: string) => void // Callback para reenviar mensagem do usuário
   // Paginação
   hasMoreHistory?: boolean
@@ -54,6 +55,7 @@ export function ChatHistory({
   isLoading,
   compact = false,
   onOpenArtifact,
+  onCreateArtifact,
   onResendMessage,
   hasMoreHistory = false,
   isLoadingMoreHistory = false,
@@ -100,7 +102,8 @@ export function ChatHistory({
   return (
     <div
       ref={containerRef}
-      className="relative p-6 space-y-2 min-h-full bg-gradient-to-b from-gray-50 to-white dark:from-slate-900 dark:to-slate-800"
+      className="relative p-6 space-y-2 min-h-full"
+      style={{ background: 'linear-gradient(to bottom, var(--surface-subtle), var(--surface-base))' }}
     >
       {/* Botão "Carregar mais" no topo */}
       {hasMoreHistory && onLoadMoreHistory && (
@@ -109,8 +112,8 @@ export function ChatHistory({
             onClick={handleLoadMore}
             disabled={isLoadingMoreHistory}
             className="px-4 py-2 text-sm font-medium text-primary dark:text-primary-light
-                       bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700
-                       rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700
+                       bg-surface-elevated border border-surface-border
+                       rounded-lg hover:bg-interactive-hover
                        disabled:opacity-50 disabled:cursor-not-allowed
                        transition-colors flex items-center gap-2 shadow-sm"
           >
@@ -174,6 +177,7 @@ export function ChatHistory({
               compact={compact}
               isStreaming={isStreaming}
               onOpenArtifact={onOpenArtifact}
+              onCreateArtifact={onCreateArtifact}
               onResend={onResendMessage}
             />
           </ErrorBoundary>
@@ -192,13 +196,12 @@ export function ChatHistory({
           className="
             sticky bottom-4 left-1/2 -translate-x-1/2
             p-2 rounded-full
-            bg-white/40 dark:bg-slate-800/40 backdrop-blur-sm
+            bg-white/40 dark:bg-surface-base backdrop-blur-sm
             text-gray-500 dark:text-slate-400
-            border border-gray-200 dark:border-slate-600
+            border border-surface-border
             shadow-md hover:shadow-lg
             transition-all duration-200
             hover:text-gray-700 dark:hover:text-slate-200
-            hover:border-gray-300 dark:hover:border-slate-500
             z-10
           "
         >

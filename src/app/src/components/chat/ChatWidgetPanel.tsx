@@ -54,7 +54,7 @@ export function ChatWidgetPanel({
   return (
     <div
       className="        w-96 h-[75vh]
-        bg-white dark:bg-gray-800
+        bg-white dark:bg-surface-elevated
         rounded-2xl shadow-2xl
         flex flex-col overflow-hidden
          animate-in slide-in-from-bottom-4 duration-300
@@ -127,7 +127,7 @@ export function ChatWidgetPanel({
       </div>
 
       {/* Chat History (scrollável) */}
-      <div className="flex-1 overflow-y-auto p-4 bg-gray-50 dark:bg-gray-900">
+      <div className="flex-1 overflow-y-auto p-4 bg-surface-subtle">
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center px-4">
             <div className="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center mb-4">
@@ -146,7 +146,7 @@ export function ChatWidgetPanel({
       </div>
 
       {/* Input */}
-      <div className="border-t dark:border-gray-700">
+      <div className="border-t border-surface-border">
         <ChatInput
           onSend={onSend}
           onCancel={onCancel}

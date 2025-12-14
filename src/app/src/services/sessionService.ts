@@ -18,7 +18,7 @@ import {
 
 // Usa proxy local para evitar problemas de CORS
 const API_BASE = '/api/1'
-const CACHE_KEY = 'ciaprime:sessions:cache'
+const CACHE_KEY = 'superchat:sessions:cache'
 const CACHE_TTL = 5 * 60 * 1000 // 5 minutos
 
 // === Helpers ===
@@ -92,7 +92,7 @@ export async function listSessions(): Promise<SessionListItem[]> {
 
   return data.map(s => ({
     id: extractSessionUUID(s.sessionId),
-    title: s.title || 'Sem título',
+    title: s.title || 'Nova Conversa',
     createdAt: typeof s.createdAt === 'number' ? s.createdAt : parseInt(s.createdAt as any) || Date.now(),
     updatedAt: typeof s.updateAt === 'number' ? s.updateAt : parseInt(s.updateAt as any) || Date.now()
   })).sort((a, b) => b.updatedAt - a.updatedAt) // Mais recentes primeiro
@@ -123,7 +123,7 @@ export async function getSessionInfo(sessionId: string): Promise<SessionInfo> {
 
   return {
     sessionId: extractSessionUUID(data.sessionId),
-    title: data.title || 'Sem título',
+    title: data.title || 'Nova Conversa',
     createdAt: data.createdAt,
     updatedAt: data.updatedAt
   }
@@ -214,6 +214,7 @@ export async function searchSessions(query: string, limit = 20, offset = 0): Pro
   }
 
   const result = await response.json() as SearchSessionsResponse
+
   return result.data
 }
 

@@ -4,10 +4,11 @@
  */
 
 import { useState, Fragment, useMemo, useRef, useCallback, useEffect } from 'react'
-import { Plus, Maximize2, Minimize2, Download, AlertTriangle } from 'lucide-react'
+import { Plus, Maximize2, Minimize2, Download, AlertTriangle, Printer, Loader2 } from 'lucide-react'
 import { Listbox, Transition, Dialog } from '@headlessui/react'
 import { ChevronDown, Check } from 'lucide-react'
 import { useChat } from '@/hooks/useChat'
+import { useSessionUrlSync } from '@/hooks/useSessionUrlSync'
 import { ChatHistory } from '@/components/chat/ChatHistory'
 import { ChatInput } from '@/components/chat/ChatInput'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -17,8 +18,12 @@ import { MessageContent, ContentBlock } from '@/types/streaming'
 import { ArtifactsPanel } from '@/components/chat/artifacts/ArtifactsPanel'
 import { RightPanel } from '@/components/chat/RightPanel'
 import { ModelIcon } from '@/components/ui/ModelIcon'
+import { convertMessageContentToHTML, createPrintWindow, formatTimestamp } from '@/lib/printUtils'
 
 export function ChatPage() {
+  // Sincronização de sessão com URL (deep linking)
+  const { isLoadingFromUrl } = useSessionUrlSync()
+
   // Tudo vem do ChatContext - única fonte de verdade
   const {
     messages, isLoading, sendMessage, cancelMessage, clearHistory,
@@ -31,6 +36,9 @@ export function ChatPage() {
   const [isExpanded, setIsExpanded] = useState(true)
   const [showConfirmDialog, setShowConfirmDialog] = useState(false)
   const [showEmptyAlertDialog, setShowEmptyAlertDialog] = useState(false)
+
+  // Estado de artifacts dinâmicos (tabelas markdown convertidas)
+  const [dynamicArtifacts, setDynamicArtifacts] = useState<Record<string, ContentBlock>>({})
 
   // Estado do painel de artifacts
   const [artifactsPanelState, setArtifactsPanelState] = useState<{
@@ -61,7 +69,7 @@ export function ChatPage() {
     }
   }, [unreadInsightsCount, markInsightsAsRead])
 
-  // Coletar todos os artifacts de todas as mensagens
+  // Coletar todos os artifacts de todas as mensagens + artifacts dinâmicos
   const allArtifacts = useMemo(() => {
     const artifacts: ContentBlock[] = []
     messages.forEach((message) => {
@@ -80,8 +88,11 @@ export function ChatPage() {
         })
       }
     })
-    return artifacts
-  }, [messages])
+
+    // ✅ Merge com dynamic artifacts
+    const dynamicArtifactBlocks = Object.values(dynamicArtifacts)
+    return [...artifacts, ...dynamicArtifactBlocks]
+  }, [messages, dynamicArtifacts]) // ⚠️ Adicionar dependência
 
   const handleOpenArtifact = (artifactId: string) => {
     setArtifactsPanelState((prev) => ({
@@ -90,6 +101,31 @@ export function ChatPage() {
       activeId: artifactId
     }))
   }
+
+  const handleCreateArtifact = useCallback((artifact: ContentBlock) => {
+    if (!artifact.metadata?.id) {
+      console.error('Artifact missing ID')
+      return
+    }
+
+    const artifactId = artifact.metadata.id
+
+    // Adiciona ao estado dinâmico
+    setDynamicArtifacts((prev) => ({
+      ...prev,
+      [artifactId]: artifact,
+    }))
+
+    // Define o artifact ativo SEM abrir o painel lateral
+    setArtifactsPanelState((prev) => ({
+      ...prev,
+      activeId: artifactId,
+      // isOpen: false (mantém o valor atual, não força abertura)
+    }))
+
+    // Abre diretamente no modal expandido
+    setIsArtifactPopupOpen(true)
+  }, [])
 
   const handleCloseArtifactsPanel = () => {
     setArtifactsPanelState((prev) => ({
@@ -163,13 +199,20 @@ export function ChatPage() {
   }, [isResizing, handleResizeMove, handleResizeEnd])
 
   const handleNewConversation = () => {
-    if (messages.length > 0) {
+    // Se estiver recebendo resposta, avisar sobre interrupção
+    if (isLoading) {
       setShowConfirmDialog(true)
+    } else {
+      // Senão, iniciar novo chat diretamente (histórico fica salvo no servidor)
+      clearHistory()
+      setDynamicArtifacts({}) // ✅ Limpar dynamic artifacts
     }
   }
 
   const handleConfirmClearHistory = () => {
+    cancelMessage() // Cancelar a mensagem em andamento
     clearHistory()
+    setDynamicArtifacts({}) // ✅ Limpar dynamic artifacts
   }
 
   const exportChatToMarkdown = () => {
@@ -259,22 +302,92 @@ export function ChatPage() {
     URL.revokeObjectURL(url)
   }
 
+  const handlePrintChat = () => {
+    // Validar se há mensagens
+    if (messages.length === 0) {
+      setShowEmptyAlertDialog(true)
+      return
+    }
+
+    // Alerta para conversas longas
+    const MAX_MESSAGES = 500
+    if (messages.length > MAX_MESSAGES) {
+      const confirmPrint = confirm(
+        `Esta conversa tem ${messages.length} mensagens. ` +
+        `Imprimir conversas longas pode demorar. Deseja continuar?`
+      )
+      if (!confirmPrint) return
+    }
+
+    // Helper para escapar HTML em mensagens de usuário
+    const escapeHtml = (text: string): string => {
+      const div = document.createElement('div')
+      div.textContent = text
+      return div.innerHTML
+    }
+
+    // Gerar HTML para todas as mensagens
+    const messagesHTML = messages.map(msg => {
+      const isUser = msg.role === 'user'
+
+      let htmlContent: string
+      if (isUser) {
+        // User: texto plano escapado
+        const textContent = typeof msg.content === 'string'
+          ? msg.content
+          : msg.content.blocks.map(b => b.text || '').join('\n\n')
+        htmlContent = `<div class="whitespace-pre-wrap">${escapeHtml(textContent)}</div>`
+      } else {
+        // AI: markdown completo (incluir thinking para chat completo)
+        htmlContent = convertMessageContentToHTML(msg.content, false)
+      }
+
+      const messageClass = isUser ? 'message-user' : 'message-assistant'
+      const roleLabel = isUser ? 'Você' : 'Assistente'
+
+      return `
+        <div class="message-block ${messageClass}">
+          <div class="message-role">${roleLabel}</div>
+          ${htmlContent}
+          <div class="message-timestamp">
+            ${formatTimestamp(msg.timestamp, 'full')}
+          </div>
+        </div>
+      `
+    }).join('\n')
+
+    const title = `Conversa IA - ${formatTimestamp(new Date(), 'short')}`
+    createPrintWindow(messagesHTML, title)
+  }
+
   return (
-    <div className="h-[calc(100vh)] flex flex-col bg-gradient-to-br from-gray-50 to-gray-100 dark:from-slate-900 dark:to-slate-800">
+    <div className="h-[calc(100vh)] flex flex-col bg-surface-subtle relative">
+      {/* Loading overlay para carregamento de sessão via URL */}
+      {isLoadingFromUrl && (
+        <div className="absolute inset-0 bg-surface-subtle/80 z-50 flex items-center justify-center">
+          <div className="text-center">
+            <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-2" />
+            <p className="text-sm text-gray-600 dark:text-slate-400">
+              Carregando sessão...
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Main - Container horizontal com chat + painel artifacts + sidebar */}
       <main className={`flex-1 overflow-hidden flex pl-4 pt-4 pb-4 ${artifactsPanelState.isOpen ? '' : 'gap-4'}`}>
         {/* Chat Area - lado esquerdo */}
         <div className={`flex flex-col transition-all duration-300 flex-1 min-w-0 overflow-hidden ${!artifactsPanelState.isOpen && !isExpanded ? 'max-w-[792px] mx-auto' : ''}`}>
           {/* Chat Container - Scroll interno */}
-          <div className="flex-1 flex flex-col bg-white dark:bg-slate-900 rounded-xl shadow-lg overflow-hidden">
+          <div className="flex-1 flex flex-col bg-surface-base rounded-xl shadow-lg overflow-hidden">
             {/* Toolbar - Barra discreta no topo */}
-            <div className="flex-shrink-0 px-3 py-2 bg-gray-50/50 dark:bg-slate-800/30">
+            <div className="flex-shrink-0 px-3 py-2 bg-surface-muted/30">
               <div className="flex items-center justify-between gap-3">
                 {/* Agent Selector - SEMPRE um combo fixo */}
                 <div className="flex items-center gap-2 min-w-[200px]">
                   <Listbox value={selectedModel ?? undefined} onChange={setSelectedModel} disabled={models.length === 0}>
                     <div className="relative">
-                      <Listbox.Button className={`relative w-full rounded-md bg-white dark:bg-slate-800 py-1.5 pl-3 pr-8 text-left text-sm transition-colors focus:outline-none focus:ring-1 focus:ring-primary ${models.length > 0 ? 'cursor-pointer' : 'cursor-default'}`}>
+                      <Listbox.Button className={`relative w-full rounded-md bg-surface-elevated py-1.5 pl-3 pr-8 text-left text-sm transition-colors focus:outline-none focus:ring-1 focus:ring-primary ${models.length > 0 ? 'cursor-pointer' : 'cursor-default'}`}>
                         <span className="flex items-center gap-2">
                           {selectedModel ? (
                             <>
@@ -287,7 +400,7 @@ export function ChatPage() {
                                 {selectedModel.metadata?.title || selectedModel.name}
                               </span>
                               {modelsLoading && (
-                                <span className="w-3 h-3 border border-gray-300 border-t-primary rounded-full animate-spin" />
+                                <span className="w-3 h-3 border border-surface-border border-t-primary rounded-full animate-spin" />
                               )}
                             </>
                           ) : (
@@ -307,7 +420,7 @@ export function ChatPage() {
                           leaveFrom="opacity-100"
                           leaveTo="opacity-0"
                         >
-                          <Listbox.Options className="absolute z-10 mt-1 max-h-60 w-64 overflow-auto rounded-lg bg-white dark:bg-slate-800 py-1 text-sm shadow-xl focus:outline-none">
+                          <Listbox.Options className="absolute z-10 mt-1 max-h-60 w-64 overflow-auto rounded-lg bg-surface-elevated py-1 text-sm shadow-xl focus:outline-none">
                             {models.map((model) => (
                               <Listbox.Option
                                 key={model.id}
@@ -356,7 +469,7 @@ export function ChatPage() {
                   {/* New Conversation Button */}
                   <button
                     onClick={handleNewConversation}
-                    className="px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-md transition-colors flex items-center gap-1.5 group"
+                    className="px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-slate-300 hover:bg-interactive-hover rounded-md transition-colors flex items-center gap-1.5 group"
                     title="Iniciar nova conversa"
                   >
                     <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
@@ -366,18 +479,28 @@ export function ChatPage() {
                   {/* Export Chat Button */}
                   <button
                     onClick={exportChatToMarkdown}
-                    className="px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-md transition-colors flex items-center gap-1.5 group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                    className="p-1.5 text-gray-700 dark:text-slate-300 hover:bg-interactive-hover rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                     title="Exportar conversa como Markdown"
                     disabled={messages.length === 0}
                   >
                     <Download className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
-                    <span className="hidden sm:inline">Exportar</span>
+                  </button>
+
+                  {/* Print Chat Button */}
+                  <button
+                    onClick={handlePrintChat}
+                    className="p-1.5 text-gray-700 dark:text-slate-300 hover:bg-interactive-hover rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                    title="Imprimir conversa"
+                    disabled={messages.length === 0}
+                    data-testid="print-chat-button"
+                  >
+                    <Printer className="w-4 h-4" />
                   </button>
 
                   {/* Expand/Collapse Button */}
                   <button
                     onClick={() => setIsExpanded(!isExpanded)}
-                    className="p-1.5 text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-md transition-colors"
+                    className="p-1.5 text-gray-700 dark:text-slate-300 hover:bg-interactive-hover rounded-md transition-colors"
                     title={isExpanded ? 'Recolher chat' : 'Expandir chat'}
                   >
                     {isExpanded ? (
@@ -396,6 +519,7 @@ export function ChatPage() {
                 messages={messages}
                 isLoading={isLoading}
                 onOpenArtifact={handleOpenArtifact}
+                onCreateArtifact={handleCreateArtifact}
                 onResendMessage={sendMessage}
                 hasMoreHistory={historyState.hasMore}
                 isLoadingMoreHistory={historyState.isLoadingMore}
@@ -404,7 +528,7 @@ export function ChatPage() {
             </div>
 
             {/* Input - Fixo na base */}
-            <div className="flex-shrink-0 dark:border-slate-700">
+            <div className="flex-shrink-0 border-surface-border">
               <ChatInput
                 onSend={sendMessage}
                 onCancel={cancelMessage}
@@ -436,7 +560,7 @@ export function ChatPage() {
               context="ArtifactsPanel"
               resetKeys={artifactsPanelState.activeId ? [artifactsPanelState.activeId] : []}
               fallback={
-                <div className="h-full flex items-center justify-center p-6 bg-white dark:bg-slate-900 rounded-lg">
+                <div className="h-full flex items-center justify-center p-6 bg-surface-base rounded-lg">
                   <div className="text-center max-w-sm">
                     <AlertTriangle className="w-12 h-12 text-yellow-600 dark:text-yellow-400 mx-auto mb-4" />
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-2">
@@ -472,16 +596,16 @@ export function ChatPage() {
         <RightPanel />
       </main>
 
-      {/* Confirm Dialog para Nova Conversa */}
+      {/* Confirm Dialog para Nova Conversa (durante resposta) */}
       <ConfirmDialog
         isOpen={showConfirmDialog}
         onClose={() => setShowConfirmDialog(false)}
         onConfirm={handleConfirmClearHistory}
-        title="Iniciar nova conversa"
-        message="Deseja iniciar uma nova conversa? O histórico atual será limpo."
+        title="Resposta em andamento"
+        message="O assistente ainda está respondendo. Deseja interromper e iniciar uma nova conversa?"
         variant="warning"
-        confirmText="Limpar e iniciar"
-        cancelText="Cancelar"
+        confirmText="Interromper e iniciar"
+        cancelText="Continuar aguardando"
       />
 
       {/* Alert Dialog para Chat Vazio */}
@@ -519,7 +643,7 @@ export function ChatPage() {
                 leaveFrom="opacity-100 scale-100"
                 leaveTo="opacity-0 scale-95"
               >
-                <Dialog.Panel className="w-full max-w-[95vw] h-[90vh] transform overflow-hidden rounded-2xl bg-white dark:bg-slate-900 shadow-2xl transition-all">
+                <Dialog.Panel className="w-full max-w-[95vw] h-[90vh] transform overflow-hidden rounded-2xl bg-surface-base shadow-2xl transition-all">
                   {artifactsPanelState.activeId && (
                     <ErrorBoundary
                       context="ArtifactsPanel-Popup"

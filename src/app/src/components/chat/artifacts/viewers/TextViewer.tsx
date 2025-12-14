@@ -28,7 +28,7 @@ export function TextViewer({ artifact }: TextViewerProps) {
   if (isMarkdown) {
     // Renderizar como Markdown
     return (
-      <div className="p-6 overflow-auto h-full bg-white dark:bg-slate-900">
+      <div className="p-6 overflow-auto h-full bg-surface-base">
         <ReactMarkdown
           className="prose prose-sm dark:prose-invert max-w-none
                      prose-p:mt-2 prose-p:mb-3 prose-ul:my-3 prose-ol:my-3
@@ -46,7 +46,7 @@ export function TextViewer({ artifact }: TextViewerProps) {
 
   // Renderizar como texto puro (monospace)
   return (
-    <div className="p-6 overflow-auto h-full bg-white dark:bg-slate-900">
+    <div className="p-6 overflow-auto h-full bg-surface-base">
       <pre className="font-mono text-sm text-gray-900 dark:text-slate-100 whitespace-pre-wrap break-words">
         {text}
       </pre>

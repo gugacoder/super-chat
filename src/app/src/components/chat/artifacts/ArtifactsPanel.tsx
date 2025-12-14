@@ -105,7 +105,7 @@ export function ArtifactsPanel({
       className={`
         h-full w-full
         flex flex-col
-        bg-white dark:bg-slate-900
+        bg-surface-base
         rounded-xl shadow-lg
         transition-all duration-300 ease-out
         ${isVisible ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'}
@@ -114,7 +114,7 @@ export function ArtifactsPanel({
       {/* Barra Unificada de Guias - Tabs + Ações */}
       {hasPinnedTabs ? (
         <Tab.Group selectedIndex={activeTabIndex} onChange={handleTabChange}>
-          <Tab.List className="flex-shrink-0 flex items-center gap-1 px-3 py-2 border-b border-gray-200 dark:border-slate-700 bg-gray-50/50 dark:bg-slate-800/30">
+          <Tab.List className="flex-shrink-0 flex items-center gap-1 px-3 py-2 border-b border-surface-border bg-gray-50/50 dark:bg-surface-elevated/30">
             {/* Guias Pinadas */}
             {pinnedArtifacts.map((artifact) => {
               const MimetypeIcon = MIMETYPE_ICONS[artifact.metadata!.mimetype] || File
@@ -129,8 +129,8 @@ export function ArtifactsPanel({
                       transition-all
                       ${
                         selected
-                          ? 'bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 shadow-sm px-3 py-1.5'
-                          : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700/50 p-1.5'
+                          ? 'bg-white dark:bg-surface-muted text-gray-900 dark:text-slate-100 shadow-sm px-3 py-1.5'
+                          : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200 hover:bg-interactive-hover p-1.5'
                       }
                     `
                   }
@@ -148,7 +148,7 @@ export function ArtifactsPanel({
                                 e.stopPropagation()
                                 onTogglePin(artifact.metadata!.id!)
                               }}
-                              className="ml-1 p-0.5 rounded hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors"
+                              className="ml-1 p-0.5 rounded hover:bg-interactive-hover transition-colors"
                               title="Despinar artifact"
                             >
                               <X className="w-3 h-3" />
@@ -171,7 +171,7 @@ export function ArtifactsPanel({
               {!isPopup && onExpand && (
                 <button
                   onClick={onExpand}
-                  className="p-1.5 text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-md transition-colors"
+                  className="p-1.5 text-gray-700 dark:text-slate-300 hover:bg-interactive-hover rounded-md transition-colors"
                   title="Expandir artefato"
                   aria-label="Expandir artefato"
                 >
@@ -187,7 +187,7 @@ export function ArtifactsPanel({
                   transition-colors
                   ${pinnedIds.includes(activeId!)
                     ? 'text-primary dark:text-primary-light bg-primary/10 dark:bg-primary-light/10'
-                    : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700'
+                    : 'text-gray-700 dark:text-slate-300 hover:bg-interactive-hover'
                   }
                 `}
                 title={pinnedIds.includes(activeId!) ? 'Despinar artefato' : 'Pinar artefato'}
@@ -199,7 +199,7 @@ export function ArtifactsPanel({
               {/* Botão Close */}
               <button
                 onClick={handleClose}
-                className="p-1.5 text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-md transition-colors"
+                className="p-1.5 text-gray-700 dark:text-slate-300 hover:bg-interactive-hover rounded-md transition-colors"
                 title="Fechar painel"
                 aria-label="Fechar painel"
               >
@@ -210,7 +210,7 @@ export function ArtifactsPanel({
         </Tab.Group>
       ) : (
         /* Header simples - quando não há guias pinadas */
-        <div className="flex-shrink-0 px-3 py-2 border-b border-gray-200 dark:border-slate-700 bg-gray-50/50 dark:bg-slate-800/30">
+        <div className="flex-shrink-0 px-3 py-2 border-b border-surface-border bg-gray-50/50 dark:bg-surface-elevated/30">
           <div className="flex items-center justify-between gap-3">
             {/* Ícone + Título */}
             <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -229,7 +229,7 @@ export function ArtifactsPanel({
               {!isPopup && onExpand && (
                 <button
                   onClick={onExpand}
-                  className="p-1.5 text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-md transition-colors"
+                  className="p-1.5 text-gray-700 dark:text-slate-300 hover:bg-interactive-hover rounded-md transition-colors"
                   title="Expandir artefato"
                   aria-label="Expandir artefato"
                 >
@@ -245,7 +245,7 @@ export function ArtifactsPanel({
                   transition-colors
                   ${pinnedIds.includes(activeId!)
                     ? 'text-primary dark:text-primary-light bg-primary/10 dark:bg-primary-light/10'
-                    : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700'
+                    : 'text-gray-700 dark:text-slate-300 hover:bg-interactive-hover'
                   }
                 `}
                 title={pinnedIds.includes(activeId!) ? 'Desafixar artefato' : 'Fixar artefato'}
@@ -257,7 +257,7 @@ export function ArtifactsPanel({
               {/* Botão Close */}
               <button
                 onClick={handleClose}
-                className="p-1.5 text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-md transition-colors"
+                className="p-1.5 text-gray-700 dark:text-slate-300 hover:bg-interactive-hover rounded-md transition-colors"
                 title="Fechar painel"
                 aria-label="Fechar painel"
               >

@@ -69,9 +69,9 @@ export function SearchResultItem({ result, onSelect }: SearchResultItemProps) {
     <button
       onClick={() => onSelect(sessionUUID)}
       className="w-full text-left p-3 rounded-lg
-                 bg-gray-50 dark:bg-slate-800
+                 bg-gray-50 dark:bg-surface-elevated
                  hover:bg-primary/10 dark:hover:bg-primary/20
-                 border border-gray-200 dark:border-slate-700
+                 border border-surface-border
                  hover:border-primary/30 dark:hover:border-primary/30
                  transition-colors group"
     >
@@ -82,7 +82,7 @@ export function SearchResultItem({ result, onSelect }: SearchResultItemProps) {
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-sm font-medium text-gray-900 dark:text-white truncate
                            group-hover:text-primary dark:group-hover:text-primary-light">
-              {result.title || 'Sem título'}
+              {result.title || 'Nova Conversa'}
             </h4>
             <span className="text-xs text-gray-400 dark:text-slate-500 flex-shrink-0">
               {formatDate(result.updateAt || result.createdAt)}

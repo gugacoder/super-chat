@@ -114,13 +114,13 @@ export function HTMLViewer({ artifact }: HTMLViewerProps) {
   }
 
   return (
-    <div className={`flex flex-col h-full bg-gray-50 dark:bg-slate-950 ${isFullscreen ? 'fixed inset-0 z-50' : ''}`}>
+    <div className={`flex flex-col h-full bg-gray-50 dark:bg-surface-subtle ${isFullscreen ? 'fixed inset-0 z-50' : ''}`}>
       {/* Toolbar de controles */}
-      <div className="flex-shrink-0 flex items-center justify-between px-4 py-2 bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700">
+      <div className="flex-shrink-0 flex items-center justify-between px-4 py-2 bg-surface-base border-b border-surface-border">
         <div className="flex items-center gap-2">
           <button
             onClick={handleRefresh}
-            className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-slate-800"
+            className="p-1.5 rounded hover:bg-interactive-hover"
             title="Recarregar"
           >
             <RefreshCw className="w-4 h-4" />
@@ -132,7 +132,7 @@ export function HTMLViewer({ artifact }: HTMLViewerProps) {
         <div className="flex items-center gap-2">
           <button
             onClick={toggleFullscreen}
-            className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-slate-800"
+            className="p-1.5 rounded hover:bg-interactive-hover"
             title={isFullscreen ? 'Sair do fullscreen' : 'Fullscreen'}
           >
             {isFullscreen ? (
@@ -143,7 +143,7 @@ export function HTMLViewer({ artifact }: HTMLViewerProps) {
           </button>
           <button
             onClick={handleDownload}
-            className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium rounded hover:bg-gray-100 dark:hover:bg-slate-800"
+            className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium rounded hover:bg-interactive-hover"
             title="Baixar HTML"
           >
             <Download className="w-3.5 h-3.5" />
@@ -153,10 +153,10 @@ export function HTMLViewer({ artifact }: HTMLViewerProps) {
       </div>
 
       {/* Área de visualização - iframe sandbox */}
-      <div className="flex-1 overflow-hidden relative bg-white dark:bg-slate-900">
+      <div className="flex-1 overflow-hidden relative bg-surface-base">
         {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-slate-900 z-10">
-            <div className="w-8 h-8 border-2 border-gray-300 dark:border-slate-600 border-t-primary dark:border-t-primary-light rounded-full animate-spin" />
+          <div className="absolute inset-0 flex items-center justify-center bg-surface-base z-10">
+            <div className="w-8 h-8 border-2 border-surface-border border-t-primary dark:border-t-primary-light rounded-full animate-spin" />
           </div>
         )}
         <iframe

@@ -3,7 +3,7 @@
  */
 
 import { MessageContent } from './streaming'
-import { Model } from '@/hooks/useModels'
+import { Model } from './models'
 
 export type MessageRole = 'user' | 'assistant'
 

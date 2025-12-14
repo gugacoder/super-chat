@@ -8,6 +8,15 @@ import { StreamEvent } from '@/types/streaming'
 const BACKEND_STREAM_URL = '/api/chat/stream'
 
 /**
+ * Normaliza espaçamento em markdown
+ * Corrige casos como "###📊" → "### 📊"
+ */
+function normalizeMarkdownSpacing(text: string): string {
+  // Adiciona espaço entre # (1 ou mais) e emoji
+  return text.replace(/(#+)(\p{Emoji})/gu, '$1 $2')
+}
+
+/**
  * Stream de mensagens do chat usando fetch + ReadableStream
  * Retorna StreamEvent (envelope) que contém o conteúdo no campo 'content'
  * Implementa AsyncGenerator para consumo via for await
@@ -99,12 +108,20 @@ export function extractStreamChunk(content: string): any {
     try {
       const parsed = JSON.parse(content)
 
-      // Bug do servidor: envia {"content":"<details..."} ao invés de texto puro
+      // Bug do servidor: envia {"content":"..."} ou {"output":"..."} ao invés de texto puro
       // Desencapsular e tratar o conteúdo interno como block
       if (parsed.content !== undefined && !parsed.type) {
         return {
           type: 'block',
-          text: parsed.content
+          text: normalizeMarkdownSpacing(parsed.content)
+        }
+      }
+
+      // Também suporta {"output":"..."} (formato alternativo do n8n)
+      if (parsed.output !== undefined && !parsed.type) {
+        return {
+          type: 'block',
+          text: normalizeMarkdownSpacing(parsed.output)
         }
       }
 
@@ -117,6 +134,6 @@ export function extractStreamChunk(content: string): any {
   // Texto puro ou JSON inválido - retorna como block
   return {
     type: 'block',
-    text: content
+    text: normalizeMarkdownSpacing(content)
   }
 }
