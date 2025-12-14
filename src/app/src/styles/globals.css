@@ -3,8 +3,112 @@
 @tailwind utilities;
 
 @layer base {
+  /* ==========================================================================
+     CSS CUSTOM PROPERTIES - SISTEMA DE CORES
+     Valores serão injetados dinamicamente pelo ThemeProvider
+     Estes são fallbacks para garantir funcionamento sem JS
+     ========================================================================== */
+
+  :root {
+    /* Surface colors */
+    --surface-subtle: #f4f4f4;
+    --surface-muted: #ececec;
+    --surface-base: #e8e8e8;
+    --surface-elevated: #e0e0e0;
+    --surface-border: #d0d0d0;
+
+    /* Semantic: Success */
+    --semantic-success: #22c55e;
+    --semantic-success-bg: #f0fdf4;
+    --semantic-success-text: #000000;
+    --semantic-success-border: #86efac;
+    --semantic-success-hover: #16a34a;
+
+    /* Semantic: Warning */
+    --semantic-warning: #f59e0b;
+    --semantic-warning-bg: #fffbeb;
+    --semantic-warning-text: #000000;
+    --semantic-warning-border: #fcd34d;
+    --semantic-warning-hover: #d97706;
+
+    /* Semantic: Error */
+    --semantic-error: #ef4444;
+    --semantic-error-bg: #fef2f2;
+    --semantic-error-text: #000000;
+    --semantic-error-border: #fca5a5;
+    --semantic-error-hover: #dc2626;
+
+    /* Semantic: Info */
+    --semantic-info: #3b82f6;
+    --semantic-info-bg: #eff6ff;
+    --semantic-info-text: #000000;
+    --semantic-info-border: #93c5fd;
+    --semantic-info-hover: #2563eb;
+
+    /* Interactive states */
+    --interactive-hover: #f5f5f5;
+    --interactive-selected: #e0f2fe;
+    --interactive-disabled: #d4d4d4;
+    --interactive-disabled-text: #a3a3a3;
+    --interactive-focus: #3d95d3;
+    --interactive-focus-ring: #bae6fd;
+
+    /* Primary */
+    --primary: #3d95d3;
+    --primary-rgb: 61, 149, 211;
+  }
+
+  .dark {
+    /* Surface colors */
+    --surface-subtle: #2f2f2f;
+    --surface-muted: #333333;
+    --surface-base: #373737;
+    --surface-elevated: #3f3f3f;
+    --surface-border: #4a4a4a;
+
+    /* Semantic: Success */
+    --semantic-success: #4ade80;
+    --semantic-success-bg: #052e16;
+    --semantic-success-text: #ffffff;
+    --semantic-success-border: #166534;
+    --semantic-success-hover: #22c55e;
+
+    /* Semantic: Warning */
+    --semantic-warning: #fbbf24;
+    --semantic-warning-bg: #451a03;
+    --semantic-warning-text: #ffffff;
+    --semantic-warning-border: #92400e;
+    --semantic-warning-hover: #f59e0b;
+
+    /* Semantic: Error */
+    --semantic-error: #f87171;
+    --semantic-error-bg: #450a0a;
+    --semantic-error-text: #ffffff;
+    --semantic-error-border: #991b1b;
+    --semantic-error-hover: #ef4444;
+
+    /* Semantic: Info */
+    --semantic-info: #60a5fa;
+    --semantic-info-bg: #1e3a8a;
+    --semantic-info-text: #ffffff;
+    --semantic-info-border: #1d4ed8;
+    --semantic-info-hover: #3b82f6;
+
+    /* Interactive states */
+    --interactive-hover: #4a4a4a;
+    --interactive-selected: #1e3a5f;
+    --interactive-disabled: #3f3f3f;
+    --interactive-disabled-text: #737373;
+    --interactive-focus: #5fbcd3;
+    --interactive-focus-ring: #1e4a5f;
+
+    /* Primary */
+    --primary: #5fbcd3;
+    --primary-rgb: 95, 188, 211;
+  }
+
   body {
-    @apply bg-gray-50 text-gray-900;
+    @apply bg-surface-subtle text-gray-900 dark:text-gray-100;
   }
 
   * {
@@ -71,11 +175,11 @@
   }
 
   .pdf-content th {
-    @apply bg-gray-200 font-bold p-2 border border-gray-400 text-left;
+    @apply bg-gray-200 font-bold p-2 border border-surface-border text-left;
   }
 
   .pdf-content td {
-    @apply p-2 border border-gray-300;
+    @apply p-2 border border-surface-border;
   }
 
   .pdf-content strong {
@@ -89,17 +193,53 @@
 
 @layer utilities {
   /* Estilos customizados para scrollbar - compatível com dark mode */
-  * {
+
+  /* Firefox (scrollbar-color) */
+  html {
     scrollbar-width: thin;
     scrollbar-color: rgb(148 163 184) rgb(241 245 249); /* thumb/track light mode */
   }
 
-  /* Dark mode scrollbar */
-  .dark * {
-    scrollbar-color: rgb(71 85 105) rgb(30 41 59); /* thumb/track dark mode */
+  html.dark {
+    scrollbar-color: rgb(82 82 82) rgb(14 14 14); /* thumb/track dark mode - neutral gray */
   }
 
-  /* Webkit browsers (Chrome, Safari, Edge) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: inherit;
+  }
+
+  /* Webkit browsers (Chrome, Safari, Edge) - Document scrollbar */
+  html::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  html::-webkit-scrollbar-track {
+    @apply bg-gray-100;
+  }
+
+  html.dark::-webkit-scrollbar-track {
+    @apply bg-neutral-800;
+  }
+
+  html::-webkit-scrollbar-thumb {
+    @apply bg-gray-400 rounded-md;
+  }
+
+  html.dark::-webkit-scrollbar-thumb {
+    @apply bg-neutral-600 rounded-md;
+  }
+
+  html::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-500;
+  }
+
+  html.dark::-webkit-scrollbar-thumb:hover {
+    @apply bg-neutral-500;
+  }
+
+  /* Webkit browsers - All other scrollbars */
   *::-webkit-scrollbar {
     width: 12px;
     height: 12px;
@@ -110,7 +250,7 @@
   }
 
   .dark *::-webkit-scrollbar-track {
-    @apply bg-slate-800;
+    @apply bg-neutral-800;
   }
 
   *::-webkit-scrollbar-thumb {
@@ -118,7 +258,7 @@
   }
 
   .dark *::-webkit-scrollbar-thumb {
-    @apply bg-slate-600 rounded-md;
+    @apply bg-neutral-600 rounded-md;
   }
 
   *::-webkit-scrollbar-thumb:hover {
@@ -126,7 +266,22 @@
   }
 
   .dark *::-webkit-scrollbar-thumb:hover {
-    @apply bg-slate-500;
+    @apply bg-neutral-500;
+  }
+}
+
+/* ==================== LOADING ANIMATIONS ==================== */
+
+/**
+ * Animação de barra de progresso indeterminada
+ * Usada para feedback de loading sem layout shift
+ */
+@keyframes indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
   }
 }
 
@@ -151,38 +306,3 @@
   animation: confetti 3s ease-in forwards;
 }
 
-/* ==================== THINKING BLOCKS (MARKDOWN) ==================== */
-
-/**
- * Estilo para blocos de thinking inline (vindos de markdown via rehype-raw)
- * Formato: <details class="thinking"><summary>💭</summary>conteúdo</details>
- */
-details.thinking {
-  display: block;
-}
-
-details.thinking > summary {
-  display: none;
-}
-
-details.thinking > *:not(summary) {
-  color: #8053BA;
-}
-
-.dark details.thinking > *:not(summary) {
-  color: #9b7cc4;
-}
-
-/* Animação só quando streaming está ativo */
-details.thinking.thinking-active > *:not(summary) {
-  animation: thinking-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-@keyframes thinking-pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}

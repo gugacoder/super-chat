@@ -1,8 +1,8 @@
 // Token management - SPEC-AU-ST-001 to 012
 // Access token in sessionStorage, refresh token in localStorage
 
-const ACCESS_TOKEN_KEY = 'primecare_access_token';
-const REFRESH_TOKEN_KEY = 'primecare_refresh_token';
+const ACCESS_TOKEN_KEY = 'superchat_access_token';
+const REFRESH_TOKEN_KEY = 'superchat_refresh_token';
 
 // SPEC-AU-ST-001: Access token in sessionStorage
 // Using sessionStorage for persistence across page reloads but cleared on tab close

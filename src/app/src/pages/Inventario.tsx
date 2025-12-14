@@ -13,7 +13,7 @@ import {
 
 export function Inventario() {
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-900">
+    <div className="min-h-screen bg-surface-base">
       <Hero
         subtitle="ROADMAP"
         title="Setup: Mapa de Recursos"
@@ -96,7 +96,7 @@ export function Inventario() {
         background="gradient"
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border-2 shadow-sm">
+          <div className="bg-surface-elevated rounded-xl p-8 border-2 shadow-sm">
             <MessageSquare className="w-12 h-12 text-primary dark:text-primary-light mb-4" />
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3">1. Chat Analítico</h3>
             <p className="text-gray-600 dark:text-slate-400 mb-4">
@@ -104,7 +104,7 @@ export function Inventario() {
             </p>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border-2 shadow-sm">
+          <div className="bg-surface-elevated rounded-xl p-8 border-2 shadow-sm">
             <MessageSquare className="w-12 h-12 text-primary dark:text-primary-light mb-4" />
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3">2. Assistente de Configuração de Expectativas</h3>
             <p className="text-gray-600 dark:text-slate-400 mb-4">
@@ -112,7 +112,7 @@ export function Inventario() {
             </p>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border-2 shadow-sm">
+          <div className="bg-surface-elevated rounded-xl p-8 border-2 shadow-sm">
             <MessageSquare className="w-12 h-12 text-primary dark:text-primary-light mb-4" />
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3">3. Interface de Solicitação de Match</h3>
             <p className="text-gray-600 dark:text-slate-400 mb-4">
@@ -204,7 +204,7 @@ export function Inventario() {
         background="gradient"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border-2 shadow-sm">
+          <div className="bg-surface-elevated rounded-xl p-8 border-2 shadow-sm">
             <BarChart3 className="w-12 h-12 text-primary dark:text-primary-light mb-4" />
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3">1. Dashboards 📊</h3>
             <p className="text-gray-600 dark:text-slate-400">
@@ -212,7 +212,7 @@ export function Inventario() {
             </p>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border-2 shadow-sm">
+          <div className="bg-surface-elevated rounded-xl p-8 border-2 shadow-sm">
             <Bell className="w-12 h-12 text-primary dark:text-primary-light mb-4" />
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3">2. Notificações 🔔</h3>
             <p className="text-gray-600 dark:text-slate-400">
@@ -220,7 +220,7 @@ export function Inventario() {
             </p>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border-2 shadow-sm">
+          <div className="bg-surface-elevated rounded-xl p-8 border-2 shadow-sm">
             <MessageCircle className="w-12 h-12 text-primary dark:text-primary-light mb-4" />
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3">3. Insights + Chat 💬</h3>
             <p className="text-gray-600 dark:text-slate-400">
@@ -228,7 +228,7 @@ export function Inventario() {
             </p>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border-2 shadow-sm">
+          <div className="bg-surface-elevated rounded-xl p-8 border-2 shadow-sm">
             <CheckCircle className="w-12 h-12 text-primary dark:text-primary-light mb-4" />
             <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-3">4. Fila de Aprovações ✅</h3>
             <p className="text-gray-600 dark:text-slate-400">

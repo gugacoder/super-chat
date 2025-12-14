@@ -3,6 +3,16 @@
  * Implementa tabela de decisão de fallback do padrão CODR Studio
  */
 
+const DEFAULT_ICON = { type: 'lucide' as const, value: 'help-circle' }
+
+/**
+ * Verifica se uma string é um emoji (caractere Unicode não-ASCII)
+ */
+function isEmoji(str: string): boolean {
+  const trimmed = str.trim()
+  return trimmed.length > 0 && trimmed.length <= 4 && !/^[a-zA-Z0-9]/.test(trimmed)
+}
+
 /**
  * Processa array de ícones metadata.icon seguindo tabela de decisão:
  * 1. Existe emoji direto (caractere Unicode)? Usa
@@ -14,18 +24,11 @@
  */
 export function getModelIcon(iconArray?: string[]): { type: 'emoji' | 'lucide'; value: string } {
   if (!iconArray || iconArray.length === 0) {
-    return { type: 'lucide', value: 'help-circle' }
+    return DEFAULT_ICON
   }
 
-  // 1. Procurar por emoji direto (caractere Unicode)
-  // Emojis têm comprimento 1-2 (alguns são compostos) e não começam com letras ASCII
-  const emoji = iconArray.find(icon => {
-    const trimmed = icon.trim()
-    // Emoji direto: não começa com letra/número (prefixos como fa-, mdi-, luc-)
-    // e tem 1-4 caracteres (considerando emojis compostos como 👨‍👩‍👧‍👦)
-    return trimmed.length > 0 && trimmed.length <= 4 && !/^[a-zA-Z0-9]/.test(trimmed)
-  })
-
+  // 1. Procurar por emoji direto
+  const emoji = iconArray.find(icon => isEmoji(icon))
   if (emoji) {
     return { type: 'emoji', value: emoji.trim() }
   }
@@ -33,21 +36,17 @@ export function getModelIcon(iconArray?: string[]): { type: 'emoji' | 'lucide'; 
   // 2. Procurar por ícone Lucide (luc-*)
   const lucideIcon = iconArray.find(icon => icon.startsWith('luc-'))
   if (lucideIcon) {
-    // Remove prefixo luc- e retorna o nome
     return { type: 'lucide', value: lucideIcon.replace('luc-', '') }
   }
 
-  // 3. Fallback: usar primeiro item do array ou ícone padrão
+  // 3. Fallback: usar primeiro item do array
   const firstIcon = iconArray[0]?.trim()
   if (firstIcon) {
-    // Se primeiro item é emoji, retorna como emoji
-    if (firstIcon.length <= 4 && !/^[a-zA-Z0-9]/.test(firstIcon)) {
+    if (isEmoji(firstIcon)) {
       return { type: 'emoji', value: firstIcon }
     }
-    // Caso contrário, assume como nome de ícone Lucide
     return { type: 'lucide', value: firstIcon }
   }
 
-  // Fallback final
-  return { type: 'lucide', value: 'help-circle' }
+  return DEFAULT_ICON
 }

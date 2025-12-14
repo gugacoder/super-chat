@@ -1,7 +1,6 @@
 /**
  * errorLogger - Sistema centralizado de logging de erros
  * Fornece logging estruturado com níveis de severidade
- * Preparado para futura integração com serviços externos (Sentry, LogRocket, etc.)
  */
 
 export type ErrorLevel = 'error' | 'warning' | 'info' | 'debug'
@@ -16,29 +15,12 @@ export interface ErrorLogContext {
   [key: string]: unknown
 }
 
-export interface ErrorLog {
+interface ErrorLog {
   level: ErrorLevel
   message: string
   error?: Error
   context: ErrorLogContext
   timestamp: string
-}
-
-/**
- * Armazena logs em memória (limitado aos últimos 100)
- * Útil para debug e para exibir em painel de admin
- */
-const errorLogs: ErrorLog[] = []
-const MAX_LOGS = 100
-
-/**
- * Adiciona um log ao histórico
- */
-function addLog(log: ErrorLog) {
-  errorLogs.unshift(log)
-  if (errorLogs.length > MAX_LOGS) {
-    errorLogs.pop()
-  }
 }
 
 /**
@@ -89,22 +71,9 @@ function formatConsoleLog(log: ErrorLog): void {
 }
 
 /**
- * Envia erro para serviços externos (implementação futura)
- */
-function sendToExternalService(log: ErrorLog): void {
-  // TODO: Integração com Sentry, LogRocket, ou serviço próprio
-  // if (window.Sentry) {
-  //   window.Sentry.captureException(log.error, {
-  //     level: log.level,
-  //     contexts: { custom: log.context }
-  //   })
-  // }
-}
-
-/**
  * Log genérico com nível customizado
  */
-export function log(
+function log(
   level: ErrorLevel,
   message: string,
   error?: Error,
@@ -121,17 +90,9 @@ export function log(
     timestamp: new Date().toISOString()
   }
 
-  // Adicionar ao histórico
-  addLog(logEntry)
-
   // Log no console (sempre em desenvolvimento, apenas errors em produção)
   if (process.env.NODE_ENV === 'development' || level === 'error') {
     formatConsoleLog(logEntry)
-  }
-
-  // Enviar para serviço externo apenas errors e warnings em produção
-  if (process.env.NODE_ENV === 'production' && (level === 'error' || level === 'warning')) {
-    sendToExternalService(logEntry)
   }
 }
 
@@ -147,43 +108,6 @@ export function logError(error: Error, context: ErrorLogContext = {}): void {
  */
 export function logWarning(message: string, context: ErrorLogContext = {}): void {
   log('warning', message, undefined, context)
-}
-
-/**
- * Log de informação
- */
-export function logInfo(message: string, context: ErrorLogContext = {}): void {
-  log('info', message, undefined, context)
-}
-
-/**
- * Log de debug (apenas em desenvolvimento)
- */
-export function logDebug(message: string, context: ErrorLogContext = {}): void {
-  if (process.env.NODE_ENV === 'development') {
-    log('debug', message, undefined, context)
-  }
-}
-
-/**
- * Retorna todos os logs armazenados (útil para debug panel)
- */
-export function getAllLogs(): ErrorLog[] {
-  return [...errorLogs]
-}
-
-/**
- * Limpa todos os logs armazenados
- */
-export function clearLogs(): void {
-  errorLogs.length = 0
-}
-
-/**
- * Retorna logs filtrados por nível
- */
-export function getLogsByLevel(level: ErrorLevel): ErrorLog[] {
-  return errorLogs.filter(log => log.level === level)
 }
 
 /**
@@ -214,6 +138,4 @@ export function initGlobalErrorHandlers(): void {
       }
     )
   })
-
-  logInfo('Global error handlers initialized')
 }
