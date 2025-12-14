@@ -1,0 +1,32 @@
+{
+  "brand": "nic",
+  "title": "NIC",
+  "description": "Assistente Pessoal",
+  "slogan": "Como posso te ajudar hoje",
+  "temas": {
+    "light": {
+      "primary": "#dedede",
+      "primaryText": "#181818",
+      "secondary": "#d1d1d1ff",
+      "secondaryText": "#212121",
+      "accent": "#3d95d3",
+      "accentText": "#ffffff",
+      "surface": "#e8e8e8"
+    },
+    "dark": {
+      "primary": "#181818",
+      "primaryText": "#dedede",
+      "secondary": "#212121",
+      "secondaryText": "#d1d1d1ff",
+      "accent": "#5fbcd3",
+      "accentText": "#ffffff",
+      "surface": "#373737"
+    }
+  },
+  "semantic": {
+    "success": "#22c55e",
+    "warning": "#f59e0b",
+    "error": "#ef4444",
+    "info": "#3b82f6"
+  }
+}

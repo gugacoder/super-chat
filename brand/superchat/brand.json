@@ -1,0 +1,32 @@
+{
+  "brand": "superchat",
+  "title": "SuperChat",
+  "description": "A Chatbot that you can use to chat with your business",
+  "slogan": "Chat with your business",
+  "temas": {
+    "light": {
+      "primary": "#dedede",
+      "primaryText": "#181818",
+      "secondary": "#d1d1d1ff",
+      "secondaryText": "#212121",
+      "accent": "#bf00cc",
+      "accentText": "#ffffff",
+      "surface": "#f0f0f0"
+    },
+    "dark": {
+      "primary": "#181818",
+      "primaryText": "#dedede",
+      "secondary": "#212121",
+      "secondaryText": "#d1d1d1ff",
+      "accent": "#bf00cc",
+      "accentText": "#ffffff",
+      "surface": "#1f1f1f"
+    }
+  },
+  "semantic": {
+    "success": "#22c55e",
+    "warning": "#f59e0b",
+    "error": "#ef4444",
+    "info": "#3b82f6"
+  }
+}
