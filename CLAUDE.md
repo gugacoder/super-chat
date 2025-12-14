@@ -4,481 +4,208 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This repository documents and implements the digital transformation project for **Cia Cuidadores**, a home care services company based in Juiz de Fora/MG, Brazil. The project focuses on implementing AI-driven automation solutions to optimize recruitment, operations, and customer communication processes.
+**Super Chat** is an AI-powered analytics dashboard and chat interface for Super Chat, a home care company in Juiz de Fora/MG, Brazil. The application provides:
+- AI chat with streaming responses (via n8n backbone)
+- Session management and chat history
+- Documentation explorer (LYT system)
+- Optional journey/onboarding system
 
-### Key Context
-- **Company**: 13-year-old home care company with 150 employees
-- **Main System**: PrimeCare (external system at ciaprimecare.com.br) - used for managing caregivers, clients, and operations
-- **Focus**: Automation of recruitment, daily report generation, attendance tracking, and data analytics
-- **Tech Stack**: n8n (workflow automation), OpenAI API, Python, WhatsApp Business API, Streamlit
+## Commands
 
-## Repository Structure (LYT Methodology)
+```bash
+# Development (from root)
+npm run install:all    # Install all dependencies
+npm run dev:all        # Start frontend (5000) + API (5005)
+npm run build:all      # Production build
+npm run start:all      # Run production build
 
-This repository uses the **LYT (Link Your Thinking)** knowledge management system. Understanding this structure is crucial:
+# From src/app/ directory
+npm run dev            # Start both servers
+npm run dev:vite       # Frontend only (port 5000)
+npm run dev:api        # API only (port 5005)
+npm run test:e2e       # Playwright E2E tests
+npm run test:e2e:ui    # Interactive test runner
+npm run test:e2e:debug # Debug mode
+```
 
-- **`+/`** - Inbox for new, unprocessed ideas and notes (high turnover, temporary)
-- **`atlas/`** - Permanent knowledge base
-  - `atlas/maps/` - Thematic index documents that organize and connect knowledge
-  - `atlas/dots/` - Atomic notes containing specific concepts (one idea per file)
-- **`calendar/`** - Chronological log of meetings, decisions, and events (format: `YYYY-MM-DD-Description.md`)
-- **`effort/`** - Work in progress, organized by priority:
-  - `effort/on/` - Active work (daily review, max 3-5 items)
-  - `effort/ongoing/` - Continuous projects (weekly review)
-  - `effort/shimmering/` - Slow-progressing ideas (bi-weekly/monthly review)
-  - `effort/sleeping/` - Paused projects (can be reactivated)
-- **`src/`** - Source code for developed systems and tools
-- **`x/`** - Attachments, images, PDFs, and binary files
+## Architecture
 
-**Important**: Ideas flow from `+/` → `effort/on/` → `effort/ongoing/` → mature to `atlas/dots/` when ready for permanent storage.
+### Frontend (React 18 + TypeScript + Vite)
 
-## Development Workflow
+Located in `src/app/src/`:
 
-### Working with Documentation
-
-1. **New ideas/notes**: Create in `+/` for quick capture
-2. **Active development**: Move to `effort/on/` when working on it
-3. **Mature concepts**: Create atomic notes in `atlas/dots/` and link from relevant `atlas/maps/`
-4. **Meetings/decisions**: Log in `calendar/` with date prefix `YYYY-MM-DD-`
-
-### Working with Code
-
-Code should be organized in `src/` by project/system (when implementation begins):
 ```
 src/
-├── whatsapp-bot/          # WhatsApp automation workflows
-├── dashboard/             # Analytics dashboard
-├── report-humanizer/      # Daily report AI rewriter
-└── scripts/               # Utility scripts
+├── app/             # Entry point (main.tsx, App.tsx)
+├── components/      # React components
+│   ├── ui/          # Base UI (AlertDialog, ErrorBoundary, Toast, Modal)
+│   ├── chat/        # Chat components and artifacts
+│   ├── docs/        # Documentation explorer
+│   ├── journey/     # Onboarding journey system
+│   └── queue/       # Task queue UI
+├── contexts/        # React Context providers
+├── hooks/           # Custom hooks
+├── services/        # API clients
+├── lib/             # Core utilities
+│   ├── tokenManager.ts    # Token storage
+│   ├── logoutCleanup.ts   # Centralized cleanup registry
+│   └── featureFlags.ts    # Feature toggles
+├── types/           # TypeScript definitions
+├── utils/           # Helper functions
+└── pages/           # Route pages
 ```
 
-### Common Commands
-
-**Repository Navigation:**
-```bash
-# View active work items
-ls effort/on/
-
-# Check API documentation
-ls effort/on/primecare-api/
-
-# Find recent meetings/decisions
-ls -lt calendar/
-
-# Search for specific terms across docs
-grep -r "termo" effort/ atlas/ --include="*.md"
+**Context Provider Hierarchy** (in `main.tsx`):
+```
+ErrorBoundary
+  → ThemeProvider
+    → VersionProvider
+      → ToastProvider
+        → BrowserRouter
+          → AuthProvider
+            → JourneyProviders (conditional)
+              → NotificationProvider
+                → QueueProvider
+                  → SessionProvider
+                    → ChatProvider
 ```
 
-**Git Workflow:**
-```bash
-# Check status (always review before committing)
-git status
+### Backend (Express 5 + TypeScript)
 
-# View changes
-git diff
+Located in `src/app/api/`:
 
-# Commit format (when authorized - see user instructions)
-git add <files>
-git commit -m "type(scope): description"
-# Types: docs, feat, fix, refactor, chore
+```
+api/
+├── server.ts              # Main Express app (routes, streaming proxy)
+├── routes/
+│   ├── auth.routes.ts     # Login, logout, refresh (proxied to n8n)
+│   ├── docs.routes.ts     # Documentation API
+│   ├── journey.routes.ts  # Journey/onboarding API
+│   └── query.ts           # Query proxy
+├── middleware/
+│   ├── auth.middleware.ts # Token extraction
+│   └── errorHandler.ts    # Error handling
+├── services/
+│   ├── backbone.service.ts  # n8n proxy client
+│   ├── docs.service.ts      # Docs filesystem reader
+│   └── journey.service.ts   # Journey state management
+└── utils/                 # JWT, errors, URL helpers
 ```
 
-**File Encoding Check (Portuguese files):**
-```bash
-# Verify UTF-8 encoding
-file -i <arquivo.md>
+**API Routes** (prefix `/api/1/`):
+- `POST /auth/login` - Authentication
+- `POST /auth/refresh` - Token refresh
+- `POST /auth/logout` - Logout current session
+- `GET /sessions` - List chat sessions
+- `GET /sessions/history` - Get session history
+- `DELETE /sessions/remove` - Delete session
+- `GET /models` - Available chat models
+- `POST /chat/stream` - Chat streaming endpoint (at `/api/chat/stream`)
+- `GET /docs/*` - Documentation API (when `DOCS_ENABLED=true`)
+- `GET /journey/*` - Journey API (when `VITE_JOURNEY_ENABLED=true`)
 
-# Convert if needed (Latin-1 to UTF-8)
-python3 -c "
-with open('file.md', 'r', encoding='latin-1') as f:
-    content = f.read()
-with open('file.md', 'w', encoding='utf-8') as f:
-    f.write(content)
-"
-```
+## Key Patterns
 
-**MCP Tools Development:**
-```bash
-# Setup n8n MCP server
-cd mcp-tools/n8n
-npm install
-cp .env.example .env  # Configure N8N_BASE_URL and N8N_API_KEY
+### Authentication
+- HTTP-only cookies for secure token storage (set by backend)
+- User data stored in localStorage for UI persistence
+- Tokens validated via refresh endpoint on app load
+- Role-based authorization via `ALLOWED_ROLES`/`ALLOWED_EMAILS` env vars
 
-# Setup Postman MCP server
-cd mcp-tools/postman
-npm install
-cp .env.example .env  # Configure POSTMAN_API_KEY
+### Logout Cleanup (`lib/logoutCleanup.ts`)
+When adding new localStorage/sessionStorage keys or contexts with user data, register cleanup:
+```typescript
+import { registerLogoutCleanup } from '@/lib/logoutCleanup'
 
-# Test MCP servers (requires configured .env)
-node mcp-tools/n8n/server.js
-node mcp-tools/postman/server.js
-
-# View MCP configuration
-cat .mcp.json
-```
-
-### LYT Best Practices
-
-- **Atomicity**: One main idea per dot/note
-- **Linking**: Use `[[note-name]]` to link between notes
-- **Context**: Each note should be self-contained and understandable alone
-- **WIP Limit**: Keep maximum 3-5 items in `effort/on/`
-- **Progressive elaboration**: Start in `+/`, move through `effort/`, mature to `atlas/`
-
-## Important Business Context
-
-### Key Stakeholders
-- **Rachel Christine Menezes Pereira**: Owner and administrator (Gerontology Nurse)
-- **Main Contact**: See `atlas/dots/Acessos.md` for system credentials (sensitive)
-
-### Critical Requirements
-
-1. **LGPD Compliance**: All solutions must comply with Brazilian data protection law
-2. **PrimeCare Integration**: The existing PrimeCare system is central to operations - integrations must be robust
-3. **WhatsApp-First**: WhatsApp Business API is the primary communication channel in Brazil
-4. **Portuguese Language**: All automation must handle Brazilian Portuguese correctly
-
-### Three-Phase Roadmap
-
-**Phase 1 (Months 1-2) - Quick Wins**:
-- WhatsApp automation for candidate recruitment
-- AI-powered daily report humanization
-- Intelligent attendance reminders
-
-**Phase 2 (Months 3-6) - Optimization**:
-- PrimeCare analytics dashboard
-- Intelligent caregiver-client matching system
-- Commercial lead follow-up automation
-
-**Phase 3 (Months 7-12) - Expansion**:
-- Social media automation
-- Integrated platform
-- Team training
-
-## Quick Start Guide
-
-When starting work, consult these resources based on task type:
-
-### For API Integration Tasks
-1. `effort/on/primecare-api/README.md` - API overview and authentication
-2. Module-specific docs in `effort/on/primecare-api/` (candidatos.md, funcionarios.md, etc.)
-3. `atlas/dots/Acessos.md` - Credentials (sensitive)
-4. `.tmp/*.json` - Real data examples for structure reference
-
-### For Documentation Tasks
-1. `atlas/maps/About.md` - LYT methodology guide
-2. `effort/on/Entregaveis.md` - Current deliverables and progress
-3. Follow LYT folder structure strictly (see Repository Structure section)
-
-### For Implementation Planning
-1. `effort/on/Oportunidades.md` - Detailed opportunities with market benchmarks
-2. `effort/on/Perfil do Cliente.md` - Client requirements and context
-3. `effort/on/Precificação.md` - Solution pricing structure
-4. `effort/on/Entregaveis.md` - Implementation progress dashboard
-5. `effort/on/entregaveis/` - Individual solution specifications:
-   - `Automação WhatsApp Recrutamento.md` - Bot specs and flows
-   - `Humanização de Relatórios.md` - AI rewriter configuration
-   - `Assistente de Ponto Inteligente.md` - Attendance tracking automation
-   - `Dashboard Analítico PrimeCare.md` - BI dashboard requirements
-   - `Sistema de Matching Inteligente.md` - AI matching algorithm
-   - `Automação Follow-up Comercial.md` - Commercial automation
-6. `calendar/2025-10-09-Prompt para o Manus.md` - Latest strategic discussions
-
-**Deliverables Structure:**
-- Each solution has 3 phases: Setup (infrastructure), MVP (core features), Production (optimization)
-- Tracks dependencies on PrimeCare API endpoints
-- Links to relevant technical documentation
-- Includes cost estimates and ROI projections
-
-### For Business Context
-1. `README.md` - Company overview and challenges
-2. `calendar/2025-10-08-Conversa com Raquei.md` - Client meeting notes
-3. `effort/on/Perfil do Cliente.md` - Stakeholder information
-
-## Technology Decisions
-
-### Preferred Stack
-- **Automation**: n8n (no-code workflow automation)
-- **AI/ML**: OpenAI GPT-4, Claude API
-- **Data Analysis**: Python + Streamlit/Dash
-- **Communication**: WhatsApp Business API
-- **Vector Search**: Qdrant (for RAG implementations)
-- **Hosting**: Hostinger
-
-### UI/UX Standards
-
-**User Notifications:**
-- ❌ **NEVER use `alert()`, `confirm()`, or `prompt()`** - these are unprofessional and break the user experience
-- ✅ **USE `AlertDialog` component** (`src/app/src/components/ui/AlertDialog.tsx`) for all user notifications and confirmations
-- Based on Catalyst UI + Headless UI for professional, accessible dialogs
-- Supports variants: `info`, `warning`, `error`
-- Fully responsive with dark mode support
-- Supports both simple notifications and confirmation dialogs with custom actions
-
-**Example 1 - Simple notification (replacing `alert()`):**
-```tsx
-import { AlertDialog } from '@/components/ui/AlertDialog'
-
-const [showAlert, setShowAlert] = useState(false)
-const [alertMessage, setAlertMessage] = useState('')
-
-// ❌ WRONG: alert('Please fill all fields')
-// ✅ CORRECT:
-setAlertMessage('Please fill all fields')
-setShowAlert(true)
-
-<AlertDialog
-  isOpen={showAlert}
-  onClose={() => setShowAlert(false)}
-  message={alertMessage}
-  variant="warning"
-/>
-```
-
-**Example 2 - Confirmation dialog (replacing `confirm()`):**
-```tsx
-import { AlertDialog } from '@/components/ui/AlertDialog'
-
-const [showConfirm, setShowConfirm] = useState(false)
-const [pendingAction, setPendingAction] = useState<() => void>()
-
-// ❌ WRONG:
-// if (confirm('Deseja iniciar uma nova conversa? O histórico atual será limpo.')) {
-//   clearHistory()
-// }
-
-// ✅ CORRECT:
-const handleNewChat = () => {
-  setPendingAction(() => clearHistory)
-  setShowConfirm(true)
-}
-
-const handleConfirm = () => {
-  if (pendingAction) {
-    pendingAction()
+// In your context/hook initialization
+useEffect(() => {
+  const cleanup = () => {
+    setMessages([])
+    setSessionId(null)
   }
-  setShowConfirm(false)
-  setPendingAction(undefined)
-}
+  registerLogoutCleanup(cleanup)
+  return () => unregisterLogoutCleanup(cleanup)
+}, [])
+```
 
+For storage keys, add them to `USER_STORAGE_KEYS` array in `logoutCleanup.ts`.
+
+### Chat Architecture
+- Streaming via SSE through n8n backbone (`/api/chat/stream`)
+- Messages support thinking blocks (collapsible `<details>`)
+- Artifacts: tables, code blocks, charts, CSV, images
+- Session-isolated chat history with search
+
+### Feature Flags (`lib/featureFlags.ts`)
+```typescript
+NOTIFICATIONS_ENABLED  // VITE_NOTIFICATIONS_ENABLED=true
+JOURNEY_ENABLED        // VITE_JOURNEY_ENABLED=true
+SUGGESTIONS_ENABLED    // VITE_SUGGESTIONS_ENABLED=true
+```
+
+### UI Components
+**AlertDialog** - Use instead of native `alert()`/`confirm()`:
+```tsx
 <AlertDialog
-  isOpen={showConfirm}
-  onClose={() => setShowConfirm(false)}
-  title="Nova Conversa"
-  message="Deseja iniciar uma nova conversa? O histórico atual será limpo."
-  variant="warning"
-  confirmText="Sim, iniciar nova conversa"
-  cancelText="Cancelar"
+  isOpen={show}
+  onClose={() => setShow(false)}
+  title="Confirmar"
+  message="Deseja continuar?"
+  variant="warning"  // info | warning | error
   onConfirm={handleConfirm}
 />
 ```
 
-### Integration Points
-- PrimeCare API/webhooks (primary system)
-- WhatsApp Business API
-- Social media APIs (Instagram, Facebook)
+## Environment Variables
 
-## MCP Tools Integration
+Create `.env` in project root (see `.env.example`):
 
-This repository includes custom MCP (Model Context Protocol) servers for external API integrations, enabling AI-assisted automation development.
+```env
+# Required
+BACKBONE_N8N_PREFIX=https://your-n8n/webhook/api/1
+API_PORT=5005
 
-### Available MCP Servers
+# Authentication
+ALLOWED_ROLES=Administrador
+ALLOWED_EMAILS=
 
-**n8n MCP Server** (`mcp-tools/n8n/`)
-- Complete n8n API integration with workflow management
-- Schema exploration and field projection capabilities
-- Smart caching with 15-minute TTL for performance
-- File upload/download for workflow data exchange
-- Base64 encoding for small files (<10MB)
-- Multipart/form-data for large file uploads
-- See `mcp-tools/n8n/README.md` for complete documentation
+# Optional features
+DOCS_ENABLED=true
+DOCS_FOLDER=./docs/v1
+VITE_JOURNEY_ENABLED=false
+JOURNEY_DOCS_FOLDER=./docs/journey
+VITE_NOTIFICATIONS_ENABLED=false
 
-**Postman MCP Server** (`mcp-tools/postman/`)
-- Manage workspaces, collections, and environments programmatically
-- Create and run monitors for continuous API testing
-- Mock server creation for frontend development without backend
-- Full CRUD operations on all Postman resources
-- See `mcp-tools/postman/README.md` for complete documentation
+# Chat logging (optional)
+LOG_CHAT_MESSAGES=false
+LOG_CHAT_MESSAGES_FOLDER=./chatlogs
 
-**MSSQL MCP Server** (`mcp-tools/mssql/`)
-- Direct database integration (configuration required)
-- Referenced in `.mcp.json` but setup needed
-
-### Using MCP Tools
-
-MCP servers are configured in `.mcp.json` and run as Node.js processes:
-
-```bash
-# List available MCP servers
-cat .mcp.json
-
-# Each server runs via stdio protocol
-node mcp-tools/n8n/server.js      # n8n operations
-node mcp-tools/postman/server.js  # Postman operations
+# Custom chat models via env (optional)
+# Pattern: CHAT_MODEL_{ID}_{FIELD}
+CHAT_MODEL_FLEXIVEL_ENABLED=true
+CHAT_MODEL_FLEXIVEL_TITLE=Flexivel
+CHAT_MODEL_FLEXIVEL_DESCRIPTION="Modelo experimental"
+CHAT_MODEL_FLEXIVEL_METADATA_ICON=shuffle,🔀
 ```
 
-**Configuration**: Each tool requires a `.env` file in its directory:
-- Copy `.env.example` to `.env` in the tool's folder
-- Add your API keys and credentials
-- Never commit `.env` files (already in `.gitignore`)
+## Critical Rules
 
-**Example n8n setup:**
-```bash
-cd mcp-tools/n8n
-cp .env.example .env
-# Edit .env with: N8N_BASE_URL and N8N_API_KEY
-npm install
-node server.js
-```
+1. **Never use `alert()`, `confirm()`, `prompt()`** - Use `AlertDialog` component
+2. **Always register logout cleanup** when adding user-specific state
+3. **All API calls include credentials** - Use `credentials: 'include'` in fetch
+4. **UTF-8 encoding required** - All files must be UTF-8 for Portuguese characters
+5. **LGPD compliance** - All patient/client data is sensitive health information
+6. **No killing Node processes** - Hot reload is active; don't change ports if occupied
 
-## Security and Sensitive Data
+## Tech Stack
 
-- **Credentials**: Stored in `atlas/dots/Acessos.md` - never commit additional credentials to this file without explicit authorization
-- **Client Data**: All client/patient data is considered sensitive health information (LGPD protected)
-- **Compliance**: Implement explicit consent flows, data encryption, and audit logs
-
-## Common Pitfalls to Avoid
-
-1. **Don't create documentation in wrong folders**: Follow LYT structure strictly
-2. **Don't store credentials in code**: Use environment variables and reference `atlas/dots/Acessos.md`
-3. **Don't ignore LGPD**: Brazilian data protection law is critical in healthcare
-4. **Don't overlook WhatsApp**: It's the primary channel, not email/SMS
-5. **Don't hardcode Portuguese strings**: Keep them configurable for future improvements
-6. **Don't use JavaScript alerts**: Never use `alert()`, `confirm()`, or `prompt()` - use `AlertDialog` component instead (see UI/UX Standards section)
-
-## PrimeCare API Integration
-
-The main active work is documenting and integrating with the PrimeCare API (external system at ciaprimecare.com.br).
-
-### API Documentation Location
-- **Complete docs**: `effort/on/primecare-api/` - Organized by module with examples
-- **Quick reference**: `effort/on/primecare-api/endpoints.md` - All 18 endpoints mapped
-- **Deliverables tracker**: `effort/on/Entregaveis.md` - Implementation progress by phase
-
-### Authentication Requirements
-
-⚠️ **Critical**: PrimeCare API requires TWO authentication headers:
-
-```bash
-curl "https://ws.ciaprimecare.com.br/api/{endpoint}" \
-  -H "Authorization: Bearer {token}" \
-  -H "token: {token}" \
-  -H "Accept: application/json"
-```
-
-Both `Authorization: Bearer {token}` AND `token: {token}` are mandatory. This is a Laravel-specific implementation.
-
-### Mapped Modules (18 endpoints)
-- **Candidatos** (`candidatos.md`) - 4,487 currículos, 1,047 entrevistas, 74 admitidos
-- **Funcionários** (`funcionarios.md`) - 720 funcionários totais, 167 ativos
-- **Assistidos** (`assistidos.md`) - 186 assistidos, 260 contratantes (familiares)
-- **Comercial** (`comercial-financeiro.md`) - 1,276 propostas, 516 serviços, 202 contratos
-- **Financeiro** - Contas a pagar/receber
-- **Escalas e Ponto** (`escalas-ponto.md`) - Gestão operacional com recorrência iCal
-
-### `.tmp/` Directory
-
-**Purpose**: Contains captured API responses and temporary files for analysis.
-
-- **API Data**: JSON files with real production data (LGPD protected)
-- **Volumes**: Large files (5.7MB curriculos.json, 2.5MB contas_pagar.json)
-- **Usage**: API exploration, documentation validation, data structure analysis
-- **Git**: Already ignored in `.gitignore` - never commit this directory
-- **Clean up**: Can be regenerated from PrimeCare API when needed
-
-### API Development Notes
-
-- **Rate Limiting**: 60 requests per minute window
-- **Large Datasets**: Most endpoints return full arrays (no pagination except currículos)
-- **Caching**: Recommended TTL of 5-15 minutes for large datasets
-- **Security**: Production system - GET endpoints only documented (no POST/PUT/DELETE)
-
-## Implementation Status
-
-### Current Phase: Documentation and Planning (Phase 0)
-
-**Completed:**
-- ✅ All 18 PrimeCare API endpoints fully documented
-- ✅ 6 module-specific documentation files (75 KB total)
-- ✅ Business cases and pricing models defined
-- ✅ MCP tools configured for n8n and Postman integration
-- ✅ Three-phase roadmap established
-
-**Code Status:**
-- `src/` directory is **intentionally empty** - no production code yet
-- All development is currently in planning and documentation phase
-- Ready to begin Phase 1 implementations
-
-### Next Phase: Phase 1 Implementation (Quick Wins)
-
-When beginning implementation, create code in `src/` following this structure:
-
-```
-src/
-├── whatsapp-bot/          # START HERE - WhatsApp recruitment automation
-│   ├── n8n-workflows/     # n8n workflow JSON exports
-│   ├── templates/         # Message templates
-│   └── README.md
-├── report-humanizer/      # Daily report AI rewriter
-│   ├── prompts/           # GPT-4 prompt templates
-│   ├── api/               # Integration with PrimeCare
-│   └── README.md
-├── attendance-assistant/  # Intelligent attendance reminders
-│   └── README.md
-└── scripts/               # Utility scripts for setup/deployment
-```
-
-**Implementation Order (Phase 1):**
-1. **Week 1-3**: WhatsApp recruitment bot (`src/whatsapp-bot/`)
-2. **Week 4-5**: Report humanizer (`src/report-humanizer/`)
-3. **Week 6-7**: Attendance assistant (`src/attendance-assistant/`)
-
-**Deliverables Tracking:**
-- Detailed progress in `effort/on/Entregaveis.md`
-- Each solution has spec in `effort/on/entregaveis/{solution-name}.md`
-- See `effort/on/primecare-api/` for complete API reference
-
-## File Naming Conventions
-
-- **Calendar entries**: `YYYY-MM-DD-Description.md`
-- **Dots/Maps**: `Descriptive-Title.md` (descriptive, unique names)
-- **Code**: Follow language-specific conventions (snake_case for Python, kebab-case for directories)
-
-## File Encoding Standards
-
-**CRITICAL**: All text files in this repository MUST use UTF-8 encoding.
-
-- **Default encoding**: UTF-8 (without BOM)
-- **Never use**: Latin-1, ISO-8859-1, Windows-1252, or any other legacy encodings
-- **Markdown files**: Always UTF-8 for proper Portuguese character rendering (ç, ã, é, etc.)
-
-### Detecting and Fixing Encoding Issues
-
-If you encounter garbled characters (like "��o" instead of "ção"):
-
-**Check encoding:**
-```bash
-# Using Python
-python3 -c "import sys; f=open('file.md','rb'); print(f.read()[:100])"
-```
-
-**Convert to UTF-8:**
-```bash
-# Using Python (recommended)
-python3 -c "
-with open('file.md', 'r', encoding='latin-1') as f:
-    content = f.read()
-with open('file.md', 'w', encoding='utf-8') as f:
-    f.write(content)
-"
-```
-
-**When creating new files:**
-- Ensure your editor is set to UTF-8
-- Verify no BOM (Byte Order Mark) is added
-- Test Portuguese characters: ação, São, José, técnico, próximo
-
----
-
-**Last updated**: 2025-11-23 (Added UI/UX standards with AlertDialog component guidelines)
-**Repository maintained by**: CODR Studio for Cia Cuidadores digital transformation project
-- O sistema de login do site usa HTTP-only
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS |
+| UI | Headless UI, Lucide Icons |
+| State | React Context API |
+| Routing | React Router v6 |
+| Backend | Express 5, TypeScript |
+| Charts | Recharts, QuickChart |
+| Automation | n8n (backbone for AI chat) |
+| Auth | JWT + HTTP-only cookies |
