@@ -7,13 +7,18 @@
 import { useState, useEffect, useRef } from 'react'
 import { FolderTree, History, X, Search, Pin, Loader2 } from 'lucide-react'
 import { useDocs } from '@/hooks/useDocs'
-import { DocsMenu } from './DocsMenu'
+import { DocsFolderBrowser } from './DocsFolderBrowser'
 import { DocsHistory } from './DocsHistory'
 
 type TabType = 'explorer' | 'history'
 
+const DOCS_RIGHT_PANEL_OPEN_KEY = 'superchat:docsRightPanel:open'
+
 export function DocsRightPanel() {
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(() => {
+    const saved = localStorage.getItem(DOCS_RIGHT_PANEL_OPEN_KEY)
+    return saved !== null ? saved === 'true' : false
+  })
   const [isHoverOpen, setIsHoverOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<TabType>('explorer')
 
@@ -50,6 +55,11 @@ export function DocsRightPanel() {
       }
     }
   }, [searchQuery, search, clearSearch])
+
+  // Persist open state to localStorage
+  useEffect(() => {
+    localStorage.setItem(DOCS_RIGHT_PANEL_OPEN_KEY, String(isOpen))
+  }, [isOpen])
 
   // Handlers para click (expansao permanente)
   const handleOpenTab = (tab: TabType) => {
@@ -91,8 +101,8 @@ export function DocsRightPanel() {
   }
 
   // Handler para resultado da busca
-  const handleSearchResultClick = (pasta: string, arquivo: string) => {
-    loadDoc(pasta, arquivo)
+  const handleSearchResultClick = (folder: string, filename: string) => {
+    loadDoc(folder, filename)
     closeHoverPanel()
     setSearchQuery('')
     clearSearch()
@@ -153,7 +163,7 @@ export function DocsRightPanel() {
   const PanelContent = () => (
     <>
       {/* Header */}
-      <div className="flex-shrink-0 p-3 border-b border-surface-border/50">
+      <div className="flex-shrink-0 p-3 border-b border-surface-border">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {activeTab === 'explorer' ? (
@@ -193,7 +203,7 @@ export function DocsRightPanel() {
       </div>
 
       {/* Caixa de Pesquisa - sempre visivel quando expandido */}
-      <div className="flex-shrink-0 px-3 py-2 border-b border-surface-border/50">
+      <div className="flex-shrink-0 px-3 py-2 border-b border-surface-border">
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
@@ -229,7 +239,7 @@ export function DocsRightPanel() {
 
       {/* Resultados da busca (se houver) */}
       {searchQuery.length >= 2 && (
-        <div className="flex-shrink-0 border-b border-surface-border/50 max-h-64 overflow-y-auto">
+        <div className="flex-shrink-0 border-b border-surface-border max-h-64 overflow-y-auto">
           {isSearching ? (
             <div className="flex items-center justify-center py-4">
               <Loader2 className="w-5 h-5 text-gray-400 animate-spin" />
@@ -245,15 +255,15 @@ export function DocsRightPanel() {
               </div>
               {searchResults.map((result) => (
                 <button
-                  key={`${result.pasta}/${result.arquivo}`}
-                  onClick={() => handleSearchResultClick(result.pasta, result.arquivo)}
+                  key={`${result.folder}/${result.filename}`}
+                  onClick={() => handleSearchResultClick(result.folder, result.filename)}
                   className="w-full text-left px-3 py-2 hover:bg-interactive-hover transition-colors"
                 >
                   <div className="text-sm font-medium text-gray-900 dark:text-slate-100 truncate">
-                    {result.titulo}
+                    {result.title}
                   </div>
                   <div className="text-xs text-gray-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                    {result.snippet}
+                    {result.excerpt}
                   </div>
                 </button>
               ))}
@@ -263,7 +273,7 @@ export function DocsRightPanel() {
       )}
 
       {/* Tabs */}
-      <div className="flex-shrink-0 flex border-b border-surface-border/50">
+      <div className="flex-shrink-0 flex border-b border-surface-border">
         <button
           onClick={() => setActiveTab('explorer')}
           className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors relative
@@ -297,10 +307,8 @@ export function DocsRightPanel() {
       {/* Conteudo */}
       <div className="flex-1 overflow-hidden flex flex-col">
         {activeTab === 'explorer' ? (
-          // Tab Explorador
-          <div className="flex-1 overflow-y-auto">
-            <DocsMenu onSelectItem={closeHoverPanel} />
-          </div>
+          // Tab Explorador - navegador de pastas
+          <DocsFolderBrowser onSelectItem={closeHoverPanel} />
         ) : (
           // Tab Historico
           <div className="flex-1 overflow-y-auto">
@@ -310,7 +318,7 @@ export function DocsRightPanel() {
       </div>
 
       {/* Footer */}
-      <div className="flex-shrink-0 p-3 border-t border-surface-border/50">
+      <div className="flex-shrink-0 p-3 border-t border-surface-border">
         <p className="text-xs text-gray-400 dark:text-slate-500 text-center">
           {activeTab === 'explorer'
             ? 'Navegue pela documentacao'

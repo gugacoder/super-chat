@@ -7,12 +7,15 @@
  * - Filtros por tags
  * - Busca full-text
  * - Resolução de links [[NomeArquivo]]
+ *
+ * Aligned with n8n workflow (wokflows/docs.json) response formats
  */
 
 import { createContext, useState, useEffect, useCallback, ReactNode } from 'react'
 import type {
   MenuData,
-  TagsData,
+  TreeNode,
+  Tag,
   DocFile,
   HistoryItem,
   DocsState,
@@ -40,7 +43,7 @@ export interface DisambiguationState {
  */
 export interface DocsContextType extends DocsState {
   // Ações de navegação
-  loadDoc: (pasta: string, arquivo: string) => Promise<void>
+  loadDoc: (folder: string, filename: string) => Promise<void>
   loadDocByPath: (path: string) => Promise<void>
   resolveAndLoadDoc: (nomeArquivo: string) => Promise<void>
   goToIndex: () => Promise<void>
@@ -53,12 +56,16 @@ export interface DocsContextType extends DocsState {
 
   // Ações de histórico
   clearHistory: () => void
-  removeFromHistory: (arquivo: string) => void
+  removeFromHistory: (filename: string) => void
 
   // Desambiguação
   disambiguation: DisambiguationState | null
   selectDisambiguation: (path: string) => Promise<void>
   cancelDisambiguation: () => void
+
+  // Explorador de pastas
+  explorerPath: string
+  setExplorerPath: (path: string) => void
 }
 
 export const DocsContext = createContext<DocsContextType | undefined>(undefined)
@@ -70,8 +77,10 @@ export function DocsProvider({ children }: { children: ReactNode }) {
   // Estado inicial
   const [isEnabled, setIsEnabled] = useState(false)
   const [isConfigLoaded, setIsConfigLoaded] = useState(false)
+  const [indexPage, setIndexPage] = useState('README.md')
   const [menu, setMenu] = useState<MenuData | null>(null)
-  const [tags, setTags] = useState<TagsData | null>(null)
+  const [tree, setTree] = useState<TreeNode[] | null>(null)
+  const [tags, setTags] = useState<Tag[] | null>(null)
   const [currentDoc, setCurrentDoc] = useState<DocFile | null>(null)
   const [history, setHistory] = useState<HistoryItem[]>([])
   const [activeFilters, setActiveFilters] = useState<string[]>([])
@@ -81,6 +90,8 @@ export function DocsProvider({ children }: { children: ReactNode }) {
   const [isSearching, setIsSearching] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [disambiguation, setDisambiguation] = useState<DisambiguationState | null>(null)
+  // Estado do explorador de pastas (persiste entre remontagens do componente)
+  const [explorerPath, setExplorerPath] = useState('')
 
   // Carrega histórico do localStorage
   useEffect(() => {
@@ -117,22 +128,31 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // Inicializa config e menu
+  // Inicializa config, tree e tags
   useEffect(() => {
     const init = async () => {
       try {
         const config = await docsService.getDocsConfig()
         setIsEnabled(config.enabled)
+        setIndexPage(config.indexPage || 'README.md')
         setIsConfigLoaded(true)
 
         if (config.enabled) {
           setIsLoadingMenu(true)
-          const [menuData, tagsData] = await Promise.all([
-            docsService.getDocsMenu(),
-            docsService.getDocsTags(),
-          ])
-          setMenu(menuData)
-          setTags(tagsData)
+          try {
+            // Try new API first (tree + tags)
+            const [treeData, tagsData] = await Promise.all([
+              docsService.getDocsTree(),
+              docsService.getDocsTags(),
+            ])
+            setTree(treeData)
+            setTags(tagsData)
+          } catch {
+            // Fallback to legacy menu API if available
+            console.warn('Docs: New API failed, menu will be empty')
+            setTree(null)
+            setTags(null)
+          }
           setIsLoadingMenu(false)
         }
       } catch (err) {
@@ -148,34 +168,39 @@ export function DocsProvider({ children }: { children: ReactNode }) {
 
   // Adiciona item ao histórico
   const addToHistory = useCallback((doc: DocFile) => {
-    const titulo = docsService.extractTitle(doc.content, doc.arquivo)
+    const title = docsService.extractTitle(doc.content, doc.filename)
     const item: HistoryItem = {
-      arquivo: doc.arquivo,
-      pasta: doc.pasta,
-      titulo,
+      folder: doc.folder,
+      filename: doc.filename,
+      title,
       visitedAt: Date.now(),
     }
 
     setHistory(prev => {
       // Remove duplicata se existir
-      const filtered = prev.filter(h => h.arquivo !== doc.arquivo)
+      const filtered = prev.filter(h => h.filename !== doc.filename || h.folder !== doc.folder)
       // Adiciona no início e limita tamanho
       return [item, ...filtered].slice(0, MAX_HISTORY)
     })
   }, [])
 
-  // Carrega documento por pasta/arquivo
-  const loadDoc = useCallback(async (pasta: string, arquivo: string) => {
+  // Carrega documento por folder/filename (com cache stale-while-revalidate)
+  const loadDoc = useCallback(async (folder: string, filename: string) => {
     setIsLoadingDoc(true)
     setError(null)
     setDisambiguation(null)
     try {
-      const doc = await docsService.getDocsFile(pasta, arquivo)
+      const doc = await docsService.getDocsFile(folder, filename, (freshDoc) => {
+        // Callback: atualiza silenciosamente quando versão nova chega
+        setCurrentDoc(freshDoc)
+      })
       setCurrentDoc(doc)
       addToHistory(doc)
     } catch (err) {
-      console.error('Docs: Failed to load file', err)
-      setError(`Failed to load: ${arquivo}`)
+      const path = folder ? `${folder}/${filename}` : filename
+      const message = err instanceof Error ? err.message : 'Unknown error'
+      console.error(`Docs: Failed to load [${path}]:`, message)
+      setError(message.includes('not found') ? `Documento não encontrado: ${path}` : message)
     } finally {
       setIsLoadingDoc(false)
     }
@@ -183,10 +208,8 @@ export function DocsProvider({ children }: { children: ReactNode }) {
 
   // Carrega documento por caminho completo (ex: "A/B/README.md")
   const loadDocByPath = useCallback(async (path: string) => {
-    const lastSlash = path.lastIndexOf('/')
-    const pasta = lastSlash === -1 ? '' : path.slice(0, lastSlash)
-    const arquivo = lastSlash === -1 ? path : path.slice(lastSlash + 1)
-    await loadDoc(pasta, arquivo)
+    const { folder, filename } = docsService.parsePath(path)
+    await loadDoc(folder, filename)
   }, [loadDoc])
 
   // Resolve nome e carrega documento com suporte a desambiguação
@@ -198,7 +221,7 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     try {
       // Monta o contexto atual para cálculo de proximidade
       const context = currentDoc
-        ? (currentDoc.pasta ? `${currentDoc.pasta}/${currentDoc.arquivo}` : currentDoc.arquivo)
+        ? (currentDoc.folder ? `${currentDoc.folder}/${currentDoc.filename}` : currentDoc.filename)
         : undefined
 
       const resolved = await docsService.resolveDocsFile(nomeArquivo, context)
@@ -223,8 +246,9 @@ export function DocsProvider({ children }: { children: ReactNode }) {
       const best = resolved.results[0]
       await loadDocByPath(best.path)
     } catch (err) {
-      console.error('Docs: Failed to resolve and load', err)
-      setError(`Falha ao carregar: ${nomeArquivo}`)
+      const message = err instanceof Error ? err.message : 'Unknown error'
+      console.error(`Docs: Failed to resolve [${nomeArquivo}]:`, message)
+      setError(message.includes('not found') ? `Documento não encontrado: ${nomeArquivo}` : message)
     } finally {
       setIsLoadingDoc(false)
     }
@@ -242,9 +266,27 @@ export function DocsProvider({ children }: { children: ReactNode }) {
   }, [])
 
   // Vai para o índice (página inicial)
+  // Se falhar, não mostra erro (silencioso para auto-load inicial)
   const goToIndex = useCallback(async () => {
-    await loadDoc('', 'Índice.md')
-  }, [loadDoc])
+    // indexPage pode ser "README.md" ou "pasta/README.md"
+    const { folder, filename } = docsService.parsePath(indexPage)
+
+    setIsLoadingDoc(true)
+    setError(null)
+    setDisambiguation(null)
+    try {
+      const doc = await docsService.getDocsFile(folder, filename)
+      setCurrentDoc(doc)
+      addToHistory(doc)
+    } catch (err) {
+      // Silencioso - não seta erro para página inicial
+      // Usuário pode navegar manualmente pelo explorador
+      const path = folder ? `${folder}/${filename}` : filename
+      console.warn(`Docs: Index page not found [${path}]`)
+    } finally {
+      setIsLoadingDoc(false)
+    }
+  }, [indexPage, addToHistory])
 
   // Toggle de filtro de tag
   const toggleFilter = useCallback((tag: string) => {
@@ -264,7 +306,7 @@ export function DocsProvider({ children }: { children: ReactNode }) {
 
     setIsSearching(true)
     try {
-      const { results } = await docsService.searchDocs(query)
+      const results = await docsService.searchDocs(query)
       setSearchResults(results)
     } catch (err) {
       console.error('Docs: Search failed', err)
@@ -286,8 +328,8 @@ export function DocsProvider({ children }: { children: ReactNode }) {
   }, [])
 
   // Remove item do histórico
-  const removeFromHistory = useCallback((arquivo: string) => {
-    setHistory(prev => prev.filter(h => h.arquivo !== arquivo))
+  const removeFromHistory = useCallback((filename: string) => {
+    setHistory(prev => prev.filter(h => h.filename !== filename))
   }, [])
 
   const value: DocsContextType = {
@@ -295,6 +337,7 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     isEnabled,
     isConfigLoaded,
     menu,
+    tree,
     currentDoc,
     history,
     tags,
@@ -325,6 +368,10 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     disambiguation,
     selectDisambiguation,
     cancelDisambiguation,
+
+    // Explorador de pastas
+    explorerPath,
+    setExplorerPath,
   }
 
   return (
