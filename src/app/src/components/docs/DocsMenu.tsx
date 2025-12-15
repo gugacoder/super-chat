@@ -49,9 +49,9 @@ function DocsMenuItem({ item, level = 0, onSelectItem }: DocsMenuItemProps) {
   const hasChildren = item.children && item.children.length > 0
 
   // Verifica se este item ou algum filho está ativo
-  const isActive = currentDoc?.arquivo === item.arquivo
+  const isActive = currentDoc?.filename === item.arquivo
   const hasActiveChild = item.children?.some(
-    (child) => currentDoc?.arquivo === child.arquivo
+    (child) => currentDoc?.filename === child.arquivo
   )
 
   // Ícone do item

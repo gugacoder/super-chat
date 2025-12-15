@@ -10,28 +10,13 @@ import { useNavigate } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
-import { resolveDocsFile, getDocsFile, extractTitle } from '@/services/docsService'
+import { resolveDocsFile, getDocsFile, extractTitle, parsePath } from '@/services/docsService'
 
 interface DocPreviewModalProps {
   isOpen: boolean
   onClose: () => void
   /** Nome do documento a ser carregado (ex: "Tabela Contas a Pagar") */
   docName: string
-}
-
-/**
- * Extrai pasta e arquivo de um path completo
- * "A/B/README.md" → { pasta: "A/B", arquivo: "README.md" }
- */
-function parsePath(path: string): { pasta: string; arquivo: string } {
-  const lastSlash = path.lastIndexOf('/')
-  if (lastSlash === -1) {
-    return { pasta: '', arquivo: path }
-  }
-  return {
-    pasta: path.slice(0, lastSlash),
-    arquivo: path.slice(lastSlash + 1),
-  }
 }
 
 /**
@@ -77,7 +62,7 @@ export function DocPreviewModal({ isOpen, onClose, docName }: DocPreviewModalPro
       setDocContent(null)
 
       try {
-        // Primeiro resolve o nome para pasta/arquivo
+        // Primeiro resolve o nome para folder/filename
         const resolved = await resolveDocsFile(docName)
 
         if (!resolved.found || resolved.results.length === 0) {
@@ -85,18 +70,18 @@ export function DocPreviewModal({ isOpen, onClose, docName }: DocPreviewModalPro
           return
         }
 
-        // Extrai pasta e arquivo do melhor resultado
-        const { pasta, arquivo } = parsePath(resolved.results[0].path)
+        // Extrai folder e filename do melhor resultado
+        const { folder, filename } = parsePath(resolved.results[0].path)
 
         // Então carrega o conteúdo
-        const doc = await getDocsFile(pasta, arquivo)
+        const doc = await getDocsFile(folder, filename)
         setDocContent(doc.content)
-        setDocTitle(extractTitle(doc.content, arquivo))
+        setDocTitle(extractTitle(doc.content, filename))
 
         // Determina o tipo
-        if (pasta === 'regras' || docName.startsWith('Regra')) {
+        if (folder === 'regras' || docName.startsWith('Regra')) {
           setDocType('regra')
-        } else if (pasta === 'tabelas' || docName.startsWith('Tabela')) {
+        } else if (folder === 'tabelas' || docName.startsWith('Tabela')) {
           setDocType('tabela')
         } else if (docName.startsWith('Índice')) {
           setDocType('mapa')
@@ -139,16 +124,16 @@ export function DocPreviewModal({ isOpen, onClose, docName }: DocPreviewModalPro
           return
         }
 
-        // Extrai pasta e arquivo do melhor resultado
-        const { pasta, arquivo } = parsePath(resolved.results[0].path)
+        // Extrai folder e filename do melhor resultado
+        const { folder, filename } = parsePath(resolved.results[0].path)
 
-        const doc = await getDocsFile(pasta, arquivo)
+        const doc = await getDocsFile(folder, filename)
         setDocContent(doc.content)
-        setDocTitle(extractTitle(doc.content, arquivo))
+        setDocTitle(extractTitle(doc.content, filename))
 
-        if (pasta === 'regras' || target.startsWith('Regra')) {
+        if (folder === 'regras' || target.startsWith('Regra')) {
           setDocType('regra')
-        } else if (pasta === 'tabelas' || target.startsWith('Tabela')) {
+        } else if (folder === 'tabelas' || target.startsWith('Tabela')) {
           setDocType('tabela')
         } else if (target.startsWith('Índice')) {
           setDocType('mapa')

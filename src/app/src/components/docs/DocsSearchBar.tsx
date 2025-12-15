@@ -57,8 +57,8 @@ export function DocsSearchBar() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const handleResultClick = (pasta: string, arquivo: string) => {
-    loadDoc(pasta, arquivo)
+  const handleResultClick = (folder: string, filename: string) => {
+    loadDoc(folder, filename)
     setShowResults(false)
     setInputValue('')
     clearSearch()
@@ -70,8 +70,8 @@ export function DocsSearchBar() {
     setShowResults(false)
   }
 
-  // Lista de tags disponíveis
-  const availableTags = tags?.categorias?.modulos?.tags || []
+  // Lista de tags disponíveis (new format: Tag[])
+  const availableTags = tags || []
 
   return (
     <div ref={containerRef} className="relative">
@@ -124,21 +124,24 @@ export function DocsSearchBar() {
       {/* Tags ativas */}
       {activeFilters.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-2">
-          {activeFilters.map((tag) => (
-            <button
-              key={tag}
-              onClick={() => toggleFilter(tag)}
-              className="flex items-center gap-1 px-2 py-1 text-xs bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light rounded-full hover:bg-primary/20 dark:hover:bg-primary/30 transition-colors"
-            >
-              {tags?.tags?.[tag]?.label || tag}
-              <X className="w-3 h-3" />
-            </button>
-          ))}
+          {activeFilters.map((tagName) => {
+            const tag = availableTags.find(t => t.name === tagName)
+            return (
+              <button
+                key={tagName}
+                onClick={() => toggleFilter(tagName)}
+                className="flex items-center gap-1 px-2 py-1 text-xs bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light rounded-full hover:bg-primary/20 dark:hover:bg-primary/30 transition-colors"
+              >
+                {tag?.name || tagName}
+                <X className="w-3 h-3" />
+              </button>
+            )
+          })}
         </div>
       )}
 
       {/* Dropdown de tags */}
-      {showTagsDropdown && (
+      {showTagsDropdown && availableTags.length > 0 && (
         <div className="absolute top-full left-0 right-0 mt-1 bg-surface-elevated rounded-lg shadow-lg border border-surface-border z-50 max-h-64 overflow-y-auto">
           <div className="p-2">
             <div className="text-xs font-medium text-gray-500 dark:text-slate-400 mb-2 px-2">
@@ -146,20 +149,21 @@ export function DocsSearchBar() {
             </div>
             {availableTags.map((tag) => (
               <button
-                key={tag}
+                key={tag.name}
                 onClick={() => {
-                  toggleFilter(tag)
+                  toggleFilter(tag.name)
                   setShowTagsDropdown(false)
                 }}
                 className={`
-                  w-full text-left px-3 py-2 text-sm rounded-lg transition-colors
-                  ${activeFilters.includes(tag)
+                  w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center justify-between
+                  ${activeFilters.includes(tag.name)
                     ? 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light'
                     : 'text-gray-700 dark:text-slate-300 hover:bg-interactive-hover'
                   }
                 `}
               >
-                {tags?.tags?.[tag]?.label || tag}
+                <span className="capitalize">{tag.name}</span>
+                <span className="text-xs text-gray-400 dark:text-slate-500">{tag.count}</span>
               </button>
             ))}
           </div>
@@ -181,15 +185,15 @@ export function DocsSearchBar() {
             <div className="py-1">
               {searchResults.map((result) => (
                 <button
-                  key={`${result.pasta}/${result.arquivo}`}
-                  onClick={() => handleResultClick(result.pasta, result.arquivo)}
+                  key={`${result.folder}/${result.filename}`}
+                  onClick={() => handleResultClick(result.folder, result.filename)}
                   className="w-full text-left px-4 py-2 hover:bg-interactive-hover transition-colors"
                 >
                   <div className="text-sm font-medium text-gray-900 dark:text-slate-100">
-                    {result.titulo}
+                    {result.title}
                   </div>
                   <div className="text-xs text-gray-500 dark:text-slate-400 mt-0.5 line-clamp-2">
-                    {result.snippet}
+                    {result.excerpt}
                   </div>
                 </button>
               ))}

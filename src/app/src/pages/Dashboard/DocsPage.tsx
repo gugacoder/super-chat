@@ -29,11 +29,13 @@ function DocsPageContent() {
   // Sincroniza URL quando documento muda (via menu, wikilink, busca)
   useEffect(() => {
     if (currentDoc) {
-      const docName = currentDoc.arquivo.replace(/\.md$/, '')
+      const docName = currentDoc.filename.replace(/\.md$/, '')
       const currentParam = searchParams.get('doc')
 
       // Só atualiza se diferente (evita loop infinito)
       if (currentParam !== docName) {
+        // Marca como processado ANTES de atualizar URL para evitar que o outro effect recarregue
+        processedDocRef.current = docName
         setSearchParams({ doc: docName }, { replace: true })
       }
     }

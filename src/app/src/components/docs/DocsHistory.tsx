@@ -21,8 +21,8 @@ export function DocsHistory({ onSelectItem }: DocsHistoryProps) {
     )
   }
 
-  const handleItemClick = (pasta: string, arquivo: string) => {
-    loadDoc(pasta, arquivo)
+  const handleItemClick = (folder: string, filename: string) => {
+    loadDoc(folder, filename)
     onSelectItem?.()
   }
 
@@ -48,16 +48,16 @@ export function DocsHistory({ onSelectItem }: DocsHistoryProps) {
       {/* Lista */}
       <div className="flex-1 overflow-y-auto">
         {history.map((item) => {
-          const isActive = currentDoc?.arquivo === item.arquivo
+          const isActive = currentDoc?.filename === item.filename && currentDoc?.folder === item.folder
           return (
             <div
-              key={`${item.pasta}/${item.arquivo}`}
+              key={`${item.folder}/${item.filename}`}
               className={`
                 group flex items-center gap-2 px-3 py-2 cursor-pointer
                 hover:bg-interactive-hover transition-colors
                 ${isActive ? 'bg-primary/10 dark:bg-primary/20' : ''}
               `}
-              onClick={() => handleItemClick(item.pasta, item.arquivo)}
+              onClick={() => handleItemClick(item.folder, item.filename)}
             >
               <div className="flex-1 min-w-0">
                 <div className={`
@@ -67,16 +67,16 @@ export function DocsHistory({ onSelectItem }: DocsHistoryProps) {
                     : 'text-gray-700 dark:text-slate-300'
                   }
                 `}>
-                  {item.titulo}
+                  {item.title}
                 </div>
                 <div className="text-xs text-gray-400 dark:text-slate-500 truncate">
-                  {item.pasta || 'raiz'}
+                  {item.folder || 'raiz'}
                 </div>
               </div>
               <button
                 onClick={(e) => {
                   e.stopPropagation()
-                  removeFromHistory(item.arquivo)
+                  removeFromHistory(item.filename)
                 }}
                 className="opacity-0 group-hover:opacity-100 p-1 rounded text-gray-400 hover:text-red-500 dark:text-slate-500 dark:hover:text-red-400 transition-all"
                 title="Remover do histórico"

@@ -16,7 +16,7 @@ export function DocsBreadcrumb() {
 
   // Extrai título do documento atual
   const currentTitle = currentDoc.content.match(/^#\s+(.+)$/m)?.[1] ||
-    currentDoc.arquivo.replace(/\.md$/, '')
+    currentDoc.filename.replace(/\.md$/, '')
 
   return (
     <nav className="flex items-center gap-1 text-sm text-gray-500 dark:text-slate-400 mb-4 flex-wrap">
