@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect, type ReactNode, useCallback } from 'react';
+import { createContext, useState, useEffect, useRef, type ReactNode, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { authService } from '@/services/auth.service';
@@ -28,6 +28,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     error: null,
   });
 
+  // Guard para evitar chamadas duplicadas de refresh (StrictMode causa 2 renderizações)
+  const isRefreshing = useRef(false);
+
   // Extract user from token payload
   const extractUser = useCallback((payload: TokenPayload): User => {
     return {
@@ -44,6 +47,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // We need to verify if cookies are still valid
   useEffect(() => {
     const initializeAuth = async () => {
+      // Guard: evitar chamadas duplicadas (StrictMode renderiza 2x)
+      if (isRefreshing.current) {
+        return;
+      }
+
       const savedUser = localStorage.getItem('user');
 
       // Se não tem user salvo, não está autenticado
@@ -60,6 +68,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // Tem user salvo - precisa validar se os cookies ainda existem
       // Tenta fazer refresh para validar a sessão
       try {
+        isRefreshing.current = true;
         const response = await authService.refresh('');
         const { payload } = response.data;
 
@@ -82,6 +91,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
           isLoading: false,
           error: null,
         });
+      } finally {
+        isRefreshing.current = false;
       }
     };
 

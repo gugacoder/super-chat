@@ -209,3 +209,4 @@ CHAT_MODEL_FLEXIVEL_METADATA_ICON=shuffle,🔀
 | Charts | Recharts, QuickChart |
 | Automation | n8n (backbone for AI chat) |
 | Auth | JWT + HTTP-only cookies |
+- Este projeto utiliza autenticação HTTP-ONLY

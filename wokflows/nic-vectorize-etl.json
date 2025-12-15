@@ -1,0 +1,511 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        -176
+      ],
+      "id": "84f687c7-9286-4027-a8aa-62db75266633"
+    },
+    {
+      "parameters": {
+        "url": "http://gitlab.processa.info/api/v4/projects/266/repository/tree",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ref",
+              "value": "main"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "PRIVATE-TOKEN",
+              "value": "glpat-zycwWRydKE53SHxxpfbN"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "GitLab - List Root Folders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        368,
+        -16
+      ],
+      "id": "bdc25a57-6aed-417f-9762-ba644edbcaab"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Filtrar apenas pastas (type=tree) com nome começando em '30-'\nconst readyFolders = items.filter(item => \n  item.json.type === 'tree' && \n  item.json.name.startsWith('30-')\n);\n\n// Se não houver pastas, retornar array vazio\nif (readyFolders.length === 0) {\n  console.log('⚠️ Nenhuma pasta com prefixo 30- encontrada');\n  return [];\n}\n\nconsole.log(`✓ Encontradas ${readyFolders.length} pastas com prefixo '30-'`);\nfor (const folder of readyFolders) {\n  console.log(`  - ${folder.json.name}`);\n}\n\nreturn readyFolders;"
+      },
+      "name": "Filter 30- Folders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        -16
+      ],
+      "id": "86ed10b2-c748-4c3b-a53c-17257ff28f5a"
+    },
+    {
+      "parameters": {
+        "url": "=http://gitlab.processa.info/api/v4/projects/266/repository/tree",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "path",
+              "value": "={{$json.path}}"
+            },
+            {
+              "name": "ref",
+              "value": "main"
+            },
+            {
+              "name": "recursive",
+              "value": "true"
+            },
+            {
+              "name": "per_page",
+              "value": "12345678"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "PRIVATE-TOKEN",
+              "value": "glpat-zycwWRydKE53SHxxpfbN"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "GitLab - List Files",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        816,
+        -16
+      ],
+      "id": "20d89011-2a58-4386-8154-c5731f495e75"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extensões suportadas\nconst supportedExtensions = [\n  'md', 'txt', 'docx', 'pdf',\n  'png', 'jpg', 'jpeg',\n  'xlsx', 'csv'\n];\n\n// Filtrar apenas arquivos (blob) com extensões suportadas\nconst supportedFiles = items.filter(item => {\n  if (item.json.type !== 'blob') return false;\n  \n  const filename = item.json.name.toLowerCase();\n  const ext = filename.split('.').pop();\n  return supportedExtensions.includes(ext);\n});\n\nif (supportedFiles.length === 0) {\n  console.log('⚠️ Nenhum arquivo suportado encontrado');\n  return [];\n}\n\nconsole.log(`✓ Encontrados ${supportedFiles.length} arquivos suportados`);\nfor (const file of supportedFiles) {\n  console.log(`  - ${file.json.name}`);\n}\n\nreturn supportedFiles;"
+      },
+      "name": "Filter Supported Files",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        -16
+      ],
+      "id": "1f506937-6192-46b4-8a80-5382b5a6dfaa"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Mapeamento de extensões para content-type\nconst contentTypes = {\n  'pdf': 'application/pdf',\n  'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',\n  'txt': 'text/plain',\n  'md': 'text/markdown',\n  'csv': 'text/csv',\n  'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',\n  'png': 'image/png',\n  'jpg': 'image/jpeg',\n  'jpeg': 'image/jpeg'\n};\n\nconst item = $json;\nconst filename = item.name.toLowerCase();\nconst ext = filename.split('.').pop();\n\nitem.content_type = contentTypes[ext] || 'application/octet-stream';\n// IMPORTANTE: Usar path completo como filename para evitar sobrescrita\n// de arquivos com mesmo nome em pastas diferentes (ex: vários README.md)\nitem.filename = item.path;  // Usar path completo: \"30-Aprovados/folder1/README.md\"\nitem.file_path = item.path;\nitem.blob_id = item.id;  // IMPORTANTE: guardar blob_id para download\n\nconsole.log(`📄 Processando: ${item.filename} (${item.content_type})`);\nconsole.log(`   Blob ID: ${item.blob_id}`);\n\nreturn item;"
+      },
+      "name": "Prepare File Metadata",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        -16
+      ],
+      "id": "df8398eb-0b74-42bc-bf08-a1fdec0b683e"
+    },
+    {
+      "parameters": {
+        "url": "=http://gitlab.processa.info/api/v4/projects/266/repository/blobs/{{$json.blob_id}}/raw",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "PRIVATE-TOKEN",
+              "value": "glpat-zycwWRydKE53SHxxpfbN"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "GitLab - Get Content",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1808,
+        176
+      ],
+      "id": "7a65de60-a7c7-4665-8aec-3b1c6c233024"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "https://api.vectorize.io/v1/org/b11a1ab6-0885-4aa2-8ef3-724bed3cd960/uploads/0736a0f1-eb89-4736-89ff-15ab99cbf216/files",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3NjI5NTY3NzAsImF1ZCI6ImIxMWExYWI2LTA4ODUtNGFhMi04ZWYzLTcyNGJlZDNjZDk2MCIsInJvbGUiOiJhZG1pbiIsImF1dGhvcml6YXRpb25fZGV0YWlscyI6W3sibmFtZSI6IlJFVFJJRVZBTF9BQ0NFU1NfVE9LRU4iLCJpc1N0YW5kYXJkUm9sZSI6dHJ1ZSwicGVybWlzc2lvbnMiOnsiVmVyc2lvbiI6IjEuMCIsIlN0YXRlbWVudCI6W3siQWN0aW9uIjpbIk9yZzpQaXBlbGluZXM6UmV0cmlldmFsIl0sIlJlc291cmNlIjpbIi9vcmdhbml6YXRpb24vYjExYTFhYjYtMDg4NS00YWEyLThlZjMtNzI0YmVkM2NkOTYwIl0sIkVmZmVjdCI6IkFsbG93In1dfX1dLCJzdWIiOiJOOE4gLSBOSUMgVmVjdG9yaXplIn0.Njd_9lMX0jzjOujzpgEO6Xl9WVIRLP067bhQzMlPxWAKXrSIQmg4-v9Tj2Ypvms_PkQtjiLIgoJoEzqkVKgYYDwpzU3fkhVaDvHFk1phg7oauX1Smd4Lbdq022kz_MloxjGwlYfzzFuOsgz8ZaakBWrXZ6A_UnDgBI8Bk66XM1ueJ4Oi5uAS_8vDlH5In7mfxpDp_v43o-nLuU9FzwuSCg56kpWfkTIWyWbxhBL2DEpF1HYWkqrzcjBC8LaPElaizOb29SmvRUwN7GQ0tNbE5eY8WiV7nIeI_B2Zn40IbvVTCCF7FkLUya_XpUno3wKxyw8rS_-sD1vHNtvk_iTyGA"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "=$json.filename"
+            },
+            {
+              "name": "contentType",
+              "value": "=$json.content_type"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Vectorize - Request URL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2064,
+        176
+      ],
+      "id": "fd0fc0f7-ee88-4c27-a1b3-73a910b17755"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Combinar dados do arquivo com dados do vectorize\nconst currentItem = items[0];\nconst fileContent = $node[\"GitLab - Get Content\"].json.data;\n\n// Guardar dados necessários para upload\ncurrentItem.json.file_data = fileContent;\ncurrentItem.json.upload_url = currentItem.json.uploadUrl;  // API retorna camelCase\n\nconsole.log(`🔗 URL de upload obtida para: ${currentItem.json.filename}`);\nconsole.log(`   Upload URL: ${currentItem.json.upload_url.substring(0, 80)}...`);\n\nreturn items;"
+      },
+      "name": "Merge File Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2288,
+        176
+      ],
+      "id": "28a5fa36-0442-43a0-bba2-0a6d8e71dad9"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{$json.upload_url}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "={{$json.content_type}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "body": "={{$json.file_data}}",
+        "options": {}
+      },
+      "name": "Vectorize - Upload",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2512,
+        176
+      ],
+      "id": "cf2101a5-b67f-493b-984e-793ac1a40b53"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Retorna sumário\nreturn [{\n  json: {\n    code: 200,\n    data: {\n      total_files: items.length\n    }\n  }\n}];"
+      },
+      "name": "Log Success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1744,
+        -112
+      ],
+      "id": "079f3914-921f-4591-a4e1-5ae3bed7c3b5"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Loop Files",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1520,
+        -16
+      ],
+      "id": "d75dbd67-6a2d-47ed-80b6-f297c222c0f3"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        160
+      ],
+      "id": "a77b9786-b3c1-4f26-a487-e7f2b386100d",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "content": "## Enviar para o Vectorize.io\n\n1. Obtém a autorização do Vectorize e a URL de upload do arquivo\n2. Monta a requisição do upload e envia o arquivo finalmente",
+        "height": 320,
+        "width": 704,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1984,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "8a31a197-d967-45f4-abf4-4be8f387b1ea",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Ler Arquivo\nA partir do GitLab",
+        "height": 256,
+        "width": 224,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1744,
+        80
+      ],
+      "typeVersion": 1,
+      "id": "1416c4dd-419f-4e2f-b610-6e6ba3d0c014",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Enumerar e filtrar arquivos a partir do GitLab\nSão obtidos os arquivos: MD, DOCX, TXT, CSV, PDF, PNG, JPG, JPEG, XSLX\nA partir de pastas prefixadas com `30-`, exemplo: 30-Aprovados",
+        "height": 272,
+        "width": 1120,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        304,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "51ef4f1e-4720-45c0-adbb-c1d64334c46f",
+      "name": "Enumerar e filtrar arquivos do GitLab"
+    },
+    {
+      "parameters": {
+        "content": "## A cada 2 horas\nTemos até 20 processamentos permitidos por dia. Estamos sendo conservadores e executando 12.",
+        "height": 304,
+        "width": 256,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "c1ad2936-b27d-49f3-b67b-5683b50f5837",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## NIC Vectorize ETL\n\n**Objetivo:** Automatizar a extração de documentação do GitLab e indexação no Vectorize.io para consumo via RAG/MCP/Chat.\n\n**Componentes:**\n- **Origem:** Pastas prefixadas com `30-` no GitLab (projeto 266, branch main)\n  - Exemplo: `30-Aprovados-para-aprovacao/`\n  - Tipos suportados: MD, TXT, DOCX, PDF, PNG, JPG, JPEG, XLSX, CSV\n- **Destino:** Pipeline `nic-workflow` no Vectorize.io\n  - Organization ID: b11a1ab6-0885-4aa2-8ef3-724bed3cd960\n  - Connector ID: 0736a0f1-eb89-4736-89ff-15ab99cbf216\n- **Frequência:** A cada 2 horas (12 execuções/dia)",
+        "height": 320,
+        "width": 1120
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        304,
+        176
+      ],
+      "typeVersion": 1,
+      "id": "b81dc7e1-889e-4345-9017-0fa00db847e5",
+      "name": "Sticky Note3"
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "GitLab - List Root Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitLab - List Root Folders": {
+      "main": [
+        [
+          {
+            "node": "Filter 30- Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter 30- Folders": {
+      "main": [
+        [
+          {
+            "node": "GitLab - List Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitLab - List Files": {
+      "main": [
+        [
+          {
+            "node": "Filter Supported Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Supported Files": {
+      "main": [
+        [
+          {
+            "node": "Prepare File Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare File Metadata": {
+      "main": [
+        [
+          {
+            "node": "Loop Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitLab - Get Content": {
+      "main": [
+        [
+          {
+            "node": "Vectorize - Request URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vectorize - Request URL": {
+      "main": [
+        [
+          {
+            "node": "Merge File Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge File Data": {
+      "main": [
+        [
+          {
+            "node": "Vectorize - Upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vectorize - Upload": {
+      "main": [
+        [
+          {
+            "node": "Loop Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Files": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GitLab - Get Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "GitLab - List Root Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "dfd0c4bc9d855d9bc3471b8a120d5378b0e98f6149f4d799a0efd84303772ac2"
+  }
+}

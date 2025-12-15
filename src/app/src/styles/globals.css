@@ -197,11 +197,11 @@
   /* Firefox (scrollbar-color) */
   html {
     scrollbar-width: thin;
-    scrollbar-color: rgb(148 163 184) rgb(241 245 249); /* thumb/track light mode */
+    scrollbar-color: rgb(140 140 140) rgba(0, 0, 0, 0.0); /* thumb/track light mode */
   }
 
   html.dark {
-    scrollbar-color: rgb(82 82 82) rgb(14 14 14); /* thumb/track dark mode - neutral gray */
+    scrollbar-color: rgb(82 82 82) rgba(0, 0, 0, 0.0); /* thumb/track dark mode - neutral gray */
   }
 
   * {

@@ -3,54 +3,50 @@
     {
       "parameters": {
         "content": "# Entrada",
-        "height": 672,
+        "height": 1120,
         "width": 800,
         "color": 6
       },
       "type": "n8n-nodes-base.stickyNote",
-      "position": [-5600, 1360],
+      "position": [
+        -544,
+        9008
+      ],
       "typeVersion": 1,
-      "id": "sticky-entrada",
+      "id": "2829e7c3-0ac7-477a-8c63-1df1e1298f59",
       "name": "Sticky Note - Entrada"
     },
     {
       "parameters": {
-        "content": "# Autenticação",
+        "content": "# Autenticacao",
         "height": 576,
         "width": 800,
         "color": 3
       },
       "type": "n8n-nodes-base.stickyNote",
-      "position": [-4752, 1520],
+      "position": [
+        304,
+        9360
+      ],
       "typeVersion": 1,
-      "id": "sticky-auth",
+      "id": "bfb05adf-9d44-4a84-a180-83fbe53ba14a",
       "name": "Sticky Note - Auth"
     },
     {
       "parameters": {
-        "content": "# Roteamento",
-        "height": 576,
+        "content": "# Parametrização do GitLab\n",
+        "height": 352,
         "width": 352,
         "color": 6
       },
       "type": "n8n-nodes-base.stickyNote",
-      "position": [-3904, 1472],
+      "position": [
+        1152,
+        9360
+      ],
       "typeVersion": 1,
-      "id": "sticky-router",
+      "id": "b39156df-b40f-4495-acf2-0519b1c41677",
       "name": "Sticky Note - Router"
-    },
-    {
-      "parameters": {
-        "content": "# Operações",
-        "height": 960,
-        "width": 1200,
-        "color": 4
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [-3504, 1200],
-      "typeVersion": 1,
-      "id": "sticky-operations",
-      "name": "Sticky Note - Operations"
     },
     {
       "parameters": {
@@ -60,8 +56,11 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [-5472, 1488],
-      "id": "webhook-tree",
+      "position": [
+        -416,
+        9136
+      ],
+      "id": "37813d12-967a-431f-ab07-8272609c3477",
       "name": "GET Tree",
       "webhookId": "docs-tree"
     },
@@ -73,8 +72,11 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [-5472, 1680],
-      "id": "webhook-content",
+      "position": [
+        -416,
+        9328
+      ],
+      "id": "fd278e94-b7f8-4e47-b02e-f32b38c9ccb1",
       "name": "GET Content",
       "webhookId": "docs-content"
     },
@@ -86,10 +88,45 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [-5472, 1872],
-      "id": "webhook-search",
+      "position": [
+        -416,
+        9520
+      ],
+      "id": "7599634c-d0c4-4d61-9d5d-a0fbb53f6f57",
       "name": "GET Search",
       "webhookId": "docs-search"
+    },
+    {
+      "parameters": {
+        "path": "api/v1/docs/tags",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -416,
+        9712
+      ],
+      "id": "fafea26d-1673-43b2-afb1-5675f0be818f",
+      "name": "GET Tags",
+      "webhookId": "docs-tags"
+    },
+    {
+      "parameters": {
+        "path": "api/v1/docs/resolve",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -416,
+        9904
+      ],
+      "id": "51930a07-0d84-4c17-b0d9-d5c8c9c2f4a4",
+      "name": "GET Resolve",
+      "webhookId": "docs-resolve"
     },
     {
       "parameters": {
@@ -109,12 +146,6 @@
             },
             {
               "id": "3",
-              "name": "params",
-              "value": "={{ $json.params }}",
-              "type": "object"
-            },
-            {
-              "id": "4",
               "name": "query",
               "value": "={{ $json.query }}",
               "type": "object"
@@ -125,8 +156,11 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [-5248, 1488],
-      "id": "args-tree",
+      "position": [
+        -192,
+        9136
+      ],
+      "id": "b92b33cb-63a6-4603-98b8-bc207b624b61",
       "name": "Tree Args"
     },
     {
@@ -147,12 +181,6 @@
             },
             {
               "id": "3",
-              "name": "params",
-              "value": "={{ $json.params }}",
-              "type": "object"
-            },
-            {
-              "id": "4",
               "name": "query",
               "value": "={{ $json.query }}",
               "type": "object"
@@ -163,8 +191,11 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [-5248, 1680],
-      "id": "args-content",
+      "position": [
+        -192,
+        9328
+      ],
+      "id": "8407ae26-c611-4dca-8ce3-64f05782b7d1",
       "name": "Content Args"
     },
     {
@@ -185,12 +216,6 @@
             },
             {
               "id": "3",
-              "name": "params",
-              "value": "={{ $json.params }}",
-              "type": "object"
-            },
-            {
-              "id": "4",
               "name": "query",
               "value": "={{ $json.query }}",
               "type": "object"
@@ -201,9 +226,82 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [-5248, 1872],
-      "id": "args-search",
+      "position": [
+        -192,
+        9520
+      ],
+      "id": "d8963f2c-2f8f-4608-901a-a75e7b9a5942",
       "name": "Search Args"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=tags",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -192,
+        9712
+      ],
+      "id": "d9f57618-3481-43f0-893d-4843c8c6f3cd",
+      "name": "Tags Args"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=resolve",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -192,
+        9904
+      ],
+      "id": "eec9c773-f88f-404a-94e7-92a2faee213c",
+      "name": "Resolve Args"
     },
     {
       "parameters": {
@@ -223,12 +321,6 @@
             },
             {
               "id": "3",
-              "name": "params",
-              "value": "={{ $json.params }}",
-              "type": "object"
-            },
-            {
-              "id": "4",
               "name": "query",
               "value": "={{ $json.query }}",
               "type": "object"
@@ -239,22 +331,26 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [-5024, 1680],
-      "id": "node-request",
+      "position": [
+        32,
+        9488
+      ],
+      "id": "f8b130af-3e72-45d4-828c-f76e4759c155",
       "name": "Request"
     },
     {
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "TODO_WORKFLOW_ID",
-          "mode": "id"
+          "value": "4PwsqbERguuFhsCq",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/4PwsqbERguuFhsCq",
+          "cachedResultName": "fn-authorize-request"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "headers": "={{ $json.headers }}",
-            "body": "={{ $json.body }}"
+            "headers": "={{ $json.headers }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -274,16 +370,22 @@
               "defaultMatch": false,
               "display": true,
               "canBeUsedToMatch": true,
-              "type": "object"
+              "type": "object",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
         "options": {}
       },
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.3,
-      "position": [-4624, 1680],
-      "id": "call-authorize",
+      "position": [
+        432,
+        9488
+      ],
+      "id": "fb3764f2-7b02-4963-acfc-1b61ef7be03a",
       "name": "Call 'fn-authorize-request'"
     },
     {
@@ -313,22 +415,28 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [-4400, 1680],
-      "id": "if-authorized",
+      "position": [
+        656,
+        9488
+      ],
+      "id": "a011e8c8-c37f-4faa-8664-c36cf3096e22",
       "name": "Authorized?"
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={ \"code\": 401, \"message\": \"Credencial inválida ou não informada\" }",
+        "responseBody": "={ \"code\": 401, \"message\": \"Invalid or missing credentials\" }",
         "options": {
           "responseCode": 401
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
-      "position": [-4400, 1904],
-      "id": "send-401",
+      "position": [
+        656,
+        9712
+      ],
+      "id": "4ecd0300-3e5b-4342-a4c6-8d40b6308087",
       "name": "Send 401"
     },
     {
@@ -347,8 +455,11 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [-4176, 1680],
-      "id": "set-user",
+      "position": [
+        880,
+        9488
+      ],
+      "id": "2630c6e8-482b-4f7f-a6f7-3090d88f3cf7",
       "name": "User"
     },
     {
@@ -423,6 +534,52 @@
               },
               "renameOutput": true,
               "outputKey": "search"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "tags",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "tags"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "resolve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "resolve"
             }
           ]
         },
@@ -432,59 +589,765 @@
       },
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.3,
-      "position": [-3776, 1600],
-      "id": "router",
+      "position": [
+        1680,
+        9424
+      ],
+      "id": "37495a15-424f-47e6-9f93-cc27df870510",
       "name": "Router"
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={ \"code\": 400, \"message\": \"Operação não suportada\" }",
+        "responseBody": "={ \"code\": 400, \"message\": \"Operation not supported\" }",
         "options": {
           "responseCode": 400
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
-      "position": [-3776, 1920],
-      "id": "send-400",
+      "position": [
+        1680,
+        9776
+      ],
+      "id": "1cb21a3b-86f1-402c-b464-b11539f93446",
       "name": "Send 400"
     },
     {
       "parameters": {
-        "content": "## TODO: Tree Operation\n\nImplementar leitura da árvore de documentos.\n\nQuery params:\n- (nenhum)\n\nResponse:\n```json\n{\n  \"code\": 200,\n  \"data\": [\n    {\n      \"id\": \"getting-started\",\n      \"title\": \"Getting Started\",\n      \"path\": \"getting-started.md\",\n      \"children\": []\n    }\n  ]\n}\n```",
-        "height": 400,
-        "width": 400
+        "url": "={{ $('GitLab Parameters').item.json.gitlab_prefix }}api/v4/projects/{{ $('GitLab Parameters').item.json.gitlab_project_id }}/repository/tree?path={{ $('GitLab Parameters').item.json.gitlab_folder }}&ref=main&recursive=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
       },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [-3376, 1280],
-      "typeVersion": 1,
-      "id": "todo-tree",
-      "name": "TODO Tree"
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2080,
+        8368
+      ],
+      "id": "84f725fb-80d6-4f5d-b0ff-f3f42570288a",
+      "name": "GitLab Tree",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "spIOsxRPcmg0LsPi",
+          "name": "guga@gitlab.processa.com"
+        }
+      }
     },
     {
       "parameters": {
-        "content": "## TODO: Content Operation\n\nImplementar leitura do conteúdo de um documento.\n\nQuery params:\n- `path` (required): caminho do documento\n\nResponse:\n```json\n{\n  \"code\": 200,\n  \"data\": {\n    \"path\": \"getting-started.md\",\n    \"title\": \"Getting Started\",\n    \"content\": \"# Getting Started\\n...\",\n    \"frontmatter\": {}\n  }\n}\n```",
-        "height": 400,
-        "width": 400
+        "jsCode": "// Convert GitLab flat list to hierarchical tree\nconst items = $input.all();\nconst flatList = items.map(i => i.json);\n\nfunction buildTree(files) {\n  const root = [];\n  const map = {};\n  \n  // First, create entry for each folder\n  const folders = new Set();\n  files.forEach(f => {\n    const parts = f.path.split('/');\n    for (let i = 1; i < parts.length; i++) {\n      folders.add(parts.slice(0, i).join('/'));\n    }\n  });\n  \n  // Create nodes for folders\n  folders.forEach(folderPath => {\n    const parts = folderPath.split('/');\n    const label = parts[parts.length - 1];\n    map[folderPath] = {\n      id: folderPath.replace(/\\//g, '-'),\n      label: label,\n      path: folderPath + '/',\n      type: 'folder',\n      children: []\n    };\n  });\n  \n  // Add files\n  files.filter(f => f.type === 'blob').forEach(f => {\n    const parts = f.path.split('/');\n    const label = parts[parts.length - 1].replace(/\\.md$/, '');\n    map[f.path] = {\n      id: f.id || f.path.replace(/\\//g, '-'),\n      label: label,\n      path: f.path,\n      type: 'file',\n      children: []\n    };\n  });\n  \n  // Build hierarchy\n  Object.keys(map).forEach(path => {\n    const node = map[path];\n    const parts = path.split('/');\n    \n    if (parts.length === 1) {\n      root.push(node);\n    } else {\n      const parentPath = parts.slice(0, -1).join('/');\n      if (map[parentPath]) {\n        map[parentPath].children.push(node);\n      } else {\n        root.push(node);\n      }\n    }\n  });\n  \n  // Sort: folders first, then alphabetically\n  const sortNodes = (nodes) => {\n    nodes.sort((a, b) => {\n      if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;\n      return a.label.localeCompare(b.label);\n    });\n    nodes.forEach(n => sortNodes(n.children));\n  };\n  sortNodes(root);\n  \n  return root;\n}\n\nconst tree = buildTree(flatList);\n\nreturn [{ json: { tree } }];"
       },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [-2928, 1280],
-      "typeVersion": 1,
-      "id": "todo-content",
-      "name": "TODO Content"
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2304,
+        8368
+      ],
+      "id": "809919a7-2e39-4c9a-bbc1-e2855955d8e5",
+      "name": "Build Tree"
     },
     {
       "parameters": {
-        "content": "## TODO: Search Operation\n\nImplementar busca full-text.\n\nQuery params:\n- `q` (required): termo de busca\n- `limit` (optional): máximo de resultados\n\nResponse:\n```json\n{\n  \"code\": 200,\n  \"data\": [\n    {\n      \"path\": \"getting-started.md\",\n      \"title\": \"Getting Started\",\n      \"excerpt\": \"...trecho com match...\",\n      \"score\": 0.95\n    }\n  ]\n}\n```",
-        "height": 400,
-        "width": 400
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ code: 200, data: $json.tree }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2528,
+        8368
+      ],
+      "id": "623fa6ed-2cd5-44b8-94e9-c4ea8dd30edc",
+      "name": "Respond Tree"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Validates parameters for content fetch\nconst query = $('Request').item.json.query;\nconst folder = query.folder || '';\nconst filename = query.filename || '';\n\nif (!filename) {\n  return { error: true, code: 400, message: 'Parameter filename is required' };\n}\n\nreturn { folder, filename, error: false };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        8880
+      ],
+      "id": "06e92852-9bc7-470b-b22e-e545491e0c04",
+      "name": "Validate Content"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2304,
+        8880
+      ],
+      "id": "07054464-27aa-4d4f-b1f7-31145ee5bd19",
+      "name": "Has Error?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ code: $json.code, message: $json.message }) }}",
+        "options": {
+          "responseCode": "={{ $json.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2528,
+        8784
+      ],
+      "id": "b6949de7-225a-436e-b87d-16558c9f77bf",
+      "name": "Respond Error"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('GitLab Parameters').item.json.gitlab_prefix }}api/v4/projects/{{ $('GitLab Parameters').item.json.gitlab_project_id }}/repository/tree?path={{ encodeURI($('GitLab Parameters').item.json.gitlab_folder + ($('Validate Content').item.json.folder ? '/' + $('Validate Content').item.json.folder : '')) }}&ref=main",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2528,
+        8976
+      ],
+      "id": "5b44a5ba-2f0e-4b05-97c4-94a1a9c311d1",
+      "name": "Tree Folder",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "spIOsxRPcmg0LsPi",
+          "name": "guga@gitlab.processa.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "blob",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "2",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "={{ $('Validate Content').item.json.filename }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        2752,
+        8976
+      ],
+      "id": "14f5d105-6daf-40a6-8ab2-331791e45605",
+      "name": "Filter by Filename",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        2976,
+        8976
+      ],
+      "id": "455665fd-78aa-4856-a765-0df9eea02bbe",
+      "name": "Limit 1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3200,
+        8976
+      ],
+      "id": "3570b17b-da1b-414f-991b-7a7cc8aa5943",
+      "name": "File Found?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "url",
+              "value": "={{ $('GitLab Parameters').item.json.gitlab_prefix }}api/v4/projects/{{ $('GitLab Parameters').item.json.gitlab_project_id }}/repository/blobs/{{ $json.id }}/raw",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3424,
+        8880
+      ],
+      "id": "2344098b-2ecc-4789-8510-1bfac7a7f4ba",
+      "name": "Build Blob URL"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3648,
+        8880
+      ],
+      "id": "f5175796-4f5b-4c92-9674-853849d1eb3a",
+      "name": "GitLab Blob",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "spIOsxRPcmg0LsPi",
+          "name": "guga@gitlab.processa.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ code: 200, data: { content: $json.data, headers: $json.headers } }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        3872,
+        8880
+      ],
+      "id": "5e7dfa4c-fb5c-4ed4-975a-452db7810efd",
+      "name": "Respond Content"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 404, \"message\": \"Document not found\" }",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        3424,
+        9072
+      ],
+      "id": "f253be40-dcbf-4c53-bcfb-ed50ea0bf0a9",
+      "name": "Respond 404"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Validate search query\nconst query = $('Request').item.json.query;\nconst q = query.q || '';\nconst limit = parseInt(query.limit) || 20;\n\nif (!q || q.trim().length < 2) {\n  return { error: true, code: 400, message: 'Parameter q is required (minimum 2 characters)' };\n}\n\nreturn { q: q.trim(), limit, error: false };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        9584
+      ],
+      "id": "e5c2bf3b-5308-4cd6-963f-d5752a63242c",
+      "name": "Validate Search"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2304,
+        9584
+      ],
+      "id": "1771861b-7bac-4243-b8df-a35f50eec507",
+      "name": "Search Error?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ code: $json.code, message: $json.message }) }}",
+        "options": {
+          "responseCode": "={{ $json.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2528,
+        9488
+      ],
+      "id": "9c4fa75e-91d9-410e-9a0b-15d5bacd3d74",
+      "name": "Search Error Resp"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('GitLab Parameters').item.json.gitlab_prefix }}api/v4/projects/{{ $('GitLab Parameters').item.json.gitlab_project_id }}/search?scope=blobs&search={{ encodeURIComponent($json.q) }}&per_page={{ $json.limit }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2528,
+        9680
+      ],
+      "id": "f5cf1123-87be-4cbf-b0fd-efb65a49e204",
+      "name": "GitLab Search",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "spIOsxRPcmg0LsPi",
+          "name": "guga@gitlab.processa.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format search results\nconst items = $input.all();\nconst basePath = $('GitLab Parameters').item.json.gitlab_folder + '/';\n\nconst results = items\n  .map(item => item.json)\n  .filter(r => r.path && r.path.startsWith(basePath))\n  .map((r, idx) => {\n    // Remove base prefix\n    const relativePath = r.path.replace(basePath, '');\n    const parts = relativePath.split('/');\n    const filename = parts.pop();\n    const folder = parts.join('/');\n    \n    // Extract title from content (first # line or filename)\n    let title = filename.replace(/\\.md$/, '');\n    if (r.data) {\n      const titleMatch = r.data.match(/^#\\s+(.+)$/m);\n      if (titleMatch) title = titleMatch[1];\n    }\n    \n    // Excerpt with highlight\n    const excerpt = r.data ? r.data.substring(0, 200) + '...' : '';\n    \n    return {\n      folder,\n      filename,\n      title,\n      excerpt,\n      score: 1 - (idx * 0.05) // Decreasing score by order\n    };\n  });\n\nreturn [{ json: { results } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2752,
+        9680
+      ],
+      "id": "d9c9b15d-3a67-49bf-ba0c-dcc344a33630",
+      "name": "Format Search"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ code: 200, data: $json.results }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2976,
+        9680
+      ],
+      "id": "4f5f3147-dc62-4fa4-8f0b-1eff460326c4",
+      "name": "Respond Search"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('GitLab Parameters').item.json.gitlab_prefix }}api/v4/projects/{{ $('GitLab Parameters').item.json.gitlab_project_id }}/repository/tree?path={{ $('GitLab Parameters').item.json.gitlab_folder }}&ref=main&recursive=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2080,
+        10096
+      ],
+      "id": "a8289bf3-476a-429b-8102-bc441c49a7ca",
+      "name": "GitLab Tree (Tags)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "spIOsxRPcmg0LsPi",
+          "name": "guga@gitlab.processa.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract tags from folders (folder names as tags)\nconst items = $input.all();\nconst basePath = $('GitLab Parameters').item.json.gitlab_folder + '/';\n\nconst tagCounts = {};\nconst colors = ['amber', 'emerald', 'blue', 'purple', 'rose', 'cyan', 'orange', 'teal'];\n\nitems.forEach(item => {\n  const f = item.json;\n  if (f.type === 'tree' && f.path.startsWith(basePath)) {\n    const relativePath = f.path.replace(basePath, '');\n    const parts = relativePath.split('/');\n    \n    // First folder as main tag\n    if (parts.length >= 1) {\n      const tag = parts[0].toLowerCase().replace(/^\\d+-/, ''); // Remove numeric prefix\n      tagCounts[tag] = (tagCounts[tag] || 0) + 1;\n    }\n  }\n  \n  // Count files per folder\n  if (f.type === 'blob' && f.path.startsWith(basePath)) {\n    const relativePath = f.path.replace(basePath, '');\n    const parts = relativePath.split('/');\n    if (parts.length >= 2) {\n      const tag = parts[0].toLowerCase().replace(/^\\d+-/, '');\n      tagCounts[tag] = (tagCounts[tag] || 0) + 1;\n    }\n  }\n});\n\nconst tags = Object.entries(tagCounts)\n  .map(([name, count], idx) => ({\n    name,\n    count,\n    color: colors[idx % colors.length]\n  }))\n  .sort((a, b) => b.count - a.count);\n\nreturn [{ json: { tags } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2304,
+        10096
+      ],
+      "id": "7f20c687-18ed-40ef-a656-7fce27783bae",
+      "name": "Extract Tags"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ code: 200, data: $json.tags }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2528,
+        10096
+      ],
+      "id": "409d801b-f305-4390-bab3-0fe735ad6051",
+      "name": "Respond Tags"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Validate resolve parameters\nconst query = $('Request').item.json.query;\nconst target = query.target || '';\nconst context = query.context || '';\n\nif (!target || target.trim().length < 1) {\n  return { error: true, code: 400, message: 'Parameter target is required' };\n}\n\nreturn { target: target.trim(), context: context.trim(), error: false };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        10608
+      ],
+      "id": "bd6c5203-93d8-41ca-b680-3525d2a8cb72",
+      "name": "Validate Resolve"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2304,
+        10608
+      ],
+      "id": "4fbe7aac-c80d-432a-a127-b61aacdc714d",
+      "name": "Resolve Error?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ code: $json.code, message: $json.message }) }}",
+        "options": {
+          "responseCode": "={{ $json.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2528,
+        10512
+      ],
+      "id": "cfcb7e8a-1c5b-49ae-ab98-c80cc95c5585",
+      "name": "Resolve Error Resp"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('GitLab Parameters').item.json.gitlab_prefix }}api/v4/projects/{{ $('GitLab Parameters').item.json.gitlab_project_id }}/repository/tree?path={{ $('GitLab Parameters').item.json.gitlab_folder }}&ref=main&recursive=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2528,
+        10704
+      ],
+      "id": "320645c3-1c08-4a61-9ef0-5acfbef4aae2",
+      "name": "GitLab Tree (Resolve)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "spIOsxRPcmg0LsPi",
+          "name": "guga@gitlab.processa.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Proximity algorithm to resolve files\nconst items = $input.all();\nconst target = $('Validate Resolve').item.json.target;\nconst context = $('Validate Resolve').item.json.context;\nconst basePath = $('GitLab Parameters').item.json.gitlab_folder + '/';\n\n// List all files\nconst files = items\n  .map(i => i.json)\n  .filter(f => f.type === 'blob' && f.path.startsWith(basePath))\n  .map(f => f.path.replace(basePath, ''));\n\n// Find files that match the target\nconst targetLower = target.toLowerCase();\nconst matches = files.filter(f => {\n  const fileName = f.split('/').pop().replace(/\\.md$/, '').toLowerCase();\n  return fileName === targetLower || fileName.includes(targetLower);\n});\n\nif (matches.length === 0) {\n  return [{ json: { found: false, target, disambiguation: false, results: [] } }];\n}\n\n// Calculate proximity score\nfunction getScore(filePath, contextPath) {\n  if (!contextPath) return 100; // No context, neutral score\n  \n  const fileDir = filePath.split('/').slice(0, -1).join('/');\n  const contextDir = contextPath.split('/').slice(0, -1).join('/');\n  \n  // Same directory\n  if (fileDir === contextDir) return 0;\n  \n  // Check ancestors\n  const fileParts = fileDir.split('/').filter(p => p);\n  const contextParts = contextDir.split('/').filter(p => p);\n  \n  // Is fileDir ancestor of contextDir?\n  if (contextDir.startsWith(fileDir + '/') || contextDir.startsWith(fileDir)) {\n    // How many levels up\n    return contextParts.length - fileParts.length;\n  }\n  \n  // Find common ancestor\n  let common = 0;\n  for (let i = 0; i < Math.min(fileParts.length, contextParts.length); i++) {\n    if (fileParts[i] === contextParts[i]) common++;\n    else break;\n  }\n  \n  // Score based on distance from common ancestor\n  const distFromContext = contextParts.length - common;\n  const distFromFile = fileParts.length - common;\n  return 10 + distFromContext + distFromFile;\n}\n\n// Calculate scores\nconst results = matches.map(path => ({\n  path,\n  score: getScore(path, context)\n})).sort((a, b) => a.score - b.score);\n\n// Check if disambiguation is needed (tie at top)\nconst topScore = results[0].score;\nconst topMatches = results.filter(r => r.score === topScore);\nconst disambiguation = topMatches.length > 1;\n\nreturn [{ json: {\n  found: true,\n  target,\n  disambiguation,\n  results: results.slice(0, 10) // Max 10 results\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2752,
+        10704
+      ],
+      "id": "24ca722d-9a1a-4c10-a5c5-9d23a23aaeb5",
+      "name": "Resolve Algorithm"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ code: 200, data: $json }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2976,
+        10704
+      ],
+      "id": "e1127f4c-a968-477b-83ed-722d9505f66f",
+      "name": "Respond Resolve"
+    },
+    {
+      "parameters": {
+        "content": "## Tree Operation\nReturns hierarchical document tree.\n\n**Query params:** none",
+        "height": 360,
+        "width": 796
       },
       "type": "n8n-nodes-base.stickyNote",
-      "position": [-2480, 1280],
+      "position": [
+        1952,
+        8240
+      ],
       "typeVersion": 1,
-      "id": "todo-search",
-      "name": "TODO Search"
+      "id": "8db07af2-a38e-40e8-af9c-eedc259e911b",
+      "name": "Spec Tree"
+    },
+    {
+      "parameters": {
+        "content": "## Content Operation\n\nReturns document content.\n\n**Query params:**\n- `folder` (string): folder path\n- `filename` (string, required): file name",
+        "height": 648,
+        "width": 2140
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1952,
+        8656
+      ],
+      "typeVersion": 1,
+      "id": "eae29d9b-a353-4d00-b37e-b05980947633",
+      "name": "Spec Content"
+    },
+    {
+      "parameters": {
+        "content": "## Search Operation\n\nFull-text search in documents.\n\n**Query params:**\n- `q` (string, required): search query\n- `limit` (number, optional): max results",
+        "height": 552,
+        "width": 1244
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1952,
+        9360
+      ],
+      "typeVersion": 1,
+      "id": "a61aedd0-9df8-4d3f-b69a-31e8f5eee427",
+      "name": "Spec Search"
+    },
+    {
+      "parameters": {
+        "content": "## Tags Operation\n\nReturns list of available tags based on folders.",
+        "height": 360,
+        "width": 804
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1952,
+        9968
+      ],
+      "typeVersion": 1,
+      "id": "e484c04d-978e-493e-8c75-28edd522dc65",
+      "name": "Spec Tags"
+    },
+    {
+      "parameters": {
+        "content": "## Resolve Operation\n\nResolves filename to path using proximity algorithm.\n\n**Query params:**\n- `target` (string, required): filename to resolve\n- `context` (string, optional): current document path",
+        "height": 552,
+        "width": 1252
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1952,
+        10384
+      ],
+      "typeVersion": 1,
+      "id": "ae096f11-e6dd-4691-9bbb-b205382efa13",
+      "name": "Spec Resolve"
+    },
+    {
+      "parameters": {
+        "content": "# Roteamento",
+        "height": 704,
+        "width": 352,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1552,
+        9296
+      ],
+      "typeVersion": 1,
+      "id": "386e9b2c-6007-4a35-b6a6-077d85037e13",
+      "name": "Sticky Note - Router1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "da6b683b-abcd-497f-9ee1-a53cc917328c",
+              "name": "gitlab_prefix",
+              "value": "http://gitlab.processa.info/",
+              "type": "string"
+            },
+            {
+              "id": "0fbe3973-a15c-496b-a55b-319eb7bf181c",
+              "name": "gitlab_project_id",
+              "value": "266",
+              "type": "string"
+            },
+            {
+              "id": "2dde50a9-46de-4a76-82d9-2870b592cce3",
+              "name": "gitlab_folder",
+              "value": "50-Base-IA-para-IA-Oficial",
+              "type": "string"
+            },
+            {
+              "id": "04776771-2b2c-4f8a-af37-c6cadde65a27",
+              "name": "query.context",
+              "value": "={{ $('Request').item.json.query.context }}",
+              "type": "string"
+            },
+            {
+              "id": "8d14b488-de85-41eb-a9b1-f2bc3a50e1de",
+              "name": "query.target",
+              "value": "={{ $('Request').item.json.query.target }}",
+              "type": "string"
+            },
+            {
+              "id": "931768b4-66ba-4c45-a1b9-926368b53800",
+              "name": "user",
+              "value": "={{ $json.user }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1280,
+        9488
+      ],
+      "id": "c719fe12-eec4-4c51-a043-a2dfd033629d",
+      "name": "GitLab Parameters"
     }
   ],
   "connections": {
@@ -521,6 +1384,28 @@
         ]
       ]
     },
+    "GET Tags": {
+      "main": [
+        [
+          {
+            "node": "Tags Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET Resolve": {
+      "main": [
+        [
+          {
+            "node": "Resolve Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Tree Args": {
       "main": [
         [
@@ -544,6 +1429,28 @@
       ]
     },
     "Search Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tags Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Args": {
       "main": [
         [
           {
@@ -598,7 +1505,7 @@
       "main": [
         [
           {
-            "node": "Router",
+            "node": "GitLab Parameters",
             "type": "main",
             "index": 0
           }
@@ -607,12 +1514,303 @@
     },
     "Router": {
       "main": [
-        [],
-        [],
-        [],
+        [
+          {
+            "node": "GitLab Tree",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validate Content",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validate Search",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GitLab Tree (Tags)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validate Resolve",
+            "type": "main",
+            "index": 0
+          }
+        ],
         [
           {
             "node": "Send 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitLab Tree": {
+      "main": [
+        [
+          {
+            "node": "Build Tree",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Tree": {
+      "main": [
+        [
+          {
+            "node": "Respond Tree",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Content": {
+      "main": [
+        [
+          {
+            "node": "Has Error?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Error?": {
+      "main": [
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tree Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tree Folder": {
+      "main": [
+        [
+          {
+            "node": "Filter by Filename",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter by Filename": {
+      "main": [
+        [
+          {
+            "node": "Limit 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit 1": {
+      "main": [
+        [
+          {
+            "node": "File Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "File Found?": {
+      "main": [
+        [
+          {
+            "node": "Build Blob URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Blob URL": {
+      "main": [
+        [
+          {
+            "node": "GitLab Blob",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitLab Blob": {
+      "main": [
+        [
+          {
+            "node": "Respond Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Search": {
+      "main": [
+        [
+          {
+            "node": "Search Error?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Error?": {
+      "main": [
+        [
+          {
+            "node": "Search Error Resp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GitLab Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitLab Search": {
+      "main": [
+        [
+          {
+            "node": "Format Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Search": {
+      "main": [
+        [
+          {
+            "node": "Respond Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitLab Tree (Tags)": {
+      "main": [
+        [
+          {
+            "node": "Extract Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Tags": {
+      "main": [
+        [
+          {
+            "node": "Respond Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Resolve": {
+      "main": [
+        [
+          {
+            "node": "Resolve Error?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Error?": {
+      "main": [
+        [
+          {
+            "node": "Resolve Error Resp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GitLab Tree (Resolve)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitLab Tree (Resolve)": {
+      "main": [
+        [
+          {
+            "node": "Resolve Algorithm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Algorithm": {
+      "main": [
+        [
+          {
+            "node": "Respond Resolve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitLab Parameters": {
+      "main": [
+        [
+          {
+            "node": "Router",
             "type": "main",
             "index": 0
           }
@@ -624,7 +1822,7 @@
     "GET Tree": [
       {
         "headers": {
-          "authorization": "Bearer <JWT_TOKEN>"
+          "authorization": "Bearer nic-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
         },
         "params": {},
         "query": {}
@@ -633,27 +1831,49 @@
     "GET Content": [
       {
         "headers": {
-          "authorization": "Bearer <JWT_TOKEN>"
+          "authorization": "Bearer nic-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
         },
         "params": {},
         "query": {
-          "path": "getting-started.md"
+          "folder": "",
+          "filename": "README.md"
         }
       }
     ],
     "GET Search": [
       {
         "headers": {
-          "authorization": "Bearer <JWT_TOKEN>"
+          "authorization": "Bearer nic-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
         },
         "params": {},
         "query": {
-          "q": "como começar"
+          "q": "como comecar"
+        }
+      }
+    ],
+    "GET Tags": [
+      {
+        "headers": {
+          "authorization": "Bearer nic-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+        },
+        "params": {},
+        "query": {}
+      }
+    ],
+    "GET Resolve": [
+      {
+        "headers": {
+          "authorization": "Bearer nic-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
+        },
+        "params": {},
+        "query": {
+          "target": "README",
+          "context": "A/B/documento.md"
         }
       }
     ]
   },
   "meta": {
-    "templateCredsSetupCompleted": true
+    "instanceId": "dfd0c4bc9d855d9bc3471b8a120d5378b0e98f6149f4d799a0efd84303772ac2"
   }
 }
