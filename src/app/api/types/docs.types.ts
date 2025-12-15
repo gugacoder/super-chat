@@ -1,14 +1,41 @@
 /**
  * Types for LYT Documentation Explorer
  *
- * Estrutura de documentação baseada em LYT (Link Your Thinking)
- * - atlas/ -> MOCs (Mapas de Conteúdo)
- * - regras/ -> Arquivos "Regra*.md"
- * - tabelas/ -> Arquivos "Tabela*.md"
+ * Aligned with n8n workflow (wokflows/docs.json) response formats
+ * All API responses follow: { code: 200, data: T } or { code: 4XX, message: string }
  */
 
 /**
- * Item de menu hierárquico (do menu.json)
+ * Standard API response wrapper
+ */
+export interface ApiResponse<T> {
+  code: number;
+  data?: T;
+  message?: string;
+}
+
+/**
+ * Tree node item (hierarchical)
+ */
+export interface TreeNode {
+  id: string;
+  label: string;
+  path: string;
+  type: 'folder' | 'file';
+  children: TreeNode[];
+}
+
+/**
+ * Tag from tags endpoint
+ */
+export interface Tag {
+  name: string;
+  count: number;
+  color: string;
+}
+
+/**
+ * Item de menu hierárquico (do menu.json - legacy, FOLDER provider)
  */
 export interface MenuItem {
   titulo: string;
@@ -20,7 +47,7 @@ export interface MenuItem {
 }
 
 /**
- * Estrutura completa do menu.json
+ * Estrutura completa do menu.json (legacy, FOLDER provider)
  */
 export interface MenuData {
   version: string;
@@ -29,7 +56,7 @@ export interface MenuData {
 }
 
 /**
- * Categoria de tags (do tags.json)
+ * Categoria de tags (do tags.json - legacy, FOLDER provider)
  */
 export interface TagCategory {
   label: string;
@@ -37,7 +64,7 @@ export interface TagCategory {
 }
 
 /**
- * Informação de uma tag específica
+ * Informação de uma tag específica (legacy, FOLDER provider)
  */
 export interface TagInfo {
   label: string;
@@ -46,7 +73,7 @@ export interface TagInfo {
 }
 
 /**
- * Referência a um documento (arquivo + pasta)
+ * Referência a um documento - legacy format (FOLDER provider)
  */
 export interface DocReference {
   arquivo: string;
@@ -54,7 +81,7 @@ export interface DocReference {
 }
 
 /**
- * Estrutura completa do tags.json
+ * Estrutura completa do tags.json (legacy, FOLDER provider)
  */
 export interface TagsData {
   version: string;
@@ -74,24 +101,32 @@ export interface DocFrontmatter {
 }
 
 /**
+ * Content response from /content endpoint (BACKBONE provider)
+ */
+export interface ContentResponse {
+  content: string;
+  headers: Record<string, string>;
+}
+
+/**
  * Documento carregado com conteúdo e metadados
  */
 export interface DocFile {
-  arquivo: string;
-  pasta: string;
+  folder: string;
+  filename: string;
   content: string;
   frontmatter: DocFrontmatter;
   links: string[];  // Links [[NomeArquivo]] extraídos do conteúdo
 }
 
 /**
- * Resultado de busca
+ * Search result item from /search endpoint
  */
 export interface SearchResult {
-  arquivo: string;
-  pasta: string;
-  titulo: string;
-  snippet: string;
+  folder: string;
+  filename: string;
+  title: string;
+  excerpt: string;
   score?: number;
 }
 
@@ -101,6 +136,8 @@ export interface SearchResult {
 export interface DocsConfig {
   enabled: boolean;
   basePath: string;
+  /** Página inicial (ex: "README.md" ou "pasta/README.md") */
+  indexPage: string;
 }
 
 /**

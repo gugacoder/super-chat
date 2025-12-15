@@ -1,11 +1,33 @@
 /**
  * Types for LYT Documentation Explorer (Frontend)
  *
- * Espelha os tipos do backend com algumas adições para o estado do cliente
+ * Aligned with n8n workflow (wokflows/docs.json) response formats
  */
 
 /**
- * Item de menu hierárquico (do menu.json)
+ * Standard API response wrapper
+ * Success: { code: 200, data: T }
+ * Error: { code: 4XX, message: string }
+ */
+export interface ApiResponse<T> {
+  code: number;
+  data?: T;
+  message?: string;
+}
+
+/**
+ * Tree node item (hierarchical)
+ */
+export interface TreeNode {
+  id: string;
+  label: string;
+  path: string;
+  type: 'folder' | 'file';
+  children: TreeNode[];
+}
+
+/**
+ * Item de menu hierárquico (do menu.json - legacy)
  */
 export interface MenuItem {
   titulo: string;
@@ -17,7 +39,7 @@ export interface MenuItem {
 }
 
 /**
- * Estrutura completa do menu.json
+ * Estrutura completa do menu.json (legacy)
  */
 export interface MenuData {
   version: string;
@@ -26,7 +48,16 @@ export interface MenuData {
 }
 
 /**
- * Categoria de tags (do tags.json)
+ * Tag from tags endpoint
+ */
+export interface Tag {
+  name: string;
+  count: number;
+  color: string;
+}
+
+/**
+ * Categoria de tags (do tags.json - legacy)
  */
 export interface TagCategory {
   label: string;
@@ -34,7 +65,7 @@ export interface TagCategory {
 }
 
 /**
- * Informação de uma tag específica
+ * Informação de uma tag específica (legacy)
  */
 export interface TagInfo {
   label: string;
@@ -43,7 +74,7 @@ export interface TagInfo {
 }
 
 /**
- * Referência a um documento (arquivo + pasta)
+ * Referência a um documento (arquivo + pasta) - legacy format
  */
 export interface DocReference {
   arquivo: string;
@@ -51,7 +82,7 @@ export interface DocReference {
 }
 
 /**
- * Estrutura completa do tags.json
+ * Estrutura completa do tags.json (legacy)
  */
 export interface TagsData {
   version: string;
@@ -71,24 +102,33 @@ export interface DocFrontmatter {
 }
 
 /**
+ * Content response from /content endpoint
+ * Returns raw content and HTTP headers from GitLab
+ */
+export interface ContentResponse {
+  content: string;
+  headers: Record<string, string>;
+}
+
+/**
  * Documento carregado com conteúdo e metadados
  */
 export interface DocFile {
-  arquivo: string;
-  pasta: string;
+  folder: string;
+  filename: string;
   content: string;
   frontmatter: DocFrontmatter;
   links: string[];  // Links [[NomeArquivo]] extraídos do conteúdo
 }
 
 /**
- * Resultado de busca
+ * Search result item from /search endpoint
  */
 export interface SearchResult {
-  arquivo: string;
-  pasta: string;
-  titulo: string;
-  snippet: string;
+  folder: string;
+  filename: string;
+  title: string;
+  excerpt: string;
   score?: number;
 }
 
@@ -98,6 +138,8 @@ export interface SearchResult {
 export interface DocsConfig {
   enabled: boolean;
   basePath: string;
+  /** Página inicial (ex: "README.md" ou "pasta/README.md") */
+  indexPage: string;
 }
 
 /**
@@ -128,9 +170,9 @@ export interface ResolveResponse {
  * Item no histórico de navegação
  */
 export interface HistoryItem {
-  arquivo: string;
-  pasta: string;
-  titulo: string;
+  folder: string;
+  filename: string;
+  title: string;
   visitedAt: number;  // timestamp
 }
 
@@ -144,11 +186,12 @@ export interface DocsState {
 
   // Navegação
   menu: MenuData | null;
+  tree: TreeNode[] | null;
   currentDoc: DocFile | null;
   history: HistoryItem[];
 
   // Filtros
-  tags: TagsData | null;
+  tags: Tag[] | null;
   activeFilters: string[];
   searchResults: SearchResult[];
 
