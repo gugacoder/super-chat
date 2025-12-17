@@ -12,10 +12,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
+**Para desenvolvimento, sempre use `npm run dev:all` na raiz do projeto.**
+
 ```bash
 # Development (from root)
 npm run install:all    # Install all dependencies
-npm run dev:all        # Start frontend (5000) + API (5005)
+npm run dev:all        # Start frontend (5000) + API (5005) ← USAR ESTE
 npm run build:all      # Production build
 npm run start:all      # Run production build
 
@@ -210,3 +212,22 @@ CHAT_MODEL_FLEXIVEL_METADATA_ICON=shuffle,🔀
 | Automation | n8n (backbone for AI chat) |
 | Auth | JWT + HTTP-only cookies |
 - Este projeto utiliza autenticação HTTP-ONLY
+
+## n8n Workflows - Limitações Conhecidas
+
+### Apache + GitLab API - URL Encoding NÃO FUNCIONA
+O Apache que faz proxy para o GitLab decodifica automaticamente URLs antes de repassar.
+Isso significa que `encodeURIComponent()` não resolve o problema de paths com `/` ou espaços.
+
+**NÃO USAR:**
+```
+/api/v4/projects/:id/repository/files/{encoded_path}?ref=main
+```
+Mesmo com encoding, o Apache transforma `%2F` de volta para `/`.
+
+**USAR:**
+```
+/api/v4/projects/:id/repository/blobs/:sha
+```
+Passar o SHA/hash do blob (que vem do índice) ao invés do path.
+O SHA é hexadecimal puro, sem caracteres especiais.
