@@ -1,0 +1,757 @@
+{
+  "version": "1930968307c79c7cdc9f77024d161c9dd3fcad36",
+  "lastSync": "2025-12-16T17:44:25.313Z",
+  "syncStatus": "synced",
+  "generatedAt": "2025-12-16T18:15:43.699Z",
+  "files": [
+    {
+      "path": "DOCUMENTACAO/Mapas/Processa Sistemas.md",
+      "name": "Processa Sistemas",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Mapas",
+      "hash": "8f03f8e2461e5fcc253624ec2eb80c8137e10d866601d4e9d017faf4dfab8bc7",
+      "title": "Processa Sistemas",
+      "tags": [],
+      "links": [
+        "Processa Sistemas"
+      ],
+      "up": ""
+    },
+    {
+      "path": "DOCUMENTACAO/Mapas/Visão Geral do NIC.md",
+      "name": "Visão Geral do NIC",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Mapas",
+      "hash": "81c1057e8166ed3f5fb7583e319d0a91a09662e7b9f0cd73f73afb008737ce43",
+      "title": "Visão Geral do NIC",
+      "tags": [],
+      "links": [
+        "Processa Sistemas",
+        "Finalidade e visão do NIC",
+        "Componentes principais do sistema",
+        "Estrutura e fluxo da base de conhecimento",
+        "Cronograma e marcos do projeto",
+        "Processo de documentação e validação",
+        "Infraestrutura técnica e operacional",
+        "Estratégia de implantação e adoção",
+        "Governança e papéis organizacionais",
+        "Operação contínua e evolução do sistema"
+      ],
+      "up": ""
+    },
+    {
+      "path": "DOCUMENTACAO/Mapas/Visão Geral Prestação de Serviço.md",
+      "name": "Visão Geral Prestação de Serviço",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Mapas",
+      "hash": "3c769b8d612df3a10183741b8f223f781c6ba910bf8cf7681fc699897d4ec1de",
+      "title": "Apresentação do módulo Prestação de Serviço",
+      "tags": [],
+      "links": [
+        "Visão geral módulo Prestação de Serviço",
+        "Objetivo do módulo Prestação de Serviço",
+        "Público-alvo do módulo Prestação de Serviço",
+        "Pré-requisitos técnicos e funcionais do módulo Prestação de Serviço",
+        "Fluxo operacional do módulo Prestação de Serviço",
+        "Criar orçamento no módulo Prestação de Serviço",
+        "Criar pedido de venda do módulo Prestação de Serviço",
+        "Gerar ordem de serviço do módulo Prestação de Serviço",
+        "Emissão e transmissão de NFSe do módulo Prestação de Serviço",
+        "Conclusões do módulo Prestação de Serviço",
+        "Histórico de Atualizações do módulo Prestação de Serviço"
+      ]
+    },
+    {
+      "path": "DOCUMENTACAO/Mapas/Visão_Geral_do_Self_Checkout.md",
+      "name": "Visão_Geral_do_Self_Checkout",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Mapas",
+      "hash": "6928452b5ebf006b7cc413b06dbb383baea99d190ce74faa070d8135aae492af",
+      "title": "Visão Geral do Self Checkout",
+      "tags": [],
+      "links": [
+        "Apresentação do sistema Self Checkout",
+        "Objetivo da documentação 1",
+        "Pré-requisitos técnicos",
+        "Iniciar a compra",
+        "## Identificação do cliente",
+        "Registro de produtos",
+        "Efetuar pagamento",
+        "Solicitação de ajuda",
+        "## Acesso ao menu do fiscal",
+        "Funcionalidade de bloqueio",
+        "Cancelamento de cupom",
+        "Reimpressão do último cupom",
+        "Finalização do movimento diário",
+        "Cancelamento de item",
+        "Aplicação de desconto por item",
+        "Retornar para registro de venda",
+        "Histórico de atualizações Self Checkout"
+      ]
+    },
+    {
+      "path": "DOCUMENTACAO/README.md",
+      "name": "README",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO",
+      "hash": "2e30699192e00da4e4c4c768ca202c70bbe018f57ef92f61789aa49b6e0e7b54",
+      "title": "DOCUMENTACAO - Base IA",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Acesso ao menu do fiscal.md",
+      "name": "Acesso ao menu do fiscal",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "1eb4bad4f9806a818207dfae85693bb0712cb87593592f3eb019ae6c393a0a3e",
+      "title": "Acesso ao menu do fiscal",
+      "tags": [],
+      "links": [
+        "FIgura 7 - Opção Menu.jpg",
+        "Figura 8 - Autenticacao do Menu.jpg"
+      ]
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Aplicação de desconto por item.md",
+      "name": "Aplicação de desconto por item",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "a14579c9e93dd0f587f1a526d474a0cb3e61872797a0a108a73ff60661c3b3f5",
+      "title": "Aplicação de desconto",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Apresentação do módulo Prestação de Serviço.md",
+      "name": "Apresentação do módulo Prestação de Serviço",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "d278c55e2610b2ea5cb755fe689e404a362f8f4307f2b0baa691d17e1567cbde",
+      "title": "Apresentação do módulo Prestação de Serviço",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Apresentação do sistema Self Checkout.md",
+      "name": "Apresentação do sistema Self Checkout",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "5307c44c08c7ace64172396a4e08a584089143d34fbd9cf9fdefa20e0b8fc7ee",
+      "title": "Apresentação do sistema Self Checkout",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Apresentação_do_módulo Prestação de Serviço.md",
+      "name": "Apresentação_do_módulo Prestação de Serviço",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "d278c55e2610b2ea5cb755fe689e404a362f8f4307f2b0baa691d17e1567cbde",
+      "title": "Apresentação do módulo Prestação de Serviço",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Cancelamento de cupom.md",
+      "name": "Cancelamento de cupom",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "9df7e363b9d400881f15facebe2c7ac2c96e01aec201e10ae96ab520bc9f8c56",
+      "title": "Cancelamento de cupom",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Cancelamento de item.md",
+      "name": "Cancelamento de item",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "afc956fa3426d997bd5c58537a1713a2e57fbff830234064b8089a322f59a489",
+      "title": "Cancelamento de item",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Componentes principais do sistema.md",
+      "name": "Componentes principais do sistema",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "a893df97e9ddbf26e82b0844187af79f825b0073a6c687e616228135171b2a00",
+      "title": "Componentes principais do sistema",
+      "tags": [],
+      "links": [
+        "Função do Chat NIC",
+        "Padrões de Documentação do NIC"
+      ],
+      "up": ""
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Conclusões do módulo Prestação de Serviço.md",
+      "name": "Conclusões do módulo Prestação de Serviço",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "69e1c70422d78ef2370169fed9cb90de5f819261784349b40541765dc094d241",
+      "title": "Conclusões do módulo Prestação de Serviço",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Criar orçamento no módulo Prestação de Serviço.md",
+      "name": "Criar orçamento no módulo Prestação de Serviço",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "4bba8f8a94a6cbaa567318a7cbf901a11e324975be20ff96f1703d0fb06e4abd",
+      "title": "Criar orçamento no módulo Prestação de Serviço",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Criar pedido de venda do módulo Prestação de Serviço.md",
+      "name": "Criar pedido de venda do módulo Prestação de Serviço",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "b2652bf4db3294b8b4c7044bdd4e1077d0cc52ceff54670715cc1c9aafd442b0",
+      "title": "Criar pedido de venda do módulo Prestação de Serviço",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Cronograma e marcos do projeto.md",
+      "name": "Cronograma e marcos do projeto",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "0a572b017f7211624a2c37cb47052a61ef305939124e32efd4e33ac46160b25a",
+      "title": "Cronograma e marcos do projeto",
+      "tags": [],
+      "links": [],
+      "up": ""
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Efetuar pagamento.md",
+      "name": "Efetuar pagamento",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "004e14b31e63b480789e4021a8131d96885a32e178b426c7cbd74ed30bddc3d0",
+      "title": "Efetuar pagamento",
+      "tags": [],
+      "links": [
+        "Figura 5 - Escolher a forma de pagamento.jpg"
+      ]
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Emissão e transmissão de NFSe do módulo Prestação de Serviço.md",
+      "name": "Emissão e transmissão de NFSe do módulo Prestação de Serviço",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "96fc83c7bc5adabd1400eaff49cb1aebf778ec53d0bf3a0052ff0afda4bb8e20",
+      "title": "Emissão e transmissão de NFSe do módulo Prestação de Serviço",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Estratégia de implantação e adoção.md",
+      "name": "Estratégia de implantação e adoção",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "c97be15677b25b56ebdc49a08ab97e1e2864dbc7257762c6727ae3f58533725e",
+      "title": "Estratégia de implantação e adoção",
+      "tags": [],
+      "links": [],
+      "up": ""
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Estrutura e fluxo da base de conhecimento.md",
+      "name": "Estrutura e fluxo da base de conhecimento",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "8ceb51d324c7f6ebcfbc200b71a6db49867b42a5a544619403dc7dbc8a09c35d",
+      "title": "Estrutura e fluxo da base de conhecimento",
+      "tags": [],
+      "links": [],
+      "up": ""
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Fechamento Automático da Sessão – PDV.md",
+      "name": "Fechamento Automático da Sessão – PDV",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "cdbcc7cbcd24567c90b188143593b9c90ada308e863607c79a491a896869ee91",
+      "title": "Fechamento Automático da Sessão – PDV",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Finalidade e visão do NIC.md",
+      "name": "Finalidade e visão do NIC",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "b6869505785e0fa80ecb77ecd3c4f213c6db57b51664b020a503b68e9569cce3",
+      "title": "Finalidade e visão do NIC",
+      "tags": [],
+      "links": [
+        "Propósito do NIC",
+        "Função do Chat NIC"
+      ],
+      "up": ""
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Finalização do movimento diário.md",
+      "name": "Finalização do movimento diário",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "e226fd504126bb5bb873f7188856373995638b9275d5953e22fb2fe8ba3b5f97",
+      "title": "Finalização do movimento diário",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Fluxo operacional do módulo Prestação de Serviço.md",
+      "name": "Fluxo operacional do módulo Prestação de Serviço",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "fc6ba7afa734f5721985a34becf06185c13e1ba7e19aa52c41bfa00a1d01fe3f",
+      "title": "Fluxo operacional do módulo Prestação de Serviço",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Funcionalidade do bloqueio.md",
+      "name": "Funcionalidade do bloqueio",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "98a41c60bcecf6e0ec0241b2e3d85b3a6c84fe249c69089f31b7d3eb73d76d67",
+      "title": "Funcionalidade do bloqueio",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Função do Chat NIC.md",
+      "name": "Função do Chat NIC",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "974a26c861edf785ca314814802762d20aefa527b8785be4b02270234e788c6f",
+      "title": "Função do Chat NIC",
+      "tags": [],
+      "links": [],
+      "up": ""
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Gerar ordem de serviço do módulo Prestação de Serviço.md",
+      "name": "Gerar ordem de serviço do módulo Prestação de Serviço",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "1983313bbd718cd96b582edcfab316e9f06ad3dc12a59776da69377f835c4290",
+      "title": "Gerar ordem de serviço do módulo Prestação de Serviço",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Governança e papéis organizacionais.md",
+      "name": "Governança e papéis organizacionais",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "34dd87e6b4aa5aa3e7e53ec2db3d50e0da8a18d09c4b35c63e9e87f3d0880691",
+      "title": "Governança e papéis organizacionais",
+      "tags": [],
+      "links": [],
+      "up": ""
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Histórico de Atualizações do módulo Prestação de Serviço.md",
+      "name": "Histórico de Atualizações do módulo Prestação de Serviço",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "d4a7893f7e859099613d1f41351c21340eee38159fcf7b3c66fda3983723fe3b",
+      "title": "Histórico de Atualizações do módulo Prestação de Serviço",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Histórico de atualizações Self Checkout.md",
+      "name": "Histórico de atualizações Self Checkout",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "c0d341ca20f1e7c4647e50b07c6f85ac1af0fa76a80a94e28376b1e018333621",
+      "title": "Histórico de atualizações Self Checkout",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Identificação do cliente.md",
+      "name": "Identificação do cliente",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "32b97ccfea88b343eddbfdc960b8c62fc9c7c49454bc14427d0aa0980ef3975b",
+      "title": "Identificação do Cliente",
+      "tags": [],
+      "links": [
+        "Figura 2 – Interface de identificação do cliente.jpg"
+      ]
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Infraestrutura técnica e operacional.md",
+      "name": "Infraestrutura técnica e operacional",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "883445477372df77e7b7b4fa21f62840069bbbd18493773fea8df1de22f9341b",
+      "title": "Infraestrutura técnica e operacional",
+      "tags": [],
+      "links": [
+        "Função do Chat NIC"
+      ],
+      "up": ""
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Iniciar a compra.md",
+      "name": "Iniciar a compra",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "9e58801cc766823fdba26b3c5e0865a77f74ad665eedb51f4b67c214c75cf6d9",
+      "title": "Iniciar a compra",
+      "tags": [],
+      "links": [
+        "Figura 1 – Interface inicial do Self Checkout.jpg",
+        "Identificação do cliente"
+      ]
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Objetivo do módulo Prestação de Serviço.md",
+      "name": "Objetivo do módulo Prestação de Serviço",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "8c1825fa576cf1e7463f9e4403afcc74c46248c9113486aa1b84004527506a5b",
+      "title": "Objetivo do módulo Prestação de Serviço",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Operação contínua e evolução do sistema.md",
+      "name": "Operação contínua e evolução do sistema",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "021c74ba5b3c87a78bad64e18d0ec1516e56b2b58d5707148c970322e85f11c8",
+      "title": "Operação contínua e evolução do sistema",
+      "tags": [],
+      "links": [],
+      "up": ""
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Processo de documentação e validação.md",
+      "name": "Processo de documentação e validação",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "5fb277c46b5a2adb02e515bd1e19c539ec51d51b5b49c32ccfcd753e29774220",
+      "title": "Processo de documentação e validação",
+      "tags": [],
+      "links": [],
+      "up": ""
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Propósito do NIC.md",
+      "name": "Propósito do NIC",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "f0d98c85d19dd8e019f6e521e8df5179931cf8e24fa61e4261de493cb9e5f11a",
+      "title": "Propósito do NIC",
+      "tags": [],
+      "links": [],
+      "up": ""
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Pré-requisitos técnicos e funcionais do módulo Prestação de Serviço.md",
+      "name": "Pré-requisitos técnicos e funcionais do módulo Prestação de Serviço",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "a26b2062d3f155859af81a245acf4a3a9d9111a8eb7484c27063bbc969314bdc",
+      "title": "Pré-requisitos técnicos e funcionais do módulo Prestação de Serviço",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Pré-requisitos técnicos.md",
+      "name": "Pré-requisitos técnicos",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "12a94e9305b148d04ee3c3747172bc4ac01adce4377fb020e46057266e0f8108",
+      "title": "Pré-requisitos Técnicos",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Público-alvo do módulo Prestação de Serviço.md",
+      "name": "Público-alvo do módulo Prestação de Serviço",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "862fcaffa84b23cf94202f514a68b440bb14574a7517fea781ce42dc0f25ecb1",
+      "title": "Público-alvo do módulo Prestação de Serviço",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Registro de produtos.md",
+      "name": "Registro de produtos",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "3a405ea7d7d810b1a8db4f362e4c224fff6d81efdb263fac521376e7d094115e",
+      "title": "Registro de produtos",
+      "tags": [],
+      "links": [
+        "Figura 4 - Msg produto na cesta.jpg"
+      ]
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Reimpressão do último cupom.md",
+      "name": "Reimpressão do último cupom",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "27505a64ccf7945982b54a93a2d8471e3fa5570a84db404abd282d49ecc32b18",
+      "title": "Reimpressão do último cupom",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Rendição - Troca Rápida de Operador.md",
+      "name": "Rendição - Troca Rápida de Operador",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "1932dac6f5964e7d9094c64440a9106cf48707b75486d187f1dd645b8067a634",
+      "title": "Rendição – Troca Rápida de Operador",
+      "tags": [],
+      "links": [
+        "Figura 1 - Troca rapida de operador.jpg"
+      ]
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Retornar para registro de venda.md",
+      "name": "Retornar para registro de venda",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "07ebf13b86a0a8a75f5d62f7e2a3e8bcc8e5fb36566d3c1e607bc7bfe82a2249",
+      "title": "Retornar para registro de venda",
+      "tags": [],
+      "links": []
+    },
+    {
+      "path": "DOCUMENTACAO/Tópicos/Solicitação de ajuda.md",
+      "name": "Solicitação de ajuda",
+      "extension": ".md",
+      "folder": "DOCUMENTACAO/Tópicos",
+      "hash": "a8e44eed05556aaf30b4ebd5fd88d1e95bae52c671ba4b18968d14006c2087e7",
+      "title": "Solicitação de ajuda",
+      "tags": [],
+      "links": [
+        "Figura 6 – Opção para Ajuda.jpg"
+      ]
+    },
+    {
+      "path": "README.md",
+      "name": "README",
+      "extension": ".md",
+      "folder": "",
+      "hash": "8204c8799c6465778e334e228645bdffe3fc8c3b6a1214b08121cc9a42c0150f",
+      "title": "50-Base-IA-para-IA",
+      "tags": [],
+      "links": []
+    }
+  ],
+  "tagIndex": {},
+  "nameIndex": {
+    "processa sistemas": [
+      "DOCUMENTACAO/Mapas/Processa Sistemas.md"
+    ],
+    "visão geral do nic": [
+      "DOCUMENTACAO/Mapas/Visão Geral do NIC.md"
+    ],
+    "visão geral prestação de serviço": [
+      "DOCUMENTACAO/Mapas/Visão Geral Prestação de Serviço.md"
+    ],
+    "visão_geral_do_self_checkout": [
+      "DOCUMENTACAO/Mapas/Visão_Geral_do_Self_Checkout.md"
+    ],
+    "readme": [
+      "DOCUMENTACAO/README.md",
+      "README.md"
+    ],
+    "acesso ao menu do fiscal": [
+      "DOCUMENTACAO/Tópicos/Acesso ao menu do fiscal.md"
+    ],
+    "aplicação de desconto por item": [
+      "DOCUMENTACAO/Tópicos/Aplicação de desconto por item.md"
+    ],
+    "apresentação do módulo prestação de serviço": [
+      "DOCUMENTACAO/Tópicos/Apresentação do módulo Prestação de Serviço.md"
+    ],
+    "apresentação do sistema self checkout": [
+      "DOCUMENTACAO/Tópicos/Apresentação do sistema Self Checkout.md"
+    ],
+    "apresentação_do_módulo prestação de serviço": [
+      "DOCUMENTACAO/Tópicos/Apresentação_do_módulo Prestação de Serviço.md"
+    ],
+    "cancelamento de cupom": [
+      "DOCUMENTACAO/Tópicos/Cancelamento de cupom.md"
+    ],
+    "cancelamento de item": [
+      "DOCUMENTACAO/Tópicos/Cancelamento de item.md"
+    ],
+    "componentes principais do sistema": [
+      "DOCUMENTACAO/Tópicos/Componentes principais do sistema.md"
+    ],
+    "conclusões do módulo prestação de serviço": [
+      "DOCUMENTACAO/Tópicos/Conclusões do módulo Prestação de Serviço.md"
+    ],
+    "criar orçamento no módulo prestação de serviço": [
+      "DOCUMENTACAO/Tópicos/Criar orçamento no módulo Prestação de Serviço.md"
+    ],
+    "criar pedido de venda do módulo prestação de serviço": [
+      "DOCUMENTACAO/Tópicos/Criar pedido de venda do módulo Prestação de Serviço.md"
+    ],
+    "cronograma e marcos do projeto": [
+      "DOCUMENTACAO/Tópicos/Cronograma e marcos do projeto.md"
+    ],
+    "efetuar pagamento": [
+      "DOCUMENTACAO/Tópicos/Efetuar pagamento.md"
+    ],
+    "emissão e transmissão de nfse do módulo prestação de serviço": [
+      "DOCUMENTACAO/Tópicos/Emissão e transmissão de NFSe do módulo Prestação de Serviço.md"
+    ],
+    "estratégia de implantação e adoção": [
+      "DOCUMENTACAO/Tópicos/Estratégia de implantação e adoção.md"
+    ],
+    "estrutura e fluxo da base de conhecimento": [
+      "DOCUMENTACAO/Tópicos/Estrutura e fluxo da base de conhecimento.md"
+    ],
+    "fechamento automático da sessão – pdv": [
+      "DOCUMENTACAO/Tópicos/Fechamento Automático da Sessão – PDV.md"
+    ],
+    "finalidade e visão do nic": [
+      "DOCUMENTACAO/Tópicos/Finalidade e visão do NIC.md"
+    ],
+    "finalização do movimento diário": [
+      "DOCUMENTACAO/Tópicos/Finalização do movimento diário.md"
+    ],
+    "fluxo operacional do módulo prestação de serviço": [
+      "DOCUMENTACAO/Tópicos/Fluxo operacional do módulo Prestação de Serviço.md"
+    ],
+    "funcionalidade do bloqueio": [
+      "DOCUMENTACAO/Tópicos/Funcionalidade do bloqueio.md"
+    ],
+    "função do chat nic": [
+      "DOCUMENTACAO/Tópicos/Função do Chat NIC.md"
+    ],
+    "gerar ordem de serviço do módulo prestação de serviço": [
+      "DOCUMENTACAO/Tópicos/Gerar ordem de serviço do módulo Prestação de Serviço.md"
+    ],
+    "governança e papéis organizacionais": [
+      "DOCUMENTACAO/Tópicos/Governança e papéis organizacionais.md"
+    ],
+    "histórico de atualizações do módulo prestação de serviço": [
+      "DOCUMENTACAO/Tópicos/Histórico de Atualizações do módulo Prestação de Serviço.md"
+    ],
+    "histórico de atualizações self checkout": [
+      "DOCUMENTACAO/Tópicos/Histórico de atualizações Self Checkout.md"
+    ],
+    "identificação do cliente": [
+      "DOCUMENTACAO/Tópicos/Identificação do cliente.md"
+    ],
+    "infraestrutura técnica e operacional": [
+      "DOCUMENTACAO/Tópicos/Infraestrutura técnica e operacional.md"
+    ],
+    "iniciar a compra": [
+      "DOCUMENTACAO/Tópicos/Iniciar a compra.md"
+    ],
+    "objetivo do módulo prestação de serviço": [
+      "DOCUMENTACAO/Tópicos/Objetivo do módulo Prestação de Serviço.md"
+    ],
+    "operação contínua e evolução do sistema": [
+      "DOCUMENTACAO/Tópicos/Operação contínua e evolução do sistema.md"
+    ],
+    "processo de documentação e validação": [
+      "DOCUMENTACAO/Tópicos/Processo de documentação e validação.md"
+    ],
+    "propósito do nic": [
+      "DOCUMENTACAO/Tópicos/Propósito do NIC.md"
+    ],
+    "pré-requisitos técnicos e funcionais do módulo prestação de serviço": [
+      "DOCUMENTACAO/Tópicos/Pré-requisitos técnicos e funcionais do módulo Prestação de Serviço.md"
+    ],
+    "pré-requisitos técnicos": [
+      "DOCUMENTACAO/Tópicos/Pré-requisitos técnicos.md"
+    ],
+    "público-alvo do módulo prestação de serviço": [
+      "DOCUMENTACAO/Tópicos/Público-alvo do módulo Prestação de Serviço.md"
+    ],
+    "registro de produtos": [
+      "DOCUMENTACAO/Tópicos/Registro de produtos.md"
+    ],
+    "reimpressão do último cupom": [
+      "DOCUMENTACAO/Tópicos/Reimpressão do último cupom.md"
+    ],
+    "rendição - troca rápida de operador": [
+      "DOCUMENTACAO/Tópicos/Rendição - Troca Rápida de Operador.md"
+    ],
+    "retornar para registro de venda": [
+      "DOCUMENTACAO/Tópicos/Retornar para registro de venda.md"
+    ],
+    "solicitação de ajuda": [
+      "DOCUMENTACAO/Tópicos/Solicitação de ajuda.md"
+    ]
+  },
+  "folderIndex": {
+    "DOCUMENTACAO/Mapas": [
+      "DOCUMENTACAO/Mapas/Processa Sistemas.md",
+      "DOCUMENTACAO/Mapas/Visão Geral do NIC.md",
+      "DOCUMENTACAO/Mapas/Visão Geral Prestação de Serviço.md",
+      "DOCUMENTACAO/Mapas/Visão_Geral_do_Self_Checkout.md"
+    ],
+    "DOCUMENTACAO": [
+      "DOCUMENTACAO/README.md"
+    ],
+    "DOCUMENTACAO/Tópicos": [
+      "DOCUMENTACAO/Tópicos/Acesso ao menu do fiscal.md",
+      "DOCUMENTACAO/Tópicos/Aplicação de desconto por item.md",
+      "DOCUMENTACAO/Tópicos/Apresentação do módulo Prestação de Serviço.md",
+      "DOCUMENTACAO/Tópicos/Apresentação do sistema Self Checkout.md",
+      "DOCUMENTACAO/Tópicos/Apresentação_do_módulo Prestação de Serviço.md",
+      "DOCUMENTACAO/Tópicos/Cancelamento de cupom.md",
+      "DOCUMENTACAO/Tópicos/Cancelamento de item.md",
+      "DOCUMENTACAO/Tópicos/Componentes principais do sistema.md",
+      "DOCUMENTACAO/Tópicos/Conclusões do módulo Prestação de Serviço.md",
+      "DOCUMENTACAO/Tópicos/Criar orçamento no módulo Prestação de Serviço.md",
+      "DOCUMENTACAO/Tópicos/Criar pedido de venda do módulo Prestação de Serviço.md",
+      "DOCUMENTACAO/Tópicos/Cronograma e marcos do projeto.md",
+      "DOCUMENTACAO/Tópicos/Efetuar pagamento.md",
+      "DOCUMENTACAO/Tópicos/Emissão e transmissão de NFSe do módulo Prestação de Serviço.md",
+      "DOCUMENTACAO/Tópicos/Estratégia de implantação e adoção.md",
+      "DOCUMENTACAO/Tópicos/Estrutura e fluxo da base de conhecimento.md",
+      "DOCUMENTACAO/Tópicos/Fechamento Automático da Sessão – PDV.md",
+      "DOCUMENTACAO/Tópicos/Finalidade e visão do NIC.md",
+      "DOCUMENTACAO/Tópicos/Finalização do movimento diário.md",
+      "DOCUMENTACAO/Tópicos/Fluxo operacional do módulo Prestação de Serviço.md",
+      "DOCUMENTACAO/Tópicos/Funcionalidade do bloqueio.md",
+      "DOCUMENTACAO/Tópicos/Função do Chat NIC.md",
+      "DOCUMENTACAO/Tópicos/Gerar ordem de serviço do módulo Prestação de Serviço.md",
+      "DOCUMENTACAO/Tópicos/Governança e papéis organizacionais.md",
+      "DOCUMENTACAO/Tópicos/Histórico de Atualizações do módulo Prestação de Serviço.md",
+      "DOCUMENTACAO/Tópicos/Histórico de atualizações Self Checkout.md",
+      "DOCUMENTACAO/Tópicos/Identificação do cliente.md",
+      "DOCUMENTACAO/Tópicos/Infraestrutura técnica e operacional.md",
+      "DOCUMENTACAO/Tópicos/Iniciar a compra.md",
+      "DOCUMENTACAO/Tópicos/Objetivo do módulo Prestação de Serviço.md",
+      "DOCUMENTACAO/Tópicos/Operação contínua e evolução do sistema.md",
+      "DOCUMENTACAO/Tópicos/Processo de documentação e validação.md",
+      "DOCUMENTACAO/Tópicos/Propósito do NIC.md",
+      "DOCUMENTACAO/Tópicos/Pré-requisitos técnicos e funcionais do módulo Prestação de Serviço.md",
+      "DOCUMENTACAO/Tópicos/Pré-requisitos técnicos.md",
+      "DOCUMENTACAO/Tópicos/Público-alvo do módulo Prestação de Serviço.md",
+      "DOCUMENTACAO/Tópicos/Registro de produtos.md",
+      "DOCUMENTACAO/Tópicos/Reimpressão do último cupom.md",
+      "DOCUMENTACAO/Tópicos/Rendição - Troca Rápida de Operador.md",
+      "DOCUMENTACAO/Tópicos/Retornar para registro de venda.md",
+      "DOCUMENTACAO/Tópicos/Solicitação de ajuda.md"
+    ],
+    "": [
+      "README.md"
+    ]
+  }
+}
