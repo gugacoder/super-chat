@@ -8,6 +8,7 @@ import { NotificationsPage } from '@/pages/Dashboard/NotificationsPage'
 import { QueuePage } from '@/pages/Dashboard/QueuePage'
 import { ChatPage } from '@/pages/Dashboard/ChatPage'
 import { DocsPage } from '@/pages/Dashboard/DocsPage'
+import { SetupPage } from '@/pages/Dashboard/SetupPage'
 import { RawChat } from '@/pages/RawChat'
 import { NextStepWidget } from '@/components/journey/NextStepWidget'
 import { SettingsPage } from '@/pages/SettingsPage'
@@ -64,6 +65,12 @@ export function App() {
         <Route path="/configuracoes" element={
           <ProtectedRoute>
             <Layout><SettingsPage /></Layout>
+          </ProtectedRoute>
+        } />
+        {/* Setup Page - Restricted to Setup Admins */}
+        <Route path="/setup" element={
+          <ProtectedRoute requireSetupAdmin>
+            <Layout><SetupPage /></Layout>
           </ProtectedRoute>
         } />
       </Routes>

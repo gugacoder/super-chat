@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect, useRef, type ReactNode, useCallback } from 'react';
+import { createContext, useState, useEffect, useRef, type ReactNode, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { authService } from '@/services/auth.service';
@@ -11,6 +11,12 @@ import type {
   User,
   TokenPayload,
 } from '@/types/auth.types';
+
+// Lista de emails com acesso ao Setup (configurado via env)
+const SETUP_ADMIN_EMAILS = (import.meta.env.VITE_SETUP_ADMIN_EMAILS || '')
+  .split(',')
+  .map((e: string) => e.trim().toLowerCase())
+  .filter(Boolean);
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -245,12 +251,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
+  // Verifica se o usuario atual e admin de setup
+  const isSetupAdmin = useMemo(() => {
+    if (!state.user?.email) return false;
+    return SETUP_ADMIN_EMAILS.includes(state.user.email.toLowerCase());
+  }, [state.user?.email]);
+
   const value: AuthContextType = {
     ...state,
     login: handleLogin,
     logout: handleLogout,
     logoutAll: handleLogoutAll,
     refreshToken: handleRefresh,
+    isSetupAdmin,
   };
 
   // Tela de loading enquanto valida sessão

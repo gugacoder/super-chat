@@ -66,4 +66,5 @@ export interface AuthContextType extends AuthState {
   logout: () => Promise<void>;
   logoutAll: () => Promise<void>;
   refreshToken: () => Promise<void>;
+  isSetupAdmin: boolean;
 }
