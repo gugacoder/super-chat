@@ -10,6 +10,8 @@ import connectorsRouter from './routes/connectors.routes.js';
 import { extractAuthToken } from './middleware/auth.middleware.js';
 import { joinUrl } from './utils/url.js';
 import { readFileSync, existsSync, mkdirSync, appendFileSync } from 'fs';
+import { docsIndexService } from './services/docs-index.service.js';
+import { docsSyncService } from './services/docs-sync.service.js';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
 import { config } from 'dotenv';
@@ -94,7 +96,6 @@ const publicPaths = [
   '/api/1/auth/refresh',
   '/api/1/auth/logout',
   '/api/1/auth/logout-all',
-  '/api/1/docs', // Docs routes are public (content is read-only)
   '/api/1/journey', // Journey routes are public (onboarding docs)
 ];
 
@@ -954,10 +955,59 @@ async function startServer() {
       console.log(`🔐 Auth: http://localhost:${PORT}/api/1/auth/login`);
       console.log(`🔍 Mock Database Query Proxy: http://localhost:${PORT}/api/query`);
       console.log(`⚠️  MODO MOCK: Usando dados fictícios (sem MongoDB)\n`);
+
+      // Initialize docs index and auto-sync after server starts
+      initializeDocsSystem();
     });
   } catch (error) {
     console.error('❌ Falha ao iniciar servidor:', error);
     process.exit(1);
+  }
+}
+
+/**
+ * Initialize docs system: rebuild index and auto-sync if enabled
+ */
+async function initializeDocsSystem() {
+  if (process.env.DOCS_ENABLED !== 'true') {
+    return;
+  }
+
+  try {
+    // Rebuild local index
+    console.log('📚 Rebuilding docs index...');
+    const index = await docsIndexService.rebuildIndex();
+    console.log(`📚 Docs index ready: ${index.files.length} files indexed`);
+
+    // Auto-sync if enabled
+    if (process.env.DOCS_SYNC_ENABLED === 'true' && process.env.DOCS_SYNC_ON_STARTUP === 'true') {
+      console.log('🔄 Checking for docs updates...');
+
+      const versionCheck = await docsSyncService.checkVersion();
+
+      if (versionCheck.needsSync) {
+        console.log(`🔄 Docs update available: ${versionCheck.local || 'none'} -> ${versionCheck.remote}`);
+        console.log('🔄 Starting background sync...');
+
+        // Run sync in background
+        docsSyncService.executeSync().then(result => {
+          if (result.success) {
+            console.log(`✅ Docs sync completed: ${result.downloaded} downloaded, ${result.updated} updated, ${result.deleted} deleted`);
+          } else {
+            console.warn(`⚠️ Docs sync completed with errors: ${result.failed} failed`);
+            result.errors.forEach(err => console.warn(`   - ${err.path}: ${err.message}`));
+          }
+        }).catch(err => {
+          console.error('❌ Docs sync failed:', err);
+        });
+      } else {
+        console.log('✅ Docs are up to date');
+      }
+    }
+  } catch (error) {
+    // Non-fatal: docs system failure should NEVER block the app
+    console.warn('⚠️ Docs system initialization failed (non-fatal):', error instanceof Error ? error.message : error);
+    console.warn('   App continues running normally. Docs may be unavailable.');
   }
 }
 

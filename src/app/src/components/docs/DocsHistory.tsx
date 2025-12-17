@@ -1,9 +1,11 @@
 /**
  * DocsHistory - Lista de documentos recentemente visitados
+ * Suporta cross-library: mostra biblioteca para itens de outras libs
  */
 
-import { Clock, X, Trash2 } from 'lucide-react'
+import { Clock, X, Trash2, Library } from 'lucide-react'
 import { useDocs } from '@/hooks/useDocs'
+import type { HistoryItem } from '@/types/docs'
 
 interface DocsHistoryProps {
   /** Callback chamado quando um item é selecionado (para fechar o painel hover) */
@@ -11,7 +13,7 @@ interface DocsHistoryProps {
 }
 
 export function DocsHistory({ onSelectItem }: DocsHistoryProps) {
-  const { history, loadDoc, removeFromHistory, clearHistory, currentDoc } = useDocs()
+  const { history, loadDocFromHistory, removeFromHistory, clearHistory, currentDoc, currentLibrary, libraries } = useDocs()
 
   if (history.length === 0) {
     return (
@@ -21,9 +23,18 @@ export function DocsHistory({ onSelectItem }: DocsHistoryProps) {
     )
   }
 
-  const handleItemClick = (folder: string, filename: string) => {
-    loadDoc(folder, filename)
+  const handleItemClick = (item: HistoryItem) => {
+    loadDocFromHistory(item)
     onSelectItem?.()
+  }
+
+  // Verifica se o item é de outra biblioteca
+  const isOtherLibrary = (item: HistoryItem) => item.library !== currentLibrary?.name
+
+  // Busca título da biblioteca
+  const getLibraryTitle = (libraryName: string) => {
+    const lib = libraries.find(l => l.name === libraryName)
+    return lib?.title || libraryName
   }
 
   return (
@@ -48,26 +59,38 @@ export function DocsHistory({ onSelectItem }: DocsHistoryProps) {
       {/* Lista */}
       <div className="flex-1 overflow-y-auto">
         {history.map((item) => {
-          const isActive = currentDoc?.filename === item.filename && currentDoc?.folder === item.folder
+          const isActive = currentDoc?.filename === item.filename &&
+                          currentDoc?.folder === item.folder &&
+                          item.library === currentLibrary?.name
+          const fromOtherLib = isOtherLibrary(item)
+
           return (
             <div
-              key={`${item.folder}/${item.filename}`}
+              key={`${item.library}/${item.folder}/${item.filename}`}
               className={`
                 group flex items-center gap-2 px-3 py-2 cursor-pointer
                 hover:bg-interactive-hover transition-colors
                 ${isActive ? 'bg-primary/10 dark:bg-primary/20' : ''}
               `}
-              onClick={() => handleItemClick(item.folder, item.filename)}
+              onClick={() => handleItemClick(item)}
             >
               <div className="flex-1 min-w-0">
-                <div className={`
-                  text-sm truncate
-                  ${isActive
-                    ? 'text-primary dark:text-primary-light font-medium'
-                    : 'text-gray-700 dark:text-slate-300'
-                  }
-                `}>
-                  {item.title}
+                <div className="flex items-center gap-1.5">
+                  {fromOtherLib && (
+                    <span className="flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded shrink-0">
+                      <Library className="w-3 h-3" />
+                      {getLibraryTitle(item.library)}
+                    </span>
+                  )}
+                  <span className={`
+                    text-sm truncate
+                    ${isActive
+                      ? 'text-primary dark:text-primary-light font-medium'
+                      : 'text-gray-700 dark:text-slate-300'
+                    }
+                  `}>
+                    {item.title}
+                  </span>
                 </div>
                 <div className="text-xs text-gray-400 dark:text-slate-500 truncate">
                   {item.folder || 'raiz'}
@@ -76,7 +99,7 @@ export function DocsHistory({ onSelectItem }: DocsHistoryProps) {
               <button
                 onClick={(e) => {
                   e.stopPropagation()
-                  removeFromHistory(item.filename)
+                  removeFromHistory(item.library, item.filename)
                 }}
                 className="opacity-0 group-hover:opacity-100 p-1 rounded text-gray-400 hover:text-red-500 dark:text-slate-500 dark:hover:text-red-400 transition-all"
                 title="Remover do histórico"

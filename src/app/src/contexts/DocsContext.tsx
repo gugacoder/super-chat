@@ -2,18 +2,19 @@
  * DocsContext - Gerenciamento de estado global do explorador de documentação LYT
  *
  * Features:
+ * - Múltiplas bibliotecas com tabs horizontais
  * - Navegação por menu hierárquico
  * - Histórico de documentos visitados
  * - Filtros por tags
  * - Busca full-text
  * - Resolução de links [[NomeArquivo]]
  *
- * Aligned with n8n workflow (wokflows/docs.json) response formats
+ * Aligned with n8n workflow (workflows/docs.json) response formats
  */
 
 import { createContext, useState, useEffect, useCallback, ReactNode } from 'react'
 import type {
-  MenuData,
+  DocsLibrary,
   TreeNode,
   Tag,
   DocFile,
@@ -26,6 +27,7 @@ import * as docsService from '@/services/docsService'
 import { registerLogoutCleanup, unregisterLogoutCleanup } from '@/lib/logoutCleanup'
 
 const HISTORY_KEY = 'superchat:docs:history'
+const CURRENT_LIBRARY_KEY = 'superchat:docs:library'
 const MAX_HISTORY = 20
 
 /**
@@ -42,21 +44,26 @@ export interface DisambiguationState {
  * Interface do contexto
  */
 export interface DocsContextType extends DocsState {
+  // Ações de biblioteca
+  setCurrentLibrary: (library: DocsLibrary) => Promise<void>
+
   // Ações de navegação
   loadDoc: (folder: string, filename: string) => Promise<void>
   loadDocByPath: (path: string) => Promise<void>
+  loadDocFromHistory: (item: HistoryItem) => Promise<void>
   resolveAndLoadDoc: (nomeArquivo: string) => Promise<void>
   goToIndex: () => Promise<void>
 
   // Ações de filtro/busca
-  setActiveFilters: (filters: string[]) => void
-  toggleFilter: (tag: string) => void
+  setActiveTags: (tags: string[]) => void
+  toggleTag: (tag: string) => void
   search: (query: string) => Promise<void>
   clearSearch: () => void
+  searchByTag: (tag: string) => Promise<void>
 
   // Ações de histórico
   clearHistory: () => void
-  removeFromHistory: (filename: string) => void
+  removeFromHistory: (library: string, filename: string) => void
 
   // Desambiguação
   disambiguation: DisambiguationState | null
@@ -77,28 +84,41 @@ export function DocsProvider({ children }: { children: ReactNode }) {
   // Estado inicial
   const [isEnabled, setIsEnabled] = useState(false)
   const [isConfigLoaded, setIsConfigLoaded] = useState(false)
-  const [indexPage, setIndexPage] = useState('README.md')
-  const [menu, setMenu] = useState<MenuData | null>(null)
+
+  // Bibliotecas
+  const [libraries, setLibraries] = useState<DocsLibrary[]>([])
+  const [currentLibrary, setCurrentLibraryState] = useState<DocsLibrary | null>(null)
+
+  // Navegação
   const [tree, setTree] = useState<TreeNode[] | null>(null)
   const [tags, setTags] = useState<Tag[] | null>(null)
   const [currentDoc, setCurrentDoc] = useState<DocFile | null>(null)
   const [history, setHistory] = useState<HistoryItem[]>([])
-  const [activeFilters, setActiveFilters] = useState<string[]>([])
+
+  // Filtros
+  const [activeTags, setActiveTags] = useState<string[]>([])
   const [searchResults, setSearchResults] = useState<SearchResult[]>([])
-  const [isLoadingMenu, setIsLoadingMenu] = useState(false)
+
+  // Loading states
+  const [isLoadingTree, setIsLoadingTree] = useState(false)
   const [isLoadingDoc, setIsLoadingDoc] = useState(false)
   const [isSearching, setIsSearching] = useState(false)
+
+  // Error state
   const [error, setError] = useState<string | null>(null)
+
+  // Desambiguação
   const [disambiguation, setDisambiguation] = useState<DisambiguationState | null>(null)
-  // Estado do explorador de pastas (persiste entre remontagens do componente)
+
+  // Estado do explorador de pastas
   const [explorerPath, setExplorerPath] = useState('')
 
-  // Carrega histórico do localStorage
+  // Carrega histórico e biblioteca atual do localStorage
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(HISTORY_KEY)
-      if (saved) {
-        setHistory(JSON.parse(saved))
+      const savedHistory = localStorage.getItem(HISTORY_KEY)
+      if (savedHistory) {
+        setHistory(JSON.parse(savedHistory))
       }
     } catch {
       // Ignora erro de parse
@@ -117,7 +137,7 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     const cleanupFn = () => {
       setCurrentDoc(null)
       setSearchResults([])
-      setActiveFilters([])
+      setActiveTags([])
       // Não limpa histórico no logout - pode ser útil manter
     }
 
@@ -128,48 +148,75 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // Inicializa config, tree e tags
+  // Função para carregar tree e tags de uma biblioteca
+  const loadLibraryData = useCallback(async (library: DocsLibrary) => {
+    setIsLoadingTree(true)
+    setActiveTags([])
+    setSearchResults([])
+    setExplorerPath('')
+
+    try {
+      const [treeData, tagsData] = await Promise.all([
+        docsService.getDocsTree(library.name),
+        docsService.getDocsTags(library.name),
+      ])
+      setTree(treeData)
+      setTags(tagsData)
+    } catch (err) {
+      console.error(`Docs: Failed to load library data [${library.name}]:`, err)
+      setTree(null)
+      setTags(null)
+    } finally {
+      setIsLoadingTree(false)
+    }
+  }, [])
+
+  // Inicializa config e bibliotecas
   useEffect(() => {
     const init = async () => {
       try {
         const config = await docsService.getDocsConfig()
         setIsEnabled(config.enabled)
-        setIndexPage(config.indexPage || 'README.md')
+        setLibraries(config.libraries || [])
         setIsConfigLoaded(true)
 
-        if (config.enabled) {
-          setIsLoadingMenu(true)
-          try {
-            // Try new API first (tree + tags)
-            const [treeData, tagsData] = await Promise.all([
-              docsService.getDocsTree(),
-              docsService.getDocsTags(),
-            ])
-            setTree(treeData)
-            setTags(tagsData)
-          } catch {
-            // Fallback to legacy menu API if available
-            console.warn('Docs: New API failed, menu will be empty')
-            setTree(null)
-            setTags(null)
+        if (config.enabled && config.libraries?.length > 0) {
+          // Tenta restaurar biblioteca do localStorage
+          const savedLibrary = localStorage.getItem(CURRENT_LIBRARY_KEY)
+          let initialLibrary = config.libraries.find(l => l.name === savedLibrary)
+
+          // Fallback para default ou primeira
+          if (!initialLibrary) {
+            initialLibrary = config.libraries.find(l => l.name === config.defaultLibrary) || config.libraries[0]
           }
-          setIsLoadingMenu(false)
+
+          setCurrentLibraryState(initialLibrary)
+          await loadLibraryData(initialLibrary)
         }
       } catch (err) {
         console.error('Docs: Failed to initialize', err)
         setError('Failed to load documentation')
         setIsConfigLoaded(true)
-        setIsLoadingMenu(false)
+        setIsLoadingTree(false)
       }
     }
 
     init()
-  }, [])
+  }, [loadLibraryData])
+
+  // Ação para trocar biblioteca
+  const setCurrentLibrary = useCallback(async (library: DocsLibrary) => {
+    setCurrentLibraryState(library)
+    localStorage.setItem(CURRENT_LIBRARY_KEY, library.name)
+    setCurrentDoc(null)
+    await loadLibraryData(library)
+  }, [loadLibraryData])
 
   // Adiciona item ao histórico
-  const addToHistory = useCallback((doc: DocFile) => {
+  const addToHistory = useCallback((doc: DocFile, library: string) => {
     const title = docsService.extractTitle(doc.content, doc.filename)
     const item: HistoryItem = {
+      library,
       folder: doc.folder,
       filename: doc.filename,
       title,
@@ -178,7 +225,9 @@ export function DocsProvider({ children }: { children: ReactNode }) {
 
     setHistory(prev => {
       // Remove duplicata se existir
-      const filtered = prev.filter(h => h.filename !== doc.filename || h.folder !== doc.folder)
+      const filtered = prev.filter(
+        h => h.filename !== doc.filename || h.folder !== doc.folder || h.library !== library
+      )
       // Adiciona no início e limita tamanho
       return [item, ...filtered].slice(0, MAX_HISTORY)
     })
@@ -186,16 +235,18 @@ export function DocsProvider({ children }: { children: ReactNode }) {
 
   // Carrega documento por folder/filename (com cache stale-while-revalidate)
   const loadDoc = useCallback(async (folder: string, filename: string) => {
+    if (!currentLibrary) return
+
     setIsLoadingDoc(true)
     setError(null)
     setDisambiguation(null)
     try {
-      const doc = await docsService.getDocsFile(folder, filename, (freshDoc) => {
+      const doc = await docsService.getDocsFile(folder, filename, currentLibrary.name, (freshDoc) => {
         // Callback: atualiza silenciosamente quando versão nova chega
         setCurrentDoc(freshDoc)
       })
       setCurrentDoc(doc)
-      addToHistory(doc)
+      addToHistory(doc, currentLibrary.name)
     } catch (err) {
       const path = folder ? `${folder}/${filename}` : filename
       const message = err instanceof Error ? err.message : 'Unknown error'
@@ -204,7 +255,7 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoadingDoc(false)
     }
-  }, [addToHistory])
+  }, [currentLibrary, addToHistory])
 
   // Carrega documento por caminho completo (ex: "A/B/README.md")
   const loadDocByPath = useCallback(async (path: string) => {
@@ -212,8 +263,45 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     await loadDoc(folder, filename)
   }, [loadDoc])
 
+  // Carrega documento do histórico (pode trocar de biblioteca se necessário)
+  const loadDocFromHistory = useCallback(async (item: HistoryItem) => {
+    // Verifica se precisa trocar de biblioteca
+    if (item.library !== currentLibrary?.name) {
+      const targetLibrary = libraries.find(l => l.name === item.library)
+      if (!targetLibrary) {
+        console.error(`Docs: Library not found [${item.library}]`)
+        setError(`Biblioteca não encontrada: ${item.library}`)
+        return
+      }
+      // Troca de biblioteca e depois carrega o documento
+      await setCurrentLibrary(targetLibrary)
+    }
+
+    // Agora carrega o documento (currentLibrary já está atualizado ou é o mesmo)
+    setIsLoadingDoc(true)
+    setError(null)
+    setDisambiguation(null)
+    try {
+      const lib = item.library // Usa a biblioteca do item, não currentLibrary (pode ter mudado)
+      const doc = await docsService.getDocsFile(item.folder, item.filename, lib, (freshDoc) => {
+        setCurrentDoc(freshDoc)
+      })
+      setCurrentDoc(doc)
+      addToHistory(doc, lib)
+    } catch (err) {
+      const path = item.folder ? `${item.folder}/${item.filename}` : item.filename
+      const message = err instanceof Error ? err.message : 'Unknown error'
+      console.error(`Docs: Failed to load [${path}]:`, message)
+      setError(message.includes('not found') ? `Documento não encontrado: ${path}` : message)
+    } finally {
+      setIsLoadingDoc(false)
+    }
+  }, [currentLibrary, libraries, setCurrentLibrary, addToHistory])
+
   // Resolve nome e carrega documento com suporte a desambiguação
   const resolveAndLoadDoc = useCallback(async (nomeArquivo: string) => {
+    if (!currentLibrary) return
+
     setIsLoadingDoc(true)
     setError(null)
     setDisambiguation(null)
@@ -224,7 +312,7 @@ export function DocsProvider({ children }: { children: ReactNode }) {
         ? (currentDoc.folder ? `${currentDoc.folder}/${currentDoc.filename}` : currentDoc.filename)
         : undefined
 
-      const resolved = await docsService.resolveDocsFile(nomeArquivo, context)
+      const resolved = await docsService.resolveDocsFile(nomeArquivo, context, currentLibrary.name)
 
       if (!resolved.found || resolved.results.length === 0) {
         setError(`Documento não encontrado: ${nomeArquivo}`)
@@ -252,7 +340,7 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoadingDoc(false)
     }
-  }, [currentDoc, loadDocByPath])
+  }, [currentLibrary, currentDoc, loadDocByPath])
 
   // Seleciona uma opção da desambiguação
   const selectDisambiguation = useCallback(async (path: string) => {
@@ -268,16 +356,19 @@ export function DocsProvider({ children }: { children: ReactNode }) {
   // Vai para o índice (página inicial)
   // Se falhar, não mostra erro (silencioso para auto-load inicial)
   const goToIndex = useCallback(async () => {
-    // indexPage pode ser "README.md" ou "pasta/README.md"
-    const { folder, filename } = docsService.parsePath(indexPage)
+    if (!currentLibrary) return
+
+    // Usa indexPage da biblioteca ou README.md como padrão
+    const libraryIndexPage = currentLibrary.indexPage || 'README.md'
+    const { folder, filename } = docsService.parsePath(libraryIndexPage)
 
     setIsLoadingDoc(true)
     setError(null)
     setDisambiguation(null)
     try {
-      const doc = await docsService.getDocsFile(folder, filename)
+      const doc = await docsService.getDocsFile(folder, filename, currentLibrary.name)
       setCurrentDoc(doc)
-      addToHistory(doc)
+      addToHistory(doc, currentLibrary.name)
     } catch (err) {
       // Silencioso - não seta erro para página inicial
       // Usuário pode navegar manualmente pelo explorador
@@ -286,11 +377,11 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoadingDoc(false)
     }
-  }, [indexPage, addToHistory])
+  }, [currentLibrary, addToHistory])
 
   // Toggle de filtro de tag
-  const toggleFilter = useCallback((tag: string) => {
-    setActiveFilters(prev =>
+  const toggleTag = useCallback((tag: string) => {
+    setActiveTags(prev =>
       prev.includes(tag)
         ? prev.filter(t => t !== tag)
         : [...prev, tag]
@@ -299,14 +390,14 @@ export function DocsProvider({ children }: { children: ReactNode }) {
 
   // Busca full-text
   const search = useCallback(async (query: string) => {
-    if (!query || query.length < 2) {
+    if (!currentLibrary || !query || query.length < 2) {
       setSearchResults([])
       return
     }
 
     setIsSearching(true)
     try {
-      const results = await docsService.searchDocs(query)
+      const results = await docsService.searchDocs(query, 20, currentLibrary.name)
       setSearchResults(results)
     } catch (err) {
       console.error('Docs: Search failed', err)
@@ -314,7 +405,23 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsSearching(false)
     }
-  }, [])
+  }, [currentLibrary])
+
+  // Busca por tag
+  const searchByTag = useCallback(async (tag: string) => {
+    if (!currentLibrary) return
+
+    setIsSearching(true)
+    try {
+      const results = await docsService.searchDocsByTag(tag, currentLibrary.name)
+      setSearchResults(results)
+    } catch (err) {
+      console.error('Docs: Search by tag failed', err)
+      setSearchResults([])
+    } finally {
+      setIsSearching(false)
+    }
+  }, [currentLibrary])
 
   // Limpa busca
   const clearSearch = useCallback(() => {
@@ -328,36 +435,52 @@ export function DocsProvider({ children }: { children: ReactNode }) {
   }, [])
 
   // Remove item do histórico
-  const removeFromHistory = useCallback((filename: string) => {
-    setHistory(prev => prev.filter(h => h.filename !== filename))
+  const removeFromHistory = useCallback((library: string, filename: string) => {
+    setHistory(prev => prev.filter(h => h.filename !== filename || h.library !== library))
   }, [])
 
   const value: DocsContextType = {
-    // Estado
+    // Estado - Config
     isEnabled,
     isConfigLoaded,
-    menu,
+
+    // Estado - Bibliotecas
+    libraries,
+    currentLibrary,
+
+    // Estado - Navegação
     tree,
     currentDoc,
     history,
+
+    // Estado - Filtros
     tags,
-    activeFilters,
+    activeTags,
     searchResults,
-    isLoadingMenu,
+
+    // Estado - Loading
+    isLoadingTree,
     isLoadingDoc,
     isSearching,
+
+    // Estado - Error
     error,
+
+    // Ações de biblioteca
+    setCurrentLibrary,
 
     // Ações de navegação
     loadDoc,
     loadDocByPath,
+    loadDocFromHistory,
     resolveAndLoadDoc,
     goToIndex,
 
     // Ações de filtro/busca
-    setActiveFilters,
-    toggleFilter,
+    setActiveTags,
+    toggleTag,
     search,
+    searchByTag,
     clearSearch,
 
     // Ações de histórico

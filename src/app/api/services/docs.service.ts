@@ -1,47 +1,40 @@
 /**
- * Docs Service - Serviço para exploração de documentação LYT
+ * Docs Service - Servico para exploracao de documentacao LYT
  *
- * Supports two providers controlled by DOCS_SOURCE env var:
- * - FOLDER: Reads from local filesystem (DOCS_FOLDER)
- * - BACKBONE: Proxies to n8n workflow via BACKBONE_N8N_PREFIX
+ * Refatorado para usar sempre o filesystem local + indice
+ * Sync com backbone e feito pelo DocsSyncService
  *
- * Response formats aligned with n8n workflow (wokflows/docs.json)
+ * Response formats aligned with n8n workflow (workflows/docs.json)
  */
 
 import { readFile, readdir } from 'fs/promises';
 import { existsSync } from 'fs';
-import { join, resolve } from 'path';
+import { join, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-import axios from 'axios';
 import type {
-  MenuData,
-  TagsData,
-  DocFile,
   DocFrontmatter,
   SearchResult,
   DocsConfig,
+  DocsConfigMultiLib,
+  DocsLibrary,
   ResolveMatch,
   ResolveResponse,
   TreeNode,
   Tag,
   ContentResponse,
-  ApiResponse,
 } from '../types/docs.types.js';
-
-type DocsSource = 'FOLDER' | 'BACKBONE';
+import { docsIndexService } from './docs-index.service.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// Resolve path relativo à raiz do projeto (4 níveis: services/ -> api/ -> app/ -> src/ -> raiz)
+// Resolve path relativo a raiz do projeto
 const PROJECT_ROOT = resolve(__dirname, '../../../../');
 
 /**
  * Extrai frontmatter YAML de um arquivo markdown
- * Formato: --- \n key: value \n ---
  */
-function parseFrontmatter(content: string): { frontmatter: DocFrontmatter; body: string } {
+export function parseFrontmatter(content: string): { frontmatter: DocFrontmatter; body: string } {
   const frontmatterRegex = /^---\s*\n([\s\S]*?)\n---\s*\n?/;
   const match = content.match(frontmatterRegex);
 
@@ -52,7 +45,6 @@ function parseFrontmatter(content: string): { frontmatter: DocFrontmatter; body:
   const frontmatterStr = match[1];
   const body = content.slice(match[0].length);
 
-  // Parse simples de YAML (apenas key: value e arrays)
   const frontmatter: DocFrontmatter = {};
 
   for (const line of frontmatterStr.split('\n')) {
@@ -62,13 +54,11 @@ function parseFrontmatter(content: string): { frontmatter: DocFrontmatter; body:
     const key = line.slice(0, colonIndex).trim();
     let value = line.slice(colonIndex + 1).trim();
 
-    // Remove aspas
     if ((value.startsWith('"') && value.endsWith('"')) ||
         (value.startsWith("'") && value.endsWith("'"))) {
       value = value.slice(1, -1);
     }
 
-    // Parse array inline [tag1, tag2]
     if (value.startsWith('[') && value.endsWith(']')) {
       const arrayContent = value.slice(1, -1);
       frontmatter[key] = arrayContent
@@ -84,9 +74,9 @@ function parseFrontmatter(content: string): { frontmatter: DocFrontmatter; body:
 }
 
 /**
- * Extrai links [[NomeArquivo]] do conteúdo
+ * Extrai links [[NomeArquivo]] do conteudo
  */
-function extractLinks(content: string): string[] {
+export function extractLinks(content: string): string[] {
   const linkRegex = /\[\[([^\]]+)\]\]/g;
   const links: string[] = [];
   let match;
@@ -95,7 +85,7 @@ function extractLinks(content: string): string[] {
     links.push(match[1]);
   }
 
-  return [...new Set(links)]; // Remove duplicatas
+  return [...new Set(links)];
 }
 
 /**
@@ -121,21 +111,18 @@ function extractSnippet(content: string, query: string, contextLength = 100): st
 }
 
 /**
- * Extrai título do documento (primeiro # Título)
+ * Extrai titulo do documento (primeiro # Titulo)
  */
 function extractTitle(content: string, filename: string): string {
   const titleMatch = content.match(/^#\s+(.+)$/m);
   if (titleMatch) {
     return titleMatch[1].trim();
   }
-  // Fallback: usar nome do arquivo sem extensão
   return filename.replace(/\.md$/, '');
 }
 
 /**
- * Extrai o diretório de um caminho de arquivo
- * "A/B/C/doc.md" → "A/B/C"
- * "doc.md" → ""
+ * Extrai o diretorio de um caminho de arquivo
  */
 function getDirectory(filePath: string): string {
   const lastSlash = filePath.lastIndexOf('/');
@@ -145,34 +132,30 @@ function getDirectory(filePath: string): string {
 /**
  * Calcula o score de proximidade entre dois caminhos
  *
- * Estratégia: Pasta atual → Ancestrais (subindo) → Siblings
- * - Score 0: Mesmo diretório
- * - Score 1-N: Ancestrais (pai=1, avô=2, etc)
- * - Score N+: Siblings (distância = subida + descida)
+ * Estrategia: Pasta atual -> Ancestrais (subindo) -> Siblings
+ * - Score 0: Mesmo diretorio
+ * - Score 1-N: Ancestrais (pai=1, avo=2, etc)
+ * - Score N+: Siblings (distancia = subida + descida)
  */
-function calculateProximityScore(targetPath: string, contextPath: string): number {
+export function calculateProximityScore(targetPath: string, contextPath: string): number {
   const contextDir = getDirectory(contextPath);
   const targetDir = getDirectory(targetPath);
 
-  // Normaliza para comparação
   const contextParts = contextDir ? contextDir.split('/') : [];
   const targetParts = targetDir ? targetDir.split('/') : [];
 
-  // Fase 1: Mesmo diretório
+  // Mesmo diretorio
   if (contextDir === targetDir) {
     return 0;
   }
 
-  // Fase 2: Verifica se targetDir é ancestral de contextDir
-  // contextDir="A/B/C", targetDir="A/B" → target é ancestral
-  // contextDir="A/B/C", targetDir="" (raiz) → raiz é ancestral
+  // Verifica se targetDir e ancestral de contextDir
   if (targetDir === '' || contextDir.startsWith(targetDir + '/')) {
-    // Conta quantos níveis subiu
     const depth = contextParts.length - targetParts.length;
     return depth;
   }
 
-  // Fase 3: Siblings - encontrar ancestral comum
+  // Siblings - encontrar ancestral comum
   let commonAncestor = 0;
   for (let i = 0; i < Math.min(contextParts.length, targetParts.length); i++) {
     if (contextParts[i] === targetParts[i]) {
@@ -182,150 +165,188 @@ function calculateProximityScore(targetPath: string, contextPath: string): numbe
     }
   }
 
-  // Score = profundidade do contexto + (subida até comum) + (descida até target)
   const upToCommon = contextParts.length - commonAncestor;
   const downToTarget = targetParts.length - commonAncestor;
-
-  // Ancestrais têm scores 1 a contextParts.length
-  // Siblings começam após isso
   const ancestralOffset = contextParts.length;
+
   return ancestralOffset + upToCommon + downToTarget;
 }
 
 export class DocsService {
   private basePath: string;
   private enabled: boolean;
-  private source: DocsSource;
-  private backbonePrefix: string;
-  private indexPage: string;
+  private librariesCache: DocsLibrary[] | null = null;
+  private defaultLibrary: string = 'docs';
 
   constructor() {
     const docsFolder = process.env.DOCS_FOLDER || './docs';
-    // Se for caminho absoluto, usa direto; senão, resolve relativo à raiz do projeto
     this.basePath = docsFolder.startsWith('/') || docsFolder.match(/^[A-Za-z]:/)
       ? docsFolder
       : resolve(PROJECT_ROOT, docsFolder);
     this.enabled = process.env.DOCS_ENABLED === 'true';
-    this.source = (process.env.DOCS_SOURCE as DocsSource) || 'FOLDER';
-    this.backbonePrefix = process.env.BACKBONE_N8N_PREFIX || '';
-    this.indexPage = process.env.DOCS_INDEX_PAGE || 'README.md';
 
     console.log(`📚 Docs Service initialized:`);
     console.log(`   Enabled: ${this.enabled}`);
-    console.log(`   Source: ${this.source}`);
-    console.log(`   Index page: ${this.indexPage}`);
-    if (this.source === 'FOLDER') {
-      console.log(`   Base path: ${this.basePath}`);
-      console.log(`   Exists: ${existsSync(this.basePath)}`);
-    } else {
-      console.log(`   Backbone: ${this.backbonePrefix}/docs/*`);
-    }
+    console.log(`   Base path: ${this.basePath}`);
+    console.log(`   Exists: ${existsSync(this.basePath)}`);
   }
 
   /**
-   * Helper para fazer requisições ao backbone
-   * Trata erros do axios e retorna mensagem útil
-   * @param endpoint Endpoint do backbone (ex: 'tree', 'content')
-   * @param params Query parameters
-   * @param authHeader Authorization header to forward to n8n
+   * Retorna o caminho base para uma biblioteca específica
+   * Estrutura: {basePath}/{library}/
    */
-  private async fetchBackbone<T>(
-    endpoint: string,
-    params?: Record<string, string>,
-    authHeader?: string
-  ): Promise<T> {
-    const url = new URL(`${this.backbonePrefix}/docs/${endpoint}`);
-    if (params) {
-      Object.entries(params).forEach(([key, value]) => {
-        // Inclui o parâmetro mesmo se for string vazia (folder="" é válido)
-        if (value !== undefined && value !== null) {
-          url.searchParams.set(key, value);
-        }
-      });
+  getLibraryPath(library: string): string {
+    return join(this.basePath, library);
+  }
+
+  /**
+   * Busca bibliotecas disponíveis
+   * 1. Tenta buscar do backbone (se token disponível)
+   * 2. Fallback: descobre das pastas locais
+   *
+   * @param authToken Token de autenticação para chamar backbone
+   */
+  async getLibraries(authToken?: string): Promise<DocsLibrary[]> {
+    // Retorna cache se disponível (e não vazio)
+    if (this.librariesCache && this.librariesCache.length > 0) {
+      return this.librariesCache;
     }
 
-    // Build headers (forward Authorization if provided)
-    const headers: Record<string, string> = {};
-    if (authHeader) {
-      headers['Authorization'] = authHeader;
+    const backbonePrefix = process.env.BACKBONE_N8N_PREFIX;
+
+    // Tenta buscar do backbone se tiver token
+    if (backbonePrefix && authToken) {
+      try {
+        const url = `${backbonePrefix.replace(/\/$/, '')}/docs/libraries`;
+        const response = await fetch(url, {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`,
+          },
+        });
+
+        if (response.ok) {
+          const data = await response.json() as { code: number; data?: { libraries: DocsLibrary[] } };
+          if (data.code === 200 && data.data?.libraries) {
+            this.librariesCache = data.data.libraries;
+
+            if (this.librariesCache.length > 0) {
+              this.defaultLibrary = this.librariesCache[0].name;
+            }
+
+            console.log(`📚 Docs: Loaded ${this.librariesCache.length} libraries from backbone`);
+            return this.librariesCache;
+          }
+        }
+      } catch (error) {
+        console.warn('Docs: Failed to fetch libraries from backbone, falling back to local:', error instanceof Error ? error.message : error);
+      }
+    }
+
+    // Fallback: descobre das pastas locais
+    return this.discoverLocalLibraries();
+  }
+
+  /**
+   * Descobre bibliotecas das pastas locais em DOCS_FOLDER
+   */
+  private async discoverLocalLibraries(): Promise<DocsLibrary[]> {
+    if (!existsSync(this.basePath)) {
+      console.warn(`Docs: Base path does not exist: ${this.basePath}`);
+      return [];
     }
 
     try {
-      const response = await axios.get<ApiResponse<T>>(url.toString(), { headers });
-      const result = response.data;
+      const entries = await readdir(this.basePath, { withFileTypes: true });
+      const libraries: DocsLibrary[] = [];
 
-      if (result.code >= 400) {
-        const error = new Error(result.message || `Backbone error ${result.code}`);
-        (error as Error & { code: number }).code = result.code;
-        throw error;
+      for (const entry of entries) {
+        if (!entry.isDirectory() || entry.name.startsWith('.')) {
+          continue;
+        }
+
+        const libPath = join(this.basePath, entry.name);
+        const configPath = join(libPath, '.library.json');
+
+        let libConfig: Partial<DocsLibrary> = {};
+        if (existsSync(configPath)) {
+          try {
+            const configContent = await readFile(configPath, 'utf-8');
+            libConfig = JSON.parse(configContent);
+          } catch {
+            // Ignora erro de parse
+          }
+        }
+
+        libraries.push({
+          name: entry.name,
+          title: libConfig.title || entry.name.charAt(0).toUpperCase() + entry.name.slice(1),
+          description: libConfig.description || `Biblioteca ${entry.name}`,
+          tags: libConfig.tags || [],
+          icon: libConfig.icon,
+          color: libConfig.color,
+          status: libConfig.status || 'stable',
+          indexPage: libConfig.indexPage || 'README.md',
+        });
       }
 
-      if (result.data === undefined) {
-        throw new Error('Invalid backbone response: missing data');
+      libraries.sort((a, b) => a.name.localeCompare(b.name));
+      this.librariesCache = libraries;
+
+      if (this.librariesCache.length > 0) {
+        this.defaultLibrary = this.librariesCache[0].name;
       }
 
-      return result.data;
-    } catch (err) {
-      // Axios error (non-2xx response)
-      if (axios.isAxiosError(err) && err.response) {
-        const data = err.response.data as ApiResponse<T> | undefined;
-        const message = data?.message || `Backbone returned ${err.response.status}`;
-        const error = new Error(message);
-        (error as Error & { code: number }).code = data?.code || err.response.status;
-        throw error;
+      if (libraries.length > 0) {
+        console.log(`📚 Docs: Found ${libraries.length} local libraries:`, libraries.map(l => l.name).join(', '));
       }
-      // Re-throw other errors
-      throw err;
+      return this.librariesCache;
+    } catch (error) {
+      console.error('Docs: Error discovering local libraries:', error);
+      return [];
     }
   }
 
   /**
-   * Verifica se o módulo de docs está habilitado
+   * Limpa cache de bibliotecas (forçar refresh)
+   */
+  clearLibrariesCache(): void {
+    this.librariesCache = null;
+  }
+
+  /**
+   * Verifica se o modulo de docs esta habilitado
    */
   getConfig(): DocsConfig {
     return {
       enabled: this.enabled,
       basePath: this.basePath,
-      indexPage: this.indexPage,
     };
   }
 
   /**
-   * Carrega menu.json da pasta inventory (legacy, FOLDER provider)
+   * Retorna configuração completa com bibliotecas
+   * @param authToken Token de autenticação para buscar bibliotecas do backbone
+   *
+   * Nota: basePath é omitido por segurança (não expor estrutura do servidor)
    */
-  async getMenu(): Promise<MenuData> {
-    const menuPath = join(this.basePath, 'inventory', 'menu.json');
-
-    if (!existsSync(menuPath)) {
-      console.warn(`Menu file not found: ${menuPath}`);
-      return { version: '1.0', items: [] };
-    }
-
-    const content = await readFile(menuPath, 'utf-8');
-    return JSON.parse(content) as MenuData;
+  async getConfigWithLibraries(authToken?: string): Promise<Omit<DocsConfigMultiLib, 'basePath'>> {
+    const libraries = await this.getLibraries(authToken);
+    return {
+      enabled: this.enabled,
+      libraries,
+      defaultLibrary: this.defaultLibrary,
+    };
   }
 
   /**
-   * Carrega tags.json da pasta inventory (legacy, FOLDER provider)
+   * Busca recursivamente todos os arquivos .md em um diretorio
+   * @param library - Biblioteca para buscar (usa estrutura libs/{library}/)
+   * @param dir - Subdiretório relativo dentro da biblioteca
    */
-  async getTags(): Promise<TagsData> {
-    const tagsPath = join(this.basePath, 'inventory', 'tags.json');
-
-    if (!existsSync(tagsPath)) {
-      console.warn(`Tags file not found: ${tagsPath}`);
-      return { version: '1.0', categorias: {}, tags: {} };
-    }
-
-    const content = await readFile(tagsPath, 'utf-8');
-    return JSON.parse(content) as TagsData;
-  }
-
-  /**
-   * Busca recursivamente todos os arquivos .md em um diretório
-   * Retorna caminhos relativos à basePath
-   */
-  private async getAllMarkdownFiles(dir: string = '', results: string[] = []): Promise<string[]> {
-    const fullPath = dir ? join(this.basePath, dir) : this.basePath;
+  private async getAllMarkdownFiles(library?: string, dir: string = '', results: string[] = []): Promise<string[]> {
+    const libraryBase = library ? this.getLibraryPath(library) : this.basePath;
+    const fullPath = dir ? join(libraryBase, dir) : libraryBase;
 
     if (!existsSync(fullPath)) {
       return results;
@@ -341,7 +362,7 @@ export class DocsService {
         if (entry.name === 'inventory' || entry.name.startsWith('.')) {
           continue;
         }
-        await this.getAllMarkdownFiles(relativePath, results);
+        await this.getAllMarkdownFiles(library, relativePath, results);
       } else if (entry.name.endsWith('.md')) {
         results.push(relativePath);
       }
@@ -351,21 +372,15 @@ export class DocsService {
   }
 
   /**
-   * Retorna árvore hierárquica de documentos
-   * @param authHeader Authorization header to forward to n8n (BACKBONE only)
+   * Retorna arvore hierarquica de documentos
+   * @param library - Biblioteca para buscar
    */
-  async getTree(authHeader?: string): Promise<TreeNode[]> {
-    // BACKBONE: proxy to n8n workflow
-    if (this.source === 'BACKBONE') {
-      return this.fetchBackbone<TreeNode[]>('tree', undefined, authHeader);
-    }
-
-    // FOLDER: read from local filesystem
-    const allFiles = await this.getAllMarkdownFiles();
+  async getTree(library?: string): Promise<TreeNode[]> {
+    const allFiles = await this.getAllMarkdownFiles(library);
     const root: TreeNode[] = [];
     const map: Record<string, TreeNode> = {};
 
-    // First pass: create folders
+    // Cria folders
     const folders = new Set<string>();
     allFiles.forEach(filePath => {
       const parts = filePath.split('/');
@@ -374,7 +389,6 @@ export class DocsService {
       }
     });
 
-    // Create folder nodes
     folders.forEach(folderPath => {
       const parts = folderPath.split('/');
       const label = parts[parts.length - 1];
@@ -387,7 +401,7 @@ export class DocsService {
       };
     });
 
-    // Create file nodes
+    // Cria file nodes
     allFiles.forEach(filePath => {
       const parts = filePath.split('/');
       const label = parts[parts.length - 1].replace(/\.md$/, '');
@@ -400,7 +414,7 @@ export class DocsService {
       };
     });
 
-    // Build hierarchy
+    // Constroi hierarquia
     Object.keys(map).forEach(path => {
       const node = map[path];
       const parts = path.split('/');
@@ -417,7 +431,7 @@ export class DocsService {
       }
     });
 
-    // Sort: folders first, then alphabetically
+    // Ordena: folders primeiro, depois alfabeticamente
     const sortNodes = (nodes: TreeNode[]) => {
       nodes.sort((a, b) => {
         if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
@@ -431,28 +445,46 @@ export class DocsService {
   }
 
   /**
-   * Retorna lista de tags baseada em pastas (new format)
-   * @param authHeader Authorization header to forward to n8n (BACKBONE only)
+   * Retorna lista de tags com contagem
+   * @param library - Biblioteca para buscar tags
    */
-  async getTagsList(authHeader?: string): Promise<Tag[]> {
-    // BACKBONE: proxy to n8n workflow
-    if (this.source === 'BACKBONE') {
-      return this.fetchBackbone<Tag[]>('tags', undefined, authHeader);
+  async getTagsList(library?: string): Promise<Tag[]> {
+    // Tenta usar indice primeiro
+    try {
+      const index = await docsIndexService.loadIndex(library);
+      if (index.files.length > 0) {
+        const tagCounts = await docsIndexService.getAllTags(library);
+        const colors = ['amber', 'emerald', 'blue', 'purple', 'rose', 'cyan', 'orange', 'teal'];
+        return tagCounts.map((t, idx) => ({
+          name: t.name,
+          count: t.count,
+          color: colors[idx % colors.length],
+        }));
+      }
+    } catch {
+      // Fallback para contagem manual
     }
 
-    // FOLDER: read from local filesystem
-    const allFiles = await this.getAllMarkdownFiles();
+    // Fallback: conta tags do frontmatter dos arquivos
+    const allFiles = await this.getAllMarkdownFiles(library);
     const tagCounts: Record<string, number> = {};
     const colors = ['amber', 'emerald', 'blue', 'purple', 'rose', 'cyan', 'orange', 'teal'];
+    const libraryBase = library ? this.getLibraryPath(library) : this.basePath;
 
-    allFiles.forEach(filePath => {
-      const parts = filePath.split('/');
-      if (parts.length >= 2) {
-        // First folder as tag
-        const tag = parts[0].toLowerCase().replace(/^\d+-/, '');
-        tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+    for (const filePath of allFiles) {
+      try {
+        const fullPath = join(libraryBase, filePath);
+        const content = await readFile(fullPath, 'utf-8');
+        const { frontmatter } = parseFrontmatter(content);
+        if (frontmatter.tags && Array.isArray(frontmatter.tags)) {
+          for (const tag of frontmatter.tags) {
+            tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+          }
+        }
+      } catch {
+        // Ignora arquivos que não podem ser lidos
       }
-    });
+    }
 
     return Object.entries(tagCounts)
       .map(([name, count], idx) => ({
@@ -464,39 +496,40 @@ export class DocsService {
   }
 
   /**
-   * Busca todos os arquivos com determinado nome (ignorando extensão e case)
-   * @param name Nome do arquivo (ex: "README" ou "README.md")
-   * @returns Lista de caminhos relativos (ex: ["A/B/README.md", "README.md"])
+   * Busca arquivos com determinado nome (usa indice)
+   * @param library - Biblioteca para buscar
    */
-  async searchByName(name: string): Promise<string[]> {
-    // Normaliza o nome (remove .md se presente, lowercase)
-    const normalizedName = name.replace(/\.md$/i, '').toLowerCase();
+  async searchByName(name: string, library?: string): Promise<string[]> {
+    // Tenta usar indice primeiro
+    try {
+      const files = await docsIndexService.searchByName(name, library);
+      if (files.length > 0) {
+        return files.map(f => f.path);
+      }
+    } catch {
+      // Fallback
+    }
 
-    const allFiles = await this.getAllMarkdownFiles();
+    // Fallback: busca no filesystem
+    const normalizedName = name.replace(/\.md$/i, '').toLowerCase();
+    const allFiles = await this.getAllMarkdownFiles(library);
 
     return allFiles.filter(filePath => {
-      // Extrai só o nome do arquivo (sem path e sem extensão)
       const fileName = filePath.split('/').pop()?.replace(/\.md$/i, '').toLowerCase();
       return fileName === normalizedName;
     });
   }
 
   /**
-   * Resolve um link [[NomeArquivo]] para o arquivo mais próximo do contexto atual
+   * Resolve um link [[NomeArquivo]] para o arquivo mais proximo
+   * @param library - Biblioteca para buscar
    *
-   * @param target Nome do arquivo buscado (ex: "README")
-   * @param context Caminho do documento atual (ex: "A/B/doc.md") - opcional
-   * @param authHeader Authorization header to forward to n8n (BACKBONE only)
-   * @returns Resposta com matches ordenados por proximidade
+   * Desambiguação só ocorre quando:
+   * - Há múltiplos matches com o MESMO score mais baixo
+   * - Se um arquivo é claramente mais próximo (score único menor), não há desambiguação
    */
-  async resolve(target: string, context?: string, authHeader?: string): Promise<ResolveResponse> {
-    // BACKBONE: proxy to n8n workflow
-    if (this.source === 'BACKBONE') {
-      return this.fetchBackbone<ResolveResponse>('resolve', { target, context: context || '' }, authHeader);
-    }
-
-    // FOLDER: resolve locally
-    const matches = await this.searchByName(target);
+  async resolve(target: string, context?: string, library?: string): Promise<ResolveResponse> {
+    const matches = await this.searchByName(target, library);
 
     if (matches.length === 0) {
       return {
@@ -507,7 +540,6 @@ export class DocsService {
       };
     }
 
-    // Se só tem um match, retorna direto
     if (matches.length === 1) {
       return {
         found: true,
@@ -517,42 +549,49 @@ export class DocsService {
       };
     }
 
-    // Calcula score de proximidade para cada match
+    // Calcula score de proximidade
+    // Se não há contexto, usa um desempate por ordem alfabética de path
     const scored: ResolveMatch[] = matches.map(path => ({
       path,
       score: context ? calculateProximityScore(path, context) : Infinity,
     }));
 
-    // Ordena por score (menor = mais próximo)
-    scored.sort((a, b) => a.score - b.score);
+    // Ordena por score (menor = mais próximo), desempata por path alfabético
+    scored.sort((a, b) => {
+      if (a.score !== b.score) return a.score - b.score;
+      return a.path.localeCompare(b.path);
+    });
 
-    // Verifica se há empate no topo
     const topScore = scored[0].score;
-    const topMatches = scored.filter(m => m.score === topScore);
+
+    // Conta quantos têm exatamente o mesmo score mais baixo
+    // Se score é Infinity (sem contexto), todos empatam
+    const isFinite = topScore !== Infinity;
+    const topMatches = isFinite
+      ? scored.filter(m => m.score === topScore)
+      : scored; // Sem contexto, todos empatam
+
+    // Desambiguação só quando há empate real no score mais baixo
+    // E o score é finito (ou seja, temos contexto para calcular)
+    const needsDisambiguation = topMatches.length > 1 && isFinite;
 
     return {
       found: true,
       results: scored,
-      disambiguation: topMatches.length > 1,
+      disambiguation: needsDisambiguation,
       target,
     };
   }
 
   /**
-   * Carrega conteúdo de um arquivo markdown (new format for API)
-   * Returns raw content and headers (BACKBONE has HTTP headers from GitLab)
-   * @param authHeader Authorization header to forward to n8n (BACKBONE only)
+   * Carrega conteudo de um arquivo markdown
+   * @param library - Biblioteca para buscar
    */
-  async getContent(folder: string, filename: string, authHeader?: string): Promise<ContentResponse> {
-    // BACKBONE: proxy to n8n workflow
-    if (this.source === 'BACKBONE') {
-      return this.fetchBackbone<ContentResponse>('content', { folder, filename }, authHeader);
-    }
-
-    // FOLDER: read from local filesystem
+  async getContent(folder: string, filename: string, library?: string): Promise<ContentResponse> {
+    const libraryBase = library ? this.getLibraryPath(library) : this.basePath;
     const filePath = folder
-      ? join(this.basePath, folder, filename)
-      : join(this.basePath, filename);
+      ? join(libraryBase, folder, filename)
+      : join(libraryBase, filename);
 
     if (!existsSync(filePath)) {
       throw new Error(`File not found: ${filePath}`);
@@ -562,77 +601,110 @@ export class DocsService {
 
     return {
       content: rawContent,
-      headers: {},  // FOLDER provider doesn't have HTTP headers
+      headers: {},
     };
   }
 
   /**
-   * Carrega um arquivo markdown (legacy method, returns DocFile)
-   * @deprecated Use getContent() for new API
+   * Busca full-text nos documentos (conteudo e nome de arquivo)
+   * @param library - Biblioteca para buscar
    */
-  async getFile(folder: string, filename: string): Promise<DocFile> {
-    const filePath = folder
-      ? join(this.basePath, folder, filename)
-      : join(this.basePath, filename);
-
-    if (!existsSync(filePath)) {
-      throw new Error(`File not found: ${filePath}`);
-    }
-
-    const rawContent = await readFile(filePath, 'utf-8');
-    const { frontmatter, body } = parseFrontmatter(rawContent);
-    const links = extractLinks(body);
-
-    return {
-      filename,
-      folder,
-      content: body,
-      frontmatter,
-      links,
-    };
-  }
-
-  /**
-   * Busca full-text nos documentos (new format)
-   * @param authHeader Authorization header to forward to n8n (BACKBONE only)
-   */
-  async searchDocs(query: string, limit = 20, authHeader?: string): Promise<SearchResult[]> {
+  async searchDocs(query: string, limit = 20, library?: string): Promise<SearchResult[]> {
     if (!query || query.length < 2) {
       return [];
     }
 
-    // BACKBONE: proxy to n8n workflow
-    if (this.source === 'BACKBONE') {
-      return this.fetchBackbone<SearchResult[]>('search', { q: query, limit: String(limit) }, authHeader);
-    }
-
-    // FOLDER: search locally
     const results: SearchResult[] = [];
-    const allFiles = await this.getAllMarkdownFiles();
+    const allFiles = await this.getAllMarkdownFiles(library);
+    const lowerQuery = query.toLowerCase();
+    const libraryBase = library ? this.getLibraryPath(library) : this.basePath;
 
     for (const relativePath of allFiles) {
       try {
-        const fullPath = join(this.basePath, relativePath);
+        const parts = relativePath.split('/');
+        const filename = parts.pop() || '';
+        const folder = parts.join('/');
+        const filenameWithoutExt = filename.replace(/\.md$/i, '').toLowerCase();
+
+        // Verifica match no nome do arquivo
+        const filenameMatch = filenameWithoutExt.includes(lowerQuery);
+
+        // Le conteudo para busca e extracao de titulo/excerpt
+        const fullPath = join(libraryBase, relativePath);
         const content = await readFile(fullPath, 'utf-8');
         const lowerContent = content.toLowerCase();
-        const lowerQuery = query.toLowerCase();
+        const contentMatch = lowerContent.includes(lowerQuery);
 
-        if (lowerContent.includes(lowerQuery)) {
+        // Inclui se match em nome OU conteudo
+        if (filenameMatch || contentMatch) {
           const { body } = parseFrontmatter(content);
-          const parts = relativePath.split('/');
-          const filename = parts.pop() || '';
-          const folder = parts.join('/');
+
+          // Score: nome do arquivo tem prioridade maior
+          let score = 0;
+          if (filenameMatch) {
+            // Match exato no nome = score mais alto
+            score = filenameWithoutExt === lowerQuery ? 1.0 : 0.9;
+          } else {
+            // Match apenas no conteudo = score menor
+            score = 0.5 - (results.length * 0.01);
+          }
 
           results.push({
             folder,
             filename,
             title: extractTitle(body, filename),
-            excerpt: extractSnippet(body, query),
-            score: 1 - (results.length * 0.05),  // Decreasing score by order
+            excerpt: filenameMatch && !contentMatch
+              ? `Arquivo: ${filename}`
+              : extractSnippet(body, query),
+            score,
           });
 
           if (results.length >= limit) {
             break;
+          }
+        }
+      } catch {
+        // Ignora arquivos que nao podem ser lidos
+      }
+    }
+
+    // Ordena por score (maior primeiro)
+    results.sort((a, b) => b.score - a.score);
+
+    return results;
+  }
+
+  /**
+   * Busca arquivos por tag
+   * @param library - Biblioteca para buscar
+   */
+  async searchByTag(tag: string, library?: string): Promise<SearchResult[]> {
+    const allFiles = await this.getAllMarkdownFiles(library);
+    const results: SearchResult[] = [];
+    const libraryBase = library ? this.getLibraryPath(library) : this.basePath;
+
+    for (const relativePath of allFiles) {
+      try {
+        const fullPath = join(libraryBase, relativePath);
+        const content = await readFile(fullPath, 'utf-8');
+        const { frontmatter, body } = parseFrontmatter(content);
+
+        if (frontmatter.tags && Array.isArray(frontmatter.tags)) {
+          const normalizedTag = tag.toLowerCase();
+          const hasTag = frontmatter.tags.some(t => t.toLowerCase() === normalizedTag);
+
+          if (hasTag) {
+            const parts = relativePath.split('/');
+            const filename = parts.pop() || '';
+            const folder = parts.join('/');
+
+            results.push({
+              folder,
+              filename,
+              title: extractTitle(body, filename),
+              excerpt: frontmatter.tags.join(', '),
+              score: 1.0,
+            });
           }
         }
       } catch {
@@ -641,14 +713,6 @@ export class DocsService {
     }
 
     return results;
-  }
-
-  /**
-   * Busca full-text nos documentos (legacy method)
-   * @deprecated Use searchDocs() for new API
-   */
-  async search(query: string, limit = 20): Promise<SearchResult[]> {
-    return this.searchDocs(query, limit);
   }
 }
 

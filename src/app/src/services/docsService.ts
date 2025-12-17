@@ -1,8 +1,10 @@
 /**
  * Docs Service - Cliente HTTP para API de documentação LYT
  *
- * Aligned with n8n workflow (wokflows/docs.json) response formats
+ * Aligned with n8n workflow (workflows/docs.json) response formats
  * All responses follow: { code: 200, data: T } or { code: 4XX, message: string }
+ *
+ * Multi-library support via optional `library` parameter
  *
  * Cache Strategy: stale-while-revalidate
  * - Se tem cache válido, retorna imediatamente
@@ -13,6 +15,7 @@
 
 import type {
   DocsConfig,
+  DocsLibrary,
   TreeNode,
   Tag,
   DocFile,
@@ -72,8 +75,8 @@ function getCache<T>(key: string): T | null {
 /**
  * Gera chave de cache para um documento
  */
-function docCacheKey(folder: string, filename: string): string {
-  return `doc:${folder}:${filename}`
+function docCacheKey(library: string, folder: string, filename: string): string {
+  return `doc:${library}:${folder}:${filename}`
 }
 
 /**
@@ -99,31 +102,48 @@ async function handleResponse<T>(response: Response): Promise<T> {
 }
 
 /**
- * Busca configuração do módulo de docs
+ * Busca configuração do módulo de docs (inclui lista de bibliotecas)
  */
-export async function getDocsConfig(): Promise<DocsConfig> {
-  const response = await fetch(`${API_BASE}/config`)
-  if (!response.ok) {
-    throw new Error('Failed to fetch docs config')
-  }
-  return response.json()
+export async function getDocsConfig(): Promise<DocsConfig & { libraries: DocsLibrary[]; defaultLibrary: string }> {
+  const response = await fetch(`${API_BASE}/config`, {
+    credentials: 'include',
+  })
+  return handleResponse<DocsConfig & { libraries: DocsLibrary[]; defaultLibrary: string }>(response)
 }
 
 /**
- * Busca árvore de documentos hierárquica
+ * Busca lista de bibliotecas disponíveis
  */
-export async function getDocsTree(): Promise<TreeNode[]> {
-  const response = await fetch(`${API_BASE}/tree`, {
+export async function getDocsLibraries(): Promise<DocsLibrary[]> {
+  const response = await fetch(`${API_BASE}/libraries`, {
+    credentials: 'include',
+  })
+  return handleResponse<DocsLibrary[]>(response)
+}
+
+/**
+ * Busca árvore de documentos hierárquica de uma biblioteca
+ */
+export async function getDocsTree(library?: string): Promise<TreeNode[]> {
+  const params = new URLSearchParams()
+  if (library) params.set('lib', library)
+
+  const url = params.toString() ? `${API_BASE}/tree?${params}` : `${API_BASE}/tree`
+  const response = await fetch(url, {
     credentials: 'include',
   })
   return handleResponse<TreeNode[]>(response)
 }
 
 /**
- * Busca lista de tags disponíveis
+ * Busca lista de tags disponíveis de uma biblioteca
  */
-export async function getDocsTags(): Promise<Tag[]> {
-  const response = await fetch(`${API_BASE}/tags`, {
+export async function getDocsTags(library?: string): Promise<Tag[]> {
+  const params = new URLSearchParams()
+  if (library) params.set('lib', library)
+
+  const url = params.toString() ? `${API_BASE}/tags?${params}` : `${API_BASE}/tags`
+  const response = await fetch(url, {
     credentials: 'include',
   })
   return handleResponse<Tag[]>(response)
@@ -192,8 +212,10 @@ function extractLinks(content: string): string[] {
 /**
  * Busca documento da API e processa
  */
-async function fetchDocFromApi(folder: string, filename: string): Promise<DocFile> {
+async function fetchDocFromApi(folder: string, filename: string, library?: string): Promise<DocFile> {
   const params = new URLSearchParams({ folder, filename })
+  if (library) params.set('lib', library)
+
   const response = await fetch(`${API_BASE}/content?${params}`, {
     credentials: 'include',
   })
@@ -217,20 +239,23 @@ async function fetchDocFromApi(folder: string, filename: string): Promise<DocFil
  *
  * @param folder Pasta do documento
  * @param filename Nome do arquivo
+ * @param library Biblioteca (opcional)
  * @param onUpdate Callback chamado quando versão atualizada chega (background refresh)
  * @returns DocFile do cache (se disponível) ou da API
  */
 export async function getDocsFile(
   folder: string,
   filename: string,
+  library?: string,
   onUpdate?: (doc: DocFile) => void
 ): Promise<DocFile> {
-  const cacheKey = docCacheKey(folder, filename)
+  const lib = library || 'docs'
+  const cacheKey = docCacheKey(lib, folder, filename)
   const cached = getCache<DocFile>(cacheKey)
 
   if (cached) {
     // Cache hit: retorna imediatamente e atualiza em background
-    fetchDocFromApi(folder, filename)
+    fetchDocFromApi(folder, filename, lib)
       .then(freshDoc => {
         setCache(cacheKey, freshDoc)
         if (onUpdate && freshDoc.content !== cached.content) {
@@ -245,7 +270,7 @@ export async function getDocsFile(
   }
 
   // Cache miss: busca da API
-  const doc = await fetchDocFromApi(folder, filename)
+  const doc = await fetchDocFromApi(folder, filename, lib)
   setCache(cacheKey, doc)
   return doc
 }
@@ -255,13 +280,13 @@ export async function getDocsFile(
  *
  * @param target Nome do arquivo buscado (ex: "README")
  * @param context Caminho do documento atual (ex: "A/B/doc.md") - opcional
+ * @param library Biblioteca (opcional)
  * @returns Resposta com matches ordenados por proximidade
  */
-export async function resolveDocsFile(target: string, context?: string): Promise<ResolveResponse> {
+export async function resolveDocsFile(target: string, context?: string, library?: string): Promise<ResolveResponse> {
   const params = new URLSearchParams({ target })
-  if (context) {
-    params.set('context', context)
-  }
+  if (context) params.set('context', context)
+  if (library) params.set('lib', library)
 
   const response = await fetch(`${API_BASE}/resolve?${params}`, {
     credentials: 'include',
@@ -271,11 +296,27 @@ export async function resolveDocsFile(target: string, context?: string): Promise
 }
 
 /**
- * Busca full-text nos documentos
+ * Busca full-text nos documentos de uma biblioteca
  */
-export async function searchDocs(query: string, limit = 20): Promise<SearchResult[]> {
+export async function searchDocs(query: string, limit = 20, library?: string): Promise<SearchResult[]> {
   const params = new URLSearchParams({ q: query, limit: String(limit) })
+  if (library) params.set('lib', library)
+
   const response = await fetch(`${API_BASE}/search?${params}`, {
+    credentials: 'include',
+  })
+
+  return handleResponse<SearchResult[]>(response)
+}
+
+/**
+ * Busca arquivos por tag de uma biblioteca
+ */
+export async function searchDocsByTag(tag: string, library?: string): Promise<SearchResult[]> {
+  const params = new URLSearchParams({ tag })
+  if (library) params.set('lib', library)
+
+  const response = await fetch(`${API_BASE}/files/by-tag?${params}`, {
     credentials: 'include',
   })
 

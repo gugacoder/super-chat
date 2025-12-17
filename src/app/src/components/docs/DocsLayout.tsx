@@ -7,12 +7,12 @@ import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { DocsRightPanel } from './DocsRightPanel'
 import { DocsContent } from './DocsContent'
-import { DocsDisambiguationPopup } from './DocsDisambiguationPopup'
+import { DocsDisambiguationInline } from './DocsDisambiguationInline'
 import { useDocs } from '@/hooks/useDocs'
 
 export function DocsLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const { disambiguation, selectDisambiguation, cancelDisambiguation } = useDocs()
+  const { disambiguation, selectDisambiguation } = useDocs()
 
   return (
     <div className="flex h-[calc(100vh-4rem)] bg-gray-50 dark:bg-surface-subtle">
@@ -32,8 +32,17 @@ export function DocsLayout() {
         </div>
 
         {/* Content area */}
-        <div className="flex-1 min-h-0 bg-surface-base">
-          <DocsContent />
+        <div className="flex-1 min-h-0 bg-surface-base overflow-auto">
+          {/* Se há desambiguação, mostra inline em vez do conteúdo */}
+          {disambiguation ? (
+            <DocsDisambiguationInline
+              target={disambiguation.target}
+              options={disambiguation.options}
+              onSelect={selectDisambiguation}
+            />
+          ) : (
+            <DocsContent />
+          )}
         </div>
       </main>
 
@@ -66,16 +75,6 @@ export function DocsLayout() {
             </div>
           </div>
         </>
-      )}
-
-      {/* Popup de desambiguação */}
-      {disambiguation && (
-        <DocsDisambiguationPopup
-          target={disambiguation.target}
-          options={disambiguation.options}
-          onSelect={selectDisambiguation}
-          onClose={cancelDisambiguation}
-        />
       )}
     </div>
   )

@@ -13,8 +13,8 @@ export function DocsSearchBar() {
     searchResults,
     isSearching,
     tags,
-    activeFilters,
-    toggleFilter,
+    activeTags,
+    toggleTag,
     loadDoc,
   } = useDocs()
 
@@ -59,9 +59,8 @@ export function DocsSearchBar() {
 
   const handleResultClick = (folder: string, filename: string) => {
     loadDoc(folder, filename)
-    setShowResults(false)
-    setInputValue('')
-    clearSearch()
+    // Mantém os resultados visíveis para permitir clicar em outros
+    // O usuário pode limpar manualmente com o X
   }
 
   const handleClear = () => {
@@ -105,7 +104,7 @@ export function DocsSearchBar() {
           onClick={() => setShowTagsDropdown(!showTagsDropdown)}
           className={`
             p-2 rounded-lg border transition-colors
-            ${activeFilters.length > 0
+            ${activeTags.length > 0
               ? 'bg-primary/10 border-primary text-primary dark:bg-primary/20 dark:text-primary-light'
               : 'border-surface-border text-gray-500 dark:text-slate-400 hover:bg-interactive-hover'
             }
@@ -113,23 +112,23 @@ export function DocsSearchBar() {
           title="Filtrar por tags"
         >
           <Tag className="w-4 h-4" />
-          {activeFilters.length > 0 && (
+          {activeTags.length > 0 && (
             <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-white text-xs rounded-full flex items-center justify-center">
-              {activeFilters.length}
+              {activeTags.length}
             </span>
           )}
         </button>
       </div>
 
       {/* Tags ativas */}
-      {activeFilters.length > 0 && (
+      {activeTags.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-2">
-          {activeFilters.map((tagName) => {
+          {activeTags.map((tagName) => {
             const tag = availableTags.find(t => t.name === tagName)
             return (
               <button
                 key={tagName}
-                onClick={() => toggleFilter(tagName)}
+                onClick={() => toggleTag(tagName)}
                 className="flex items-center gap-1 px-2 py-1 text-xs bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light rounded-full hover:bg-primary/20 dark:hover:bg-primary/30 transition-colors"
               >
                 {tag?.name || tagName}
@@ -151,12 +150,12 @@ export function DocsSearchBar() {
               <button
                 key={tag.name}
                 onClick={() => {
-                  toggleFilter(tag.name)
+                  toggleTag(tag.name)
                   setShowTagsDropdown(false)
                 }}
                 className={`
                   w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center justify-between
-                  ${activeFilters.includes(tag.name)
+                  ${activeTags.includes(tag.name)
                     ? 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light'
                     : 'text-gray-700 dark:text-slate-300 hover:bg-interactive-hover'
                   }

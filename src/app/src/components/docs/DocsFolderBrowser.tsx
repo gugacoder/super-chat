@@ -36,7 +36,7 @@ function findNodeByPath(nodes: TreeNode[], path: string): TreeNode | null {
 }
 
 export function DocsFolderBrowser({ onSelectItem }: DocsFolderBrowserProps) {
-  const { tree, loadDoc, currentDoc, isLoadingMenu, explorerPath, setExplorerPath } = useDocs()
+  const { tree, loadDoc, currentDoc, isLoadingTree, explorerPath, setExplorerPath } = useDocs()
   // Usa explorerPath do contexto (persiste entre remontagens)
   const currentPath = explorerPath
   const setCurrentPath = setExplorerPath
@@ -160,7 +160,7 @@ export function DocsFolderBrowser({ onSelectItem }: DocsFolderBrowserProps) {
   }, [currentDoc])
 
   // Loading
-  if (isLoadingMenu) {
+  if (isLoadingTree) {
     return (
       <div className="space-y-2 px-3 py-2">
         {[1, 2, 3, 4, 5].map((i) => (

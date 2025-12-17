@@ -5,9 +5,12 @@
  * - [[NomeArquivo]] - link simples
  * - [[NomeArquivo|Display]] - link com texto de exibição
  * - [[NomeArquivo|^alias]] - link com alias (^ é removido)
+ *
+ * Suporta navegação por âncoras:
+ * - Links #secao fazem scroll suave sem recarregar o documento
  */
 
-import { useMemo, useCallback } from 'react'
+import React, { useMemo, useCallback, useEffect } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
@@ -15,6 +18,38 @@ import { useDocs } from '@/hooks/useDocs'
 import { DocsBreadcrumb } from './DocsBreadcrumb'
 import { DocsRelatedLinks } from './DocsRelatedLinks'
 import { FileText, Scale, Table as TableIcon } from 'lucide-react'
+
+/**
+ * Gera slug a partir de texto (para IDs de âncora)
+ * Mantém acentos para compatibilidade com links markdown padrão
+ */
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, '') // Remove caracteres especiais, mantém letras (incluindo acentuadas) e números
+    .replace(/\s+/g, '-') // Espaços -> hífens
+    .replace(/-+/g, '-') // Múltiplos hífens -> um
+    .trim()
+}
+
+/**
+ * Extrai texto de React children (pode ser string, array, ou elemento)
+ */
+function extractTextFromChildren(children: React.ReactNode): string {
+  if (typeof children === 'string') {
+    return children
+  }
+  if (typeof children === 'number') {
+    return String(children)
+  }
+  if (Array.isArray(children)) {
+    return children.map(extractTextFromChildren).join('')
+  }
+  if (children && typeof children === 'object' && 'props' in children) {
+    return extractTextFromChildren((children as React.ReactElement).props.children)
+  }
+  return ''
+}
 
 /**
  * Pré-processa o markdown para converter [[wikilinks]] em spans clicáveis
@@ -62,6 +97,25 @@ export function DocsContent() {
     resolveAndLoadDoc(target)
   }, [resolveAndLoadDoc])
 
+  // Scroll para âncora quando documento carrega (se há hash na URL)
+  useEffect(() => {
+    if (currentDoc && !isLoadingDoc) {
+      const hash = window.location.hash
+      if (hash) {
+        // Pequeno delay para garantir que o DOM foi renderizado
+        setTimeout(() => {
+          // Decodifica o hash (ex: #vis%C3%A3o-geral -> #visão-geral)
+          const decodedHash = decodeURIComponent(hash)
+          const targetId = decodedHash.slice(1) // Remove o #
+          const element = document.getElementById(targetId)
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
+        }, 100)
+      }
+    }
+  }, [currentDoc, isLoadingDoc])
+
   // Pré-processa o conteúdo para converter wikilinks
   const processedContent = useMemo(() => {
     if (!currentDoc?.content) return ''
@@ -75,22 +129,35 @@ export function DocsContent() {
       <p {...props}>{children}</p>
     ),
 
-    // Estilo de headings
-    h1: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mt-6 mb-4 pb-2 border-b border-surface-border" {...props}>
-        {children}
-      </h1>
-    ),
-    h2: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
-      <h2 className="text-xl font-bold text-gray-900 dark:text-slate-100 mt-6 mb-3" {...props}>
-        {children}
-      </h2>
-    ),
-    h3: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
-      <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100 mt-4 mb-2" {...props}>
-        {children}
-      </h3>
-    ),
+    // Estilo de headings com IDs para âncoras
+    h1: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
+      // Extrai texto de children (pode ser string, array ou elemento)
+      const text = extractTextFromChildren(children)
+      const id = props.id || slugify(text)
+      return (
+        <h1 id={id} className="text-2xl font-bold text-gray-900 dark:text-slate-100 mt-6 mb-4 pb-2 border-b border-surface-border scroll-mt-20" {...props}>
+          {children}
+        </h1>
+      )
+    },
+    h2: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
+      const text = extractTextFromChildren(children)
+      const id = props.id || slugify(text)
+      return (
+        <h2 id={id} className="text-xl font-bold text-gray-900 dark:text-slate-100 mt-6 mb-3 scroll-mt-20" {...props}>
+          {children}
+        </h2>
+      )
+    },
+    h3: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
+      const text = extractTextFromChildren(children)
+      const id = props.id || slugify(text)
+      return (
+        <h3 id={id} className="text-lg font-semibold text-gray-900 dark:text-slate-100 mt-4 mb-2 scroll-mt-20" {...props}>
+          {children}
+        </h3>
+      )
+    },
 
     // Estilo de tabelas
     table: ({ children }: { children?: React.ReactNode }) => (
@@ -128,17 +195,45 @@ export function DocsContent() {
       )
     },
 
-    // Links externos
-    a: ({ href, children }: { href?: string; children?: React.ReactNode }) => (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-emerald-600 dark:text-emerald-400 underline hover:no-underline"
-      >
-        {children}
-      </a>
-    ),
+    // Links - detecta âncoras para scroll sem recarregar
+    a: ({ href, children }: { href?: string; children?: React.ReactNode }) => {
+      // Link de âncora (mesmo documento)
+      if (href?.startsWith('#')) {
+        const handleAnchorClick = (e: React.MouseEvent) => {
+          e.preventDefault()
+          // Decodifica o href (ex: #vis%C3%A3o-geral -> #visão-geral)
+          const decodedHref = decodeURIComponent(href)
+          const targetId = decodedHref.slice(1) // Remove o #
+          const element = document.getElementById(targetId)
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            // Atualiza hash na URL sem recarregar
+            window.history.replaceState(null, '', href)
+          }
+        }
+        return (
+          <a
+            href={href}
+            onClick={handleAnchorClick}
+            className="text-emerald-600 dark:text-emerald-400 underline hover:no-underline cursor-pointer"
+          >
+            {children}
+          </a>
+        )
+      }
+
+      // Link externo
+      return (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-emerald-600 dark:text-emerald-400 underline hover:no-underline"
+        >
+          {children}
+        </a>
+      )
+    },
 
     // Blockquotes
     blockquote: ({ children }: { children?: React.ReactNode }) => (

@@ -136,8 +136,41 @@ export interface SearchResult {
 export interface DocsConfig {
   enabled: boolean;
   basePath: string;
-  /** Página inicial (ex: "README.md" ou "pasta/README.md") */
-  indexPage: string;
+}
+
+/**
+ * Biblioteca de documentação
+ * Representa uma coleção de documentos com tema/propósito específico
+ */
+export interface DocsLibrary {
+  /** Identificador único (ex: "docs", "emconstrucao") */
+  name: string;
+  /** Título para exibição (ex: "Documentação Oficial") */
+  title: string;
+  /** Descrição curta */
+  description: string;
+  /** Tags da biblioteca (ex: ["oficial", "producao"]) */
+  tags: string[];
+  /** Ícone lucide (opcional) */
+  icon?: string;
+  /** Cor tailwind (opcional, ex: "emerald", "amber") */
+  color?: string;
+  /** Status da biblioteca */
+  status?: 'stable' | 'draft' | 'archived';
+  /** Página inicial da biblioteca */
+  indexPage?: string;
+  /** Versão da biblioteca (SHA do último commit) - vem do backbone */
+  version?: string;
+}
+
+/**
+ * Configuração estendida com suporte a múltiplas bibliotecas
+ */
+export interface DocsConfigMultiLib extends DocsConfig {
+  /** Lista de bibliotecas disponíveis */
+  libraries: DocsLibrary[];
+  /** Biblioteca padrão */
+  defaultLibrary: string;
 }
 
 /**
@@ -162,4 +195,174 @@ export interface ResolveResponse {
   disambiguation: boolean;
   /** Nome do arquivo buscado (para exibição) */
   target: string;
+}
+
+// ============================================
+// SYNC & INDEX TYPES
+// ============================================
+
+/**
+ * Arquivo indexado localmente
+ */
+export interface IndexedFile {
+  /** Caminho completo relativo (ex: "A/B/README.md") */
+  path: string;
+  /** Nome do arquivo sem extensão (ex: "README") */
+  name: string;
+  /** Extensão do arquivo (ex: ".md") */
+  extension: string;
+  /** Pasta do arquivo (ex: "A/B") */
+  folder: string;
+  /** Hash SHA-256 do conteúdo */
+  hash: string;
+  /** Título extraído do frontmatter ou primeiro h1 */
+  title: string;
+  /** Tags extraídas do frontmatter */
+  tags: string[];
+  /** Links [[wikilink]] extraídos do conteúdo */
+  links: string[];
+  /** Tipo do documento (mapa/tabela/regra) */
+  type?: 'mapa' | 'tabela' | 'regra';
+  /** Link para página pai */
+  up?: string;
+}
+
+/**
+ * Índice completo de documentação local
+ */
+export interface DocsIndex {
+  /** Versão do índice (hash do último sync ou geração) */
+  version: string;
+  /** Data/hora da última sincronização */
+  lastSync: string | null;
+  /** Status da sincronização */
+  syncStatus: SyncStatusType;
+  /** Data/hora de geração do índice */
+  generatedAt: string;
+  /** Lista de arquivos indexados */
+  files: IndexedFile[];
+  /** Índice por tag: tag -> [paths] */
+  tagIndex: Record<string, string[]>;
+  /** Índice por nome (lowercase): name -> [paths] */
+  nameIndex: Record<string, string[]>;
+  /** Índice por pasta: folder -> [paths] */
+  folderIndex: Record<string, string[]>;
+}
+
+/**
+ * Tipos de status de sincronização
+ */
+export type SyncStatusType = 'synced' | 'pending' | 'syncing' | 'failed' | 'offline' | 'never' | 'unknown';
+
+/**
+ * Status da sincronização para API
+ */
+export interface SyncStatus {
+  /** Status atual */
+  status: SyncStatusType;
+  /** Data/hora da última sincronização bem-sucedida */
+  lastSync: string | null;
+  /** Versão local do índice */
+  localVersion: string | null;
+  /** Versão remota (backbone) */
+  backboneVersion: string | null;
+  /** Número de alterações pendentes (se conhecido) */
+  pendingChanges: number;
+  /** Mensagem de erro (se status = failed) */
+  errorMessage?: string;
+}
+
+/**
+ * Progresso da sincronização em andamento
+ */
+export interface SyncProgress {
+  /** Fase atual */
+  phase: 'idle' | 'checking' | 'comparing' | 'downloading' | 'applying' | 'indexing';
+  /** Progresso de 0 a 100 */
+  progress: number;
+  /** Arquivo sendo processado atualmente */
+  currentFile: string | null;
+  /** Total de arquivos a processar */
+  totalFiles: number;
+  /** Arquivos já processados */
+  processedFiles: number;
+  /** Lista de erros ocorridos */
+  errors: SyncError[];
+}
+
+/**
+ * Erro durante sincronização
+ */
+export interface SyncError {
+  /** Caminho do arquivo com erro */
+  path: string;
+  /** Mensagem de erro */
+  message: string;
+  /** Tipo de erro */
+  type: 'download' | 'hash_mismatch' | 'write' | 'delete';
+}
+
+/**
+ * Arquivo no índice remoto (backbone)
+ */
+export interface RemoteIndexFile {
+  /** Caminho do arquivo */
+  path: string;
+  /** Hash SHA-256 do conteúdo */
+  hash: string;
+  /** Tamanho em bytes */
+  size: number;
+}
+
+/**
+ * Resposta do backbone para /docs/index
+ */
+export interface BackboneIndexResponse {
+  version: string;
+  files: RemoteIndexFile[];
+}
+
+/**
+ * Resposta do backbone para /docs/download
+ */
+export interface BackboneDownloadResponse {
+  content: string;
+  hash: string;
+  path: string;
+}
+
+/**
+ * Plano de sincronização (comparação local vs remoto)
+ */
+export interface SyncPlan {
+  /** Arquivos novos para baixar */
+  toDownload: string[];
+  /** Arquivos modificados para atualizar */
+  toUpdate: string[];
+  /** Arquivos para remover (não existem mais no remoto) */
+  toDelete: string[];
+  /** Total de operações */
+  totalOperations: number;
+}
+
+/**
+ * Resultado da sincronização
+ */
+export interface SyncResult {
+  /** Se a sincronização foi bem-sucedida */
+  success: boolean;
+  /** Arquivos baixados com sucesso */
+  downloaded: number;
+  /** Arquivos atualizados com sucesso */
+  updated: number;
+  /** Arquivos removidos com sucesso */
+  deleted: number;
+  /** Arquivos que falharam */
+  failed: number;
+  /** Lista de erros */
+  errors: SyncError[];
+  /** Nova versão local após sync */
+  newVersion: string | null;
+  /** Duração em ms */
+  duration: number;
 }

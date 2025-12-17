@@ -1,7 +1,7 @@
 /**
  * Types for LYT Documentation Explorer (Frontend)
  *
- * Aligned with n8n workflow (wokflows/docs.json) response formats
+ * Aligned with n8n workflow (workflows/docs.json) response formats
  */
 
 /**
@@ -16,6 +16,29 @@ export interface ApiResponse<T> {
 }
 
 /**
+ * Biblioteca de documentação
+ * Representa uma coleção de documentos com tema/propósito específico
+ */
+export interface DocsLibrary {
+  /** Identificador único (ex: "docs", "emconstrucao") */
+  name: string;
+  /** Título para exibição (ex: "Documentação Oficial") */
+  title: string;
+  /** Descrição curta */
+  description: string;
+  /** Tags da biblioteca (ex: ["oficial", "producao"]) */
+  tags: string[];
+  /** Ícone lucide (opcional) */
+  icon?: string;
+  /** Cor tailwind (opcional, ex: "emerald", "amber") */
+  color?: string;
+  /** Status da biblioteca */
+  status?: 'stable' | 'draft' | 'archived';
+  /** Página inicial da biblioteca */
+  indexPage?: string;
+}
+
+/**
  * Tree node item (hierarchical)
  */
 export interface TreeNode {
@@ -27,68 +50,12 @@ export interface TreeNode {
 }
 
 /**
- * Item de menu hierárquico (do menu.json - legacy)
- */
-export interface MenuItem {
-  titulo: string;
-  descricao?: string;
-  icone?: string;
-  arquivo: string;
-  pasta: string;
-  children?: MenuItem[];
-}
-
-/**
- * Estrutura completa do menu.json (legacy)
- */
-export interface MenuData {
-  version: string;
-  generatedAt?: string;
-  items: MenuItem[];
-}
-
-/**
  * Tag from tags endpoint
  */
 export interface Tag {
   name: string;
   count: number;
-  color: string;
-}
-
-/**
- * Categoria de tags (do tags.json - legacy)
- */
-export interface TagCategory {
-  label: string;
-  tags: string[];
-}
-
-/**
- * Informação de uma tag específica (legacy)
- */
-export interface TagInfo {
-  label: string;
-  descricao?: string;
-  arquivos: DocReference[];
-}
-
-/**
- * Referência a um documento (arquivo + pasta) - legacy format
- */
-export interface DocReference {
-  arquivo: string;
-  pasta: string;
-}
-
-/**
- * Estrutura completa do tags.json (legacy)
- */
-export interface TagsData {
-  version: string;
-  generatedAt?: string;
-  categorias: Record<string, TagCategory>;
-  tags: Record<string, TagInfo>;
+  color?: string;
 }
 
 /**
@@ -138,8 +105,6 @@ export interface SearchResult {
 export interface DocsConfig {
   enabled: boolean;
   basePath: string;
-  /** Página inicial (ex: "README.md" ou "pasta/README.md") */
-  indexPage: string;
 }
 
 /**
@@ -170,6 +135,7 @@ export interface ResolveResponse {
  * Item no histórico de navegação
  */
 export interface HistoryItem {
+  library: string;
   folder: string;
   filename: string;
   title: string;
@@ -184,19 +150,22 @@ export interface DocsState {
   isEnabled: boolean;
   isConfigLoaded: boolean;
 
+  // Bibliotecas
+  libraries: DocsLibrary[];
+  currentLibrary: DocsLibrary | null;
+
   // Navegação
-  menu: MenuData | null;
   tree: TreeNode[] | null;
   currentDoc: DocFile | null;
   history: HistoryItem[];
 
   // Filtros
   tags: Tag[] | null;
-  activeFilters: string[];
+  activeTags: string[];
   searchResults: SearchResult[];
 
   // Loading states
-  isLoadingMenu: boolean;
+  isLoadingTree: boolean;
   isLoadingDoc: boolean;
   isSearching: boolean;
 

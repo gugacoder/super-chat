@@ -9,6 +9,7 @@ import { FolderTree, History, X, Search, Pin, Loader2 } from 'lucide-react'
 import { useDocs } from '@/hooks/useDocs'
 import { DocsFolderBrowser } from './DocsFolderBrowser'
 import { DocsHistory } from './DocsHistory'
+import { DocsLibraryTabs } from './DocsLibraryTabs'
 
 type TabType = 'explorer' | 'history'
 
@@ -159,8 +160,8 @@ export function DocsRightPanel() {
     return <IconBar />
   }
 
-  // Conteudo do painel (reutilizado em ambos os modos)
-  const PanelContent = () => (
+  // Conteudo do painel - JSX reutilizavel (nao usar funcao inline para evitar perda de foco)
+  const panelContent = (
     <>
       {/* Header */}
       <div className="flex-shrink-0 p-3 border-b border-surface-border">
@@ -201,6 +202,9 @@ export function DocsRightPanel() {
           </div>
         </div>
       </div>
+
+      {/* Library Tabs */}
+      <DocsLibraryTabs />
 
       {/* Caixa de Pesquisa - sempre visivel quando expandido */}
       <div className="flex-shrink-0 px-3 py-2 border-b border-surface-border">
@@ -341,7 +345,7 @@ export function DocsRightPanel() {
                      z-50"
           onMouseLeave={handleMouseLeavePanel}
         >
-          <PanelContent />
+          {panelContent}
         </div>
       </div>
     )
@@ -353,7 +357,7 @@ export function DocsRightPanel() {
       className="flex-shrink-0 w-80 flex flex-col bg-surface-base border-l border-surface-border"
       onMouseLeave={handleMouseLeavePanel}
     >
-      <PanelContent />
+      {panelContent}
     </div>
   )
 }
