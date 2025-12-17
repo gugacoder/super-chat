@@ -1,20 +1,39 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { LoginForm } from './LoginForm';
 import { Loader2 } from 'lucide-react';
 import { ThemeAwareLogo } from '@/components/ui/ThemeAwareLogo';
 
+interface LocationState {
+  from?: {
+    pathname: string;
+    search?: string;
+    hash?: string;
+  };
+}
+
 export function LoginPage() {
   const { isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Get the original destination from state (set by ProtectedRoute)
+  const state = location.state as LocationState | null;
+  const from = state?.from;
 
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated && !isLoading) {
-      navigate('/');
+      // Redirect to original destination or home
+      if (from) {
+        const destination = from.pathname + (from.search || '') + (from.hash || '');
+        navigate(destination, { replace: true });
+      } else {
+        navigate('/');
+      }
     }
-  }, [isAuthenticated, isLoading, navigate]);
+  }, [isAuthenticated, isLoading, navigate, from]);
 
   // Show loading while checking authentication
   if (isLoading) {

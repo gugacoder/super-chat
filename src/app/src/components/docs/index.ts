@@ -1,14 +1,14 @@
 /**
- * Exportações dos componentes de documentação
+ * Exportacoes dos componentes de documentacao
  */
 
 export { DocsLayout } from './DocsLayout'
-export { DocsRightPanel } from './DocsRightPanel'
+export { DocsExplorer } from './DocsExplorer'
 export { DocsContent } from './DocsContent'
-export { DocsSearchBar } from './DocsSearchBar'
-export { DocsLibraryTabs } from './DocsLibraryTabs'
-export { DocsFolderBrowser } from './DocsFolderBrowser'
-export { DocsHistory } from './DocsHistory'
+export { DocsRightPanel } from './DocsRightPanel'
+export { DocsTOC } from './DocsTOC'
+export { DocsConnections } from './DocsConnections'
 export { DocsBreadcrumb } from './DocsBreadcrumb'
-export { DocsRelatedLinks } from './DocsRelatedLinks'
-export { DocsDisambiguationInline } from './DocsDisambiguationInline'
+export { DocsSearchPanel } from './DocsSearchPanel'
+export { DocsLibrarySelector } from './DocsLibrarySelector'
+export { DocsDisambiguation } from './DocsDisambiguation'

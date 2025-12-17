@@ -52,7 +52,7 @@ export function Home() {
             </Link>
 
             {/* Card Documentação */}
-            <Link to="/dashboard/docs">
+            <Link to="/wiki">
               <div className="group relative h-full bg-surface-elevated rounded-2xl p-8 shadow-2xl border-2 border-semantic-success/20 hover:border-semantic-success transition-all duration-300 hover:scale-105 hover:shadow-3xl cursor-pointer">
                 <div className="absolute inset-0 bg-semantic-success/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <div className="relative">
@@ -222,7 +222,7 @@ export function Home() {
 
           <div className="text-center">
             <Link
-              to="/dashboard/docs"
+              to="/wiki"
               className="inline-flex items-center gap-2 px-6 py-3 bg-semantic-success text-white rounded-xl font-semibold hover:shadow-xl transition-shadow"
             >
               <span>Acessar Documentação</span>

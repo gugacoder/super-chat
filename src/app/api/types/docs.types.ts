@@ -207,6 +207,8 @@ export interface ResolveResponse {
 export interface IndexedFile {
   /** Caminho completo relativo (ex: "A/B/README.md") */
   path: string;
+  /** Slug para URL (ex: "A/B/README") - sem acentos, + para espacos */
+  slug: string;
   /** Nome do arquivo sem extensão (ex: "README") */
   name: string;
   /** Extensão do arquivo (ex: ".md") */
@@ -247,6 +249,8 @@ export interface DocsIndex {
   nameIndex: Record<string, string[]>;
   /** Índice por pasta: folder -> [paths] */
   folderIndex: Record<string, string[]>;
+  /** Índice por slug: slug -> path */
+  slugIndex: Record<string, string>;
 }
 
 /**

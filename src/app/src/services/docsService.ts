@@ -29,6 +29,38 @@ import type {
 // Usa proxy local para evitar problemas de CORS
 const API_BASE = '/api/1/docs'
 
+/**
+ * Gera slug URL-friendly a partir de um path
+ * - Remove extensao .md
+ * - Normaliza acentos para ASCII
+ * - Substitui espacos por +
+ * - Preserva estrutura de pastas (/)
+ */
+export function generateSlug(path: string): string {
+  // Remove extensao .md
+  const withoutExt = path.replace(/\.md$/i, '')
+
+  // Normaliza cada segmento do path
+  const segments = withoutExt.split('/')
+  const slugSegments = segments.map(segment => {
+    return segment
+      // Normaliza acentos para forma decomposta (NFD)
+      .normalize('NFD')
+      // Remove marcas de acentuacao
+      .replace(/[\u0300-\u036f]/g, '')
+      // Substitui espacos por +
+      .replace(/\s+/g, '+')
+      // Remove caracteres especiais exceto + e -
+      .replace(/[^\w+\-]/g, '')
+      // Remove multiplos + consecutivos
+      .replace(/\++/g, '+')
+      // Remove + no inicio e fim
+      .replace(/^\+|\+$/g, '')
+  })
+
+  return slugSegments.join('/')
+}
+
 // Cache configuration
 const CACHE_PREFIX = 'superchat:docs:cache:'
 const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 dias
@@ -210,7 +242,41 @@ function extractLinks(content: string): string[] {
 }
 
 /**
+ * Resposta do endpoint /slug
+ */
+interface SlugResolveResponse {
+  path: string
+  slug: string
+  folder: string
+  filename: string
+  title: string
+}
+
+/**
+ * Resolve um slug para informacoes do arquivo
+ */
+export async function resolveSlug(slug: string, library?: string): Promise<SlugResolveResponse | null> {
+  const params = new URLSearchParams({ slug })
+  if (library) params.set('lib', library)
+
+  try {
+    const response = await fetch(`${API_BASE}/slug?${params}`, {
+      credentials: 'include',
+    })
+
+    if (!response.ok) {
+      return null
+    }
+
+    return handleResponse<SlugResolveResponse>(response)
+  } catch {
+    return null
+  }
+}
+
+/**
  * Busca documento da API e processa
+ * Suporta tanto folder/filename quanto slug
  */
 async function fetchDocFromApi(folder: string, filename: string, library?: string): Promise<DocFile> {
   const params = new URLSearchParams({ folder, filename })
@@ -228,6 +294,34 @@ async function fetchDocFromApi(folder: string, filename: string, library?: strin
   return {
     folder,
     filename,
+    content: body,
+    frontmatter,
+    links,
+  }
+}
+
+/**
+ * Busca documento por slug
+ */
+async function fetchDocBySlug(slug: string, library?: string): Promise<DocFile> {
+  const params = new URLSearchParams({ slug })
+  if (library) params.set('lib', library)
+
+  const response = await fetch(`${API_BASE}/content?${params}`, {
+    credentials: 'include',
+  })
+
+  const data = await handleResponse<ContentResponse>(response)
+
+  const { frontmatter, body } = parseFrontmatter(data.content)
+  const links = extractLinks(body)
+
+  // Precisa resolver o slug para obter folder/filename
+  const resolved = await resolveSlug(slug, library)
+
+  return {
+    folder: resolved?.folder || '',
+    filename: resolved?.filename || slug,
     content: body,
     frontmatter,
     links,
@@ -271,6 +365,46 @@ export async function getDocsFile(
 
   // Cache miss: busca da API
   const doc = await fetchDocFromApi(folder, filename, lib)
+  setCache(cacheKey, doc)
+  return doc
+}
+
+/**
+ * Busca documento por slug (URL-friendly path)
+ * Usa cache baseado no slug
+ *
+ * @param slug Slug do documento (ex: "DOCUMENTACAO/Topicos/Aplicacao+de+desconto")
+ * @param library Biblioteca (opcional)
+ * @param onUpdate Callback chamado quando versão atualizada chega
+ * @returns DocFile do cache (se disponível) ou da API
+ */
+export async function getDocsFileBySlug(
+  slug: string,
+  library?: string,
+  onUpdate?: (doc: DocFile) => void
+): Promise<DocFile> {
+  const lib = library || 'docs'
+  const cacheKey = `${CACHE_PREFIX}slug:${lib}:${slug}`
+  const cached = getCache<DocFile>(cacheKey)
+
+  if (cached) {
+    // Cache hit: retorna imediatamente e atualiza em background
+    fetchDocBySlug(slug, lib)
+      .then(freshDoc => {
+        setCache(cacheKey, freshDoc)
+        if (onUpdate && freshDoc.content !== cached.content) {
+          onUpdate(freshDoc)
+        }
+      })
+      .catch(() => {
+        // Silencioso - já temos cache
+      })
+
+    return cached
+  }
+
+  // Cache miss: busca da API
+  const doc = await fetchDocBySlug(slug, lib)
   setCache(cacheKey, doc)
   return doc
 }

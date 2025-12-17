@@ -106,6 +106,51 @@ export function calculateHash(content: string | Buffer): string {
   return createHash('sha256').update(content).digest('hex');
 }
 
+/**
+ * Gera slug URL-friendly a partir de um path
+ * - Remove extensao .md
+ * - Normaliza acentos para ASCII
+ * - Substitui espacos por +
+ * - Preserva estrutura de pastas (/)
+ */
+export function generateSlug(path: string): string {
+  // Remove extensao .md
+  const withoutExt = path.replace(/\.md$/i, '');
+
+  // Normaliza cada segmento do path
+  const segments = withoutExt.split('/');
+  const slugSegments = segments.map(segment => {
+    return segment
+      // Normaliza acentos para forma decomposta (NFD)
+      .normalize('NFD')
+      // Remove marcas de acentuacao
+      .replace(/[\u0300-\u036f]/g, '')
+      // Substitui espacos por +
+      .replace(/\s+/g, '+')
+      // Remove caracteres especiais exceto + e -
+      .replace(/[^\w+\-]/g, '')
+      // Remove multiplos + consecutivos
+      .replace(/\++/g, '+')
+      // Remove + no inicio e fim
+      .replace(/^\+|\+$/g, '');
+  });
+
+  return slugSegments.join('/');
+}
+
+/**
+ * Normaliza um slug da URL para comparacao
+ * Decodifica + para espaco e normaliza
+ */
+export function normalizeSlug(slug: string): string {
+  return slug
+    .replace(/\+/g, ' ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
 export class DocsIndexService {
   private basePath: string;
   private defaultLibrary: string = 'docs';
@@ -193,6 +238,7 @@ export class DocsIndexService {
       tagIndex: {},
       nameIndex: {},
       folderIndex: {},
+      slugIndex: {},
     };
   }
 
@@ -241,6 +287,7 @@ export class DocsIndexService {
     const tagIndex: Record<string, string[]> = {};
     const nameIndex: Record<string, string[]> = {};
     const folderIndex: Record<string, string[]> = {};
+    const slugIndex: Record<string, string> = {};
 
     // Busca todos os arquivos .md recursivamente
     const allFiles = await this.getAllMarkdownFiles('', [], lib);
@@ -259,8 +306,12 @@ export class DocsIndexService {
         const fileNameWithoutExt = fileName.replace(/\.md$/i, '');
         const folder = dirname(relativePath) === '.' ? '' : dirname(relativePath);
 
+        // Gera slug para URL limpa
+        const slug = generateSlug(relativePath);
+
         const indexedFile: IndexedFile = {
           path: relativePath,
+          slug,
           name: fileNameWithoutExt,
           extension: fileExt,
           folder,
@@ -273,6 +324,9 @@ export class DocsIndexService {
         };
 
         files.push(indexedFile);
+
+        // Atualiza slugIndex (slug -> path)
+        slugIndex[slug] = relativePath;
 
         // Atualiza tagIndex
         for (const tag of indexedFile.tags) {
@@ -318,6 +372,7 @@ export class DocsIndexService {
       tagIndex,
       nameIndex,
       folderIndex,
+      slugIndex,
     };
 
     await this.saveIndex(index, lib);
@@ -363,6 +418,41 @@ export class DocsIndexService {
   async getFileByPath(path: string, library?: string): Promise<IndexedFile | null> {
     const index = await this.loadIndex(library);
     return index.files.find(f => f.path === path) || null;
+  }
+
+  /**
+   * Busca um arquivo pelo slug em uma biblioteca
+   * @param slug O slug da URL (ex: "DOCUMENTACAO/Topicos/Aplicacao+de+desconto")
+   * @returns O IndexedFile correspondente ou null
+   */
+  async getFileBySlug(slug: string, library?: string): Promise<IndexedFile | null> {
+    const index = await this.loadIndex(library);
+
+    // Busca direta no slugIndex
+    const path = index.slugIndex[slug];
+    if (path) {
+      return index.files.find(f => f.path === path) || null;
+    }
+
+    // Fallback: busca com slug normalizado (case-insensitive)
+    const normalizedInput = normalizeSlug(slug);
+    for (const file of index.files) {
+      if (normalizeSlug(file.slug) === normalizedInput) {
+        return file;
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * Resolve um slug para o path real do arquivo
+   * @param slug O slug da URL
+   * @returns O path real ou null se nao encontrado
+   */
+  async resolveSlugToPath(slug: string, library?: string): Promise<string | null> {
+    const file = await this.getFileBySlug(slug, library);
+    return file?.path || null;
   }
 
   /**
@@ -439,6 +529,11 @@ export class DocsIndexService {
     const file = index.files[fileIndex];
     index.files.splice(fileIndex, 1);
 
+    // Remove do slugIndex
+    if (file.slug && index.slugIndex[file.slug]) {
+      delete index.slugIndex[file.slug];
+    }
+
     // Remove dos indices
     const nameLower = file.name.toLowerCase();
     if (index.nameIndex[nameLower]) {
@@ -480,8 +575,16 @@ export class DocsIndexService {
     // Recarrega indice apos remocao
     const updatedIndex = await this.loadIndex(lib);
 
+    // Gera slug se nao existir
+    if (!file.slug) {
+      file.slug = generateSlug(file.path);
+    }
+
     // Adiciona novo arquivo
     updatedIndex.files.push(file);
+
+    // Atualiza slugIndex
+    updatedIndex.slugIndex[file.slug] = file.path;
 
     // Atualiza nameIndex
     const nameLower = file.name.toLowerCase();

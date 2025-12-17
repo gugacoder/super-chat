@@ -1,86 +1,200 @@
 /**
- * DocsContext - Gerenciamento de estado global do explorador de documentação LYT
+ * DocsContext - Gerenciamento de estado global do explorador de documentacao LYT
  *
- * Features:
- * - Múltiplas bibliotecas com tabs horizontais
- * - Navegação por menu hierárquico
- * - Histórico de documentos visitados
- * - Filtros por tags
- * - Busca full-text
- * - Resolução de links [[NomeArquivo]]
- *
- * Aligned with n8n workflow (workflows/docs.json) response formats
+ * Nova arquitetura com:
+ * - URLs semanticas /wiki/{lib}/{path}#anchor
+ * - Navegacao por wikilinks com resolucao por proximidade
+ * - TOC com scroll spy
+ * - Historico de navegacao com back/forward
+ * - Conexoes (outbound links + backlinks)
  */
 
-import { createContext, useState, useEffect, useCallback, ReactNode } from 'react'
+import { createContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import type {
   DocsLibrary,
   TreeNode,
   Tag,
   DocFile,
-  HistoryItem,
-  DocsState,
+  NavigationEntry,
   SearchResult,
-  ResolveMatch,
+  TocItem,
+  ResolvedLink,
+  BacklinkInfo,
+  DisambiguationState,
+  DocsState,
 } from '@/types/docs'
 import * as docsService from '@/services/docsService'
 import { registerLogoutCleanup, unregisterLogoutCleanup } from '@/lib/logoutCleanup'
 
 const HISTORY_KEY = 'superchat:docs:history'
 const CURRENT_LIBRARY_KEY = 'superchat:docs:library'
-const MAX_HISTORY = 20
-
-/**
- * Estado de desambiguação quando múltiplos arquivos têm mesmo nome
- */
-export interface DisambiguationState {
-  /** Nome do arquivo buscado */
-  target: string
-  /** Lista de matches ordenados por proximidade */
-  options: ResolveMatch[]
-}
+const MAX_HISTORY = 50
 
 /**
  * Interface do contexto
  */
 export interface DocsContextType extends DocsState {
-  // Ações de biblioteca
-  setCurrentLibrary: (library: DocsLibrary) => Promise<void>
+  // Navegacao
+  navigate: (path: string, options?: { anchor?: string; replace?: boolean }) => void
+  navigateToLibrary: (library: string) => void
+  navigateBack: () => void
+  navigateForward: () => void
+  canGoBack: boolean
+  canGoForward: boolean
 
-  // Ações de navegação
-  loadDoc: (folder: string, filename: string) => Promise<void>
-  loadDocByPath: (path: string) => Promise<void>
-  loadDocFromHistory: (item: HistoryItem) => Promise<void>
-  resolveAndLoadDoc: (nomeArquivo: string) => Promise<void>
-  goToIndex: () => Promise<void>
+  // Wikilinks
+  resolveWikilink: (target: string) => Promise<ResolvedLink>
+  handleWikilinkClick: (target: string, anchor?: string) => Promise<void>
 
-  // Ações de filtro/busca
-  setActiveTags: (tags: string[]) => void
-  toggleTag: (tag: string) => void
-  search: (query: string) => Promise<void>
-  clearSearch: () => void
-  searchByTag: (tag: string) => Promise<void>
-
-  // Ações de histórico
-  clearHistory: () => void
-  removeFromHistory: (library: string, filename: string) => void
-
-  // Desambiguação
-  disambiguation: DisambiguationState | null
-  selectDisambiguation: (path: string) => Promise<void>
+  // Desambiguacao
+  selectDisambiguation: (path: string) => void
   cancelDisambiguation: () => void
 
-  // Explorador de pastas
-  explorerPath: string
-  setExplorerPath: (path: string) => void
+  // TOC
+  setActiveHeading: (id: string | null) => void
+  scrollToHeading: (id: string) => void
+
+  // Busca
+  search: (query: string) => Promise<void>
+  searchByTag: (tag: string) => Promise<void>
+  clearSearch: () => void
+
+  // UI
+  toggleSidebar: () => void
+  toggleRightPanel: () => void
+  setSidebarOpen: (open: boolean) => void
+  setRightPanelOpen: (open: boolean) => void
+
+  // Biblioteca
+  setCurrentLibrary: (library: DocsLibrary) => Promise<void>
+
+  // Utilitarios
+  getDocUrl: (path: string, anchor?: string) => string
+  copyLinkToClipboard: (path: string, anchor?: string) => Promise<void>
 }
 
 export const DocsContext = createContext<DocsContextType | undefined>(undefined)
 
 /**
+ * Gera anchor ID a partir de texto de heading
+ */
+export function generateAnchorId(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') // Remove acentos
+    .replace(/[^a-z0-9\s-]/g, '')    // Remove especiais
+    .trim()
+    .replace(/\s+/g, '-')            // Espacos -> hifens
+    .replace(/-+/g, '-')             // Multiplos hifens -> um
+}
+
+/**
+ * Extrai TOC do conteudo markdown
+ */
+function extractToc(content: string): TocItem[] {
+  const headingRegex = /^(#{1,6})\s+(.+)$/gm
+  const items: TocItem[] = []
+  const idCounts = new Map<string, number>()
+  let match
+
+  while ((match = headingRegex.exec(content)) !== null) {
+    const level = match[1].length
+    const text = match[2].trim()
+    let id = generateAnchorId(text)
+
+    // Handle duplicate IDs
+    const count = idCounts.get(id) || 0
+    if (count > 0) {
+      id = `${id}-${count}`
+    }
+    idCounts.set(id.replace(/-\d+$/, ''), count + 1)
+
+    items.push({ id, text, level, children: [] })
+  }
+
+  // Build nested structure
+  const root: TocItem[] = []
+  const stack: { item: TocItem; level: number }[] = []
+
+  for (const item of items) {
+    while (stack.length > 0 && stack[stack.length - 1].level >= item.level) {
+      stack.pop()
+    }
+
+    if (stack.length === 0) {
+      root.push(item)
+    } else {
+      stack[stack.length - 1].item.children.push(item)
+    }
+
+    stack.push({ item, level: item.level })
+  }
+
+  return root
+}
+
+/**
+ * Extrai titulo do documento
+ */
+function extractTitle(content: string, filename: string, frontmatter?: { titulo?: string }): string {
+  if (frontmatter?.titulo) return frontmatter.titulo
+  const match = content.match(/^#\s+(.+)$/m)
+  if (match) return match[1].trim()
+  return filename.replace(/\.md$/, '')
+}
+
+/**
+ * Gera slug URL-friendly a partir de um path
+ * Replica a logica do backend para consistencia
+ */
+function generateSlug(path: string): string {
+  const withoutExt = path.replace(/\.md$/i, '')
+  const segments = withoutExt.split('/')
+  const slugSegments = segments.map(segment => {
+    return segment
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, '+')
+      .replace(/[^\w+\-]/g, '')
+      .replace(/\++/g, '+')
+      .replace(/^\+|\+$/g, '')
+  })
+  return slugSegments.join('/')
+}
+
+/**
+ * Converte path interno para URL da aplicacao (usando slug)
+ */
+function pathToUrl(library: string, path: string, anchor?: string): string {
+  // Gera slug para URL limpa
+  const slug = generateSlug(path)
+  const base = `/wiki/${library}/${slug}`
+  return anchor ? `${base}#${anchor}` : base
+}
+
+/**
+ * Extrai slug da URL
+ * Retorna o slug (sem extensao) para ser resolvido via API
+ */
+function urlToSlug(pathname: string): { library: string; slug: string } | null {
+  const match = pathname.match(/^\/wiki\/([^/]+)(?:\/(.*))?$/)
+  if (!match) return null
+
+  const library = match[1]
+  const slug = match[2] || ''
+
+  return { library, slug }
+}
+
+/**
  * Provider do contexto de docs
  */
 export function DocsProvider({ children }: { children: ReactNode }) {
+  const routerNavigate = useNavigate()
+  const location = useLocation()
+
   // Estado inicial
   const [isEnabled, setIsEnabled] = useState(false)
   const [isConfigLoaded, setIsConfigLoaded] = useState(false)
@@ -89,13 +203,26 @@ export function DocsProvider({ children }: { children: ReactNode }) {
   const [libraries, setLibraries] = useState<DocsLibrary[]>([])
   const [currentLibrary, setCurrentLibraryState] = useState<DocsLibrary | null>(null)
 
-  // Navegação
+  // Navegacao
   const [tree, setTree] = useState<TreeNode[] | null>(null)
-  const [tags, setTags] = useState<Tag[] | null>(null)
   const [currentDoc, setCurrentDoc] = useState<DocFile | null>(null)
-  const [history, setHistory] = useState<HistoryItem[]>([])
+  const [currentPath, setCurrentPath] = useState<string | null>(null)
+  const [currentAnchor, setCurrentAnchor] = useState<string | null>(null)
+
+  // TOC
+  const [toc, setToc] = useState<TocItem[]>([])
+  const [activeHeading, setActiveHeading] = useState<string | null>(null)
+
+  // History
+  const [history, setHistory] = useState<NavigationEntry[]>([])
+  const [historyIndex, setHistoryIndex] = useState(-1)
+
+  // Connections
+  const [outboundLinks, setOutboundLinks] = useState<ResolvedLink[]>([])
+  const [backlinks, setBacklinks] = useState<BacklinkInfo[]>([])
 
   // Filtros
+  const [tags, setTags] = useState<Tag[] | null>(null)
   const [activeTags, setActiveTags] = useState<string[]>([])
   const [searchResults, setSearchResults] = useState<SearchResult[]>([])
 
@@ -104,16 +231,21 @@ export function DocsProvider({ children }: { children: ReactNode }) {
   const [isLoadingDoc, setIsLoadingDoc] = useState(false)
   const [isSearching, setIsSearching] = useState(false)
 
+  // UI State
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [rightPanelOpen, setRightPanelOpen] = useState(true)
+
   // Error state
   const [error, setError] = useState<string | null>(null)
 
-  // Desambiguação
+  // Desambiguacao
   const [disambiguation, setDisambiguation] = useState<DisambiguationState | null>(null)
 
-  // Estado do explorador de pastas
-  const [explorerPath, setExplorerPath] = useState('')
+  // Refs para evitar loops
+  const isNavigatingRef = useRef(false)
+  const lastLoadedPathRef = useRef<string | null>(null)
 
-  // Carrega histórico e biblioteca atual do localStorage
+  // Carrega historico do localStorage
   useEffect(() => {
     try {
       const savedHistory = localStorage.getItem(HISTORY_KEY)
@@ -125,10 +257,10 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // Persiste histórico no localStorage
+  // Persiste historico no localStorage
   useEffect(() => {
     if (history.length > 0) {
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(history))
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, MAX_HISTORY)))
     }
   }, [history])
 
@@ -138,22 +270,20 @@ export function DocsProvider({ children }: { children: ReactNode }) {
       setCurrentDoc(null)
       setSearchResults([])
       setActiveTags([])
-      // Não limpa histórico no logout - pode ser útil manter
+      setOutboundLinks([])
+      setBacklinks([])
+      setToc([])
     }
 
     registerLogoutCleanup(cleanupFn)
-
-    return () => {
-      unregisterLogoutCleanup(cleanupFn)
-    }
+    return () => unregisterLogoutCleanup(cleanupFn)
   }, [])
 
-  // Função para carregar tree e tags de uma biblioteca
+  // Funcao para carregar tree e tags de uma biblioteca
   const loadLibraryData = useCallback(async (library: DocsLibrary) => {
     setIsLoadingTree(true)
     setActiveTags([])
     setSearchResults([])
-    setExplorerPath('')
 
     try {
       const [treeData, tagsData] = await Promise.all([
@@ -171,7 +301,7 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // Inicializa config e bibliotecas
+  // Inicializa config e bibliotecas (apenas uma vez no mount)
   useEffect(() => {
     const init = async () => {
       try {
@@ -181,11 +311,20 @@ export function DocsProvider({ children }: { children: ReactNode }) {
         setIsConfigLoaded(true)
 
         if (config.enabled && config.libraries?.length > 0) {
-          // Tenta restaurar biblioteca do localStorage
+          // Tenta restaurar biblioteca do localStorage ou da URL
+          const urlInfo = urlToSlug(window.location.pathname)
           const savedLibrary = localStorage.getItem(CURRENT_LIBRARY_KEY)
-          let initialLibrary = config.libraries.find(l => l.name === savedLibrary)
 
-          // Fallback para default ou primeira
+          let initialLibrary: DocsLibrary | undefined
+
+          if (urlInfo) {
+            initialLibrary = config.libraries.find(l => l.name === urlInfo.library)
+          }
+
+          if (!initialLibrary && savedLibrary) {
+            initialLibrary = config.libraries.find(l => l.name === savedLibrary)
+          }
+
           if (!initialLibrary) {
             initialLibrary = config.libraries.find(l => l.name === config.defaultLibrary) || config.libraries[0]
           }
@@ -202,193 +341,364 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     }
 
     init()
-  }, [loadLibraryData])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []) // Roda apenas no mount - navegacao é tratada em outro useEffect
 
-  // Ação para trocar biblioteca
-  const setCurrentLibrary = useCallback(async (library: DocsLibrary) => {
-    setCurrentLibraryState(library)
-    localStorage.setItem(CURRENT_LIBRARY_KEY, library.name)
-    setCurrentDoc(null)
-    await loadLibraryData(library)
-  }, [loadLibraryData])
+  // Carrega documento quando URL muda
+  useEffect(() => {
+    // Debug log
+    console.log('[DocsContext] URL change detected:', {
+      pathname: location.pathname,
+      hash: location.hash,
+      isConfigLoaded,
+      isEnabled,
+      currentLibrary: currentLibrary?.name,
+      isNavigating: isNavigatingRef.current,
+    })
 
-  // Adiciona item ao histórico
-  const addToHistory = useCallback((doc: DocFile, library: string) => {
-    const title = docsService.extractTitle(doc.content, doc.filename)
-    const item: HistoryItem = {
+    if (!isConfigLoaded || !isEnabled || !currentLibrary) {
+      console.log('[DocsContext] Skipping load - not ready')
+      return
+    }
+
+    const urlInfo = urlToSlug(location.pathname)
+    console.log('[DocsContext] URL parsed:', urlInfo)
+
+    if (!urlInfo) {
+      console.log('[DocsContext] Invalid URL format')
+      return
+    }
+
+    // Verifica se e a mesma biblioteca
+    if (urlInfo.library !== currentLibrary.name) {
+      console.log('[DocsContext] Different library, switching to:', urlInfo.library)
+      const targetLib = libraries.find(l => l.name === urlInfo.library)
+      if (targetLib) {
+        setCurrentLibraryState(targetLib)
+        loadLibraryData(targetLib)
+      }
+      return
+    }
+
+    const slug = urlInfo.slug
+    // Normaliza anchor: decode URL e remove acentos para bater com IDs dos headings
+    const rawAnchor = location.hash?.slice(1) || null
+    const anchor = rawAnchor ? generateAnchorId(decodeURIComponent(rawAnchor)) : null
+
+    console.log('[DocsContext] Slug to load:', slug, 'Anchor:', anchor)
+
+    // Carrega documento em background e atualiza estado apenas quando pronto
+    const loadDocument = async () => {
+      console.log('[DocsContext] Loading document by slug:', slug)
+
+      // Limpa erro anterior
+      setError(null)
+
+      // Calcula o path esperado antes de carregar (para verificar se é o mesmo doc)
+      let expectedPath: string | null = null
+      if (!slug) {
+        expectedPath = currentLibrary.indexPage || 'README.md'
+      }
+
+      // Verifica se é apenas mudança de anchor no mesmo documento
+      // (só funciona se já sabemos o path - para slugs precisamos resolver primeiro)
+      if (expectedPath && expectedPath === lastLoadedPathRef.current && currentDoc) {
+        console.log('[DocsContext] Same document (index), updating anchor only')
+        if (anchor !== currentAnchor) {
+          setCurrentAnchor(anchor)
+        }
+        return
+      }
+
+      // Mostra loading apenas se não há documento carregado ainda
+      const showLoading = !currentDoc
+      if (showLoading) {
+        setIsLoadingDoc(true)
+      }
+
+      try {
+        let doc: DocFile
+        let path: string
+
+        if (!slug) {
+          // Sem slug, carrega pagina inicial da biblioteca
+          const indexPage = currentLibrary.indexPage || 'README.md'
+          const { folder, filename } = docsService.parsePath(indexPage)
+          doc = await docsService.getDocsFile(folder, filename, currentLibrary.name)
+          path = indexPage
+        } else {
+          // Primeiro tenta resolver o slug via API
+          const resolved = await docsService.resolveSlug(slug, currentLibrary.name)
+
+          if (resolved) {
+            // Slug encontrado - carrega pelo path real
+            console.log('[DocsContext] Slug resolved to path:', resolved.path)
+
+            // Verifica se é o mesmo documento (agora que sabemos o path real)
+            if (resolved.path === lastLoadedPathRef.current && currentDoc) {
+              console.log('[DocsContext] Same document, updating anchor only')
+              if (anchor !== currentAnchor) {
+                setCurrentAnchor(anchor)
+              }
+              if (showLoading) setIsLoadingDoc(false)
+              return
+            }
+
+            doc = await docsService.getDocsFile(resolved.folder, resolved.filename, currentLibrary.name)
+            path = resolved.path
+          } else {
+            // Slug nao encontrado - tenta carregar diretamente como path legado
+            console.log('[DocsContext] Slug not found, trying as legacy path')
+            const legacyPath = slug.replace(/\+/g, ' ') + '.md'
+            const { folder, filename } = docsService.parsePath(legacyPath)
+            doc = await docsService.getDocsFile(folder, filename, currentLibrary.name)
+            path = legacyPath
+          }
+        }
+
+        console.log('[DocsContext] Document loaded:', doc.filename, 'Content length:', doc.content.length)
+
+        // Prepara todos os dados antes de atualizar o estado
+        const tocItems = extractToc(doc.content)
+        const title = extractTitle(doc.content, doc.filename, doc.frontmatter)
+
+        // Resolve links em background (não bloqueia a renderização)
+        const linksPromise = resolveOutboundLinks(doc.links, path, currentLibrary.name)
+
+        // Atualiza todos os estados de uma vez (React batching)
+        lastLoadedPathRef.current = path
+        setCurrentDoc(doc)
+        setCurrentPath(path)
+        setCurrentAnchor(anchor)
+        setToc(tocItems)
+        if (showLoading) setIsLoadingDoc(false)
+
+        // Adiciona ao historico
+        addToHistory(currentLibrary.name, path, title, anchor)
+
+        // Atualiza links quando prontos (não bloqueia UI)
+        linksPromise.then(links => {
+          setOutboundLinks(links)
+        }).catch(() => {
+          setOutboundLinks([])
+        })
+
+        // TODO: Fetch backlinks quando API suportar
+        setBacklinks([])
+
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Unknown error'
+        console.error(`[DocsContext] Failed to load [${slug}]:`, message, err)
+        setError(message.includes('not found') ? `Documento nao encontrado: ${slug}` : message)
+        if (showLoading) setIsLoadingDoc(false)
+      }
+    }
+
+    loadDocument()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname, location.hash, isConfigLoaded, isEnabled, currentLibrary?.name])
+
+  // Resolve todos os outbound links
+  const resolveOutboundLinks = async (
+    links: string[],
+    contextPath: string,
+    library: string
+  ): Promise<ResolvedLink[]> => {
+    const resolved: ResolvedLink[] = []
+
+    for (const link of links) {
+      // Parse wikilink: [[Target|Display]] or [[Target#Anchor|Display]]
+      const match = link.match(/^([^|#]+)(?:#([^|]+))?(?:\|(.+))?$/)
+      if (!match) continue
+
+      const target = match[1].trim()
+      const anchor = match[2]?.trim()
+      const displayText = match[3]?.trim() || target
+
+      try {
+        const response = await docsService.resolveDocsFile(target, contextPath, library)
+
+        resolved.push({
+          original: `[[${link}]]`,
+          target,
+          displayText,
+          anchor,
+          resolvedPath: response.found ? response.results[0]?.path || null : null,
+          disambiguation: response.disambiguation,
+          matches: response.results,
+        })
+      } catch {
+        resolved.push({
+          original: `[[${link}]]`,
+          target,
+          displayText,
+          anchor,
+          resolvedPath: null,
+          disambiguation: false,
+        })
+      }
+    }
+
+    return resolved
+  }
+
+  // Adiciona entrada ao historico
+  const addToHistory = useCallback((library: string, path: string, _title: string, anchor?: string | null) => {
+    const entry: NavigationEntry = {
       library,
-      folder: doc.folder,
-      filename: doc.filename,
-      title,
-      visitedAt: Date.now(),
+      path,
+      anchor: anchor || undefined,
+      scrollPosition: 0,
+      timestamp: Date.now(),
     }
 
     setHistory(prev => {
-      // Remove duplicata se existir
+      // Remove entrada duplicada se existir
       const filtered = prev.filter(
-        h => h.filename !== doc.filename || h.folder !== doc.folder || h.library !== library
+        h => !(h.library === library && h.path === path)
       )
-      // Adiciona no início e limita tamanho
-      return [item, ...filtered].slice(0, MAX_HISTORY)
+      return [entry, ...filtered].slice(0, MAX_HISTORY)
     })
+
+    setHistoryIndex(0)
   }, [])
 
-  // Carrega documento por folder/filename (com cache stale-while-revalidate)
-  const loadDoc = useCallback(async (folder: string, filename: string) => {
+  // Navegacao
+  const navigate = useCallback((path: string, options?: { anchor?: string; replace?: boolean }) => {
     if (!currentLibrary) return
 
-    setIsLoadingDoc(true)
-    setError(null)
-    setDisambiguation(null)
+    isNavigatingRef.current = true
+    const url = pathToUrl(currentLibrary.name, path, options?.anchor)
+    routerNavigate(url, { replace: options?.replace })
+
+    // Reset flag apos navegacao
+    setTimeout(() => {
+      isNavigatingRef.current = false
+    }, 100)
+  }, [currentLibrary, routerNavigate])
+
+  const navigateToLibrary = useCallback((libraryName: string) => {
+    const library = libraries.find(l => l.name === libraryName)
+    if (!library) return
+
+    setCurrentLibraryState(library)
+    localStorage.setItem(CURRENT_LIBRARY_KEY, libraryName)
+    loadLibraryData(library)
+
+    // Navega para index da biblioteca
+    const indexPage = library.indexPage || 'README.md'
+    const url = pathToUrl(libraryName, indexPage)
+    routerNavigate(url)
+  }, [libraries, loadLibraryData, routerNavigate])
+
+  const navigateBack = useCallback(() => {
+    if (historyIndex < history.length - 1) {
+      const entry = history[historyIndex + 1]
+      setHistoryIndex(historyIndex + 1)
+
+      isNavigatingRef.current = true
+      const url = pathToUrl(entry.library, entry.path, entry.anchor)
+      routerNavigate(url)
+      setTimeout(() => { isNavigatingRef.current = false }, 100)
+    }
+  }, [history, historyIndex, routerNavigate])
+
+  const navigateForward = useCallback(() => {
+    if (historyIndex > 0) {
+      const entry = history[historyIndex - 1]
+      setHistoryIndex(historyIndex - 1)
+
+      isNavigatingRef.current = true
+      const url = pathToUrl(entry.library, entry.path, entry.anchor)
+      routerNavigate(url)
+      setTimeout(() => { isNavigatingRef.current = false }, 100)
+    }
+  }, [history, historyIndex, routerNavigate])
+
+  // Wikilink resolution
+  const resolveWikilink = useCallback(async (target: string): Promise<ResolvedLink> => {
+    if (!currentLibrary || !currentPath) {
+      return {
+        original: `[[${target}]]`,
+        target,
+        displayText: target,
+        resolvedPath: null,
+        disambiguation: false,
+      }
+    }
+
+    // Parse target: Name#Anchor|Display
+    const match = target.match(/^([^|#]+)(?:#([^|]+))?(?:\|(.+))?$/)
+    const name = match?.[1]?.trim() || target
+    const anchor = match?.[2]?.trim()
+    const displayText = match?.[3]?.trim() || name
+
     try {
-      const doc = await docsService.getDocsFile(folder, filename, currentLibrary.name, (freshDoc) => {
-        // Callback: atualiza silenciosamente quando versão nova chega
-        setCurrentDoc(freshDoc)
+      const response = await docsService.resolveDocsFile(name, currentPath, currentLibrary.name)
+
+      return {
+        original: `[[${target}]]`,
+        target: name,
+        displayText,
+        anchor,
+        resolvedPath: response.found ? response.results[0]?.path || null : null,
+        disambiguation: response.disambiguation,
+        matches: response.results,
+      }
+    } catch {
+      return {
+        original: `[[${target}]]`,
+        target: name,
+        displayText,
+        anchor,
+        resolvedPath: null,
+        disambiguation: false,
+      }
+    }
+  }, [currentLibrary, currentPath])
+
+  const handleWikilinkClick = useCallback(async (target: string, anchor?: string) => {
+    const resolved = await resolveWikilink(target)
+
+    if (resolved.disambiguation && resolved.matches) {
+      setDisambiguation({
+        target: resolved.target,
+        options: resolved.matches,
       })
-      setCurrentDoc(doc)
-      addToHistory(doc, currentLibrary.name)
-    } catch (err) {
-      const path = folder ? `${folder}/${filename}` : filename
-      const message = err instanceof Error ? err.message : 'Unknown error'
-      console.error(`Docs: Failed to load [${path}]:`, message)
-      setError(message.includes('not found') ? `Documento não encontrado: ${path}` : message)
-    } finally {
-      setIsLoadingDoc(false)
-    }
-  }, [currentLibrary, addToHistory])
-
-  // Carrega documento por caminho completo (ex: "A/B/README.md")
-  const loadDocByPath = useCallback(async (path: string) => {
-    const { folder, filename } = docsService.parsePath(path)
-    await loadDoc(folder, filename)
-  }, [loadDoc])
-
-  // Carrega documento do histórico (pode trocar de biblioteca se necessário)
-  const loadDocFromHistory = useCallback(async (item: HistoryItem) => {
-    // Verifica se precisa trocar de biblioteca
-    if (item.library !== currentLibrary?.name) {
-      const targetLibrary = libraries.find(l => l.name === item.library)
-      if (!targetLibrary) {
-        console.error(`Docs: Library not found [${item.library}]`)
-        setError(`Biblioteca não encontrada: ${item.library}`)
-        return
-      }
-      // Troca de biblioteca e depois carrega o documento
-      await setCurrentLibrary(targetLibrary)
+      return
     }
 
-    // Agora carrega o documento (currentLibrary já está atualizado ou é o mesmo)
-    setIsLoadingDoc(true)
-    setError(null)
+    if (resolved.resolvedPath) {
+      navigate(resolved.resolvedPath, { anchor: anchor || resolved.anchor })
+    } else {
+      setError(`Documento nao encontrado: ${target}`)
+    }
+  }, [resolveWikilink, navigate])
+
+  // Desambiguacao
+  const selectDisambiguation = useCallback((path: string) => {
     setDisambiguation(null)
-    try {
-      const lib = item.library // Usa a biblioteca do item, não currentLibrary (pode ter mudado)
-      const doc = await docsService.getDocsFile(item.folder, item.filename, lib, (freshDoc) => {
-        setCurrentDoc(freshDoc)
-      })
-      setCurrentDoc(doc)
-      addToHistory(doc, lib)
-    } catch (err) {
-      const path = item.folder ? `${item.folder}/${item.filename}` : item.filename
-      const message = err instanceof Error ? err.message : 'Unknown error'
-      console.error(`Docs: Failed to load [${path}]:`, message)
-      setError(message.includes('not found') ? `Documento não encontrado: ${path}` : message)
-    } finally {
-      setIsLoadingDoc(false)
-    }
-  }, [currentLibrary, libraries, setCurrentLibrary, addToHistory])
+    navigate(path)
+  }, [navigate])
 
-  // Resolve nome e carrega documento com suporte a desambiguação
-  const resolveAndLoadDoc = useCallback(async (nomeArquivo: string) => {
-    if (!currentLibrary) return
-
-    setIsLoadingDoc(true)
-    setError(null)
-    setDisambiguation(null)
-
-    try {
-      // Monta o contexto atual para cálculo de proximidade
-      const context = currentDoc
-        ? (currentDoc.folder ? `${currentDoc.folder}/${currentDoc.filename}` : currentDoc.filename)
-        : undefined
-
-      const resolved = await docsService.resolveDocsFile(nomeArquivo, context, currentLibrary.name)
-
-      if (!resolved.found || resolved.results.length === 0) {
-        setError(`Documento não encontrado: ${nomeArquivo}`)
-        setIsLoadingDoc(false)
-        return
-      }
-
-      // Se precisa desambiguação, mostra popup
-      if (resolved.disambiguation) {
-        setDisambiguation({
-          target: resolved.target,
-          options: resolved.results,
-        })
-        setIsLoadingDoc(false)
-        return
-      }
-
-      // Carrega o melhor match
-      const best = resolved.results[0]
-      await loadDocByPath(best.path)
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unknown error'
-      console.error(`Docs: Failed to resolve [${nomeArquivo}]:`, message)
-      setError(message.includes('not found') ? `Documento não encontrado: ${nomeArquivo}` : message)
-    } finally {
-      setIsLoadingDoc(false)
-    }
-  }, [currentLibrary, currentDoc, loadDocByPath])
-
-  // Seleciona uma opção da desambiguação
-  const selectDisambiguation = useCallback(async (path: string) => {
-    setDisambiguation(null)
-    await loadDocByPath(path)
-  }, [loadDocByPath])
-
-  // Cancela desambiguação
   const cancelDisambiguation = useCallback(() => {
     setDisambiguation(null)
   }, [])
 
-  // Vai para o índice (página inicial)
-  // Se falhar, não mostra erro (silencioso para auto-load inicial)
-  const goToIndex = useCallback(async () => {
-    if (!currentLibrary) return
+  // TOC
+  const scrollToHeading = useCallback((id: string) => {
+    // ID já está normalizado (sem acentos)
+    const element = document.getElementById(id)
 
-    // Usa indexPage da biblioteca ou README.md como padrão
-    const libraryIndexPage = currentLibrary.indexPage || 'README.md'
-    const { folder, filename } = docsService.parsePath(libraryIndexPage)
-
-    setIsLoadingDoc(true)
-    setError(null)
-    setDisambiguation(null)
-    try {
-      const doc = await docsService.getDocsFile(folder, filename, currentLibrary.name)
-      setCurrentDoc(doc)
-      addToHistory(doc, currentLibrary.name)
-    } catch (err) {
-      // Silencioso - não seta erro para página inicial
-      // Usuário pode navegar manualmente pelo explorador
-      const path = folder ? `${folder}/${filename}` : filename
-      console.warn(`Docs: Index page not found [${path}]`)
-    } finally {
-      setIsLoadingDoc(false)
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' })
+      setCurrentAnchor(id)
+      // Update URL hash - ID já está limpo, não precisa encode
+      window.history.replaceState(null, '', `#${id}`)
     }
-  }, [currentLibrary, addToHistory])
-
-  // Toggle de filtro de tag
-  const toggleTag = useCallback((tag: string) => {
-    setActiveTags(prev =>
-      prev.includes(tag)
-        ? prev.filter(t => t !== tag)
-        : [...prev, tag]
-    )
   }, [])
 
-  // Busca full-text
+  // Busca
   const search = useCallback(async (query: string) => {
     if (!currentLibrary || !query || query.length < 2) {
       setSearchResults([])
@@ -407,7 +717,6 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     }
   }, [currentLibrary])
 
-  // Busca por tag
   const searchByTag = useCallback(async (tag: string) => {
     if (!currentLibrary) return
 
@@ -423,78 +732,104 @@ export function DocsProvider({ children }: { children: ReactNode }) {
     }
   }, [currentLibrary])
 
-  // Limpa busca
   const clearSearch = useCallback(() => {
     setSearchResults([])
   }, [])
 
-  // Limpa histórico
-  const clearHistory = useCallback(() => {
-    setHistory([])
-    localStorage.removeItem(HISTORY_KEY)
-  }, [])
+  // UI toggles
+  const toggleSidebar = useCallback(() => setSidebarOpen(prev => !prev), [])
+  const toggleRightPanel = useCallback(() => setRightPanelOpen(prev => !prev), [])
 
-  // Remove item do histórico
-  const removeFromHistory = useCallback((library: string, filename: string) => {
-    setHistory(prev => prev.filter(h => h.filename !== filename || h.library !== library))
-  }, [])
+  // Biblioteca
+  const setCurrentLibrary = useCallback(async (library: DocsLibrary) => {
+    setCurrentLibraryState(library)
+    localStorage.setItem(CURRENT_LIBRARY_KEY, library.name)
+    setCurrentDoc(null)
+    setCurrentPath(null)
+    lastLoadedPathRef.current = null
+    await loadLibraryData(library)
+  }, [loadLibraryData])
+
+  // Utilitarios
+  const getDocUrl = useCallback((path: string, anchor?: string): string => {
+    if (!currentLibrary) return ''
+    const baseUrl = window.location.origin
+    return baseUrl + pathToUrl(currentLibrary.name, path, anchor)
+  }, [currentLibrary])
+
+  const copyLinkToClipboard = useCallback(async (path: string, anchor?: string) => {
+    const url = getDocUrl(path, anchor)
+    try {
+      await navigator.clipboard.writeText(url)
+    } catch (err) {
+      console.error('Failed to copy to clipboard', err)
+    }
+  }, [getDocUrl])
 
   const value: DocsContextType = {
-    // Estado - Config
+    // Estado
     isEnabled,
     isConfigLoaded,
-
-    // Estado - Bibliotecas
     libraries,
     currentLibrary,
-
-    // Estado - Navegação
     tree,
     currentDoc,
+    currentPath,
+    currentAnchor,
+    toc,
+    activeHeading,
     history,
-
-    // Estado - Filtros
+    historyIndex,
+    outboundLinks,
+    backlinks,
     tags,
     activeTags,
     searchResults,
-
-    // Estado - Loading
     isLoadingTree,
     isLoadingDoc,
     isSearching,
-
-    // Estado - Error
+    sidebarOpen,
+    rightPanelOpen,
     error,
+    disambiguation,
 
-    // Ações de biblioteca
-    setCurrentLibrary,
+    // Navegacao
+    navigate,
+    navigateToLibrary,
+    navigateBack,
+    navigateForward,
+    canGoBack: historyIndex < history.length - 1,
+    canGoForward: historyIndex > 0,
 
-    // Ações de navegação
-    loadDoc,
-    loadDocByPath,
-    loadDocFromHistory,
-    resolveAndLoadDoc,
-    goToIndex,
+    // Wikilinks
+    resolveWikilink,
+    handleWikilinkClick,
 
-    // Ações de filtro/busca
-    setActiveTags,
-    toggleTag,
+    // Desambiguacao
+    selectDisambiguation,
+    cancelDisambiguation,
+
+    // TOC
+    setActiveHeading,
+    scrollToHeading,
+
+    // Busca
     search,
     searchByTag,
     clearSearch,
 
-    // Ações de histórico
-    clearHistory,
-    removeFromHistory,
+    // UI
+    toggleSidebar,
+    toggleRightPanel,
+    setSidebarOpen,
+    setRightPanelOpen,
 
-    // Desambiguação
-    disambiguation,
-    selectDisambiguation,
-    cancelDisambiguation,
+    // Biblioteca
+    setCurrentLibrary,
 
-    // Explorador de pastas
-    explorerPath,
-    setExplorerPath,
+    // Utilitarios
+    getDocUrl,
+    copyLinkToClipboard,
   }
 
   return (

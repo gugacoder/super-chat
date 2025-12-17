@@ -106,20 +106,51 @@ router.get('/tags', async (req: Request, res: Response) => {
 
 /**
  * GET /api/1/docs/content?lib=xxx
- * Query params: lib, folder, filename (required)
+ * Query params:
+ *   - lib: Biblioteca (opcional)
+ *   - folder + filename: Path tradicional (folder/filename.md)
+ *   - slug: Slug da URL (alternativa a folder+filename)
  * Retorna conteudo de um arquivo .md
  */
 router.get('/content', async (req: Request, res: Response) => {
-  const { lib, folder = '', filename } = req.query as { lib?: string; folder?: string; filename?: string };
+  const { lib, folder = '', filename, slug } = req.query as {
+    lib?: string;
+    folder?: string;
+    filename?: string;
+    slug?: string;
+  };
 
-  if (!filename) {
-    return res.status(400).json({ code: 400, message: 'Parameter filename is required' });
+  let resolvedFolder = folder;
+  let resolvedFilename = filename;
+  let path = '';
+
+  // Se slug foi fornecido, resolve para path real
+  if (slug) {
+    try {
+      const file = await docsIndexService.getFileBySlug(slug, lib);
+      if (!file) {
+        return res.status(404).json({
+          code: 404,
+          message: `Document not found for slug: ${slug}`,
+          slug,
+        });
+      }
+      resolvedFolder = file.folder;
+      resolvedFilename = `${file.name}${file.extension}`;
+      path = file.path;
+    } catch (error) {
+      console.error(`Docs: Error resolving slug [${slug}]:`, error);
+      return res.status(500).json({ code: 500, message: 'Failed to resolve slug' });
+    }
+  } else {
+    if (!resolvedFilename) {
+      return res.status(400).json({ code: 400, message: 'Parameter filename or slug is required' });
+    }
+    path = resolvedFolder ? `${resolvedFolder}/${resolvedFilename}` : resolvedFilename;
   }
 
-  const path = folder ? `${folder}/${filename}` : filename;
-
   try {
-    const content = await docsService.getContent(folder, filename, lib);
+    const content = await docsService.getContent(resolvedFolder, resolvedFilename, lib);
     res.json({ code: 200, data: content });
   } catch (error) {
     const err = error as Error & { code?: number };
@@ -133,6 +164,44 @@ router.get('/content', async (req: Request, res: Response) => {
       message,
       path,
     });
+  }
+});
+
+/**
+ * GET /api/1/docs/slug?lib=xxx&slug=xxx
+ * Resolve um slug para o path real do arquivo
+ * Retorna { path, slug, folder, filename }
+ */
+router.get('/slug', async (req: Request, res: Response) => {
+  const { lib, slug } = req.query as { lib?: string; slug?: string };
+
+  if (!slug) {
+    return res.status(400).json({ code: 400, message: 'Parameter slug is required' });
+  }
+
+  try {
+    const file = await docsIndexService.getFileBySlug(slug, lib);
+    if (!file) {
+      return res.status(404).json({
+        code: 404,
+        message: `Document not found for slug: ${slug}`,
+        slug,
+      });
+    }
+
+    res.json({
+      code: 200,
+      data: {
+        path: file.path,
+        slug: file.slug,
+        folder: file.folder,
+        filename: `${file.name}${file.extension}`,
+        title: file.title,
+      },
+    });
+  } catch (error) {
+    console.error(`Docs: Error resolving slug [${slug}]:`, error);
+    res.status(500).json({ code: 500, message: 'Failed to resolve slug' });
   }
 });
 

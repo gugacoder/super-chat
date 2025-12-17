@@ -1,186 +1,259 @@
 /**
- * DocsContent - Renderização de conteúdo markdown com suporte a links [[LYT]]
- *
- * Suporta formatos de wikilink:
- * - [[NomeArquivo]] - link simples
- * - [[NomeArquivo|Display]] - link com texto de exibição
- * - [[NomeArquivo|^alias]] - link com alias (^ é removido)
- *
- * Suporta navegação por âncoras:
- * - Links #secao fazem scroll suave sem recarregar o documento
+ * DocsContent - Renderizador de conteudo markdown com suporte a wikilinks
  */
 
-import React, { useMemo, useCallback, useEffect } from 'react'
+import { useEffect, useRef, useMemo } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
 import { useDocs } from '@/hooks/useDocs'
-import { DocsBreadcrumb } from './DocsBreadcrumb'
-import { DocsRelatedLinks } from './DocsRelatedLinks'
-import { FileText, Scale, Table as TableIcon } from 'lucide-react'
+import { generateAnchorId } from '@/contexts/DocsContext'
+import { AlertCircle, Loader2, FileText, Link2 } from 'lucide-react'
 
 /**
- * Gera slug a partir de texto (para IDs de âncora)
- * Mantém acentos para compatibilidade com links markdown padrão
+ * Preprocessa headings para incluir IDs únicos como atributos
+ * Transforma: # Título -> <heading level="1" id="titulo">Título</heading>
  */
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s-]/gu, '') // Remove caracteres especiais, mantém letras (incluindo acentuadas) e números
-    .replace(/\s+/g, '-') // Espaços -> hífens
-    .replace(/-+/g, '-') // Múltiplos hífens -> um
-    .trim()
-}
+function preprocessHeadings(content: string): string {
+  const idCounts = new Map<string, number>()
 
-/**
- * Extrai texto de React children (pode ser string, array, ou elemento)
- */
-function extractTextFromChildren(children: React.ReactNode): string {
-  if (typeof children === 'string') {
-    return children
-  }
-  if (typeof children === 'number') {
-    return String(children)
-  }
-  if (Array.isArray(children)) {
-    return children.map(extractTextFromChildren).join('')
-  }
-  if (children && typeof children === 'object' && 'props' in children) {
-    return extractTextFromChildren((children as React.ReactElement).props.children)
-  }
-  return ''
-}
+  return content.replace(/^(#{1,6})\s+(.+)$/gm, (_match, hashes: string, text: string) => {
+    const level = hashes.length
+    const headingText = text.trim()
+    const baseId = generateAnchorId(headingText)
 
-/**
- * Pré-processa o markdown para converter [[wikilinks]] em spans clicáveis
- * Isso é feito ANTES do ReactMarkdown para evitar problemas com processamento de children
- */
-function preprocessWikilinks(content: unknown): string {
-  // Garante que content é string
-  if (typeof content !== 'string') {
-    console.warn('preprocessWikilinks: content is not a string', typeof content)
-    return String(content || '')
-  }
+    // Gera ID único
+    const count = idCounts.get(baseId) || 0
+    const uniqueId = count > 0 ? `${baseId}-${count}` : baseId
+    idCounts.set(baseId, count + 1)
 
-  // Regex para capturar [[target]] ou [[target|display]]
-  const wikiLinkRegex = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g
-
-  return content.replace(wikiLinkRegex, (_match, target: string, display?: string) => {
-    const targetName = target.trim()
-    let displayText = display?.trim() || targetName
-
-    // Remove ^ do início se for alias (ex: |^alias -> alias)
-    if (displayText.startsWith('^')) {
-      displayText = displayText.slice(1)
-    }
-
-    // Determina o tipo pelo prefixo para estilização
-    let docType = 'doc'
-    if (targetName.startsWith('Regra')) docType = 'regra'
-    else if (targetName.startsWith('Tabela')) docType = 'tabela'
-    else if (targetName.startsWith('Índice')) docType = 'mapa'
-
-    // Retorna um span com data attributes que serão processados pelo componente
-    // Usamos HTML inline que será processado pelo rehype-raw
-    return `<span class="wikilink" data-target="${targetName}" data-type="${docType}">${displayText}</span>`
+    return `<heading level="${level}" data-id="${uniqueId}">${headingText}</heading>`
   })
 }
 
 /**
- * Componente principal de conteúdo
+ * Preprocessa wikilinks no conteudo markdown
  */
+function preprocessWikilinks(content: string): string {
+  // [[Target|Display]] ou [[Target#Anchor|Display]]
+  return content.replace(/\[\[([^\]]+)\]\]/g, (_match, inner) => {
+    const parts = inner.split('|')
+    const targetWithAnchor = parts[0].trim()
+    const displayText = parts[1]?.trim() || targetWithAnchor
+
+    // Parse target and anchor
+    const anchorMatch = targetWithAnchor.match(/^([^#]+)(?:#(.+))?$/)
+    const target = anchorMatch?.[1]?.trim() || targetWithAnchor
+    const anchor = anchorMatch?.[2]?.trim() || ''
+
+    return `<wikilink data-target="${target}" data-anchor="${anchor}">${displayText}</wikilink>`
+  })
+}
+
 export function DocsContent() {
-  const { currentDoc, isLoadingDoc, error, resolveAndLoadDoc } = useDocs()
+  const {
+    currentDoc,
+    currentPath,
+    currentAnchor,
+    isLoadingDoc,
+    error,
+    handleWikilinkClick,
+    copyLinkToClipboard,
+    setActiveHeading,
+  } = useDocs()
 
-  // Handler para clicks em wikilinks
-  const handleWikilinkClick = useCallback((target: string) => {
-    resolveAndLoadDoc(target)
-  }, [resolveAndLoadDoc])
+  const contentRef = useRef<HTMLDivElement>(null)
+  const observerRef = useRef<IntersectionObserver | null>(null)
 
-  // Scroll para âncora quando documento carrega (se há hash na URL)
-  useEffect(() => {
-    if (currentDoc && !isLoadingDoc) {
-      const hash = window.location.hash
-      if (hash) {
-        // Pequeno delay para garantir que o DOM foi renderizado
-        setTimeout(() => {
-          // Decodifica o hash (ex: #vis%C3%A3o-geral -> #visão-geral)
-          const decodedHash = decodeURIComponent(hash)
-          const targetId = decodedHash.slice(1) // Remove o #
-          const element = document.getElementById(targetId)
-          if (element) {
-            element.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          }
-        }, 100)
-      }
-    }
-  }, [currentDoc, isLoadingDoc])
-
-  // Pré-processa o conteúdo para converter wikilinks
+  // Preprocessa conteudo: headings com IDs e wikilinks
   const processedContent = useMemo(() => {
     if (!currentDoc?.content) return ''
-    return preprocessWikilinks(currentDoc.content)
+    // Primeiro processa headings (gera IDs únicos), depois wikilinks
+    const withHeadings = preprocessHeadings(currentDoc.content)
+    return preprocessWikilinks(withHeadings)
   }, [currentDoc?.content])
 
-  // Componentes customizados para ReactMarkdown
-  const components = useMemo(() => ({
-    // Estilo de parágrafos
-    p: ({ children, ...props }: React.HTMLAttributes<HTMLParagraphElement>) => (
-      <p {...props}>{children}</p>
-    ),
+  // Handle clicks on custom elements
+  useEffect(() => {
+    const container = contentRef.current
+    if (!container) return
 
-    // Estilo de headings com IDs para âncoras
-    h1: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
-      // Extrai texto de children (pode ser string, array ou elemento)
-      const text = extractTextFromChildren(children)
-      const id = props.id || slugify(text)
+    const handleClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement
+
+      // Handle wikilink clicks
+      if (target.tagName === 'WIKILINK') {
+        e.preventDefault()
+        const linkTarget = target.dataset.target || ''
+        const linkAnchor = target.dataset.anchor || undefined
+        handleWikilinkClick(linkTarget, linkAnchor)
+        return
+      }
+
+      // Handle copy link button clicks
+      const copyBtn = target.closest('.copy-anchor-btn') as HTMLElement
+      if (copyBtn) {
+        e.preventDefault()
+        const anchor = copyBtn.dataset.anchor || ''
+        if (currentPath) {
+          copyLinkToClipboard(currentPath, anchor)
+        }
+        return
+      }
+    }
+
+    container.addEventListener('click', handleClick)
+    return () => container.removeEventListener('click', handleClick)
+  }, [handleWikilinkClick, copyLinkToClipboard, currentPath])
+
+  // Setup scroll spy for headings
+  useEffect(() => {
+    const container = contentRef.current
+    if (!container) return
+
+    if (observerRef.current) {
+      observerRef.current.disconnect()
+    }
+
+    const headings = container.querySelectorAll('h1, h2, h3, h4, h5, h6')
+    if (headings.length === 0) return
+
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        const visibleEntries = entries.filter(e => e.isIntersecting)
+        if (visibleEntries.length > 0) {
+          const topEntry = visibleEntries.reduce((prev, curr) => {
+            return curr.boundingClientRect.top < prev.boundingClientRect.top ? curr : prev
+          })
+          setActiveHeading(topEntry.target.id)
+        }
+      },
+      {
+        rootMargin: '-10% 0px -80% 0px',
+        threshold: 0,
+      }
+    )
+
+    headings.forEach(heading => {
+      observerRef.current?.observe(heading)
+    })
+
+    return () => {
+      observerRef.current?.disconnect()
+    }
+  }, [processedContent, setActiveHeading])
+
+  // Scroll to anchor on load - usa polling para aguardar elemento aparecer no DOM
+  useEffect(() => {
+    if (!currentAnchor || !contentRef.current) return
+
+    let attempts = 0
+    const maxAttempts = 20 // 20 * 50ms = 1 segundo máximo de espera
+    const checkInterval = 50
+
+    const tryScroll = () => {
+      const element = document.getElementById(currentAnchor)
+      const elementRect = element?.getBoundingClientRect()
+      const hasValidPosition = elementRect && elementRect.height > 0 && elementRect.top !== 0
+
+      if (element && hasValidPosition) {
+        // Elemento existe e tem posição válida - executa scroll
+        const scrollContainer = contentRef.current?.closest('.overflow-auto') as HTMLElement
+        if (scrollContainer) {
+          const containerRect = scrollContainer.getBoundingClientRect()
+          const scrollTop = scrollContainer.scrollTop + (elementRect.top - containerRect.top) - 80
+          scrollContainer.scrollTo({
+            top: Math.max(0, scrollTop),
+            behavior: 'smooth'
+          })
+        } else {
+          // Fallback para scrollIntoView
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+        element.classList.add('highlight-anchor')
+        setTimeout(() => element.classList.remove('highlight-anchor'), 2000)
+        return
+      }
+
+      // Tenta novamente até atingir limite
+      attempts++
+      if (attempts < maxAttempts) {
+        setTimeout(tryScroll, checkInterval)
+      }
+    }
+
+    // Inicia a verificação após o primeiro render
+    requestAnimationFrame(() => {
+      tryScroll()
+    })
+  }, [currentAnchor, processedContent])
+
+  // Componente de heading que lê o ID do atributo data-id (pré-computado)
+  const HeadingContent = ({ children, id }: { children: React.ReactNode; id: string }) => (
+    <>
+      <span>{children}</span>
+      <button
+        className="copy-anchor-btn opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-gray-200 dark:hover:bg-slate-700 transition-opacity"
+        data-anchor={id}
+        title="Copiar link"
+      >
+        <Link2 size={14} className="text-gray-400" />
+      </button>
+    </>
+  )
+
+  const components = {
+    // Custom heading element que recebe level e data-id do preprocessamento
+    heading: ({ children, level, ...props }: React.HTMLAttributes<HTMLElement> & { level?: string; 'data-id'?: string }) => {
+      const id = props['data-id'] || ''
+      const HeadingTag = `h${level || '1'}` as keyof JSX.IntrinsicElements
+
       return (
-        <h1 id={id} className="text-2xl font-bold text-gray-900 dark:text-slate-100 mt-6 mb-4 pb-2 border-b border-surface-border scroll-mt-20" {...props}>
-          {children}
-        </h1>
-      )
-    },
-    h2: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
-      const text = extractTextFromChildren(children)
-      const id = props.id || slugify(text)
-      return (
-        <h2 id={id} className="text-xl font-bold text-gray-900 dark:text-slate-100 mt-6 mb-3 scroll-mt-20" {...props}>
-          {children}
-        </h2>
-      )
-    },
-    h3: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
-      const text = extractTextFromChildren(children)
-      const id = props.id || slugify(text)
-      return (
-        <h3 id={id} className="text-lg font-semibold text-gray-900 dark:text-slate-100 mt-4 mb-2 scroll-mt-20" {...props}>
-          {children}
-        </h3>
+        <HeadingTag
+          id={id}
+          className={`heading-${level || '1'} group flex items-center gap-2 scroll-mt-20`}
+        >
+          <HeadingContent id={id}>{children}</HeadingContent>
+        </HeadingTag>
       )
     },
 
-    // Estilo de tabelas
+    // Wikilinks
+    wikilink: ({ children, ...props }: React.HTMLAttributes<HTMLElement> & { 'data-target'?: string; 'data-anchor'?: string }) => {
+      return (
+        <button
+          type="button"
+          className="wikilink text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer font-medium border-b border-dashed border-emerald-400"
+          data-target={props['data-target']}
+          data-anchor={props['data-anchor']}
+        >
+          {children}
+        </button>
+      )
+    },
+
+    // Tables
     table: ({ children }: { children?: React.ReactNode }) => (
       <div className="overflow-x-auto my-4">
-        <table className="min-w-full border-collapse border border-surface-border">
+        <table className="min-w-full border-collapse border border-gray-200 dark:border-slate-700">
           {children}
         </table>
       </div>
     ),
     th: ({ children, ...props }: React.ThHTMLAttributes<HTMLTableCellElement>) => (
-      <th className="border border-surface-border bg-gray-50 dark:bg-surface-elevated px-4 py-2 text-left font-semibold" {...props}>
+      <th className="border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 px-4 py-2 text-left font-semibold" {...props}>
         {children}
       </th>
     ),
     td: ({ children, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) => (
-      <td className="border border-surface-border px-4 py-2" {...props}>
+      <td className="border border-gray-200 dark:border-slate-700 px-4 py-2" {...props}>
         {children}
       </td>
     ),
 
-    // Blocos de código
+    // Code blocks
     pre: ({ children }: { children?: React.ReactNode }) => (
-      <pre className="bg-gray-900 dark:bg-surface-subtle text-gray-100 rounded-lg p-4 my-4 overflow-x-auto text-sm">
+      <pre className="bg-slate-900 text-slate-100 rounded-lg p-4 my-4 overflow-x-auto text-sm">
         {children}
       </pre>
     ),
@@ -189,47 +262,32 @@ export function DocsContent() {
         return <code className={className}>{children}</code>
       }
       return (
-        <code className="bg-gray-100 dark:bg-surface-elevated px-1.5 py-0.5 rounded text-sm text-primary dark:text-primary-light">
+        <code className="bg-gray-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-sm text-emerald-600 dark:text-emerald-400">
           {children}
         </code>
       )
     },
 
-    // Links - detecta âncoras para scroll sem recarregar
+    // Links
     a: ({ href, children }: { href?: string; children?: React.ReactNode }) => {
-      // Link de âncora (mesmo documento)
       if (href?.startsWith('#')) {
-        const handleAnchorClick = (e: React.MouseEvent) => {
+        const handleClick = (e: React.MouseEvent) => {
           e.preventDefault()
-          // Decodifica o href (ex: #vis%C3%A3o-geral -> #visão-geral)
-          const decodedHref = decodeURIComponent(href)
-          const targetId = decodedHref.slice(1) // Remove o #
+          const targetId = decodeURIComponent(href.slice(1))
           const element = document.getElementById(targetId)
           if (element) {
-            element.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            // Atualiza hash na URL sem recarregar
+            element.scrollIntoView({ behavior: 'smooth' })
             window.history.replaceState(null, '', href)
           }
         }
         return (
-          <a
-            href={href}
-            onClick={handleAnchorClick}
-            className="text-emerald-600 dark:text-emerald-400 underline hover:no-underline cursor-pointer"
-          >
+          <a href={href} onClick={handleClick} className="text-emerald-600 dark:text-emerald-400 hover:underline">
             {children}
           </a>
         )
       }
-
-      // Link externo
       return (
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-emerald-600 dark:text-emerald-400 underline hover:no-underline"
-        >
+        <a href={href} target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">
           {children}
         </a>
       )
@@ -237,79 +295,68 @@ export function DocsContent() {
 
     // Blockquotes
     blockquote: ({ children }: { children?: React.ReactNode }) => (
-      <blockquote className="border-l-4 border-primary dark:border-primary-light pl-4 my-4 italic text-gray-600 dark:text-slate-400">
+      <blockquote className="border-l-4 border-emerald-500 pl-4 my-4 italic text-gray-600 dark:text-slate-400">
         {children}
       </blockquote>
     ),
+  }
 
-    // WikiLinks - spans com classe especial
-    span: ({ children, className, ...props }: React.HTMLAttributes<HTMLSpanElement>) => {
-      if (className === 'wikilink') {
-        const target = (props as { 'data-target'?: string })['data-target'] || ''
-
-        return (
-          <button
-            type="button"
-            onClick={() => handleWikilinkClick(target)}
-            className="text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer font-medium"
-          >
-            {children}
-          </button>
-        )
-      }
-      return <span className={className} {...props}>{children}</span>
-    },
-  }), [handleWikilinkClick])
-
-  // Loading state
-  if (isLoadingDoc) {
+  // Error state (only show if no document loaded)
+  if (error && !currentDoc) {
     return (
-      <div className="flex-1 p-6">
-        <div className="animate-pulse space-y-4">
-          <div className="h-4 bg-gray-200 dark:bg-surface-muted rounded w-1/4" />
-          <div className="h-8 bg-gray-200 dark:bg-surface-muted rounded w-3/4" />
-          <div className="space-y-2 mt-6">
-            <div className="h-4 bg-gray-200 dark:bg-surface-muted rounded w-full" />
-            <div className="h-4 bg-gray-200 dark:bg-surface-muted rounded w-5/6" />
-            <div className="h-4 bg-gray-200 dark:bg-surface-muted rounded w-4/6" />
-          </div>
+      <div className="flex items-center justify-center h-full">
+        <div className="flex flex-col items-center gap-3 text-red-500 dark:text-red-400 max-w-md text-center">
+          <AlertCircle size={48} />
+          <p className="text-lg font-medium">Erro ao carregar documento</p>
+          <p className="text-sm text-gray-500 dark:text-slate-400">{error}</p>
         </div>
       </div>
     )
   }
 
-  // Error state
-  if (error) {
+  // No document selected and not loading
+  if (!currentDoc && !isLoadingDoc) {
     return (
-      <div className="flex-1 p-6">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
-          <p className="text-red-600 dark:text-red-400">{error}</p>
-        </div>
-      </div>
-    )
-  }
-
-  // Empty state
-  if (!currentDoc) {
-    return (
-      <div className="flex-1 flex items-center justify-center p-6 text-gray-400 dark:text-slate-500">
-        <div className="text-center">
-          <FileText className="w-12 h-12 mx-auto mb-4 opacity-50" />
+      <div className="flex items-center justify-center h-full">
+        <div className="text-center text-gray-500 dark:text-slate-400">
+          <FileText size={48} className="mx-auto mb-3 opacity-50" />
           <p>Selecione um documento para visualizar</p>
         </div>
       </div>
     )
   }
 
-  return (
-    <div className="h-full overflow-y-auto">
-      <div className="max-w-4xl mx-auto p-6">
-        {/* Breadcrumb */}
-        <DocsBreadcrumb />
+  // Loading with no previous document
+  if (!currentDoc && isLoadingDoc) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="flex items-center gap-3 text-gray-500 dark:text-slate-400">
+          <Loader2 size={24} className="animate-spin" />
+          <span>Carregando documento...</span>
+        </div>
+      </div>
+    )
+  }
 
-        {/* Badge de tipo */}
+  return (
+    <div className="h-full overflow-auto relative">
+      {/* Loading overlay - shows on top of existing content */}
+      {isLoadingDoc && currentDoc && (
+        <div className="absolute top-2 right-4 z-10">
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-white/90 dark:bg-slate-800/90 rounded-full shadow-sm border border-gray-200 dark:border-slate-700">
+            <Loader2 size={14} className="animate-spin text-emerald-500" />
+            <span className="text-xs text-gray-500 dark:text-slate-400">Carregando...</span>
+          </div>
+        </div>
+      )}
+
+      <article
+        ref={contentRef}
+        className="docs-content max-w-4xl mx-auto px-8 py-6 prose prose-slate dark:prose-invert prose-headings:font-semibold prose-a:no-underline"
+      >
+        {/* Type badge */}
         {currentDoc.frontmatter.type && (
-          <div className="mb-4">
+          <div className="not-prose mb-4">
             <span className={`
               inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full
               ${currentDoc.frontmatter.type === 'mapa'
@@ -319,30 +366,38 @@ export function DocsContent() {
                   : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
               }
             `}>
-              {currentDoc.frontmatter.type === 'mapa' && <FileText className="w-3 h-3" />}
-              {currentDoc.frontmatter.type === 'regra' && <Scale className="w-3 h-3" />}
-              {currentDoc.frontmatter.type === 'tabela' && <TableIcon className="w-3 h-3" />}
               {currentDoc.frontmatter.type}
             </span>
           </div>
         )}
 
-        {/* Conteúdo Markdown */}
-        <article className="prose prose-sm dark:prose-invert max-w-none prose-headings:scroll-mt-20 prose-a:text-primary dark:prose-a:text-primary-light">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeRaw]}
-            components={components as never}
-          >
-            {processedContent}
-          </ReactMarkdown>
-        </article>
+        <ReactMarkdown
+          key={currentDoc?.filename || 'empty'}
+          remarkPlugins={[remarkGfm]}
+          rehypePlugins={[rehypeRaw]}
+          components={components as never}
+        >
+          {processedContent}
+        </ReactMarkdown>
+      </article>
 
-        {/* Links relacionados */}
-        {currentDoc.links.length > 0 && (
-          <DocsRelatedLinks links={currentDoc.links} />
-        )}
-      </div>
+      <style>{`
+        .highlight-anchor {
+          animation: anchor-highlight 2s ease-out;
+        }
+
+        @keyframes anchor-highlight {
+          0% { background-color: rgba(16, 185, 129, 0.3); }
+          100% { background-color: transparent; }
+        }
+
+        .docs-content h1 { font-size: 2rem; margin-top: 2rem; margin-bottom: 1rem; }
+        .docs-content h2 { font-size: 1.5rem; margin-top: 1.5rem; margin-bottom: 0.75rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.5rem; }
+        .docs-content h3 { font-size: 1.25rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+        .docs-content h4 { font-size: 1.125rem; margin-top: 1rem; margin-bottom: 0.5rem; }
+
+        .dark .docs-content h2 { border-color: #334155; }
+      `}</style>
     </div>
   )
 }

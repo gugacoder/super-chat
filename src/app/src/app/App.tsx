@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { Layout } from '@/components/Layout'
 import { LoginPage } from '@/components/auth/LoginPage'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
@@ -16,7 +16,7 @@ import { useThemeFavicon } from '@/hooks/useThemeFavicon'
 import { NOTIFICATIONS_ENABLED, JOURNEY_ENABLED } from '@/lib/featureFlags'
 
 /**
- * Componente principal da aplicação com definição de todas as rotas
+ * Componente principal da aplicacao com definicao de todas as rotas
  * Sistema de jornada controlado via VITE_JOURNEY_ENABLED
  */
 export function App() {
@@ -32,6 +32,7 @@ export function App() {
         {/* Public Routes - Website */}
         <Route path="/" element={<Layout><Home /></Layout>} />
         <Route path="/inventario" element={<Layout><Inventario /></Layout>} />
+
         {/* Dashboard Routes - Protected */}
         {NOTIFICATIONS_ENABLED && (
           <Route path="/dashboard/notifications" element={
@@ -50,13 +51,25 @@ export function App() {
             <Layout><ChatPage /></Layout>
           </ProtectedRoute>
         } />
-        {/* Documentation Explorer - LYT (backend controla se está habilitado) */}
-        <Route path="/dashboard/docs" element={
+
+        {/* Documentation Explorer - LYT with semantic URLs */}
+        {/* /wiki -> selector de bibliotecas */}
+        <Route path="/wiki" element={
           <ProtectedRoute>
             <Layout><DocsPage /></Layout>
           </ProtectedRoute>
         } />
-        {/* Debug: Raw Chat - sem menu, só para debug */}
+        {/* /wiki/:library/* -> documento especifico */}
+        <Route path="/wiki/:library/*" element={
+          <ProtectedRoute>
+            <Layout><DocsPage /></Layout>
+          </ProtectedRoute>
+        } />
+        {/* Legacy routes - redirect to new URL structure */}
+        <Route path="/dashboard/docs" element={<Navigate to="/wiki" replace />} />
+        <Route path="/docs/*" element={<Navigate to="/wiki" replace />} />
+
+        {/* Debug: Raw Chat - sem menu, so para debug */}
         <Route path="/dashboard/chat/raw" element={
           <ProtectedRoute>
             <RawChat />

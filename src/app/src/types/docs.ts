@@ -2,6 +2,7 @@
  * Types for LYT Documentation Explorer (Frontend)
  *
  * Aligned with n8n workflow (workflows/docs.json) response formats
+ * Extended for new navigation architecture with semantic URLs
  */
 
 /**
@@ -16,25 +17,25 @@ export interface ApiResponse<T> {
 }
 
 /**
- * Biblioteca de documentação
- * Representa uma coleção de documentos com tema/propósito específico
+ * Biblioteca de documentacao
+ * Representa uma colecao de documentos com tema/proposito especifico
  */
 export interface DocsLibrary {
-  /** Identificador único (ex: "docs", "emconstrucao") */
+  /** Identificador unico (ex: "docs", "emconstrucao") */
   name: string;
-  /** Título para exibição (ex: "Documentação Oficial") */
+  /** Titulo para exibicao (ex: "Documentacao Oficial") */
   title: string;
-  /** Descrição curta */
+  /** Descricao curta */
   description: string;
   /** Tags da biblioteca (ex: ["oficial", "producao"]) */
   tags: string[];
-  /** Ícone lucide (opcional) */
+  /** Icone lucide (opcional) */
   icon?: string;
   /** Cor tailwind (opcional, ex: "emerald", "amber") */
   color?: string;
   /** Status da biblioteca */
   status?: 'stable' | 'draft' | 'archived';
-  /** Página inicial da biblioteca */
+  /** Pagina inicial da biblioteca */
   indexPage?: string;
 }
 
@@ -64,7 +65,8 @@ export interface Tag {
 export interface DocFrontmatter {
   type?: 'mapa' | 'tabela' | 'regra';
   tags?: string[];
-  up?: string;  // Link para página pai, ex: "[[Índice]]"
+  up?: string;  // Link para pagina pai, ex: "[[Indice]]"
+  titulo?: string;
   [key: string]: unknown;
 }
 
@@ -78,14 +80,14 @@ export interface ContentResponse {
 }
 
 /**
- * Documento carregado com conteúdo e metadados
+ * Documento carregado com conteudo e metadados
  */
 export interface DocFile {
   folder: string;
   filename: string;
   content: string;
   frontmatter: DocFrontmatter;
-  links: string[];  // Links [[NomeArquivo]] extraídos do conteúdo
+  links: string[];  // Links [[NomeArquivo]] extraidos do conteudo
 }
 
 /**
@@ -100,7 +102,7 @@ export interface SearchResult {
 }
 
 /**
- * Configuração do módulo de docs
+ * Configuracao do modulo de docs
  */
 export interface DocsConfig {
   enabled: boolean;
@@ -111,9 +113,9 @@ export interface DocsConfig {
  * Match encontrado na busca por nome
  */
 export interface ResolveMatch {
-  /** Caminho completo relativo à raiz docs (ex: "A/B/README.md") */
+  /** Caminho completo relativo a raiz docs (ex: "A/B/README.md") */
   path: string;
-  /** Score de proximidade (menor = mais próximo, 0 = mesmo diretório) */
+  /** Score de proximidade (menor = mais proximo, 0 = mesmo diretorio) */
   score: number;
 }
 
@@ -125,14 +127,14 @@ export interface ResolveResponse {
   found: boolean;
   /** Lista de matches ordenados por score (menor primeiro) */
   results: ResolveMatch[];
-  /** True se há empate no topo (precisa desambiguação) */
+  /** True se ha empate no topo (precisa desambiguacao) */
   disambiguation: boolean;
-  /** Nome do arquivo buscado (para exibição) */
+  /** Nome do arquivo buscado (para exibicao) */
   target: string;
 }
 
 /**
- * Item no histórico de navegação
+ * Item no historico de navegacao (legacy - for compatibility)
  */
 export interface HistoryItem {
   library: string;
@@ -140,6 +142,64 @@ export interface HistoryItem {
   filename: string;
   title: string;
   visitedAt: number;  // timestamp
+}
+
+/**
+ * TOC item for document outline
+ */
+export interface TocItem {
+  id: string;
+  text: string;
+  level: number;  // 1-6 for h1-h6
+  children: TocItem[];
+}
+
+/**
+ * Resolved wikilink for rendering
+ */
+export interface ResolvedLink {
+  /** Original wikilink text (e.g., "[[Name|Display]]") */
+  original: string;
+  /** Target name */
+  target: string;
+  /** Display text (if different from target) */
+  displayText: string;
+  /** Anchor if present */
+  anchor?: string;
+  /** Resolved path or null if broken */
+  resolvedPath: string | null;
+  /** If disambiguation is needed */
+  disambiguation: boolean;
+  /** Multiple matches (for disambiguation) */
+  matches?: ResolveMatch[];
+}
+
+/**
+ * Backlink info
+ */
+export interface BacklinkInfo {
+  path: string;
+  title: string;
+}
+
+/**
+ * Navigation entry for history
+ */
+export interface NavigationEntry {
+  library: string;
+  path: string;
+  anchor?: string;
+  scrollPosition: number;
+  timestamp: number;
+}
+
+/**
+ * Disambiguation state
+ */
+export interface DisambiguationState {
+  target: string;
+  options: ResolveMatch[];
+  position?: { x: number; y: number };
 }
 
 /**
@@ -154,10 +214,23 @@ export interface DocsState {
   libraries: DocsLibrary[];
   currentLibrary: DocsLibrary | null;
 
-  // Navegação
+  // Navegacao
   tree: TreeNode[] | null;
   currentDoc: DocFile | null;
-  history: HistoryItem[];
+  currentPath: string | null;
+  currentAnchor: string | null;
+
+  // TOC
+  toc: TocItem[];
+  activeHeading: string | null;
+
+  // History
+  history: NavigationEntry[];
+  historyIndex: number;
+
+  // Connections
+  outboundLinks: ResolvedLink[];
+  backlinks: BacklinkInfo[];
 
   // Filtros
   tags: Tag[] | null;
@@ -169,6 +242,13 @@ export interface DocsState {
   isLoadingDoc: boolean;
   isSearching: boolean;
 
+  // UI State
+  sidebarOpen: boolean;
+  rightPanelOpen: boolean;
+
   // Error states
   error: string | null;
+
+  // Disambiguation
+  disambiguation: DisambiguationState | null;
 }

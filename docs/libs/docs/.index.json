@@ -1,11 +1,12 @@
 {
   "version": "1930968307c79c7cdc9f77024d161c9dd3fcad36",
-  "lastSync": "2025-12-16T22:02:42.378Z",
+  "lastSync": "2025-12-17T20:39:23.050Z",
   "syncStatus": "synced",
-  "generatedAt": "2025-12-16T22:02:42.377Z",
+  "generatedAt": "2025-12-17T20:43:19.598Z",
   "files": [
     {
       "path": "DOCUMENTACAO/Mapas/Processa Sistemas.md",
+      "slug": "DOCUMENTACAO/Mapas/Processa+Sistemas",
       "name": "Processa Sistemas",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Mapas",
@@ -19,6 +20,7 @@
     },
     {
       "path": "DOCUMENTACAO/Mapas/Visão Geral do NIC.md",
+      "slug": "DOCUMENTACAO/Mapas/Visao+Geral+do+NIC",
       "name": "Visão Geral do NIC",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Mapas",
@@ -41,6 +43,7 @@
     },
     {
       "path": "DOCUMENTACAO/Mapas/Visão Geral Prestação de Serviço.md",
+      "slug": "DOCUMENTACAO/Mapas/Visao+Geral+Prestacao+de+Servico",
       "name": "Visão Geral Prestação de Serviço",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Mapas",
@@ -63,6 +66,7 @@
     },
     {
       "path": "DOCUMENTACAO/Mapas/Visão_Geral_do_Self_Checkout.md",
+      "slug": "DOCUMENTACAO/Mapas/Visao_Geral_do_Self_Checkout",
       "name": "Visão_Geral_do_Self_Checkout",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Mapas",
@@ -91,6 +95,7 @@
     },
     {
       "path": "DOCUMENTACAO/README.md",
+      "slug": "DOCUMENTACAO/README",
       "name": "README",
       "extension": ".md",
       "folder": "DOCUMENTACAO",
@@ -101,6 +106,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Acesso ao menu do fiscal.md",
+      "slug": "DOCUMENTACAO/Topicos/Acesso+ao+menu+do+fiscal",
       "name": "Acesso ao menu do fiscal",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -114,6 +120,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Aplicação de desconto por item.md",
+      "slug": "DOCUMENTACAO/Topicos/Aplicacao+de+desconto+por+item",
       "name": "Aplicação de desconto por item",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -124,6 +131,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Apresentação do módulo Prestação de Serviço.md",
+      "slug": "DOCUMENTACAO/Topicos/Apresentacao+do+modulo+Prestacao+de+Servico",
       "name": "Apresentação do módulo Prestação de Serviço",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -134,6 +142,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Apresentação do sistema Self Checkout.md",
+      "slug": "DOCUMENTACAO/Topicos/Apresentacao+do+sistema+Self+Checkout",
       "name": "Apresentação do sistema Self Checkout",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -144,6 +153,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Apresentação_do_módulo Prestação de Serviço.md",
+      "slug": "DOCUMENTACAO/Topicos/Apresentacao_do_modulo+Prestacao+de+Servico",
       "name": "Apresentação_do_módulo Prestação de Serviço",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -154,6 +164,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Cancelamento de cupom.md",
+      "slug": "DOCUMENTACAO/Topicos/Cancelamento+de+cupom",
       "name": "Cancelamento de cupom",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -164,6 +175,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Cancelamento de item.md",
+      "slug": "DOCUMENTACAO/Topicos/Cancelamento+de+item",
       "name": "Cancelamento de item",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -174,6 +186,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Componentes principais do sistema.md",
+      "slug": "DOCUMENTACAO/Topicos/Componentes+principais+do+sistema",
       "name": "Componentes principais do sistema",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -188,6 +201,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Conclusões do módulo Prestação de Serviço.md",
+      "slug": "DOCUMENTACAO/Topicos/Conclusoes+do+modulo+Prestacao+de+Servico",
       "name": "Conclusões do módulo Prestação de Serviço",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -198,6 +212,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Criar orçamento no módulo Prestação de Serviço.md",
+      "slug": "DOCUMENTACAO/Topicos/Criar+orcamento+no+modulo+Prestacao+de+Servico",
       "name": "Criar orçamento no módulo Prestação de Serviço",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -208,6 +223,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Criar pedido de venda do módulo Prestação de Serviço.md",
+      "slug": "DOCUMENTACAO/Topicos/Criar+pedido+de+venda+do+modulo+Prestacao+de+Servico",
       "name": "Criar pedido de venda do módulo Prestação de Serviço",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -218,6 +234,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Cronograma e marcos do projeto.md",
+      "slug": "DOCUMENTACAO/Topicos/Cronograma+e+marcos+do+projeto",
       "name": "Cronograma e marcos do projeto",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -229,6 +246,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Efetuar pagamento.md",
+      "slug": "DOCUMENTACAO/Topicos/Efetuar+pagamento",
       "name": "Efetuar pagamento",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -241,6 +259,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Emissão e transmissão de NFSe do módulo Prestação de Serviço.md",
+      "slug": "DOCUMENTACAO/Topicos/Emissao+e+transmissao+de+NFSe+do+modulo+Prestacao+de+Servico",
       "name": "Emissão e transmissão de NFSe do módulo Prestação de Serviço",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -251,6 +270,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Estratégia de implantação e adoção.md",
+      "slug": "DOCUMENTACAO/Topicos/Estrategia+de+implantacao+e+adocao",
       "name": "Estratégia de implantação e adoção",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -262,6 +282,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Estrutura e fluxo da base de conhecimento.md",
+      "slug": "DOCUMENTACAO/Topicos/Estrutura+e+fluxo+da+base+de+conhecimento",
       "name": "Estrutura e fluxo da base de conhecimento",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -273,6 +294,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Fechamento Automático da Sessão – PDV.md",
+      "slug": "DOCUMENTACAO/Topicos/Fechamento+Automatico+da+Sessao+PDV",
       "name": "Fechamento Automático da Sessão – PDV",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -283,6 +305,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Finalidade e visão do NIC.md",
+      "slug": "DOCUMENTACAO/Topicos/Finalidade+e+visao+do+NIC",
       "name": "Finalidade e visão do NIC",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -297,6 +320,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Finalização do movimento diário.md",
+      "slug": "DOCUMENTACAO/Topicos/Finalizacao+do+movimento+diario",
       "name": "Finalização do movimento diário",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -307,6 +331,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Fluxo operacional do módulo Prestação de Serviço.md",
+      "slug": "DOCUMENTACAO/Topicos/Fluxo+operacional+do+modulo+Prestacao+de+Servico",
       "name": "Fluxo operacional do módulo Prestação de Serviço",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -317,6 +342,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Funcionalidade do bloqueio.md",
+      "slug": "DOCUMENTACAO/Topicos/Funcionalidade+do+bloqueio",
       "name": "Funcionalidade do bloqueio",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -327,6 +353,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Função do Chat NIC.md",
+      "slug": "DOCUMENTACAO/Topicos/Funcao+do+Chat+NIC",
       "name": "Função do Chat NIC",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -338,6 +365,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Gerar ordem de serviço do módulo Prestação de Serviço.md",
+      "slug": "DOCUMENTACAO/Topicos/Gerar+ordem+de+servico+do+modulo+Prestacao+de+Servico",
       "name": "Gerar ordem de serviço do módulo Prestação de Serviço",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -348,6 +376,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Governança e papéis organizacionais.md",
+      "slug": "DOCUMENTACAO/Topicos/Governanca+e+papeis+organizacionais",
       "name": "Governança e papéis organizacionais",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -359,6 +388,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Histórico de Atualizações do módulo Prestação de Serviço.md",
+      "slug": "DOCUMENTACAO/Topicos/Historico+de+Atualizacoes+do+modulo+Prestacao+de+Servico",
       "name": "Histórico de Atualizações do módulo Prestação de Serviço",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -369,6 +399,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Histórico de atualizações Self Checkout.md",
+      "slug": "DOCUMENTACAO/Topicos/Historico+de+atualizacoes+Self+Checkout",
       "name": "Histórico de atualizações Self Checkout",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -379,6 +410,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Identificação do cliente.md",
+      "slug": "DOCUMENTACAO/Topicos/Identificacao+do+cliente",
       "name": "Identificação do cliente",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -391,6 +423,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Infraestrutura técnica e operacional.md",
+      "slug": "DOCUMENTACAO/Topicos/Infraestrutura+tecnica+e+operacional",
       "name": "Infraestrutura técnica e operacional",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -404,6 +437,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Iniciar a compra.md",
+      "slug": "DOCUMENTACAO/Topicos/Iniciar+a+compra",
       "name": "Iniciar a compra",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -417,6 +451,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Objetivo do módulo Prestação de Serviço.md",
+      "slug": "DOCUMENTACAO/Topicos/Objetivo+do+modulo+Prestacao+de+Servico",
       "name": "Objetivo do módulo Prestação de Serviço",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -427,6 +462,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Operação contínua e evolução do sistema.md",
+      "slug": "DOCUMENTACAO/Topicos/Operacao+continua+e+evolucao+do+sistema",
       "name": "Operação contínua e evolução do sistema",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -438,6 +474,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Processo de documentação e validação.md",
+      "slug": "DOCUMENTACAO/Topicos/Processo+de+documentacao+e+validacao",
       "name": "Processo de documentação e validação",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -449,6 +486,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Propósito do NIC.md",
+      "slug": "DOCUMENTACAO/Topicos/Proposito+do+NIC",
       "name": "Propósito do NIC",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -460,6 +498,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Pré-requisitos técnicos e funcionais do módulo Prestação de Serviço.md",
+      "slug": "DOCUMENTACAO/Topicos/Pre-requisitos+tecnicos+e+funcionais+do+modulo+Prestacao+de+Servico",
       "name": "Pré-requisitos técnicos e funcionais do módulo Prestação de Serviço",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -470,6 +509,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Pré-requisitos técnicos.md",
+      "slug": "DOCUMENTACAO/Topicos/Pre-requisitos+tecnicos",
       "name": "Pré-requisitos técnicos",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -480,6 +520,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Público-alvo do módulo Prestação de Serviço.md",
+      "slug": "DOCUMENTACAO/Topicos/Publico-alvo+do+modulo+Prestacao+de+Servico",
       "name": "Público-alvo do módulo Prestação de Serviço",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -490,6 +531,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Registro de produtos.md",
+      "slug": "DOCUMENTACAO/Topicos/Registro+de+produtos",
       "name": "Registro de produtos",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -502,6 +544,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Reimpressão do último cupom.md",
+      "slug": "DOCUMENTACAO/Topicos/Reimpressao+do+ultimo+cupom",
       "name": "Reimpressão do último cupom",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -512,6 +555,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Rendição - Troca Rápida de Operador.md",
+      "slug": "DOCUMENTACAO/Topicos/Rendicao+-+Troca+Rapida+de+Operador",
       "name": "Rendição - Troca Rápida de Operador",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -524,6 +568,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Retornar para registro de venda.md",
+      "slug": "DOCUMENTACAO/Topicos/Retornar+para+registro+de+venda",
       "name": "Retornar para registro de venda",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -534,6 +579,7 @@
     },
     {
       "path": "DOCUMENTACAO/Tópicos/Solicitação de ajuda.md",
+      "slug": "DOCUMENTACAO/Topicos/Solicitacao+de+ajuda",
       "name": "Solicitação de ajuda",
       "extension": ".md",
       "folder": "DOCUMENTACAO/Tópicos",
@@ -546,6 +592,7 @@
     },
     {
       "path": "README.md",
+      "slug": "README",
       "name": "README",
       "extension": ".md",
       "folder": "",
@@ -753,5 +800,54 @@
     "": [
       "README.md"
     ]
+  },
+  "slugIndex": {
+    "DOCUMENTACAO/Mapas/Processa+Sistemas": "DOCUMENTACAO/Mapas/Processa Sistemas.md",
+    "DOCUMENTACAO/Mapas/Visao+Geral+do+NIC": "DOCUMENTACAO/Mapas/Visão Geral do NIC.md",
+    "DOCUMENTACAO/Mapas/Visao+Geral+Prestacao+de+Servico": "DOCUMENTACAO/Mapas/Visão Geral Prestação de Serviço.md",
+    "DOCUMENTACAO/Mapas/Visao_Geral_do_Self_Checkout": "DOCUMENTACAO/Mapas/Visão_Geral_do_Self_Checkout.md",
+    "DOCUMENTACAO/README": "DOCUMENTACAO/README.md",
+    "DOCUMENTACAO/Topicos/Acesso+ao+menu+do+fiscal": "DOCUMENTACAO/Tópicos/Acesso ao menu do fiscal.md",
+    "DOCUMENTACAO/Topicos/Aplicacao+de+desconto+por+item": "DOCUMENTACAO/Tópicos/Aplicação de desconto por item.md",
+    "DOCUMENTACAO/Topicos/Apresentacao+do+modulo+Prestacao+de+Servico": "DOCUMENTACAO/Tópicos/Apresentação do módulo Prestação de Serviço.md",
+    "DOCUMENTACAO/Topicos/Apresentacao+do+sistema+Self+Checkout": "DOCUMENTACAO/Tópicos/Apresentação do sistema Self Checkout.md",
+    "DOCUMENTACAO/Topicos/Apresentacao_do_modulo+Prestacao+de+Servico": "DOCUMENTACAO/Tópicos/Apresentação_do_módulo Prestação de Serviço.md",
+    "DOCUMENTACAO/Topicos/Cancelamento+de+cupom": "DOCUMENTACAO/Tópicos/Cancelamento de cupom.md",
+    "DOCUMENTACAO/Topicos/Cancelamento+de+item": "DOCUMENTACAO/Tópicos/Cancelamento de item.md",
+    "DOCUMENTACAO/Topicos/Componentes+principais+do+sistema": "DOCUMENTACAO/Tópicos/Componentes principais do sistema.md",
+    "DOCUMENTACAO/Topicos/Conclusoes+do+modulo+Prestacao+de+Servico": "DOCUMENTACAO/Tópicos/Conclusões do módulo Prestação de Serviço.md",
+    "DOCUMENTACAO/Topicos/Criar+orcamento+no+modulo+Prestacao+de+Servico": "DOCUMENTACAO/Tópicos/Criar orçamento no módulo Prestação de Serviço.md",
+    "DOCUMENTACAO/Topicos/Criar+pedido+de+venda+do+modulo+Prestacao+de+Servico": "DOCUMENTACAO/Tópicos/Criar pedido de venda do módulo Prestação de Serviço.md",
+    "DOCUMENTACAO/Topicos/Cronograma+e+marcos+do+projeto": "DOCUMENTACAO/Tópicos/Cronograma e marcos do projeto.md",
+    "DOCUMENTACAO/Topicos/Efetuar+pagamento": "DOCUMENTACAO/Tópicos/Efetuar pagamento.md",
+    "DOCUMENTACAO/Topicos/Emissao+e+transmissao+de+NFSe+do+modulo+Prestacao+de+Servico": "DOCUMENTACAO/Tópicos/Emissão e transmissão de NFSe do módulo Prestação de Serviço.md",
+    "DOCUMENTACAO/Topicos/Estrategia+de+implantacao+e+adocao": "DOCUMENTACAO/Tópicos/Estratégia de implantação e adoção.md",
+    "DOCUMENTACAO/Topicos/Estrutura+e+fluxo+da+base+de+conhecimento": "DOCUMENTACAO/Tópicos/Estrutura e fluxo da base de conhecimento.md",
+    "DOCUMENTACAO/Topicos/Fechamento+Automatico+da+Sessao+PDV": "DOCUMENTACAO/Tópicos/Fechamento Automático da Sessão – PDV.md",
+    "DOCUMENTACAO/Topicos/Finalidade+e+visao+do+NIC": "DOCUMENTACAO/Tópicos/Finalidade e visão do NIC.md",
+    "DOCUMENTACAO/Topicos/Finalizacao+do+movimento+diario": "DOCUMENTACAO/Tópicos/Finalização do movimento diário.md",
+    "DOCUMENTACAO/Topicos/Fluxo+operacional+do+modulo+Prestacao+de+Servico": "DOCUMENTACAO/Tópicos/Fluxo operacional do módulo Prestação de Serviço.md",
+    "DOCUMENTACAO/Topicos/Funcionalidade+do+bloqueio": "DOCUMENTACAO/Tópicos/Funcionalidade do bloqueio.md",
+    "DOCUMENTACAO/Topicos/Funcao+do+Chat+NIC": "DOCUMENTACAO/Tópicos/Função do Chat NIC.md",
+    "DOCUMENTACAO/Topicos/Gerar+ordem+de+servico+do+modulo+Prestacao+de+Servico": "DOCUMENTACAO/Tópicos/Gerar ordem de serviço do módulo Prestação de Serviço.md",
+    "DOCUMENTACAO/Topicos/Governanca+e+papeis+organizacionais": "DOCUMENTACAO/Tópicos/Governança e papéis organizacionais.md",
+    "DOCUMENTACAO/Topicos/Historico+de+Atualizacoes+do+modulo+Prestacao+de+Servico": "DOCUMENTACAO/Tópicos/Histórico de Atualizações do módulo Prestação de Serviço.md",
+    "DOCUMENTACAO/Topicos/Historico+de+atualizacoes+Self+Checkout": "DOCUMENTACAO/Tópicos/Histórico de atualizações Self Checkout.md",
+    "DOCUMENTACAO/Topicos/Identificacao+do+cliente": "DOCUMENTACAO/Tópicos/Identificação do cliente.md",
+    "DOCUMENTACAO/Topicos/Infraestrutura+tecnica+e+operacional": "DOCUMENTACAO/Tópicos/Infraestrutura técnica e operacional.md",
+    "DOCUMENTACAO/Topicos/Iniciar+a+compra": "DOCUMENTACAO/Tópicos/Iniciar a compra.md",
+    "DOCUMENTACAO/Topicos/Objetivo+do+modulo+Prestacao+de+Servico": "DOCUMENTACAO/Tópicos/Objetivo do módulo Prestação de Serviço.md",
+    "DOCUMENTACAO/Topicos/Operacao+continua+e+evolucao+do+sistema": "DOCUMENTACAO/Tópicos/Operação contínua e evolução do sistema.md",
+    "DOCUMENTACAO/Topicos/Processo+de+documentacao+e+validacao": "DOCUMENTACAO/Tópicos/Processo de documentação e validação.md",
+    "DOCUMENTACAO/Topicos/Proposito+do+NIC": "DOCUMENTACAO/Tópicos/Propósito do NIC.md",
+    "DOCUMENTACAO/Topicos/Pre-requisitos+tecnicos+e+funcionais+do+modulo+Prestacao+de+Servico": "DOCUMENTACAO/Tópicos/Pré-requisitos técnicos e funcionais do módulo Prestação de Serviço.md",
+    "DOCUMENTACAO/Topicos/Pre-requisitos+tecnicos": "DOCUMENTACAO/Tópicos/Pré-requisitos técnicos.md",
+    "DOCUMENTACAO/Topicos/Publico-alvo+do+modulo+Prestacao+de+Servico": "DOCUMENTACAO/Tópicos/Público-alvo do módulo Prestação de Serviço.md",
+    "DOCUMENTACAO/Topicos/Registro+de+produtos": "DOCUMENTACAO/Tópicos/Registro de produtos.md",
+    "DOCUMENTACAO/Topicos/Reimpressao+do+ultimo+cupom": "DOCUMENTACAO/Tópicos/Reimpressão do último cupom.md",
+    "DOCUMENTACAO/Topicos/Rendicao+-+Troca+Rapida+de+Operador": "DOCUMENTACAO/Tópicos/Rendição - Troca Rápida de Operador.md",
+    "DOCUMENTACAO/Topicos/Retornar+para+registro+de+venda": "DOCUMENTACAO/Tópicos/Retornar para registro de venda.md",
+    "DOCUMENTACAO/Topicos/Solicitacao+de+ajuda": "DOCUMENTACAO/Tópicos/Solicitação de ajuda.md",
+    "README": "README.md"
   }
 }

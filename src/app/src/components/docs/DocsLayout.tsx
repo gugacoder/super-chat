@@ -1,81 +1,139 @@
 /**
- * DocsLayout - Layout principal do explorador de documentação
- * Conteúdo à esquerda, RightPanel à direita (como no Chat)
+ * DocsLayout - Layout principal de 3 colunas para documentacao
+ *
+ * [Sidebar 280px] [Content flex-1] [RightPanel 280px]
  */
 
-import { useState } from 'react'
-import { Menu, X } from 'lucide-react'
-import { DocsRightPanel } from './DocsRightPanel'
-import { DocsContent } from './DocsContent'
-import { DocsDisambiguationInline } from './DocsDisambiguationInline'
 import { useDocs } from '@/hooks/useDocs'
+import { DocsExplorer } from './DocsExplorer'
+import { DocsContent } from './DocsContent'
+import { DocsRightPanel } from './DocsRightPanel'
+import { DocsBreadcrumb } from './DocsBreadcrumb'
+import { DocsLibrarySelector } from './DocsLibrarySelector'
+import { DocsDisambiguation } from './DocsDisambiguation'
+import {
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react'
 
 export function DocsLayout() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const { disambiguation, selectDisambiguation } = useDocs()
+  const {
+    sidebarOpen,
+    rightPanelOpen,
+    toggleSidebar,
+    toggleRightPanel,
+    canGoBack,
+    canGoForward,
+    navigateBack,
+    navigateForward,
+    disambiguation,
+    isLoadingTree,
+  } = useDocs()
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] bg-gray-50 dark:bg-surface-subtle">
-      {/* Main content - à esquerda */}
-      <main className="flex-1 flex flex-col min-w-0">
-        {/* Mobile header */}
-        <div className="lg:hidden flex items-center gap-2 p-4 border-b border-surface-border bg-surface-base">
-          <span className="font-medium text-gray-900 dark:text-slate-100 flex-1">
-            Documentação
-          </span>
-          <button
-            onClick={() => setMobileMenuOpen(true)}
-            className="p-2 rounded-lg hover:bg-interactive-hover transition-colors"
-          >
-            <Menu className="w-5 h-5 text-gray-600 dark:text-slate-400" />
-          </button>
-        </div>
+    <div className="flex h-screen lg:h-screen bg-white dark:bg-surface-base">
+      {/* Sidebar */}
+      <aside
+        className={`
+          ${sidebarOpen ? 'w-72' : 'w-0'}
+          flex-shrink-0 transition-all duration-300 ease-in-out
+          border-r border-gray-200 dark:border-slate-700
+          overflow-hidden
+        `}
+      >
+        <div className="w-72 h-full flex flex-col">
+          {/* Library Selector */}
+          <div className="p-3 border-b border-gray-200 dark:border-slate-700">
+            <DocsLibrarySelector />
+          </div>
 
-        {/* Content area */}
-        <div className="flex-1 min-h-0 bg-surface-base overflow-auto">
-          {/* Se há desambiguação, mostra inline em vez do conteúdo */}
-          {disambiguation ? (
-            <DocsDisambiguationInline
-              target={disambiguation.target}
-              options={disambiguation.options}
-              onSelect={selectDisambiguation}
-            />
+          {/* Explorer */}
+          <div className="flex-1 overflow-hidden">
+            <DocsExplorer />
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Header Bar */}
+        <header className="flex items-center gap-2 px-4 py-2 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-surface-subtle">
+          {/* Sidebar Toggle */}
+          <button
+            onClick={toggleSidebar}
+            className="p-1.5 rounded-md hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-500 dark:text-slate-400"
+            title={sidebarOpen ? 'Fechar sidebar' : 'Abrir sidebar'}
+          >
+            {sidebarOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
+          </button>
+
+          {/* Navigation Buttons */}
+          <div className="flex items-center gap-1">
+            <button
+              onClick={navigateBack}
+              disabled={!canGoBack}
+              className="p-1.5 rounded-md hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-500 dark:text-slate-400 disabled:opacity-30 disabled:cursor-not-allowed"
+              title="Voltar (Alt+Left)"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              onClick={navigateForward}
+              disabled={!canGoForward}
+              className="p-1.5 rounded-md hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-500 dark:text-slate-400 disabled:opacity-30 disabled:cursor-not-allowed"
+              title="Avancar (Alt+Right)"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+
+          {/* Breadcrumb */}
+          <div className="flex-1 min-w-0">
+            <DocsBreadcrumb />
+          </div>
+
+          {/* Right Panel Toggle */}
+          <button
+            onClick={toggleRightPanel}
+            className="p-1.5 rounded-md hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-500 dark:text-slate-400"
+            title={rightPanelOpen ? 'Fechar painel' : 'Abrir painel'}
+          >
+            {rightPanelOpen ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
+          </button>
+        </header>
+
+        {/* Content */}
+        <div className="flex-1 overflow-auto">
+          {isLoadingTree ? (
+            <div className="flex items-center justify-center h-full">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-500" />
+            </div>
           ) : (
             <DocsContent />
           )}
         </div>
       </main>
 
-      {/* Right Panel - Desktop */}
-      <div className="hidden lg:flex">
-        <DocsRightPanel />
-      </div>
+      {/* Right Panel */}
+      <aside
+        className={`
+          ${rightPanelOpen ? 'w-72' : 'w-0'}
+          flex-shrink-0 transition-all duration-300 ease-in-out
+          border-l border-gray-200 dark:border-slate-700
+          overflow-hidden
+        `}
+      >
+        <div className="w-72 h-full">
+          <DocsRightPanel />
+        </div>
+      </aside>
 
-      {/* Mobile sidebar overlay */}
-      {mobileMenuOpen && (
-        <>
-          <div
-            className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <div className="fixed inset-y-0 right-0 z-50 w-80 lg:hidden">
-            <div className="h-full bg-surface-base shadow-xl">
-              <div className="flex items-center justify-between p-4 border-b border-surface-border">
-                <span className="font-semibold text-gray-900 dark:text-slate-100">
-                  Navegação
-                </span>
-                <button
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="p-2 rounded-lg hover:bg-interactive-hover transition-colors"
-                >
-                  <X className="w-5 h-5 text-gray-600 dark:text-slate-400" />
-                </button>
-              </div>
-              <DocsRightPanel />
-            </div>
-          </div>
-        </>
-      )}
+      {/* Disambiguation Modal */}
+      {disambiguation && <DocsDisambiguation />}
     </div>
   )
 }

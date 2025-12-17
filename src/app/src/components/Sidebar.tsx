@@ -109,7 +109,7 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
       label: 'Docs',
       subtitle: 'Documentação LYT',
       icon: BookOpen,
-      href: '/dashboard/docs'
+      href: '/wiki'
     }
   ]
 
@@ -143,7 +143,7 @@ export function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
   const isActive = (itemId: string) => {
     if (itemId === 'home') return location.pathname === '/'
     if (itemId === 'chat') return location.pathname.includes('/chat')
-    if (itemId === 'docs') return location.pathname.includes('/docs')
+    if (itemId === 'docs') return location.pathname.startsWith('/wiki')
     return false
   }
 

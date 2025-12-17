@@ -102,7 +102,7 @@ export function DocPreviewModal({ isOpen, onClose, docName }: DocPreviewModalPro
   // Handler para navegar para a página de docs
   const handleOpenInDocs = () => {
     onClose()
-    navigate(`/dashboard/docs?doc=${encodeURIComponent(docName)}`)
+    navigate(`/wiki?doc=${encodeURIComponent(docName)}`)
   }
 
   // Handler para wikilinks internos (recarrega o mesmo modal com outro doc)
