@@ -1,0 +1,1336 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Entrada",
+        "height": 800,
+        "width": 800,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        10448,
+        9776
+      ],
+      "typeVersion": 1,
+      "id": "5a4d2075-1107-4ce5-b08b-4eb309041449",
+      "name": "Sticky Note - Entrada"
+    },
+    {
+      "parameters": {
+        "content": "# Autenticacao",
+        "height": 576,
+        "width": 576,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        11280,
+        10000
+      ],
+      "typeVersion": 1,
+      "id": "402d21db-81a5-4674-a83d-1a2a09aa00e2",
+      "name": "Sticky Note - Auth"
+    },
+    {
+      "parameters": {
+        "content": "# Roteamento",
+        "height": 800,
+        "width": 800,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        11888,
+        9776
+      ],
+      "typeVersion": 1,
+      "id": "2b62e49f-bc08-4250-a552-84819a0a1814",
+      "name": "Sticky Note - Router1"
+    },
+    {
+      "parameters": {
+        "content": "# Docs Sync API\n\nRotas para sincronizacao de documentacao com Super Chat.\nSuporte a multiplas bibliotecas via parametro ?lib=xxx\n\n**Rotas:**\n- GET /libraries - Lista bibliotecas disponiveis\n- GET /version?lib=xxx - Versao da lib (commit SHA)\n- GET /index?lib=xxx - Lista arquivos com hashes\n- GET /download?lib=xxx&path=X&hash=Y - Baixa arquivo",
+        "height": 288,
+        "width": 576,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        11280,
+        9680
+      ],
+      "typeVersion": 1,
+      "id": "91c3a185-81ec-4277-80ad-a5d8fb56688f",
+      "name": "Header"
+    },
+    {
+      "parameters": {
+        "path": "api/v1/docs/index",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        10576,
+        10128
+      ],
+      "id": "1d54ea07-2db6-4ed8-994d-3470d8ad4558",
+      "name": "GET Index",
+      "webhookId": "docs-index"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=libraries",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        10800,
+        9904
+      ],
+      "id": "22410e26-663b-410d-bc3d-5e65b2f17056",
+      "name": "Libraries Args"
+    },
+    {
+      "parameters": {
+        "path": "api/v1/docs/libraries",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        10576,
+        9904
+      ],
+      "id": "714736c4-3701-40cc-9c66-f6bb764d3e84",
+      "name": "GET Libraries",
+      "webhookId": "docs-libraries"
+    },
+    {
+      "parameters": {
+        "path": "api/v1/docs/download",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        10576,
+        10352
+      ],
+      "id": "581a0f05-f9c7-4cb8-ba1c-4cec8b5af92b",
+      "name": "GET Download",
+      "webhookId": "docs-download"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=index",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        10800,
+        10128
+      ],
+      "id": "36d1265d-1c6b-412a-80a8-cf97903ba193",
+      "name": "Index Args"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "=download",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        10800,
+        10352
+      ],
+      "id": "5340362f-4a17-4686-9911-2505e6bca480",
+      "name": "Download Args"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "action",
+              "value": "={{ $json.action }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            },
+            {
+              "id": "3",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        11024,
+        10128
+      ],
+      "id": "6e0094bf-baef-408a-9077-c64c944ed77c",
+      "name": "Request"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4PwsqbERguuFhsCq",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/4PwsqbERguuFhsCq",
+          "cachedResultName": "fn-authorize-request"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "headers": "={{ $json.headers }}",
+            "body": "={{ null }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "headers",
+              "displayName": "headers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        11408,
+        10128
+      ],
+      "id": "a9e8d8c7-b676-44ee-bfa2-e9da9557a470",
+      "name": "Authorize Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.data.payload.sub }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        11632,
+        10128
+      ],
+      "id": "90a135b2-9e65-45f4-b0c8-9f5ec75f4a45",
+      "name": "Authorized?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 401, \"message\": \"Invalid or missing credentials\" }",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        11632,
+        10352
+      ],
+      "id": "10a6e11e-d104-4ea4-9b13-017b3d3146ad",
+      "name": "Send 401"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Configuracao das bibliotecas disponiveis\nconst LIBRARIES = {\n  'docs': {\n    title: 'Documentacao Oficial',\n    description: 'Base de conhecimento aprovada para producao',\n    tags: ['oficial', 'producao'],\n    folder: '50-Base-IA-para-IA-Oficial'\n  },\n  'emconstrucao': {\n    title: 'Em Construcao',\n    description: 'Documentacao em desenvolvimento',\n    tags: ['rascunho', 'dev'],\n    folder: '45-Docs-Aprovados'\n  }\n};\n\nconst GITLAB_PREFIX = 'http://gitlab.processa.info/';\nconst GITLAB_PROJECT_ID = '266';\n\n// Pega lib da query (default: docs)\nconst query = $('Request').item.json.query || {};\nconst action = $('Request').item.json.action;\nconst libName = query.lib || 'docs';\n\n// Se action for 'libraries', retorna lista de libs\nif (action === 'libraries') {\n  const libs = Object.entries(LIBRARIES).map(([name, cfg]) => ({\n    name,\n    title: cfg.title,\n    description: cfg.description,\n    tags: cfg.tags\n  }));\n  return {\n    gitlab_prefix: GITLAB_PREFIX,\n    gitlab_project_id: GITLAB_PROJECT_ID,\n    gitlab_folder: '',\n    libraries: libs,\n    user: $json.data?.payload || {},\n    error: false\n  };\n}\n\n// Valida se lib existe\nconst lib = LIBRARIES[libName];\nif (!lib) {\n  return {\n    error: true,\n    code: 400,\n    message: `Library '${libName}' not found. Available: ${Object.keys(LIBRARIES).join(', ')}`\n  };\n}\n\nreturn {\n  gitlab_prefix: GITLAB_PREFIX,\n  gitlab_project_id: GITLAB_PROJECT_ID,\n  gitlab_folder: lib.folder,\n  lib_name: libName,\n  lib_title: lib.title,\n  lib_tags: lib.tags,\n  user: $json.data?.payload || {},\n  error: false\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        12016,
+        10016
+      ],
+      "id": "5ba4502d-6745-4b59-8d85-9e3ce54ae8e2",
+      "name": "Resolve Library"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "lib-err-1",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        12240,
+        10016
+      ],
+      "id": "b99fff5d-797b-4e97-a240-b2db37a4f69f",
+      "name": "Has Lib Error?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ code: $json.code, message: $json.message }) }}",
+        "options": {
+          "responseCode": "={{ $json.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        12464,
+        9904
+      ],
+      "id": "2fad1699-bbbe-48fb-b4c2-cdf3b81d90a7",
+      "name": "Send Lib Error"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "libraries",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "6eb9ef1e-28a7-4147-a561-f7f8a52d2fcb"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "libraries"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "index",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "31b9d2b5-dbca-496c-bc3a-4164d6296767"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "index"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Request').item.json.action }}",
+                    "rightValue": "download",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "3217e351-e741-4a32-9fd2-abde7f51e8c7"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "download"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        12464,
+        10080
+      ],
+      "id": "f257b6fb-d867-4563-8b2e-77f8c0b706f8",
+      "name": "Router"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 400, \"message\": \"Operation not supported\" }",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        12464,
+        10352
+      ],
+      "id": "933dd869-6eeb-4f54-b033-4d0b4ae3c738",
+      "name": "Send 400"
+    },
+    {
+      "parameters": {
+        "content": "## INDEX\nLista arquivos com hashes",
+        "height": 352,
+        "width": 1244,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        12720,
+        9872
+      ],
+      "typeVersion": 1,
+      "id": "a6802e8c-f7a9-4cde-af49-a2326030bd63",
+      "name": "Note Index"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Resolve Library').first().json.gitlab_prefix }}api/v4/projects/{{ $('Resolve Library').first().json.gitlab_project_id }}/repository/tree?path={{ $('Resolve Library').first().json.gitlab_folder }}&ref=main&recursive=true&per_page=1000",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        12848,
+        10000
+      ],
+      "id": "e9999d0b-8f06-4629-a951-5396fc1ee6cc",
+      "name": "GitLab Tree",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "spIOsxRPcmg0LsPi",
+          "name": "guga@gitlab.processa.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// NOTA: Usa runOnceForAllItems pois precisa agregar multiplos items em lista unica\nconst items = $input.all();\nconst basePath = $('Resolve Library').first().json.gitlab_folder + '/';\n\nconst files = items\n  .map(i => i.json)\n  .filter(f => f.type === 'blob' && f.path.startsWith(basePath) && f.name.endsWith('.md'))\n  .map(f => ({\n    path: f.path.replace(basePath, ''),\n    hash: f.id\n  }));\n\nreturn [{ json: { files } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        13072,
+        10000
+      ],
+      "id": "3fe0b8f1-2f8e-42fa-a4d3-3370a305b567",
+      "name": "Build Index"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Resolve Library').first().json.gitlab_prefix }}api/v4/projects/{{ $('Resolve Library').first().json.gitlab_project_id }}/repository/commits?path={{ $('Resolve Library').first().json.gitlab_folder }}&ref_name=main&per_page=1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        13296,
+        10000
+      ],
+      "id": "ab2971b5-eadb-427c-a139-76ec8be7ce19",
+      "name": "Get Version",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "spIOsxRPcmg0LsPi",
+          "name": "guga@gitlab.processa.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const filesData = $('Build Index').first().json;\nconst commitData = $json;\n\nreturn {\n  version: commitData.id || '',\n  files: filesData.files || []\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        13520,
+        10000
+      ],
+      "id": "5c03c25a-4972-4274-b787-dc4ebbf5a225",
+      "name": "Combine"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ code: 200, data: $json }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        13744,
+        10000
+      ],
+      "id": "88fa4d13-87af-46aa-a9fd-c2716e612744",
+      "name": "Respond Index"
+    },
+    {
+      "parameters": {
+        "content": "## DOWNLOAD\nBaixa arquivo com hash",
+        "height": 688,
+        "width": 1468,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        12720,
+        10256
+      ],
+      "typeVersion": 1,
+      "id": "934f09e4-da72-428f-92ff-c43a8c9f9073",
+      "name": "Note Download"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const query = $('Request').item.json.query;\nconst path = query.path || '';\nconst hash = query.hash || '';\n\n// Precisa do hash para baixar via blobs API (path encoding nao funciona com Apache)\nif (!hash || hash.trim().length < 1) {\n  return { error: true, code: 400, message: 'Parameter hash is required' };\n}\n\n// Validar que hash parece um SHA (40 chars hex)\nif (!/^[a-f0-9]{40}$/i.test(hash.trim())) {\n  return { error: true, code: 400, message: 'Invalid hash format' };\n}\n\nreturn { path: path.trim(), hash: hash.trim(), error: false };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        12848,
+        10496
+      ],
+      "id": "6fcc239a-437a-4eff-8f31-73363bb63a9d",
+      "name": "Validate Path"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        13072,
+        10496
+      ],
+      "id": "09847140-c935-42dd-a480-2b721cc0dcb6",
+      "name": "Has Error?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ code: $json.code, message: $json.message }) }}",
+        "options": {
+          "responseCode": "={{ $json.code }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        13296,
+        10384
+      ],
+      "id": "d0014e84-7dbc-4649-ac92-9f4ede5d136c",
+      "name": "Send Error"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Resolve Library').first().json.gitlab_prefix }}api/v4/projects/{{ $('Resolve Library').first().json.gitlab_project_id }}/repository/blobs/{{ $('Validate Path').item.json.hash }}/raw",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        13296,
+        10608
+      ],
+      "id": "96fb85f5-a70f-4b75-9312-545a17cac8c4",
+      "name": "GitLab File",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "spIOsxRPcmg0LsPi",
+          "name": "guga@gitlab.processa.com"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        13520,
+        10608
+      ],
+      "id": "e281e1ca-fab4-4f8d-9df4-e34b7adc9496",
+      "name": "Found?"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const response = $json;\nconst path = $('Validate Path').item.json.path;\nconst hash = $('Validate Path').item.json.hash;\n\n// GitLab blobs/raw retorna conteudo diretamente (nao base64)\nreturn {\n  content: response.data,\n  hash,\n  path\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        13744,
+        10496
+      ],
+      "id": "acff6654-91ce-4891-a691-8425e928a639",
+      "name": "Decode Content"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ code: 200, data: $json }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        13968,
+        10496
+      ],
+      "id": "ff5e2778-6501-4ddc-a597-2a0fe3b0b0de",
+      "name": "Respond Download"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"code\": 404, \"message\": \"File not found\" }",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        13744,
+        10720
+      ],
+      "id": "0af73ad0-c488-4f25-a020-9e35b809bfc0",
+      "name": "Send 404"
+    },
+    {
+      "parameters": {
+        "content": "## LIBRARIES\nRetorna a coleção de bibliotecas disponíveis",
+        "height": 352,
+        "width": 1468,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        12720,
+        9488
+      ],
+      "typeVersion": 1,
+      "id": "e19e0a71-f653-4c80-b264-546a364fbd38",
+      "name": "Note Version1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.gitlab_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        13072,
+        9616
+      ],
+      "id": "1e2267b3-0301-426f-a4bc-2262f1652b65",
+      "name": "Fetch Commits",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "spIOsxRPcmg0LsPi",
+          "name": "guga@gitlab.processa.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Extrai versão e limpa campos internos\nconst item = $json;\nconst commits = Array.isArray(item) ? item : [item];\nconst commit = commits[0];\n\nreturn {\n  version: commit?.id || null\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        13296,
+        9616
+      ],
+      "id": "335c2c0b-c4b0-4848-b409-4b006f29c0b1",
+      "name": "Extract Version & Clean"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        13968,
+        9616
+      ],
+      "id": "14b52d5f-e5c7-4438-b59f-85d0d814b781",
+      "name": "Respond Libraries"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb4a9b94-47cb-4106-be1b-f1b5cc7c9223",
+              "name": "gitlab_url",
+              "value": "={{ $json.gitlab_prefix }}api/v4/projects/{{ $json.gitlab_project_id }}/repository/commits?path={{ $json.gitlab_folder }}&ref_name=main&per_page=1",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        12848,
+        9616
+      ],
+      "id": "b1414fe8-f146-4c2d-9921-009103e0e11b",
+      "name": "Parameters"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e4692e43-604c-444b-9314-713512c62c36",
+              "name": "libraries",
+              "value": "={{ $('Router').item.json.libraries }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        13520,
+        9616
+      ],
+      "id": "159fde43-bb7b-40ec-acb7-c9d4388b0685",
+      "name": "Library Parameters"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const { libraries } = $json;\nconst { version } = $('Extract Version & Clean').item.json;\n\nconst libs = libraries.map(l => ({\n  ...l,\n  version\n}));\n\nreturn {\n  code: 200,\n  data: {\n    libraries: libs\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        13744,
+        9616
+      ],
+      "id": "bea8201c-6cec-47a8-a639-ec7cb5f30333",
+      "name": "Aggregate Version"
+    }
+  ],
+  "connections": {
+    "GET Index": {
+      "main": [
+        [
+          {
+            "node": "Index Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Libraries Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET Libraries": {
+      "main": [
+        [
+          {
+            "node": "Libraries Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET Download": {
+      "main": [
+        [
+          {
+            "node": "Download Args",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Index Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Args": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request": {
+      "main": [
+        [
+          {
+            "node": "Authorize Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorize Request": {
+      "main": [
+        [
+          {
+            "node": "Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Resolve Library",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Library": {
+      "main": [
+        [
+          {
+            "node": "Has Lib Error?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Lib Error?": {
+      "main": [
+        [
+          {
+            "node": "Send Lib Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router": {
+      "main": [
+        [
+          {
+            "node": "Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GitLab Tree",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validate Path",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitLab Tree": {
+      "main": [
+        [
+          {
+            "node": "Build Index",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Index": {
+      "main": [
+        [
+          {
+            "node": "Get Version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Version": {
+      "main": [
+        [
+          {
+            "node": "Combine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine": {
+      "main": [
+        [
+          {
+            "node": "Respond Index",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Path": {
+      "main": [
+        [
+          {
+            "node": "Has Error?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Error?": {
+      "main": [
+        [
+          {
+            "node": "Send Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GitLab File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitLab File": {
+      "main": [
+        [
+          {
+            "node": "Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found?": {
+      "main": [
+        [
+          {
+            "node": "Decode Content",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decode Content": {
+      "main": [
+        [
+          {
+            "node": "Respond Download",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Commits": {
+      "main": [
+        [
+          {
+            "node": "Extract Version & Clean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Version & Clean": {
+      "main": [
+        [
+          {
+            "node": "Library Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parameters": {
+      "main": [
+        [
+          {
+            "node": "Fetch Commits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Library Parameters": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Version": {
+      "main": [
+        [
+          {
+            "node": "Respond Libraries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "GET Index": [
+      {
+        "headers": {
+          "authorization": "Service shared-sk-6f2a9c8e-4b1d-4e6a-9c7f-2a3e91d4b5f8",
+          "host": "n8n.processa.codr.studio"
+        },
+        "params": {},
+        "query": {
+          "lib": "docs"
+        },
+        "body": {}
+      }
+    ],
+    "GET Libraries": [
+      {
+        "headers": {
+          "authorization": "Service shared-sk-6f2a9c8e-4b1d-4e6a-9c7f-2a3e91d4b5f8",
+          "host": "n8n.processa.codr.studio"
+        },
+        "params": {},
+        "query": {},
+        "body": {}
+      }
+    ],
+    "GET Download": [
+      {
+        "headers": {
+          "authorization": "Service shared-sk-6f2a9c8e-4b1d-4e6a-9c7f-2a3e91d4b5f8",
+          "host": "n8n.processa.codr.studio"
+        },
+        "params": {},
+        "query": {
+          "lib": "docs",
+          "path": "README.md",
+          "hash": "abc123"
+        },
+        "body": {}
+      }
+    ]
+  },
+  "meta": {
+    "instanceId": "dfd0c4bc9d855d9bc3471b8a120d5378b0e98f6149f4d799a0efd84303772ac2"
+  }
+}

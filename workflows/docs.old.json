@@ -1818,61 +1818,7 @@
       ]
     }
   },
-  "pinData": {
-    "GET Tree": [
-      {
-        "headers": {
-          "authorization": "Bearer nic-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
-        },
-        "params": {},
-        "query": {}
-      }
-    ],
-    "GET Content": [
-      {
-        "headers": {
-          "authorization": "Bearer nic-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
-        },
-        "params": {},
-        "query": {
-          "folder": "",
-          "filename": "README.md"
-        }
-      }
-    ],
-    "GET Search": [
-      {
-        "headers": {
-          "authorization": "Bearer nic-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
-        },
-        "params": {},
-        "query": {
-          "q": "como comecar"
-        }
-      }
-    ],
-    "GET Tags": [
-      {
-        "headers": {
-          "authorization": "Bearer nic-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
-        },
-        "params": {},
-        "query": {}
-      }
-    ],
-    "GET Resolve": [
-      {
-        "headers": {
-          "authorization": "Bearer nic-sk-9c1b5a7b-7f31-51a0-8ea3-3f0cb4a442bf"
-        },
-        "params": {},
-        "query": {
-          "target": "README",
-          "context": "A/B/documento.md"
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "meta": {
     "instanceId": "dfd0c4bc9d855d9bc3471b8a120d5378b0e98f6149f4d799a0efd84303772ac2"
   }
